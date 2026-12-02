@@ -111,6 +111,11 @@ overrides:
   # GHSA-73wf-gq98-2v4g: prototype write via untrusted browserslist-stats.json.
   # Build-time only (webpack <- electron-forge, and @babel/helper-compilation-targets).
   browserslist: ^4.28.7
+  # Terser input-sourcemap sourcesContent leak, fixed in 5.51.3. terser was only an
+  # auto-installed optional peer of vite (nothing here sets minify: 'terser');
+  # with this override pnpm stops installing it at all, which also clears the alert.
+  # If a build ever opts into terser, this floor keeps it on a patched version.
+  terser: ^5.51.3
 
 # electron-forge's @electron/rebuild depends on a git-hosted @electron/node-gyp
 # fork; pnpm 11 blocks git-hosted subdeps by default. Allow them so the electron
