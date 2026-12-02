@@ -75,7 +75,7 @@ catalog:
   #    electron-forge toolchain, which expect the old 1.x/2.x API — aren't forced
   #    onto an unrelated major for no security benefit.
 overrides:
-  tar: ^7.5.22
+  tar: ^7.5.24
   tmp: ^0.2.7
   # 3.1.6 patches four SSRF/host-confusion advisories (GHSA-5jgf-p345-68v8,
   # GHSA-fph4-wmhf-6fwf, GHSA-f65p-4m7j-42xc, GHSA-jqff-g426-hqxp). Reaches
