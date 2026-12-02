@@ -1,5 +1,12 @@
 # ultimatedarktowerdata
 
+## 3.1.0
+
+### Minor Changes
+
+- 1e52939: Add the Expeditions heroes' virtues (Jocular Druid, Grizzled Mariner, Clever Tinkerer, Enlightened Ascetic) and the new `ALTERNATE_VIRTUES` / `ALTERNATE_CHAMPIONS` pools; the Codex lists both. Expeditions banner actions are not transcribed yet and stay absent. Expeditions is out, so hero, virtue and gear notes no longer call it unreleased.
+- 56c495b: Add Expeditions rulebook data: new `EXPEDITIONS`/`EXPEDITION_BY_ID` (the four expedition boards and their site tokens) and `TORMENT_SETUP`; the Grizzled Mariner's banner action; the Gilded Alembic effect and the Aqua Vitae gear card (replacing `unnamed-gear-2`); the published neighbor-realm text on `NATIONS`; and an `Expeditions` box-inventory entry from the rulebook component list. The Codex lists the new datasets.
+
 ## 3.0.0
 
 ### Major Changes
