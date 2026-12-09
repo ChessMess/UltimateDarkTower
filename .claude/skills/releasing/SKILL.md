@@ -1,6 +1,6 @@
 ---
 name: releasing
-description: Release and publish workspace packages in this monorepo with Changesets — the flow from `pnpm changeset` to the Version Packages PR to npm, what `private: true` does and doesn't change, and how to debug a failed publish (Changesets masks npm's real error with a TypeError), and how to tell a real failure from npm replication lag before acting on it. Use whenever a release, version bump, changeset, `changeset publish`, npm publishing, provenance, `NPM_TOKEN`, or a red Release workflow comes up.
+description: Release and publish workspace packages in this monorepo with Changesets — the flow from `pnpm changeset` to the Version Packages PR to npm, what `private: true` does and doesn't change, and how to debug a failed publish (Changesets masks npm's real error with a TypeError), and how to tell a real failure from npm replication lag before acting on it. Use whenever a release, version bump, changeset, `changeset publish`, npm publishing, provenance, Trusted Publishing / OIDC, `NPM_TOKEN`, or a red Release workflow comes up.
 ---
 
 # Releasing (Changesets)
@@ -8,6 +8,16 @@ description: Release and publish workspace packages in this monorepo with Change
 `pnpm changeset` to record a change → push to `main` opens/updates a "Version
 Packages" PR → merging it bumps versions and publishes changed libraries to npm
 with provenance (`.github/workflows/release.yml`). Config in `.changeset/`.
+
+**Auth is npm Trusted Publishing (OIDC) — there is no npm token** (since Dec
+2026; the `NPM_TOKEN` era is history). `changeset publish` runs `pnpm publish`,
+and **pnpm itself** exchanges the Actions ID token for a publish token and
+attaches provenance — the npm CLI (Node 22's npm 10) only does Changesets'
+anonymous `npm info` reads. Do not upgrade npm to 11 in `release.yml`: in July
+2026 npm 11 broke those reads under OIDC and Changesets re-attempted every
+published package. Every published package needs a correct Trusted Publisher
+entry (see "Trusted Publisher entries" below) — without one its publish now
+**fails**, it no longer falls back to anything.
 
 Publication is driven **purely by each package's `private` flag** —
 `.changeset/config.json` has an empty `ignore` list. So `private: false` opts a
@@ -91,15 +101,10 @@ How to find the real cause, since the log won't tell you:
   green while "the build failed" means look at Release.
 - **Rule out packaging:** `pnpm --filter <pkg> build && cd <dir> && npm publish
 --dry-run`. If that prints a sane tarball, the package is fine.
-- **Rule out a dead token:** check whether _any_ package published recently — a
-  successful publish from CI in the last few days means the token is alive.
-  **`npm info` succeeding proves nothing** — public reads need no auth at all.
-  ```bash
-  # note the https:// — without it curl gets a redirect it won't follow, and
-  # you get a silent empty result that looks like a broken query
-  curl -s "https://registry.npmjs.org/<pkg>" |
-    jq -r '.["dist-tags"].latest as $v | "\($v)  \(.time[$v][:10])"'
-  ```
+- **Look for `Skipped OIDC:` in the run log.** pnpm prints it when the token
+  exchange fails — almost always a missing, expired or mismatched Trusted
+  Publisher entry for that package. This is the one auth clue that survives
+  Changesets' masking.
 - **Rule out provenance:** a version published from this repo with provenance
   working has `dist.attestations` in its registry metadata:
   ```bash
@@ -108,53 +113,41 @@ How to find the real cause, since the log won't tell you:
   ```
 - **Timing is a tell:** a rejection in ~2s is auth; a slow failure is upload.
 
-If packaging, token liveness, and provenance all check out, it's **write
-permission on that specific package name**, and the cause is almost certainly:
+If packaging checks out, it is almost certainly **the package's Trusted
+Publisher entry**: missing, expired (see the 2-day rule below), or naming the
+wrong repo/workflow. Fix it on npmjs.com, then `gh run rerun <id> --failed`.
 
-**`NPM_TOKEN` is a granular token scoped to "Only select packages"** — and the
-new package isn't on the list. Confirmed root cause of the Jul 2026 failure: the
-token carried read+write for exactly the 6 `ultimatedarktower*` packages that
-existed when it was created. Nothing about the token was broken; it had published
-`ultimatedarktowerboard` from CI two days earlier.
+Also worth a look: a package's npm **Publishing access** setting. "Require 2FA
+and disallow tokens" is fine for Trusted Publishing ("the 'disallow tokens'
+setting only affects traditional token authentication" — npm docs).
 
-**This can fire when a new published package joins the monorepo** — a granular
-token is a fixed allow-list that does not learn about new names.
+<details><summary>History: the token era (Jul–Dec 2026)</summary>
 
-⚠ **It does not always fire, so don't assume it in advance.** On 2026-09-10
-`ultimatedarktowerrelay-cli@0.2.0` — a brand-new name, never before on npm
-(`Received 404 for npm info "ultimatedarktowerrelay-cli"` in the log) — published
-cleanly on the first attempt, in the same run as eight existing packages. So the
-current `NPM_TOKEN` is either not package-scoped or was already broadened. Treat
-the allow-list as the **first hypothesis when a new package's publish fails**,
-not as a blocker to fix pre-emptively. Fix on npmjs.com
-(Access Tokens → the CI token → add the package; if the list isn't editable,
-regenerate and update the `NPM_TOKEN` repo secret), then
-`gh run rerun <id> --failed`. **Add the package to the token _before_ merging the
-Version Packages PR** and you skip the whole thing.
-
-Also worth a look if the scope is fine: a package that was only ever published by
-hand may still be set to "Require two-factor authentication" under its npm
-Publishing access, which blocks automation tokens. CI-published packages need
-"two-factor authentication **or** automation tokens". (Not the cause in Jul 2026,
-but `mcp-server-return-to-dark-tower` had exactly that history, so it was the
-other live suspect.)
+Until Dec 2026 CI published with a granular `NPM_TOKEN`. Its failure mode was a
+package missing from the token's "Only select packages" allow-list (root cause
+of the Jul 2026 `mcp-server@1.0.1` failure), and the token itself expired in
+Nov 2026 (`E404 PUT` on every Release run from 2026-11-17). npm then deprecated
+2FA-bypass granular tokens, which is what forced the move to OIDC.
+</details>
 
 Retrying needs no code change: the version bump and consumed changeset are
 already on `main`, and a rejected publish uploads nothing, so Changesets picks
 the pending version straight back up.
 
-## Provenance is configured per package on npmjs.com, and fails silently
+## Trusted Publisher entries — per package, on npmjs.com
 
-**Symptom:** packages publish fine, the Release run is green, but the npm page
-shows no Provenance badge and `dist.attestations` is absent from the registry
-metadata. Nothing errors. Nothing appears in the log.
+**Symptom (now):** a package's publish fails, the log shows `Skipped OIDC:`
+for it, and Changesets reports the masked TypeError. **Symptom (token era):**
+packages published fine but without provenance — a silent fallback that no
+longer exists, because there is no token to fall back to.
 
 **Cause:** npm Trusted Publisher is a **per-package** setting on npmjs.com naming
 an exact repo + workflow file. GitHub's OIDC token claims
 `workflow_ref: .github/workflows/release.yml`; npm compares that to the package's
 entry. If it does not match — or there is no entry at all — npm cannot mint the
-attestation, **silently falls back to the `NPM_TOKEN` auth the workflow also
-supplies, and publishes without provenance.**
+publish token and the publish fails. (In the token era it silently fell back to
+`NPM_TOKEN` and published without provenance — which is why the audit below
+found only one package ever attested.)
 
 Audited 2026-09-10. Across 71 published versions exactly one package had ever
 produced an attestation:
@@ -220,6 +213,20 @@ curl -s https://registry.npmjs.org/<pkg> |
   jq '.versions[.["dist-tags"].latest].dist | has("attestations")'
 ```
 
-⚠ **Re-check this whenever the publishing workflow is renamed, or a new package
-joins the monorepo** — both leave npm-side config stale or absent, and neither
-will ever fail a build to tell you.
+⚠ **A new entry expires unless it publishes within 2 days.** npm docs: "A newly
+created trusted publisher configuration must complete its first successful
+publish within 2 days … it expires and can no longer be used or edited." The
+docs don't exempt existing packages. And Changesets only publishes packages with
+a pending changeset — so **add an entry only right before merging a Version
+Packages PR that bumps that package**. To bring several packages onto OIDC at
+once, give each a patch changeset first (that is how the Dec 2026 migration did
+it). An expired entry has to be deleted and re-created.
+
+⚠ **A brand-new package name:** npm's docs don't say whether an entry can be
+created before the package exists. If npmjs.com offers no settings page for the
+name, do the first publish by hand from a maintainer machine (`npm publish`,
+2FA), then add the entry before its next CI release.
+
+⚠ **Re-check entries whenever `release.yml` is renamed or a new package joins
+the monorepo.** Both now fail the next publish (masked as the TypeError) rather
+than silently dropping provenance — look for `Skipped OIDC:` in the log.

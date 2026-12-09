@@ -224,11 +224,12 @@ via `release.yml`.
 - **A failed publish reports the wrong error.** Changesets' own error classifier crashes
   (`TypeError: Cannot read properties of undefined (reading 'includes')`) before it can surface
   npm's actual rejection reason. See the root `.claude/CLAUDE.md` "Releasing (Changesets)" section
-  for the full triage playbook (packaging vs. token-liveness vs. provenance vs. the npm token's
-  package allow-list — the most common real cause).
-- **Adding a newly-published package?** Add it to the `NPM_TOKEN` secret's package allow-list on
-  npmjs.com **before** merging its first Version Packages PR — the token is a fixed allow-list that
-  does not learn about new package names, and the failure mode is the masked-error gotcha above.
+  for the full triage playbook (packaging vs. a missing or wrong npm Trusted Publisher entry —
+  the most common real cause since publishing moved to OIDC).
+- **Adding a newly-published package?** Publishing is npm Trusted Publishing (OIDC), so a package
+  needs a Trusted Publisher entry on npmjs.com naming this repo + `release.yml` before CI can
+  publish it — and a new entry expires unless it publishes within 2 days. See the `releasing`
+  skill for the first-publish steps; the failure mode is the masked-error gotcha above.
 - **Dependabot's `minimumReleaseAge` gate**: `pnpm install --frozen-lockfile` in CI rejects package
   versions published within roughly the last 24h. A Dependabot PR that's red on a just-published
   version is not broken — it ages out on its own, or re-run after `@dependabot rebase`.
