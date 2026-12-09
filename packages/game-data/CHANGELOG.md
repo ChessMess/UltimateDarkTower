@@ -1,5 +1,11 @@
 # ultimatedarktowerdata
 
+## 3.1.1
+
+### Patch Changes
+
+- 1d3307d: Publish via npm Trusted Publishing (OIDC). This release carries signed npm provenance, linking the package to the exact GitHub Actions build that produced it. No code changes.
+
 ## 3.1.0
 
 ### Minor Changes
