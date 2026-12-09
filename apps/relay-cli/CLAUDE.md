@@ -22,8 +22,8 @@ Consequences to keep in mind when editing this package:
   but not `src`, so maps would point at files that aren't in the tarball.
 - **No `prepack`/`prepublishOnly`.** `changeset publish` runs them, and the monorepo strips
   devDeps at that point (the trap documented in the root CLAUDE.md for `apps/mcp-server`).
-- **Adding it to npm was a token change too** — the granular `NPM_TOKEN` is a fixed package
-  allow-list; see the root CLAUDE.md's release section.
+- **Publishing needs an npm Trusted Publisher entry** for this package (OIDC, no token); see
+  the `releasing` skill.
 
 ## This package is ESM — the one exception among its CJS siblings
 

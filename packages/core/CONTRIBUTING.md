@@ -101,7 +101,7 @@ This package lives in the `UltimateDarkTower` pnpm monorepo and releases through
    no manual tagging or `npm publish` step.
 
 See the root [`CLAUDE.md`](../../.claude/CLAUDE.md)'s "Releasing (Changesets)" section for
-the full flow, including the `NPM_TOKEN` package-allowlist gotcha when a new package joins
+the full flow, including the npm Trusted Publisher setup a new package needs when it joins
 the monorepo. Verify what a publish will actually contain locally with `pnpm pack
 --dry-run` before opening the changeset PR.
 

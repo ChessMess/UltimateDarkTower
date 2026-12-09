@@ -4,9 +4,19 @@ name: Release
 # changesets exist; when that PR merges (versions bumped, changesets consumed),
 # publish the changed libraries to npm with provenance.
 #
-# REQUIRES npm Trusted Publishing (OIDC) to be configured on npmjs.com for each
-# published package, pointing at this repo + this workflow. Until then, the
-# publish step is a no-op safety failure (no npm auth) — nothing is published.
+# Auth is npm Trusted Publishing (OIDC) — there is NO npm token. Every published
+# package needs a Trusted Publisher entry on npmjs.com naming this repo and
+# `release.yml` (environment blank); a package without one fails to publish
+# (pnpm logs "Skipped OIDC: …", then npm rejects it — and Changesets masks that
+# as a TypeError). See .claude/skills/releasing.
+#
+# Who does the OIDC exchange: pnpm itself. `changeset publish` runs
+# `pnpm publish`, and pnpm 11 (pinned by `packageManager`) mints the npm token
+# from the Actions ID token natively and attaches provenance. The npm CLI here
+# is still Node 22's npm 10 and is used only for Changesets' anonymous
+# `npm info` reads — do NOT upgrade it to npm 11: in July 2026 npm 11 broke
+# those reads under OIDC, so Changesets re-attempted every published package.
+# Bumping pnpm can change publish auth; re-verify on the next release if so.
 on:
   push:
     branches: [main]
@@ -37,7 +47,9 @@ jobs:
           # in sync.
           node-version-file: .nvmrc
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          # Deliberately NO `registry-url`: without NODE_AUTH_TOKEN it writes an
+          # .npmrc with a placeholder _authToken, which poisons Changesets'
+          # `npm info` reads and would be sent as a bogus token if OIDC failed.
 
       - run: pnpm install --frozen-lockfile
 
@@ -52,17 +64,11 @@ jobs:
           publish: pnpm changeset:publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Token auth for npm. NPM_TOKEN tells changesets/action to use the
-          # token (not OIDC); NODE_AUTH_TOKEN is what setup-node's .npmrc uses
-          # for the actual `npm info`/`npm publish` auth. Token-authenticated
-          # reads work on any npm version, avoiding the OIDC+npm11 `npm info`
-          # breakage that makes Changesets re-attempt already-published packages.
-          # The NPM_TOKEN secret is configured, so publishing uses token auth.
-          # (If it were ever removed these go empty → OIDC/no-op path, harmless:
-          # nothing publishes.) Provenance still works alongside a token because
-          # id-token: write is granted above.
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No NPM_TOKEN / NODE_AUTH_TOKEN on purpose: with neither set,
+          # changesets/action (v1.9.0+) writes no .npmrc token and logs "using
+          # npm trusted publishing". Re-adding a real token here silently turns
+          # token auth back on. (The old NPM_TOKEN secret is kept, unreferenced, only as
+          # a rollback until OIDC has shipped a release; delete it after.)
           NPM_CONFIG_PROVENANCE: 'true'
           # `changeset:publish` is `pnpm -r build && changeset publish` — the
           # recursive build already builds every workspace package in correct

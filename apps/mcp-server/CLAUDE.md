@@ -15,7 +15,7 @@ consumed.
 Because it's `private: false`, Changesets publishes it automatically (the config `ignore` list
 is empty). **`changeset publish` runs `prepack`** — an app that publishes must not keep
 `prepack`/`prepublishOnly` scripts that call devDeps the monorepo strips. The failure-mode
-playbook (masked TypeError, NPM_TOKEN package allow-list, 2FA) lives in the **root CLAUDE.md
+playbook (masked TypeError, npm Trusted Publisher entries, 2FA) lives in the **root CLAUDE.md
 "Releasing (Changesets)" section** — this package is where that scenario first fired
 (`@1.0.1`, Jul 2026); don't duplicate it here.
 

@@ -133,10 +133,10 @@ What gets published is driven purely by each package's `private` flag —
 [`.changeset/config.json`](.changeset/config.json) has an empty `ignore` list, so `private: false`
 opts a package in automatically.
 
-> **Adding a newly published package?** Add its name to the `NPM_TOKEN` secret's package
-> allow-list on npmjs.com **before** merging its Version Packages PR. The token is a granular
-> token scoped to named packages, and it does not learn about new ones — the publish fails, and
-> Changesets reports the failure as an unrelated `TypeError` that hides npm's real error.
+> **Adding a newly published package?** Publishing uses npm Trusted Publishing (OIDC — no npm
+> token), so the package needs a Trusted Publisher entry on npmjs.com naming this repo and
+> `release.yml` before CI can publish it. Without one the publish fails, and Changesets reports
+> the failure as an unrelated `TypeError` that hides npm's real error. See the `releasing` skill.
 
 ## License
 
