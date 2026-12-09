@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.1.3
+
+### Patch Changes
+
+- 1d3307d: Publish via npm Trusted Publishing (OIDC). This release carries signed npm provenance, linking the package to the exact GitHub Actions build that produced it. No code changes.
+- Updated dependencies [1d3307d]
+  - ultimatedarktowerdata@3.1.1
+
 ## 7.1.2
 
 ### Patch Changes
