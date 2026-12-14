@@ -130,7 +130,7 @@ export const drumPositionCmds = {
   top: { north: 0b00010000, east: 0b00000010, south: 0b00010100, west: 0b00010110 }, // bits 1-8
   middle: { north: 0b00010000, east: 0b01000000, south: 0b10010000, west: 0b11010000 }, // bits 1-4
   bottom: { north: 0b01000010, east: 0b01001010, south: 0b01010010, west: 0b01011010 },
-}
+};
 
 export const LIGHT_EFFECTS: Record<string, number> = {
   off: 0,
@@ -153,7 +153,7 @@ export const TOWER_MESSAGES = {
   DIFFERENTIAL_READINGS: { name: "Diff Voltage Readings", value: 6, critical: false },
   BATTERY_READING: { name: "Battery Level", value: 7, critical: false },
   CALIBRATION_FINISHED: { name: "Calibration Finished", value: 8, critical: false },
-}
+};
 
 // 5% increments - voltages are in millivolts and typical for a 250mA discharge
 // at room temperature which roughly matches a single Energizer EN91
