@@ -51,5 +51,6 @@
     "type": "git",
     "url": "git+https://github.com/ChessMess/UltimateDarkTower.git",
     "directory": "apps/relay-cli"
-  }
+  },
+  "homepage": "https://github.com/ChessMess/UltimateDarkTower/tree/main/apps/relay-cli#readme"
 }
