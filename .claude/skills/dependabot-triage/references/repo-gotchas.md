@@ -18,6 +18,8 @@ Each entry says how to recognize it and what to actually do.
 10. TypeScript 6.0 / Vite-major upgrades — see `major-version-upgrades.md`
 11. `extract-zip` / `image-size` — resolved by removing both chains (historical)
 12. Stale lockfiles, not bad ranges — run `pnpm update` before editing anything
+13. Dismissing an alert: the API and its limits
+14. Working on a Dependabot PR by hand: supersession, rebases, lockfiles
 
 ---
 
@@ -152,6 +154,23 @@ downloading action definitions — it runs before any repo code. Not your change
 **What to do:** `gh run rerun <run-id> --failed`. Don't investigate it as a code
 failure. Note `gh run watch --exit-status` can misreport 0 during these; confirm
 the real result with `gh run view <id> --json conclusion`.
+
+**macOS runner starvation looks like a 15-minute timeout.** `Relay native
+(macos-latest · …)` failing at ~15m01s is a job that **never got a runner**:
+`ci.yml` sets no `timeout-minutes`, and the job shows `steps=0`, empty
+`runner_name`, conclusion `cancelled`. On 2026-12-14 it hit #148, #152 and #153
+repeatedly — 1–2 of the 4 macOS jobs per attempt — while githubstatus said
+Actions was operational and `main`'s run that day was green. Every macOS job that
+_did_ get a runner passed. Confirm it, then just re-run; it took up to 3 re-runs:
+
+```bash
+gh api "repos/<owner>/<repo>/actions/runs/<run>/jobs?filter=latest" \
+  --jq '.jobs[]|select(.conclusion!="success")|"\(.name) \(.conclusion) steps=\(.steps|length)"'
+gh run rerun <run> --failed
+```
+
+`steps=0` means infra; any steps ran means read the log. (`gh run view
+--log-failed` returns nothing useful for these — there is no log.)
 
 ## 7. `concurrency: cancel-in-progress` → "cancelled"
 
@@ -322,3 +341,73 @@ maintenance treadmill overrides are criticised for. Revert `package.json`, then
 re-run `pnpm install` to re-derive the lockfile against the original ranges — if
 the patched versions still resolve (they usually do), ship the lockfile alone and
 leave the manifest untouched.
+
+## 13. Dismissing an alert: the API and its limits
+
+Only after the user confirms (see SKILL.md guardrails). The dismissal comment is
+capped at **280 characters** — longer fails with HTTP 422 and dismisses nothing.
+
+```bash
+gh api -X PATCH repos/<owner>/<repo>/dependabot/alerts/<n> \
+  -f state=dismissed -f dismissed_reason=tolerable_risk \
+  -f dismissed_comment="<≤280 chars: reachability + why no fix + revisit trigger>"
+```
+
+Valid reasons: `fix_started`, `inaccurate`, `no_bandwidth`, `not_used`,
+`tolerable_risk`. Put the **revisit trigger** in the comment — it's the only
+place the next person will see it.
+
+Precedent (2026-12-14, dismissed as `tolerable_risk`):
+
+- **tar < 8.0.0** (GHSA-xm6h-2993-3ch9, -9239-v992-p74f, -343g-5v7x-x325,
+  -5qxq-cgm8-6j7r; crafted-archive DoS). Only consumer: `node-gyp@12` ←
+  `@electron/rebuild@4.2.1` (relay-electron native rebuild), extracting official
+  Node/Electron header tarballs. Only fix is tar 8, which needs node-gyp 13
+  (which declares `tar ^8`) — beyond `@electron/rebuild`'s `node-gyp ^12.2.0`,
+  and the root `tar: ^7.5.24` override pins every copy to 7.x anyway. No CI job
+  runs `@electron/rebuild`, so a forced override would ship unverified.
+  **Revisit when `@electron/rebuild` adopts node-gyp 13**, then raise the tar
+  override to ^8 (tar 8 still ships a CJS `require` export).
+- **glob ≤ 14.0.5** (GHSA-c6wh-w8c3-cv3g). Flagged copy is glob@7.2.3 — the
+  last 7.x, no patch — via `@electron/asar@3` / `electron-installer-common`
+  (electron packaging). glob@14.0.6 in-tree is already patched.
+
+If either alert reopens with a new GHSA, check whether the chain changed before
+re-deriving this.
+
+## 14. Working on a Dependabot PR by hand: supersession, rebases, lockfiles
+
+**`@dependabot rebase` on a group PR can close it and open a new one.** Asked
+on #148 (dev-dependencies group) after #149 merged, Dependabot closed it ("no
+longer needed") and opened #153 with the same two bumps plus a third. Track the
+new number; don't wait on the old one.
+
+**Prettier patch bumps fail `format:check`.** Prettier 3.10.1 → 3.10.2 reformatted
+two files (`packages/core/src/udtConstants.ts`, `packages/game-data/src/constants.ts`).
+That's the whole failure — fix it on the PR branch with the new version's
+`prettier --write <files>`, re-run `format:check`, push.
+
+**Once you push to a Dependabot branch, Dependabot stops rebasing it — you own
+it.** If another PR touching `pnpm-lock.yaml` merges first, rebase it yourself
+and **regenerate** the lockfile, don't hand-merge it:
+
+```bash
+git rebase origin/main                          # conflicts in pnpm-lock.yaml
+git checkout origin/main -- pnpm-lock.yaml      # start from main's lockfile
+pnpm install --lockfile-only                    # applies the PR's package.json bumps
+pnpm update -r <pkg> --depth Infinity --lockfile-only   # only for a stale leftover copy
+```
+
+Check the result with `git diff origin/main -- pnpm-lock.yaml | grep -E '^[+-]  [a-z@]'`
+— it should show just the PR's bumps. Things that went wrong on 2026-12-14:
+
+- `pnpm install --lockfile-only` alone left a stale `prettier@3.10.1` pinned
+  under `json-schema-to-typescript`; the targeted `pnpm update -r prettier`
+  above collapsed it.
+- **Don't `pnpm dedupe`** — it also collapsed react, node-addon-api, semver and
+  more: unrelated scope in a dev-deps PR.
+- **Don't re-run a security refresh on top of Dependabot's lockfile** — the
+  minimatch refresh then resolved 11.0.12, not the 11.0.13 already on `main`.
+  Start from main's lockfile.
+
+Merge lockfile-touching PRs **one at a time**, rebasing the next after each.

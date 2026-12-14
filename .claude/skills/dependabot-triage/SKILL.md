@@ -50,7 +50,7 @@ GitHub files one alert per advisory, so the raw count is misleading; a single
 outdated package can spawn a dozen alerts. Collapse first:
 
 ```bash
-scripts/triage-alerts.sh
+./.claude/skills/dependabot-triage/scripts/triage-alerts.sh
 ```
 
 This prints: the open-alert count, alerts collapsed by package (severity, range,
@@ -148,7 +148,7 @@ pnpm run ci      # validate:nodes → lint → format:check → build → typech
    on `main` — remembering a `cancelled` run may just be concurrency (§7); judge
    by the latest run.
 4. Dependabot auto-closes resolved alerts on its next scan; spot-check with
-   `scripts/triage-alerts.sh` → expect 0.
+   `./.claude/skills/dependabot-triage/scripts/triage-alerts.sh` → expect 0.
 
 ## Handling Dependabot's own version-update PRs
 
@@ -159,8 +159,16 @@ before touching anything:
   "published within the cutoff") → the proposed version is too fresh (<~24h).
   Not a breakage. Leave it; re-run after it ages, or `@dependabot rebase`. (§1)
 - **Transient "Set up job" infra** → re-run the failed jobs. (§6)
+- **macOS relay-native "fails" at ~15m with `steps=0`** → no runner was ever
+  assigned. Re-run (may take several tries); not a code failure. (§6)
+- **`format:check` red on a Prettier bump** → the new Prettier reformats a few
+  files; `prettier --write` them on the PR branch. (§14)
 - **A real build/test failure** → the bump genuinely breaks something; recommend
   closing the PR or investigating the incompatibility (don't merge it).
+
+Pushing to a Dependabot branch, rebasing after another lockfile PR merges, or
+a `@dependabot rebase` that replaces the PR with a new number: see §14.
+Dismissing: 280-char comment limit and the current tar/glob precedent in §13.
 
 Then, with the user's OK, merge the genuinely-green ones and leave age-gated ones
 for later. Remember `typescript` (`catalog:`) and semver-majors are intentionally
