@@ -175,4 +175,4 @@ export const TOWER_AUDIO_LIBRARY: AudioLibrary = {
   RotateStart: { name: "Rotate Start", value: 0x6F, category: "Seals" },
   TowerSeal: { name: "Tower Seal", value: 0x70, category: "Seals" },
   TowerSkullDropped: { name: "Tower Skull Dropped", value: 0x71, category: "State" },
-}
+};
