@@ -408,6 +408,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.7
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -5474,7 +5477,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@25.0.1)(vite@8.4.1(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
   '@vitest/expect@4.1.12':
     dependencies:

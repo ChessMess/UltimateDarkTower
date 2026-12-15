@@ -510,11 +510,30 @@ export class TowerController {
 }
 
 /**
+ * Cap on tool calls running at once. The core command queue spaces tower commands 250 ms apart
+ * but has no length limit, so a runaway client could otherwise pile up unbounded work.
+ */
+export const MAX_IN_FLIGHT_TOOL_CALLS = 32;
+let inFlight = 0;
+
+/**
  * Wraps a tool handler to catch UDT errors and return MCP-friendly error responses.
  */
 export function wrapToolHandler<T>(
   fn: () => Promise<T>,
 ): Promise<{ content: Array<{ type: 'text'; text: string }>; isError?: boolean }> {
+  if (inFlight >= MAX_IN_FLIGHT_TOOL_CALLS) {
+    return Promise.resolve({
+      content: [
+        {
+          type: 'text' as const,
+          text: `Tower is busy: ${inFlight} tool calls already running. Wait for them to finish, then retry.`,
+        },
+      ],
+      isError: true,
+    });
+  }
+  inFlight++;
   return fn()
     .then((result) => ({
       content: [
@@ -541,5 +560,8 @@ export function wrapToolHandler<T>(
         content: [{ type: 'text' as const, text: message }],
         isError: true,
       };
+    })
+    .finally(() => {
+      inFlight--;
     });
 }

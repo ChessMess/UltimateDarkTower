@@ -62,6 +62,7 @@ export function registerConnectionTools(server: McpServer, tower: TowerControlle
     'tower_status',
     {
       title: 'Tower Status',
+      annotations: { readOnlyHint: true },
       description: 'Get the current tower connection status, calibration state, and battery info',
     },
     () =>
@@ -81,6 +82,7 @@ export function registerConnectionTools(server: McpServer, tower: TowerControlle
     'tower_device_info',
     {
       title: 'Tower Device Info',
+      annotations: { readOnlyHint: true },
       description:
         'Get device information: manufacturer, model, firmware/hardware revision, serial number',
     },
@@ -98,6 +100,7 @@ export function registerConnectionTools(server: McpServer, tower: TowerControlle
     'tower_is_responsive',
     {
       title: 'Check Tower Responsive',
+      annotations: { readOnlyHint: true },
       description: 'Active connectivity check — verifies the tower is connected and responding',
     },
     () =>

@@ -77,6 +77,7 @@ export function registerDrumTools(server: McpServer, tower: TowerController): vo
     'tower_get_drum_positions',
     {
       title: 'Get Drum Positions',
+      annotations: { readOnlyHint: true },
       description: 'Get the current position of all three drums',
     },
     () =>

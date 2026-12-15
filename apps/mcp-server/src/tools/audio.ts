@@ -63,6 +63,7 @@ export function registerAudioTools(server: McpServer, tower: TowerController): v
     'tower_list_sounds',
     {
       title: 'List Sounds',
+      annotations: { readOnlyHint: true },
       description:
         'List all available sounds from the tower audio library, optionally filtered by category',
       inputSchema: z.object({
