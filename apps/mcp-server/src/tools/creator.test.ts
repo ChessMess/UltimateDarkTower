@@ -24,9 +24,10 @@ describe('creator tools over MCP', () => {
       content: Array<{ type: string; text?: string }>;
     };
 
-  it('lists the three tools as read-only, with doc required where the tool takes one', async () => {
+  it('lists the four tools as read-only, with doc required where the tool takes one', async () => {
     const { tools } = await h.client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
+      'creator_get_doc',
       'creator_list_reference',
       'creator_simulate',
       'creator_validate',
@@ -106,6 +107,21 @@ describe('creator tools over MCP', () => {
     expect((await h.callTool('creator_list_reference', { kind: 'dragons' })).isError).toBe(true);
     const r = await call('creator_list_reference', { kind: 'adversaries' });
     expect((r.structuredContent?.items as unknown[]).length).toBeGreaterThan(0);
+  });
+
+  it('creator_get_doc returns the same documents as the resources', async () => {
+    for (const [name, uri] of [
+      ['example', 'udt-creator://examples/golden'],
+      ['node-catalog', 'udt-creator://node-catalog'],
+      ['schema', 'udt-creator://schema'],
+    ]) {
+      const tool = await call('creator_get_doc', { name });
+      const res = await h.client.readResource({ uri });
+      expect(tool.content[0].text).toBe((res.contents[0] as { text: string }).text);
+    }
+    expect(
+      JSON.parse((await call('creator_get_doc', { name: 'example' })).content[0].text!),
+    ).toEqual(goldenFull);
   });
 
   it('serves the schema, node catalog and golden example', async () => {

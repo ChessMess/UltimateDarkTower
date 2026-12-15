@@ -8,12 +8,13 @@ import { fromJsonSchema, type McpServer } from '@modelcontextprotocol/server';
 import { creatorTools, type JsonSchema, type ToolDefinition } from '@udtc/adapters/tools';
 import { goldenFull } from '@udtc/engine';
 import { scenarioSchema } from '@udtc/schema';
+import { z } from 'zod';
 
 const DOC_PROPERTY = {
   type: 'object',
   description:
     'The whole scenario document: the JSON the Creator exports (schemaVersion, meta, setup, ' +
-    'graph, ...). Read udt-creator://examples/golden for a complete example.',
+    'graph, ...). Call creator_get_doc with name "example" for a complete one.',
 };
 
 function withDoc(schema: JsonSchema): JsonSchema {
@@ -71,6 +72,29 @@ export function registerCreatorTools(server: McpServer): void {
       },
     );
   }
+
+  // The same three documents as the udt-creator:// resources, as a tool. Some clients (Claude
+  // Desktop among them) only let the user attach resources, so the model can't open them itself.
+  const docs = {
+    example: () => JSON.stringify(goldenFull),
+    'node-catalog': nodeCatalog,
+    schema: () => JSON.stringify(scenarioSchema),
+  };
+  server.registerTool(
+    'creator_get_doc',
+    {
+      title: 'Get Authoring Document',
+      description:
+        'Get a scenario-authoring reference document. example: a complete scenario that passes ' +
+        'every validation layer, to copy and adapt. node-catalog: what each graph node kind does, ' +
+        'its props, and which kinds the engine runs (Creator-only kinds validate but fault in ' +
+        'simulation). schema: the full JSON Schema (large; prefer the example and catalog). Also ' +
+        'available as udt-creator:// resources.',
+      inputSchema: z.object({ name: z.enum(['example', 'node-catalog', 'schema']) }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ name }) => ({ content: [{ type: 'text' as const, text: docs[name]() }] }),
+  );
 
   const json = (uri: string, value: unknown) => ({
     contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(value) }],

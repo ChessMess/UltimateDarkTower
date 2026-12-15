@@ -9,7 +9,7 @@ An MCP server that lets AI assistants like Claude, ChatGPT, and Gemini control t
 ### Features <!-- omit in toc -->
 
 - **34 MCP tools** across 6 domains — connection, audio, lights, drums, seals, state & glyphs
-- **3 scenario-authoring tools** — validate, simulate and look up reference ids for custom scenarios (no tower needed)
+- **4 scenario-authoring tools** — validate, simulate, look up reference ids and read the authoring docs for custom scenarios (no tower needed)
 - **15 tower state resources** — connection status, battery, drum positions, glyphs, seals, audio library, light effects
 - **8 game knowledge resources** — rules, heroes, items, quests, adversaries, buildings, lore, glossary
 - **8 prompt templates** — dramatic entrance, victory/defeat sequences, monthly transitions, dungeon runs, battle starts, game master setup, sound browser
@@ -61,7 +61,7 @@ Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the
     - [Drums (4 tools)](#drums-4-tools)
     - [Seals (5 tools)](#seals-5-tools)
     - [State \& Glyphs (7 tools)](#state--glyphs-7-tools)
-    - [Scenario Authoring (3 tools)](#scenario-authoring-3-tools)
+    - [Scenario Authoring (3 tools)](#scenario-authoring-4-tools)
   - [Available Resources](#available-resources)
     - [Tower State Resources](#tower-state-resources)
     - [Game Knowledge Resources](#game-knowledge-resources)
@@ -694,17 +694,18 @@ The request came from another computer, through a tunnel, or from a web page not
 | `tower_skull_count`       | Get skull drop count            |
 | `tower_reset_skull_count` | Reset skull drop count          |
 
-### Scenario Authoring (3 tools)
+### Scenario Authoring (4 tools)
 
 These work without a tower. They check custom scenario documents, the JSON that the UDT Scenario Creator imports and exports, so an AI can help you design a scenario and check it before you load it.
 
-| Tool                     | Description                                                                   |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| `creator_validate`       | Run the Creator's and Player's validation (schema, references, graph, engine) |
-| `creator_simulate`       | Play the scenario to the end with default choices and report the outcome      |
-| `creator_list_reference` | List real hero, foe, adversary, ally, location and node-kind ids              |
+| Tool                     | Description                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `creator_validate`       | Run the Creator's and Player's validation (schema, references, graph, engine)  |
+| `creator_simulate`       | Play the scenario to the end with default choices and report the outcome       |
+| `creator_list_reference` | List real hero, foe, adversary, ally, location and node-kind ids               |
+| `creator_get_doc`        | Get the example scenario, node catalog or schema (same as the resources below) |
 
-Try: _"Read udt-creator://examples/golden, then change the adversary and validate it."_
+Try: _"Get the example scenario, change the adversary, then validate and simulate it."_
 
 ---
 

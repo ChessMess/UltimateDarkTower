@@ -114,7 +114,7 @@ export const listReferenceTool: ToolDefinition<
     'List the real ids a scenario may use, so references pass validation (l2 rejects invented ' +
     'ids). heroes/foes/adversaries give {id, name}; allies give names (setup.selections.allyId, ' +
     'case-insensitive); locations give board location names; nodeKinds gives every graph node ' +
-    'kind the schema accepts (read the udt-creator://node-catalog resource for what each does ' +
+    'kind the schema accepts (the node catalog, creator_get_doc "node-catalog", says what each does ' +
     'and which ones the engine runs).',
   inputSchema: {
     type: 'object',
