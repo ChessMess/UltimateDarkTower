@@ -408,6 +408,15 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.7
+      '@udtc/adapters':
+        specifier: workspace:*
+        version: link:../../packages/creator-adapters
+      '@udtc/engine':
+        specifier: workspace:*
+        version: link:../../packages/creator-engine
+      '@udtc/schema':
+        specifier: workspace:*
+        version: link:../../packages/creator-schema
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2

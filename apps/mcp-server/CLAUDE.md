@@ -65,6 +65,14 @@ playbook (masked TypeError, npm Trusted Publisher entries, 2FA) lives in the **r
   command queue has no length limit.
 - Shutdown order: close HTTP, `await` the MCP handler's and stdio's `close()`, then
   `tower.cleanup()` last (an in-flight command still owns the BLE link).
+- **`creator_*` tools are defined in `@udtc/adapters/tools` (`definitions.ts`), not here.**
+  `tools/creator.ts` only adapts them: adds the host-only `doc` argument, registers through
+  `fromJsonSchema()`, and returns `structuredContent` plus the same JSON as text. Change a
+  creator tool's schema or behavior in the core, so the Creator's WebMCP tools stay identical.
+  The build copies `docs/creator/node-catalog.md` into `dist/` for `udt-creator://node-catalog`.
+- List results carry a 1 h public cache hint (`LIST_CACHE` in `index.ts`). `resources/read`
+  stays uncached except per-resource `cacheHint` on static creator resources: `tower://`
+  resources are live state.
 - One singleton `UltimateDarkTower` instance per process (behind `TowerController`), reused
   across commands and across the per-request `McpServer` instances.
 - Tests are vitest (colocated under `src/`). Depends on `ultimatedarktower` +
