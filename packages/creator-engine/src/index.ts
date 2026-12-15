@@ -31,5 +31,5 @@ export {
   goldenFull,
 };
 export * from './engine/types';
-export { autoplay, defaultInputFor, isTerminal, AUTO_RUN_CAP } from './autoplay';
+export { autoplay, defaultInputFor, isTerminal, AUTO_RUN_CAP, SIM_SEED } from './autoplay';
 export type { AutoplayOptions, AutoplayResult } from './autoplay';

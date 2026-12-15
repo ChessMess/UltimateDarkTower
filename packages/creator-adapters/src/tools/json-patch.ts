@@ -20,13 +20,21 @@ export class PatchError extends Error {
 
 type Container = Record<string, unknown> | unknown[];
 
+// Patches come from LLMs. Writing through `__proto__` would swap an object's prototype: Ajv's
+// `required` counts inherited keys but JSON.stringify drops them, so a doc could validate and then
+// export broken. No scenario field uses these names, so refuse them outright.
+const FORBIDDEN_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function parsePointer(pointer: string): string[] {
   if (pointer === '') return [];
   if (!pointer.startsWith('/')) throw new Error(`JSON Pointer must start with "/": ${pointer}`);
-  return pointer
+  const tokens = pointer
     .slice(1)
     .split('/')
     .map((t) => t.replace(/~1/g, '/').replace(/~0/g, '~'));
+  const bad = tokens.find((t) => FORBIDDEN_SEGMENTS.has(t));
+  if (bad) throw new Error(`path segment "${bad}" is not allowed`);
+  return tokens;
 }
 
 function isContainer(v: unknown): v is Container {

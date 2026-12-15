@@ -16,6 +16,9 @@ import type {
 // well under ~100 input boundaries (≤6 months × a few turns × 2 boundaries/turn).
 export const AUTO_RUN_CAP = 2000;
 
+/** The seed the Creator's simulator plays with, and autoplay's default. */
+export const SIM_SEED = 'creator-sim-seed';
+
 export function isTerminal(status: string): boolean {
   return status === 'won' || status === 'lost' || status === 'ended';
 }
@@ -132,7 +135,7 @@ export function autoplay(doc: unknown, opts: AutoplayOptions = {}): AutoplayResu
 
   try {
     let result = init(doc, {
-      seed: opts.seed ?? 'creator-sim-seed',
+      seed: opts.seed ?? SIM_SEED,
       playerCount: opts.playerCount ?? 1,
       resolver: opts.resolver,
     });

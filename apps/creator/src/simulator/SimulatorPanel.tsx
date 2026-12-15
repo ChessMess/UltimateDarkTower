@@ -5,6 +5,7 @@ import {
   defaultInputFor,
   isTerminal,
   AUTO_RUN_CAP,
+  SIM_SEED,
   type InputRequest,
   type EngineState,
   type Directive,
@@ -141,7 +142,7 @@ export function SimulatorPanel() {
         doc = schemaDoc;
       }
       const resolver = createResolver();
-      const result = init(doc, { seed: 'creator-sim-seed', playerCount: 1, resolver });
+      const result = init(doc, { seed: SIM_SEED, playerCount: 1, resolver });
       setEngineState(result.state);
       setLastResult(result);
       const dispatched = dispatchSim(result.directives);

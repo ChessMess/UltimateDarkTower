@@ -84,6 +84,16 @@ describe('applyPatch', () => {
     }
   });
 
+  it('refuses __proto__/constructor/prototype segments', () => {
+    const doc = { meta: { title: 't' } };
+    for (const seg of ['__proto__', 'constructor', 'prototype']) {
+      expect(() =>
+        applyPatch(doc, [{ op: 'add', path: `/meta/${seg}`, value: { polluted: true } }]),
+      ).toThrow(/not allowed/);
+    }
+    expect(Object.getPrototypeOf(doc.meta)).toBe(Object.prototype);
+  });
+
   it('rejects malformed pointers and indexes', () => {
     expect(() => applyPatch({ l: [] }, [{ op: 'add', path: 'l/0', value: 1 }])).toThrow();
     expect(() => applyPatch({ l: [] }, [{ op: 'add', path: '/l/01', value: 1 }])).toThrow();

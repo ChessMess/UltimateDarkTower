@@ -11,7 +11,7 @@ import {
   createResolver,
 } from '@udtc/adapters';
 import type { BoardState } from '@udtc/adapters';
-import { l4EngineCheck } from '@udtc/adapters/tools';
+import { l4EngineCheck, PLAYER_SEED } from '@udtc/adapters/tools';
 import { init, step, deserialize, ENGINE_VERSION } from '@udtc/engine';
 import type { Input, Directive, StepResult, EngineState } from '@udtc/engine';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
@@ -29,7 +29,6 @@ import {
   downloadRawSession,
 } from './persistence';
 
-const PLAYER_SEED = 'player-runtime-seed';
 const PLAYER_COUNT = 1;
 
 // Module-level singletons — survive component remounts.
