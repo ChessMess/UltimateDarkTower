@@ -1,19 +1,13 @@
 {
-  // Extends the shared tsconfig.node-lib.json — see that file for the full
-  // CJS/Node16 rationale. This app ships "type": "module" (Node16-conditioned
-  // ESM), unlike its six CJS siblings, but the compiler-options family is the
-  // same either way; Node's module format follows package.json's "type" field,
-  // not this config.
-  "extends": "../../tsconfig.node-lib.json",
+  // Typecheck only: esbuild builds dist/ (scripts/build.mjs), so tsc never emits. Extends the base
+  // config (bundler resolution) rather than tsconfig.node-lib.json (Node16), because the server
+  // bundles the private @udtc/* Creator packages, whose source uses extensionless ESM imports that
+  // Node16 resolution rejects. Node's module format still follows package.json's "type": "module".
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true
+    "noEmit": true,
+    "types": ["node"]
   },
   "include": ["src/**/*"],
-  // This package publishes to npm, so tests and their scaffolding must stay out of
-  // dist/ — they are excluded from the build, not just untyped.
-  "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/test-support/**"]
+  "exclude": ["node_modules", "dist"]
 }

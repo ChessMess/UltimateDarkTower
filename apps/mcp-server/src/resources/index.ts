@@ -1,19 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { LIGHT_EFFECTS } from 'ultimatedarktower';
 import { TOWER_AUDIO_LIBRARY, TOWER_LIGHT_SEQUENCES } from 'ultimatedarktowerdata';
 import { TowerController } from '../tower-controller.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-// Resolves against dist/ at runtime, so the build must copy src/game-content
-// alongside the compiled output. Never swallow a miss: returning placeholder
-// text here shipped 8 silently-empty resources in v1.0.0.
-function loadAsset(relativePath: string): string {
-  return readFileSync(join(__dirname, '..', relativePath), 'utf-8');
-}
+import { loadAsset } from '../load-asset.js';
 
 export function registerResources(server: McpServer, tower: TowerController): void {
   // --- Tower state resources ---

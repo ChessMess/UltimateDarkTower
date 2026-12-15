@@ -4,11 +4,22 @@ An MCP server that lets AI assistants control the physical tower via `ultimateda
 **The only app that publishes to npm** (`private: false`) — `npx` is how an MCP server is
 consumed.
 
-## Build copies game-content by hand
+## Build: esbuild bundle + game-content copy
 
-`build` = `tsc && rm -rf dist/game-content && cp -R src/game-content dist/game-content`. The
-`src/game-content/` markdown (rules/heroes/adversaries/lore/… reference the server serves) is
-**not** TypeScript, so tsc won't emit it — the copy step is load-bearing. Don't drop it.
+`build` = clear `dist/`, `node scripts/build.mjs`, then copy `src/game-content` to `dist/game-content`. The
+script bundles `src/index.ts` into one `dist/index.js`: declared `dependencies`/`peerDependencies`
+stay external, everything else (notably the private `@udtc/*` packages) is bundled. Its metafile
+check fails the build on an undeclared external, on bundled browser-only code (import
+`@udtc/adapters/tools`, never the `@udtc/adapters` barrel), or on a lost `#!` line.
+
+- **`@udtc/*` go in `devDependencies`, never `dependencies`.** They're bundled, and they don't
+  exist on npm, so a `dependencies` entry breaks every `npx` install (only `verify:pack` catches
+  that, not CI).
+- **`ajv` gets bundled, not declared.** ajv has no `exports` map, so Node ESM can't resolve the
+  `ajv/dist/2020` import the validators use.
+- The game-content markdown isn't code, so the copy step is load-bearing. `src/load-asset.ts`
+  sits directly under `src/` so its directory is `src/` under tsx and `dist/` in the bundle.
+- `tsc` only typechecks (`noEmit`, base config with bundler resolution; see `CONFIGURATION.md`).
 
 ## MCP protocol: 2026-07-28 via SDK v2 (both eras served)
 
