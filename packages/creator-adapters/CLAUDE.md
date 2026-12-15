@@ -19,7 +19,10 @@ scope (core, game-data, display, board) plus `@udtc/engine` + `@udtc/schema`.
 
 `src/tools/` is the host-agnostic core behind the MCP server's creator tools and the Creator's
 WebMCP tools: `scaffoldScenario`, dungeon-room node sync, JSON Patch/Pointer, `l4EngineCheck`,
-plus re-exports of validation and the reference layer. The Creator's `utils/scaffold.ts` and
+plus re-exports of validation and the reference layer. `definitions.ts` holds the creator tool
+definitions (`{name, title, description, inputSchema, outputSchema, annotations, takesDoc, run}`,
+plain JSON Schema) that every host registers; `takesDoc` tools get the scenario as `run`'s
+second argument, supplied by the host. The Creator's `utils/scaffold.ts` and
 `dungeons/dungeonNodes.ts`, and the Player's L4 check, import from here.
 
 **Never import `display.ts`, `board.ts` or the `.` barrel from `src/tools/`.** The MCP server

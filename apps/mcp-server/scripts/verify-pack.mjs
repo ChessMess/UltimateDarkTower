@@ -52,9 +52,21 @@ try {
     assert.ok(contents[0].text.length > 100, `${label}: game-content resource came back empty`);
     const res = await client.callTool({ name: 'tower_get_state', arguments: {} });
     assert.ok(!res.isError, `${label}: tower_get_state errored: ${JSON.stringify(res.content)}`);
+    // Creator tools: the bundled @udtc/* code (ajv, engine) and the copied node catalog.
+    const catalog = await client.readResource({ uri: 'udt-creator://node-catalog' });
+    assert.ok(catalog.contents[0].text.length > 1000, `${label}: node catalog came back empty`);
+    const golden = await client.readResource({ uri: 'udt-creator://examples/golden' });
+    const doc = JSON.parse(golden.contents[0].text);
+    const valid = await client.callTool({ name: 'creator_validate', arguments: { doc } });
+    assert.equal(valid.structuredContent?.allOk, true, `${label}: golden did not validate`);
+    const sim = await client.callTool({ name: 'creator_simulate', arguments: { doc } });
+    assert.ok(
+      ['won', 'lost', 'ended'].includes(sim.structuredContent?.outcome),
+      `${label}: simulate gave ${JSON.stringify(sim.structuredContent)}`,
+    );
     await client.close();
     console.log(
-      `ok  ${label} [${version ?? 'legacy'}]: ${tools.length} tools, resource read, tool called`,
+      `ok  ${label} [${version ?? 'legacy'}]: ${tools.length} tools, resources read, tower + creator tools called`,
     );
   }
 

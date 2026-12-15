@@ -18,6 +18,7 @@ import { registerLightTools } from './tools/lights.js';
 import { registerDrumTools } from './tools/drums.js';
 import { registerSealTools } from './tools/seals.js';
 import { registerStateTools } from './tools/state.js';
+import { registerCreatorTools } from './tools/creator.js';
 import { registerResources } from './resources/index.js';
 import { registerPrompts } from './prompts/index.js';
 
@@ -36,6 +37,7 @@ function registerAll(server: McpServer, tower: TowerController): void {
   registerStateTools(server, tower);
   registerResources(server, tower);
   registerPrompts(server);
+  registerCreatorTools(server);
 }
 
 // Parse CLI args
@@ -61,15 +63,29 @@ const tower = TowerController.getInstance();
 // One factory serves both transports AND both protocol eras: the SDK answers 2026-07-28 clients
 // natively and 2025-era (initialize/session) clients through its stateless legacy fallback.
 // It must only register — it runs on every HTTP request.
+// The tool, prompt and resource lists are fixed per build, so clients may cache them for an hour.
+// resources/read is left at the SDK default: the tower:// resources are live state.
+const LISTED = { ttlMs: 3_600_000, cacheScope: 'public' as const };
+const LIST_CACHE = {
+  'tools/list': LISTED,
+  'prompts/list': LISTED,
+  'resources/list': LISTED,
+  'resources/templates/list': LISTED,
+};
+
 const INSTRUCTIONS =
   'Controls a physical Return to Dark Tower over Bluetooth. Call tower_connect before any ' +
   'other tower tool, and tower_calibrate before rotating drums or breaking seals. The tower ' +
   'runs one command at a time, at least 250 ms apart, so prefer one light sequence or ' +
-  'tower_set_lights call over many single-LED calls.';
+  'tower_set_lights call over many single-LED calls. The creator_* tools need no tower: they ' +
+  'validate, simulate and look up reference ids for scenario documents.';
 
 function serverFactory(name: string): () => McpServer {
   return () => {
-    const server = new McpServer({ name, version: VERSION }, { instructions: INSTRUCTIONS });
+    const server = new McpServer(
+      { name, version: VERSION },
+      { instructions: INSTRUCTIONS, cacheHints: LIST_CACHE },
+    );
     registerAll(server, tower);
     return server;
   };
