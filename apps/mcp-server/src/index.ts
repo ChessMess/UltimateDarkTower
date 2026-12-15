@@ -18,7 +18,7 @@ import { registerLightTools } from './tools/lights.js';
 import { registerDrumTools } from './tools/drums.js';
 import { registerSealTools } from './tools/seals.js';
 import { registerStateTools } from './tools/state.js';
-import { registerCreatorTools } from './tools/creator.js';
+import { registerCreatorPrompts, registerCreatorTools } from './tools/creator.js';
 import { registerResources } from './resources/index.js';
 import { registerPrompts } from './prompts/index.js';
 
@@ -38,6 +38,7 @@ function registerAll(server: McpServer, tower: TowerController): void {
   registerResources(server, tower);
   registerPrompts(server);
   registerCreatorTools(server);
+  registerCreatorPrompts(server);
 }
 
 // Parse CLI args
@@ -104,7 +105,11 @@ function startStdio(): void {
 }
 
 function startHttp(): void {
-  mcpHandler = createMcpHandler(serverFactory('return-to-dark-tower-http'), { onerror });
+  // Scenario documents with embedded art outgrow the SDK's 4 MiB default; stdio already allows 10 MB.
+  mcpHandler = createMcpHandler(serverFactory('return-to-dark-tower-http'), {
+    onerror,
+    maxRequestBodySize: 8 * 1024 * 1024,
+  });
   const handleMcp = toNodeHandler(mcpHandler);
   // DNS-rebinding protection. Origin validation is required by the 2026-07-28 Streamable HTTP
   // transport; the v1 server only checked Host. Both guards answer a rejected request (403)

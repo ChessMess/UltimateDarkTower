@@ -5,13 +5,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { goldenFull } from '@udtc/engine';
 
-import { registerCreatorTools } from './creator.js';
+import { registerCreatorPrompts, registerCreatorTools } from './creator.js';
 import { createHarness, type Harness } from '../test-support/mcpHarness.js';
 
 describe('creator tools over MCP', () => {
   let h: Harness;
   beforeAll(async () => {
-    h = await createHarness((server) => registerCreatorTools(server));
+    h = await createHarness((server) => {
+      registerCreatorTools(server);
+      registerCreatorPrompts(server);
+    });
   });
   afterAll(async () => {
     await h.close();
@@ -24,18 +27,33 @@ describe('creator tools over MCP', () => {
       content: Array<{ type: string; text?: string }>;
     };
 
-  it('lists the four tools as read-only, with doc required where the tool takes one', async () => {
+  it('lists the creator tools; query tools are read-only, editors are not', async () => {
     const { tools } = await h.client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual([
+    const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
+    expect(Object.keys(byName).sort()).toEqual([
+      'creator_export_scenario',
       'creator_get_doc',
+      'creator_get_scenario',
       'creator_list_reference',
+      'creator_load_scenario',
+      'creator_new_scenario',
+      'creator_patch_scenario',
       'creator_simulate',
       'creator_validate',
     ]);
-    for (const t of tools) expect(t.annotations?.readOnlyHint).toBe(true);
-    const validate = tools.find((t) => t.name === 'creator_validate')!;
-    expect(validate.inputSchema.required).toContain('doc');
-    expect(validate.outputSchema).toBeDefined();
+    for (const n of [
+      'creator_validate',
+      'creator_simulate',
+      'creator_get_scenario',
+      'creator_get_doc',
+    ])
+      expect(byName[n].annotations?.readOnlyHint).toBe(true);
+    for (const n of ['creator_new_scenario', 'creator_load_scenario', 'creator_patch_scenario'])
+      expect(byName[n].annotations?.readOnlyHint).toBe(false);
+    expect(byName.creator_patch_scenario.inputSchema.required).toContain('draftId');
+    expect(byName.creator_load_scenario.inputSchema.required).toContain('doc');
+    expect(byName.creator_patch_scenario.description).toMatch(/expire after 2 hours/);
+    expect(byName.creator_validate.outputSchema).toBeDefined();
   });
 
   it('validate: goldenFull is allOk, with structured output and the same JSON as text', async () => {
@@ -43,6 +61,12 @@ describe('creator tools over MCP', () => {
     expect(r.isError).toBeFalsy();
     expect(r.structuredContent?.allOk).toBe(true);
     expect(JSON.parse(r.content[0].text!)).toEqual(r.structuredContent);
+  });
+
+  it('validate: needs exactly one of draftId or doc', async () => {
+    expect((await call('creator_validate', {})).isError).toBe(true);
+    const { draftId } = (await call('creator_new_scenario', { title: 'X' })).structuredContent!;
+    expect((await call('creator_validate', { draftId, doc: goldenFull })).isError).toBe(true);
   });
 
   it('validate: a missing doc is rejected', async () => {
@@ -107,6 +131,73 @@ describe('creator tools over MCP', () => {
     expect((await h.callTool('creator_list_reference', { kind: 'dragons' })).isError).toBe(true);
     const r = await call('creator_list_reference', { kind: 'adversaries' });
     expect((r.structuredContent?.items as unknown[]).length).toBeGreaterThan(0);
+  });
+
+  it('draft workflow: new → patch → validate → simulate → export', async () => {
+    const created = (await call('creator_new_scenario', { from: 'example' })).structuredContent!;
+    const draftId = created.draftId as string;
+    expect(draftId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(created.allOk).toBe(true);
+
+    const patched = await call('creator_patch_scenario', {
+      draftId,
+      ops: [{ op: 'replace', path: '/meta/title', value: 'Siege of the Citadel' }],
+    });
+    expect(patched.structuredContent).toMatchObject({
+      draftId,
+      allOk: true,
+      needsAutoLayout: true, // the example ships without layout positions
+    });
+
+    const title = await call('creator_get_scenario', { draftId, pointer: '/meta/title' });
+    expect(title.structuredContent?.value).toBe('Siege of the Citadel');
+    expect((await call('creator_validate', { draftId })).structuredContent?.allOk).toBe(true);
+    const sim = await call('creator_simulate', { draftId });
+    expect(['won', 'lost', 'ended']).toContain(sim.structuredContent?.outcome);
+
+    const exported = (await call('creator_export_scenario', { draftId })).structuredContent!;
+    expect(exported.filename).toBe('siege-of-the-citadel.json');
+    expect((exported.doc as { meta: { title: string } }).meta.title).toBe('Siege of the Citadel');
+  });
+
+  it('draft workflow: a failing patch is an error result and leaves the draft unchanged', async () => {
+    const { draftId } = (await call('creator_load_scenario', { doc: goldenFull }))
+      .structuredContent!;
+    const bad = await call('creator_patch_scenario', {
+      draftId,
+      ops: [
+        { op: 'replace', path: '/meta/title', value: 'changed' },
+        { op: 'remove', path: '/no/such/thing' },
+      ],
+    });
+    expect(bad.isError).toBe(true);
+    const title = await call('creator_get_scenario', { draftId, pointer: '/meta/title' });
+    expect(title.structuredContent?.value).toBe(
+      (goldenFull as { meta: { title: string } }).meta.title,
+    );
+  });
+
+  it('export is refused while the draft does not validate', async () => {
+    const { draftId } = (await call('creator_load_scenario', { doc: badRef })).structuredContent!;
+    const r = await call('creator_export_scenario', { draftId });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/no-such-adversary/);
+  });
+
+  it('an unknown draftId is a tool error that says how to start again', async () => {
+    const r = await call('creator_get_scenario', {
+      draftId: '00000000-0000-4000-8000-000000000000',
+    });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/creator_new_scenario/);
+  });
+
+  it('serves the design_scenario prompt', async () => {
+    const p = await h.client.getPrompt({
+      name: 'design_scenario',
+      arguments: { theme: 'a siege' },
+    });
+    expect((p.messages[0].content as { text: string }).text).toMatch(/creator_patch_scenario/);
   });
 
   it('creator_get_doc returns the same documents as the resources', async () => {

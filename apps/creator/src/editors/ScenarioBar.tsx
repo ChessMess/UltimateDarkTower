@@ -8,6 +8,7 @@
 // The validity readout lives HERE, next to Export, because it is the thing that explains why Export
 // is disabled — it is a property of the document, not of the canvas view.
 
+import { needsAutoLayout } from '@udtc/adapters/tools';
 import { useCallback, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useReactFlow } from '@xyflow/react';
@@ -103,7 +104,7 @@ export function ScenarioBar() {
           // would make Save silently overwrite it) or its priorSetupBoard stash. A file carries no
           // id — the schema forbids one — so an import is always a NEW scenario, and Save prompts.
           clearScenario();
-          loadScenario(doc, !doc.meta.layout?.positions);
+          loadScenario(doc, needsAutoLayout(doc));
           revealCanvas();
         } catch {
           alert('Invalid JSON file');

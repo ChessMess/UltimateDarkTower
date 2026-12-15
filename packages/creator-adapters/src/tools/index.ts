@@ -26,5 +26,16 @@ export { runScenarioValidation } from '../validate-scenario';
 export type { LayerResult, ValidationResults, ValidationResultsL4 } from '../validate-scenario';
 export { createResolver } from '../resolver';
 export { getUDTReferenceLayer } from '../udt';
-export { creatorTools, validateTool, simulateTool, listReferenceTool } from './definitions';
-export type { ToolDefinition, JsonSchema } from './definitions';
+export {
+  creatorTools,
+  validateTool,
+  simulateTool,
+  listReferenceTool,
+  newScenarioTool,
+  loadScenarioTool,
+  getScenarioTool,
+  patchScenarioTool,
+  exportScenarioTool,
+} from './definitions';
+export type { ToolDefinition, JsonSchema, DocResult } from './definitions';
+export { editScenario, withDungeonSync, needsAutoLayout } from './edit';

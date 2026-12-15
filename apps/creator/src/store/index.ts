@@ -1,3 +1,4 @@
+import { needsAutoLayout } from '@udtc/adapters/tools';
 import { create } from 'zustand';
 import type { Edge, Viewport } from '@xyflow/react';
 import { getUDTReferenceLayer } from '@udtc/adapters';
@@ -611,7 +612,7 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
     // surface and would otherwise leak a stale setup.board stash across scenarios when the list
     // lets you switch S1 → S2 → S1 without a reload.
     get().clearScenario();
-    get().loadScenario(doc, !doc.meta.layout?.positions);
+    get().loadScenario(doc, needsAutoLayout(doc));
     set({ currentScenarioId: id });
     return true;
   },
