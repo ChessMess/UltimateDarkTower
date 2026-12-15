@@ -72,7 +72,9 @@ export const simulateTool: ToolDefinition<
     "Play a scenario start to finish with default choices (the Creator's Simulate → Auto-run) " +
     'and report how it ended: won, lost or ended (a terminal state), fault (the engine threw; ' +
     'see fault), or capped (no ending within the step cap, usually a loop with no exit). ' +
-    'Returns steps, the month/turn reached and the last log entries. Same seed and player ' +
+    'Returns steps, the month/turn reached, the last log entries, and prompts: what the ' +
+    'player was shown, in order (banners, reveals, and the choices the defaults answered; the ' +
+    'first 50, promptCount is the total). Same seed and player ' +
     'count give the same run. Validate first: an invalid scenario faults.',
   inputSchema: {
     type: 'object',
@@ -92,8 +94,10 @@ export const simulateTool: ToolDefinition<
       turn: { type: 'integer' },
       fault: { type: 'string' },
       log: { type: 'array', items: { type: 'object' } },
+      prompts: { type: 'array', items: { type: 'object' } },
+      promptCount: { type: 'integer' },
     },
-    required: ['outcome', 'reason', 'steps', 'month', 'turn', 'log'],
+    required: ['outcome', 'reason', 'steps', 'month', 'turn', 'log', 'prompts', 'promptCount'],
   },
   annotations: { readOnlyHint: true },
   doc: 'either',

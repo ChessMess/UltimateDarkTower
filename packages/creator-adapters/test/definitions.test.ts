@@ -181,3 +181,24 @@ describe('malformed documents reach validation instead of throwing', () => {
     expect(needsAutoLayout({ meta: {}, graph: { entry: 'a', nodes: [null as never] } })).toBe(true);
   });
 });
+
+describe('simulate prompts', () => {
+  it('reports what the player was shown, starting with an authored banner', () => {
+    const doc = structuredClone(goldenFull) as CoreDoc;
+    doc.graph.nodes.push({
+      id: 'n-hello',
+      kind: 'action.banner',
+      props: { title: 'Hello from the test' },
+      wires: { out: doc.graph.nodes[0].wires!.out },
+    });
+    doc.graph.nodes[0].wires = { out: ['n-hello'] };
+    const r = simulateTool.run({}, doc);
+    expect(r.prompts[0]).toMatchObject({
+      type: 'ui.prompt',
+      kind: 'banner',
+      text: 'Hello from the test',
+    });
+    expect(r.prompts.length).toBeLessThanOrEqual(50);
+    expect(r.promptCount).toBeGreaterThanOrEqual(r.prompts.length);
+  });
+});

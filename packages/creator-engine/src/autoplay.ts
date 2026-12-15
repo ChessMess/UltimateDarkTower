@@ -9,6 +9,7 @@ import type {
   Input,
   InputRequest,
   LogEntryDirective,
+  UiPromptDirective,
   Status,
 } from './engine/types';
 
@@ -99,6 +100,8 @@ export interface AutoplayOptions {
   cap?: number;
   /** How many trailing log.entry directives to keep in the result. */
   logTail?: number;
+  /** How many ui.prompt directives to keep, from the start of play. */
+  promptLimit?: number;
 }
 
 export interface AutoplayResult {
@@ -110,12 +113,23 @@ export interface AutoplayResult {
   turn: number;
   fault?: string;
   log: LogEntryDirective[];
+  /**
+   * What the player was shown, in order: the first `promptLimit` ui.prompt directives (banners,
+   * reveals, and the choices the default inputs answered). Kept from the start, not the end,
+   * because authored intro text comes first and later turns repeat.
+   */
+  prompts: UiPromptDirective[];
+  /** Total ui.prompt directives emitted; more than prompts.length means the list was cut. */
+  promptCount: number;
 }
 
 export function autoplay(doc: unknown, opts: AutoplayOptions = {}): AutoplayResult {
   const cap = opts.cap ?? AUTO_RUN_CAP;
   const logTail = opts.logTail ?? 20;
+  const promptLimit = opts.promptLimit ?? 50;
   const log: LogEntryDirective[] = [];
+  const prompts: UiPromptDirective[] = [];
+  let promptCount = 0;
   let state: EngineState | undefined;
   let steps = 0;
 
@@ -131,6 +145,8 @@ export function autoplay(doc: unknown, opts: AutoplayOptions = {}): AutoplayResu
     turn: state?.clock?.turnInMonth ?? 0,
     ...(fault !== undefined ? { fault } : {}),
     log: log.slice(-logTail),
+    prompts,
+    promptCount,
   });
 
   try {
@@ -141,7 +157,10 @@ export function autoplay(doc: unknown, opts: AutoplayOptions = {}): AutoplayResu
     });
     for (;;) {
       state = result.state;
-      for (const d of result.directives) if (d.type === 'log.entry') log.push(d);
+      for (const d of result.directives) {
+        if (d.type === 'log.entry') log.push(d);
+        else if (d.type === 'ui.prompt' && promptCount++ < promptLimit) prompts.push(d);
+      }
       if (isTerminal(result.status)) {
         return finish(result.status as AutoplayResult['outcome'], state.outcome.reason);
       }

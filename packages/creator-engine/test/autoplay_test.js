@@ -37,6 +37,16 @@ ok(
   broken.outcome === 'fault' && !!broken.fault,
 );
 
+ok(
+  'prompts: ui.prompt directives in play order, capped by promptLimit, with the total count',
+  Array.isArray(full.prompts) &&
+    full.prompts.length > 0 &&
+    full.prompts.every((p) => p.type === 'ui.prompt') &&
+    full.promptCount >= full.prompts.length &&
+    autoplay(goldenFull, { promptLimit: 2 }).prompts.length === 2,
+  `${full.prompts.length}/${full.promptCount}`,
+);
+
 const capped = autoplay(goldenFull, { cap: 1 });
 ok('hitting the cap is reported as capped', capped.outcome === 'capped' && capped.steps === 1);
 
