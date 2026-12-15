@@ -70,6 +70,13 @@ playbook (masked TypeError, npm Trusted Publisher entries, 2FA) lives in the **r
   `fromJsonSchema()`, and returns `structuredContent` plus the same JSON as text. Change a
   creator tool's schema or behavior in the core, so the Creator's WebMCP tools stay identical.
   The build copies `docs/creator/node-catalog.md` into `dist/` for `udt-creator://node-catalog`.
+- **Drafts live in `src/drafts.ts` at module scope** (HTTP builds a server per request; never
+  keep them on an `McpServer`). UUIDv4 ids, LRU cap 20, 2 h idle expiry, unknown id = an
+  `isError` result naming how to start again. `verify:pack` checks a draft survives from
+  `creator_new_scenario` to `creator_export_scenario` over HTTP.
+- Each core definition's `doc` field (`none`/`inline`/`draft`/`either`) decides which host
+  argument `tools/creator.ts` adds (`doc` and/or `draftId`); `returnsDoc` tools hand back
+  `{doc, result}` and the host stores `doc` as the draft.
 - List results carry a 1 h public cache hint (`LIST_CACHE` in `index.ts`). `resources/read`
   stays uncached except per-resource `cacheHint` on static creator resources: `tower://`
   resources are live state.

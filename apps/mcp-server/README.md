@@ -9,10 +9,10 @@ An MCP server that lets AI assistants like Claude, ChatGPT, and Gemini control t
 ### Features <!-- omit in toc -->
 
 - **34 MCP tools** across 6 domains — connection, audio, lights, drums, seals, state & glyphs
-- **4 scenario-authoring tools** — validate, simulate, look up reference ids and read the authoring docs for custom scenarios (no tower needed)
+- **9 scenario-authoring tools** — build custom scenarios as drafts, edit, validate and simulate them, and export them for the Creator (no tower needed)
 - **15 tower state resources** — connection status, battery, drum positions, glyphs, seals, audio library, light effects
 - **8 game knowledge resources** — rules, heroes, items, quests, adversaries, buildings, lore, glossary
-- **8 prompt templates** — dramatic entrance, victory/defeat sequences, monthly transitions, dungeon runs, battle starts, game master setup, sound browser
+- **9 prompt templates** — scenario design, dramatic entrance, victory/defeat sequences, monthly transitions, dungeon runs, battle starts, game master setup, sound browser
 - **Dual transport** — stdio for desktop AI tools, Streamable HTTP for web apps
 - **Zero custom BLE code** — built on UltimateDarkTower adapter pattern
 
@@ -61,7 +61,7 @@ Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the
     - [Drums (4 tools)](#drums-4-tools)
     - [Seals (5 tools)](#seals-5-tools)
     - [State \& Glyphs (7 tools)](#state--glyphs-7-tools)
-    - [Scenario Authoring (3 tools)](#scenario-authoring-4-tools)
+    - [Scenario Authoring (9 tools)](#scenario-authoring-9-tools)
   - [Available Resources](#available-resources)
     - [Tower State Resources](#tower-state-resources)
     - [Game Knowledge Resources](#game-knowledge-resources)
@@ -694,18 +694,25 @@ The request came from another computer, through a tunnel, or from a web page not
 | `tower_skull_count`       | Get skull drop count            |
 | `tower_reset_skull_count` | Reset skull drop count          |
 
-### Scenario Authoring (4 tools)
+### Scenario Authoring (9 tools)
 
-These work without a tower. They check custom scenario documents, the JSON that the UDT Scenario Creator imports and exports, so an AI can help you design a scenario and check it before you load it.
+These work without a tower. An AI builds a custom scenario as a **draft** on the server, checks it with the same validation the UDT Scenario Creator and Player use, plays it through, and hands back the JSON for the Creator's **Import**. The `design_scenario` prompt walks through the whole loop.
 
-| Tool                     | Description                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `creator_validate`       | Run the Creator's and Player's validation (schema, references, graph, engine)  |
-| `creator_simulate`       | Play the scenario to the end with default choices and report the outcome       |
-| `creator_list_reference` | List real hero, foe, adversary, ally, location and node-kind ids               |
-| `creator_get_doc`        | Get the example scenario, node catalog or schema (same as the resources below) |
+| Tool                      | Description                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `creator_new_scenario`    | Start a draft: a minimal valid scenario, or a copy of the example              |
+| `creator_load_scenario`   | Start a draft from an existing scenario's JSON                                 |
+| `creator_get_scenario`    | Read the draft, or one part of it                                              |
+| `creator_patch_scenario`  | Edit the draft with JSON Patch; returns the new validation                     |
+| `creator_validate`        | Run the Creator's and Player's validation (schema, references, graph, engine)  |
+| `creator_simulate`        | Play the scenario to the end with default choices and report the outcome       |
+| `creator_export_scenario` | Return the finished JSON and a filename (refused until it validates)           |
+| `creator_list_reference`  | List real hero, foe, adversary, ally, location and node-kind ids               |
+| `creator_get_doc`         | Get the example scenario, node catalog or schema (same as the resources below) |
 
-Try: _"Get the example scenario, change the adversary, then validate and simulate it."_
+Drafts live in the server's memory: they expire after 2 hours unused, at most 20 are kept, and restarting the server loses them. Export a scenario to keep it.
+
+Try the prompt, or: _"Make a scenario where the heroes defend the citadel against Ashstrider. Validate and simulate it, then export it."_ Save the exported JSON to a `.json` file and open it with **Import** in the Creator.
 
 ---
 
@@ -765,16 +772,17 @@ Resources are read-only data the AI can pull in for context (e.g., checking batt
 
 Prompts are pre-built instruction templates you can invoke by name. They chain multiple tools together into a single dramatic sequence.
 
-| Prompt               | Args          | Description                                                  |
-| -------------------- | ------------- | ------------------------------------------------------------ |
-| `dramatic_entrance`  | `adversary?`  | Connect, calibrate, spawn sound, strobe lights, random drums |
-| `victory_sequence`   | `soundIndex?` | Victory sound + victory light sequence                       |
-| `defeat_sequence`    | —             | Defeat sound + defeat lights                                 |
-| `monthly_transition` | `month?`      | Month end/start sounds and lights                            |
-| `dungeon_run`        | `type?`       | Dungeon sound + idle lights                                  |
-| `battle_start`       | —             | Battle sound + flicker lights                                |
-| `game_master_setup`  | —             | Full game session setup guide                                |
-| `sound_browser`      | `category?`   | Browse audio library by category                             |
+| Prompt               | Args                               | Description                                                  |
+| -------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| `design_scenario`    | `theme`, `difficulty?`, `players?` | Design, check and export a custom scenario                   |
+| `dramatic_entrance`  | `adversary?`                       | Connect, calibrate, spawn sound, strobe lights, random drums |
+| `victory_sequence`   | `soundIndex?`                      | Victory sound + victory light sequence                       |
+| `defeat_sequence`    | —                                  | Defeat sound + defeat lights                                 |
+| `monthly_transition` | `month?`                           | Month end/start sounds and lights                            |
+| `dungeon_run`        | `type?`                            | Dungeon sound + idle lights                                  |
+| `battle_start`       | —                                  | Battle sound + flicker lights                                |
+| `game_master_setup`  | —                                  | Full game session setup guide                                |
+| `sound_browser`      | `category?`                        | Browse audio library by category                             |
 
 ---
 

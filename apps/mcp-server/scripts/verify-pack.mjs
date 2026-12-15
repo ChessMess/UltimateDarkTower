@@ -59,6 +59,21 @@ try {
     const doc = JSON.parse(golden.contents[0].text);
     const valid = await client.callTool({ name: 'creator_validate', arguments: { doc } });
     assert.equal(valid.structuredContent?.allOk, true, `${label}: golden did not validate`);
+    // Drafts must survive across requests: over HTTP every request gets a fresh McpServer.
+    const created = await client.callTool({
+      name: 'creator_new_scenario',
+      arguments: { title: 'Verify Pack' },
+    });
+    const { draftId } = created.structuredContent ?? {};
+    const exported = await client.callTool({
+      name: 'creator_export_scenario',
+      arguments: { draftId },
+    });
+    assert.equal(
+      exported.structuredContent?.filename,
+      'verify-pack.json',
+      `${label}: draft did not survive to export: ${JSON.stringify(exported.content)}`,
+    );
     const sim = await client.callTool({ name: 'creator_simulate', arguments: { doc } });
     assert.ok(
       ['won', 'lost', 'ended'].includes(sim.structuredContent?.outcome),

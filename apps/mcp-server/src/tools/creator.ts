@@ -1,28 +1,88 @@
 // Scenario-authoring tools and resources. The tool logic and schemas live in the shared core
 // (`@udtc/adapters/tools`, bundled at build time); this file only adapts them to MCP: it adds the
-// host-only `doc` argument, and returns structuredContent plus the same JSON as text.
+// host-only `doc`/`draftId` arguments, keeps drafts (../drafts.ts), and returns structuredContent
+// plus the same JSON as text.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromJsonSchema, type McpServer } from '@modelcontextprotocol/server';
-import { creatorTools, type JsonSchema, type ToolDefinition } from '@udtc/adapters/tools';
+import {
+  creatorTools,
+  type DocResult,
+  type JsonSchema,
+  type ToolDefinition,
+} from '@udtc/adapters/tools';
 import { goldenFull } from '@udtc/engine';
 import { scenarioSchema } from '@udtc/schema';
 import { z } from 'zod';
+import { createDraft, DRAFT_POLICY, getDraft, updateDraft } from '../drafts.js';
 
 const DOC_PROPERTY = {
   type: 'object',
   description:
-    'The whole scenario document: the JSON the Creator exports (schemaVersion, meta, setup, ' +
+    'A whole scenario document: the JSON the Creator exports (schemaVersion, meta, setup, ' +
     'graph, ...). Call creator_get_doc with name "example" for a complete one.',
 };
+const DRAFT_PROPERTY = {
+  type: 'string',
+  description: 'A draft id from creator_new_scenario or creator_load_scenario.',
+};
 
-function withDoc(schema: JsonSchema): JsonSchema {
-  return {
-    ...schema,
-    properties: { doc: DOC_PROPERTY, ...(schema.properties as object) },
-    required: ['doc', ...((schema.required as string[] | undefined) ?? [])],
-  };
+// Add the host-only arguments the core leaves out (see ToolDefinition.doc in the core).
+function hostSchema(def: ToolDefinition): JsonSchema {
+  const props = (def.inputSchema.properties as object | undefined) ?? {};
+  const required = (def.inputSchema.required as string[] | undefined) ?? [];
+  switch (def.doc) {
+    case 'none':
+      return def.inputSchema;
+    case 'inline':
+      return {
+        ...def.inputSchema,
+        properties: { doc: DOC_PROPERTY, ...props },
+        required: ['doc', ...required],
+      };
+    case 'draft':
+      return {
+        ...def.inputSchema,
+        properties: { draftId: DRAFT_PROPERTY, ...props },
+        required: ['draftId', ...required],
+      };
+    case 'either':
+      return {
+        ...def.inputSchema,
+        properties: { draftId: DRAFT_PROPERTY, doc: DOC_PROPERTY, ...props },
+      };
+  }
+}
+
+function hostDescription(def: ToolDefinition): string {
+  if (def.doc === 'either') return `${def.description} Pass draftId, or a whole doc.`;
+  if (def.doc === 'draft' || def.returnsDoc) return `${def.description} ${DRAFT_POLICY}`;
+  return def.description;
+}
+
+function resolveDoc(def: ToolDefinition, args: Record<string, unknown>): unknown {
+  const { draftId, doc } = args as { draftId?: string; doc?: unknown };
+  if (def.doc === 'inline') return doc;
+  if (def.doc === 'draft') return getDraft(draftId!);
+  if (def.doc === 'either') {
+    if ((draftId === undefined) === (doc === undefined))
+      throw new Error('Pass exactly one of draftId or doc.');
+    return draftId !== undefined ? getDraft(draftId) : doc;
+  }
+  return undefined;
+}
+
+function runTool(def: ToolDefinition, args: Record<string, unknown>): Record<string, unknown> {
+  const { draftId, doc: _doc, ...rest } = args as { draftId?: string; doc?: unknown };
+  const out = def.run(rest, resolveDoc(def, args));
+  if (!def.returnsDoc) return out as Record<string, unknown>;
+  const { doc, result } = out as DocResult<Record<string, unknown>>;
+  if (def.doc === 'draft') {
+    updateDraft(draftId!, doc);
+    return { draftId, ...result };
+  }
+  return { draftId: createDraft(doc), ...result };
 }
 
 // The static resources only change with a new build of the server.
@@ -41,22 +101,19 @@ function nodeCatalog(): string {
 }
 
 export function registerCreatorTools(server: McpServer): void {
-  for (const def of creatorTools as ToolDefinition<Record<string, unknown>, object>[]) {
+  for (const def of creatorTools as ToolDefinition[]) {
     server.registerTool(
       def.name,
       {
         title: def.title,
-        description: def.description,
-        inputSchema: fromJsonSchema<Record<string, unknown>>(
-          def.takesDoc ? withDoc(def.inputSchema) : def.inputSchema,
-        ),
+        description: hostDescription(def),
+        inputSchema: fromJsonSchema<Record<string, unknown>>(hostSchema(def)),
         outputSchema: fromJsonSchema<Record<string, unknown>>(def.outputSchema),
         annotations: def.annotations,
       },
       async (args) => {
-        const { doc, ...rest } = args;
         try {
-          const out = def.run(rest, doc) as Record<string, unknown>;
+          const out = runTool(def, args);
           return {
             content: [{ type: 'text' as const, text: JSON.stringify(out) }],
             structuredContent: out,
@@ -137,5 +194,53 @@ export function registerCreatorTools(server: McpServer): void {
       cacheHint: STATIC,
     },
     (uri) => json(uri.href, goldenFull),
+  );
+}
+
+export function registerCreatorPrompts(server: McpServer): void {
+  server.registerPrompt(
+    'design_scenario',
+    {
+      title: 'Design a Scenario',
+      description:
+        'Design a custom Return to Dark Tower scenario with the creator_* tools: draft, edit, ' +
+        'validate, simulate, export for the Creator.',
+      argsSchema: z.object({
+        theme: z.string().describe('What the scenario is about, e.g. "a siege of the citadel"'),
+        difficulty: z.enum(['heroic', 'gritty']).optional().describe('Default heroic'),
+        players: z.string().optional().describe('Player count to test with, 1-4 (default 1)'),
+      }),
+    },
+    ({ theme, difficulty, players }) => ({
+      messages: [
+        {
+          role: 'user' as const,
+          content: {
+            type: 'text' as const,
+            text: [
+              `Design a Return to Dark Tower scenario: ${theme}.`,
+              `Difficulty profile: ${difficulty ?? 'heroic'}. Test with ${players ?? '1'} player(s).`,
+              '',
+              'Work in small, checked steps:',
+              '1. Read the node catalog (creator_get_doc "node-catalog") and the example ' +
+                '(creator_get_doc "example"). Build only with node kinds marked Implemented: ' +
+                'Creator-only kinds validate but make the simulation fault.',
+              '2. Look up real ids with creator_list_reference (adversaries, foes, heroes, ' +
+                'allies, locations) instead of inventing them.',
+              '3. Start a draft with creator_new_scenario (from "scaffold" for a fresh ' +
+                'scenario, "example" to adapt the example).',
+              '4. Edit with creator_patch_scenario, a few ops at a time. Each patch returns ' +
+                'the validation; fix any errors before adding more.',
+              '5. When it validates, run creator_simulate. If it faults or is capped, fix the ' +
+                'graph and simulate again until it reaches won, lost or ended.',
+              '6. Export with creator_export_scenario and tell me the filename, so I can save ' +
+                'the JSON and open it with Import in the Creator.',
+              '',
+              'Describe the design before you start building, then summarize what you built.',
+            ].join('\n'),
+          },
+        },
+      ],
+    }),
   );
 }
