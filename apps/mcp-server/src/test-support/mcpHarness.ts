@@ -7,17 +7,17 @@
  * against the schema object directly would test a copy, not the contract a client
  * actually hits.
  *
- * InMemoryTransport.createLinkedPair() is the SDK's supported in-process path. It is
- * absent from the package's named exports but resolves through the exports map's
- * "./*" wildcard.
+ * InMemoryTransport.createLinkedPair() is the SDK's supported in-process path, a named
+ * export of @modelcontextprotocol/server in SDK v2. The v2 Client defaults to the legacy
+ * (2025-era) handshake, which is fine here: these tests exercise tool schemas and
+ * handlers, not protocol negotiation (scripts/verify-pack.mjs covers both eras).
  *
  * Excluded from the build in tsconfig.json — this package publishes to npm and test
  * scaffolding must not ship in dist/.
  */
 
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { Client } from '@modelcontextprotocol/client';
+import { McpServer, InMemoryTransport } from '@modelcontextprotocol/server';
 import { vi } from 'vitest';
 
 import type { TowerController } from '../tower-controller.js';

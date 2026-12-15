@@ -1,8 +1,9 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import type { TowerSide, TowerState } from 'ultimatedarktower';
 import type { Glyphs } from 'ultimatedarktowerdata';
 import { TowerController, wrapToolHandler } from '../tower-controller.js';
 import { TowerSideSchema, GlyphSchema, TowerStateSchema } from '../utils/schemas.js';
+import { z } from 'zod';
 
 export function registerStateTools(server: McpServer, tower: TowerController): void {
   server.registerTool(
@@ -26,9 +27,9 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
       title: 'Send Tower State',
       description:
         'Send a complete tower state to the tower. Advanced: directly sets all tower hardware state.',
-      inputSchema: {
+      inputSchema: z.object({
         state: TowerStateSchema,
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -55,9 +56,9 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     {
       title: 'Get Glyph Position',
       description: 'Get the current facing direction of a specific glyph',
-      inputSchema: {
+      inputSchema: z.object({
         glyph: GlyphSchema.describe('The glyph to look up'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -71,9 +72,9 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     {
       title: 'Glyphs Facing Direction',
       description: 'Get all glyphs currently facing a given direction',
-      inputSchema: {
+      inputSchema: z.object({
         direction: TowerSideSchema.describe('The direction to check'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {

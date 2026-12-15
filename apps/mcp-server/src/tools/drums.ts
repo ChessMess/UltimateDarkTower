@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { TOWER_SIDES, TOWER_LEVELS, type TowerSide, type TowerLevels } from 'ultimatedarktower';
 import { TowerController, wrapToolHandler } from '../tower-controller.js';
 import { TowerSideSchema, SoundIndexSchema } from '../utils/schemas.js';
@@ -11,12 +11,12 @@ export function registerDrumTools(server: McpServer, tower: TowerController): vo
       title: 'Rotate All Drums',
       description:
         'Rotate all three drums to specified positions. Requires calibration. Optionally plays a sound.',
-      inputSchema: {
+      inputSchema: z.object({
         top: TowerSideSchema.describe('Target position for top drum'),
         middle: TowerSideSchema.describe('Target position for middle drum'),
         bottom: TowerSideSchema.describe('Target position for bottom drum'),
         soundIndex: SoundIndexSchema.optional().describe('Optional sound to play during rotation'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -35,11 +35,11 @@ export function registerDrumTools(server: McpServer, tower: TowerController): vo
     {
       title: 'Rotate Single Drum',
       description: 'Rotate a single drum to a specified position. Requires calibration.',
-      inputSchema: {
+      inputSchema: z.object({
         drum: z.enum(TOWER_LEVELS).describe('Which drum to rotate'),
         position: TowerSideSchema.describe('Target position for the drum'),
         playSound: z.boolean().optional().describe('Play sound during rotation (default: true)'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -56,7 +56,7 @@ export function registerDrumTools(server: McpServer, tower: TowerController): vo
       title: 'Random Rotate',
       description:
         'Randomly rotate drum levels. level: 0=all, 1=top, 2=middle, 3=bottom, 4=top+middle, 5=top+bottom, 6=middle+bottom',
-      inputSchema: {
+      inputSchema: z.object({
         level: z
           .number()
           .int()
@@ -64,7 +64,7 @@ export function registerDrumTools(server: McpServer, tower: TowerController): vo
           .max(6)
           .optional()
           .describe('Which drums to rotate randomly (0=all, default)'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {

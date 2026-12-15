@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { localhostHostValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
-import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import express from 'express';
-import { randomUUID } from 'node:crypto';
+import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
+import { serveStdio, type StdioServerHandle } from '@modelcontextprotocol/server/stdio';
+import {
+  localhostHostValidation,
+  localhostOriginValidation,
+  toNodeHandler,
+} from '@modelcontextprotocol/node';
+import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 
 import { parsePort } from './cli.js';
 import { TowerController } from './tower-controller.js';
-import { McpLogOutput } from './utils/logger.js';
+import { StderrLogOutput } from './utils/logger.js';
 import { registerConnectionTools } from './tools/connection.js';
 import { registerAudioTools } from './tools/audio.js';
 import { registerLightTools } from './tools/lights.js';
@@ -52,110 +53,75 @@ if (portIndex !== -1) {
   }
 }
 
-// Shared tower controller singleton
+// Shared tower controller singleton. All state lives here (and in other module scope), never on
+// an McpServer: under the 2026-07-28 spec there are no protocol sessions, and the HTTP handler
+// builds a fresh McpServer per request from the factory below.
 const tower = TowerController.getInstance();
 
-// Track transports for cleanup
-const transports: Map<string, StreamableHTTPServerTransport> = new Map();
-let stdioServer: McpServer | null = null;
-let httpServer: McpServer | null = null;
-
-async function startStdio(): Promise<void> {
-  stdioServer = new McpServer(
-    { name: 'return-to-dark-tower', version: VERSION },
-    { capabilities: { logging: {} } },
-  );
-
-  registerAll(stdioServer, tower);
-
-  // Set up MCP log forwarding
-  tower.setLoggerOutputs([new McpLogOutput(stdioServer)]);
-
-  const transport = new StdioServerTransport();
-  await stdioServer.connect(transport);
+// One factory serves both transports AND both protocol eras: the SDK answers 2026-07-28 clients
+// natively and 2025-era (initialize/session) clients through its stateless legacy fallback.
+// It must only register — it runs on every HTTP request.
+function serverFactory(name: string): () => McpServer {
+  return () => {
+    const server = new McpServer({ name, version: VERSION });
+    registerAll(server, tower);
+    return server;
+  };
 }
 
-async function startHttp(): Promise<void> {
-  httpServer = new McpServer(
-    { name: 'return-to-dark-tower-http', version: VERSION },
-    { capabilities: { logging: {} } },
+// The SDK swallows transport/factory/protocol failures unless given an `onerror`; without this a
+// broken registration or stdin failure leaves a silent, dead server. stderr, never stdout.
+const onerror = (error: Error): void => console.error('MCP error:', error);
+
+let stdioHandle: StdioServerHandle | null = null;
+let httpServer: Server | null = null;
+
+function startStdio(): void {
+  stdioHandle = serveStdio(serverFactory('return-to-dark-tower'), { onerror });
+}
+
+function startHttp(): void {
+  const handleMcp = toNodeHandler(
+    createMcpHandler(serverFactory('return-to-dark-tower-http'), { onerror }),
   );
+  // DNS-rebinding protection. Origin validation is required by the 2026-07-28 Streamable HTTP
+  // transport; the v1 server only checked Host. Both guards answer a rejected request (403)
+  // themselves and return false.
+  const validateHost = localhostHostValidation();
+  const validateOrigin = localhostOriginValidation();
 
-  registerAll(httpServer, tower);
+  httpServer = createServer((req, res) => {
+    if (!validateHost(req, res)) return;
+    const path = new URL(req.url ?? '/', 'http://localhost').pathname;
 
-  const app = express();
-  app.use(express.json());
-  app.use(localhostHostValidation());
-
-  // POST /mcp — main JSON-RPC endpoint.
-  // Reuse the transport for an established session; build a NEW one only for an initialize
-  // handshake. The previous code built a fresh transport (+ server.connect) on EVERY POST and only
-  // dropped it via onclose, leaking one transport per request.
-  app.post('/mcp', async (req, res) => {
-    const sessionId = req.headers['mcp-session-id'] as string | undefined;
-    let transport: StreamableHTTPServerTransport;
-
-    if (sessionId && transports.has(sessionId)) {
-      transport = transports.get(sessionId)!;
-    } else if (!sessionId && isInitializeRequest(req.body)) {
-      transport = new StreamableHTTPServerTransport({
-        sessionIdGenerator: () => randomUUID(),
-        // Register once the SDK assigns the session id (it isn't known at construction time).
-        onsessioninitialized: (sid) => {
-          transports.set(sid, transport);
-        },
-      });
-      transport.onclose = () => {
-        if (transport.sessionId) transports.delete(transport.sessionId);
-      };
-      await httpServer!.connect(transport);
-    } else {
-      res.status(400).json({
-        jsonrpc: '2.0',
-        error: {
-          code: -32000,
-          message: 'Bad Request: no valid session ID for a non-initialize request',
-        },
-        id: null,
-      });
+    if (path === '/health' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          status: 'ok',
+          towerConnected: tower.isConnected,
+          towerCalibrated: tower.isCalibrated,
+        }),
+      );
       return;
     }
 
-    await transport.handleRequest(req, res, req.body);
-  });
-
-  // GET /mcp — SSE stream for server-initiated notifications
-  app.get('/mcp', async (req, res) => {
-    const sessionId = req.headers['mcp-session-id'] as string | undefined;
-    if (!sessionId || !transports.has(sessionId)) {
-      res.status(400).json({ error: 'Invalid or missing session ID' });
+    if (path !== '/mcp') {
+      res.writeHead(404).end();
       return;
     }
-    const transport = transports.get(sessionId)!;
-    await transport.handleRequest(req, res);
-  });
 
-  // DELETE /mcp — session teardown
-  app.delete('/mcp', async (req, res) => {
-    const sessionId = req.headers['mcp-session-id'] as string | undefined;
-    if (!sessionId || !transports.has(sessionId)) {
-      res.status(400).json({ error: 'Invalid or missing session ID' });
-      return;
-    }
-    const transport = transports.get(sessionId)!;
-    await transport.handleRequest(req, res);
-  });
-
-  // Health check
-  app.get('/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      towerConnected: tower.isConnected,
-      towerCalibrated: tower.isCalibrated,
+    if (!validateOrigin(req, res)) return;
+    handleMcp(req, res).catch((err: unknown) => {
+      console.error('MCP HTTP request failed:', err);
+      if (!res.headersSent) res.writeHead(500).end();
     });
   });
 
-  app.listen(httpPort, () => {
+  // Loopback only. The Host/Origin guards stop *browser* DNS-rebinding, not other machines: a LAN
+  // client can simply send `Host: localhost`. Binding 127.0.0.1 is what keeps the tower off the
+  // network. (Node's connect falls back across address families, so `localhost` URLs still work.)
+  httpServer.listen(httpPort, '127.0.0.1', () => {
     console.error(`Dark Tower MCP HTTP server listening on http://localhost:${httpPort}/mcp`);
   });
 }
@@ -164,14 +130,8 @@ async function startHttp(): Promise<void> {
 async function shutdown(): Promise<void> {
   console.error('Shutting down...');
   await tower.cleanup();
-
-  for (const transport of transports.values()) {
-    await transport.close();
-  }
-
-  if (stdioServer) await stdioServer.close();
-  if (httpServer) await httpServer.close();
-
+  if (stdioHandle) await stdioHandle.close();
+  if (httpServer) httpServer.close();
   process.exit(0);
 }
 
@@ -179,20 +139,13 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 // Start
-async function main(): Promise<void> {
-  if (!httpOnly) {
-    await startStdio();
-    if (!stdioOnly) {
-      console.error('Stdio transport started');
-    }
-  }
-
-  if (!stdioOnly) {
-    await startHttp();
-  }
+// MCP logging is deprecated in 2026-07-28 (and may only be sent when a request opts in), so tower
+// logs go to stderr in every mode — never stdout, which carries the stdio protocol. Clients such as
+// Claude Desktop capture stderr into their MCP log files. (Default mode always made this call;
+// --http-only used to skip it and fall back to the library's own console output.)
+tower.setLoggerOutputs([new StderrLogOutput()]);
+if (!httpOnly) {
+  startStdio();
+  if (!stdioOnly) console.error('Stdio transport started');
 }
-
-main().catch((err) => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+if (!stdioOnly) startHttp();

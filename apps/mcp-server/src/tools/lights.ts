@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { TowerController, wrapToolHandler } from '../tower-controller.js';
 import {
   LightsSchema,
@@ -18,9 +18,9 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
       title: 'Set Lights',
       description:
         'Control tower lights. Set doorway lights (north/south/east/west at top/middle/bottom), ledge lights (corner positions), and base lights. Effects: off, on, breathe, breatheFast, breathe50percent, flicker.',
-      inputSchema: {
+      inputSchema: z.object({
         lights: LightsSchema,
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -35,7 +35,7 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
       title: 'Set Individual LED',
       description:
         'Set a single LED by layer and light index. Layers: 0=top ring, 1=middle ring, 2=bottom ring, 3=ledge, 4=base1, 5=base2. Light index 0-3.',
-      inputSchema: {
+      inputSchema: z.object({
         layer: z.number().int().min(0).max(5).describe('Layer index 0-5'),
         lightIndex: z.number().int().min(0).max(3).describe('Light index 0-3 within the layer'),
         effect: z
@@ -45,7 +45,7 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
           .max(5)
           .describe('Effect: 0=off, 1=on, 2=breathe, 3=breatheFast, 4=breathe50%, 5=flicker'),
         loop: z.boolean().optional().describe('Loop the effect'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -59,10 +59,10 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
     {
       title: 'Play Light Sequence',
       description: `Play a predefined light sequence by ID (${LIGHT_SEQUENCE_MIN}-${LIGHT_SEQUENCE_MAX}). Optionally play a sound simultaneously.`,
-      inputSchema: {
+      inputSchema: z.object({
         sequence: LightSequenceSchema,
         soundIndex: SoundIndexSchema.optional().describe('Optional sound to play with sequence'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -77,10 +77,10 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
       title: 'Play Light Sequence by Name',
       description:
         "Play a predefined light sequence by name (e.g. 'victory', 'defeat', 'dungeonIdle', 'twinkle'). Case-insensitive.",
-      inputSchema: {
+      inputSchema: z.object({
         name: z.string().describe('Sequence name from TOWER_LIGHT_SEQUENCES'),
         soundIndex: SoundIndexSchema.optional().describe('Optional sound to play with sequence'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -100,7 +100,7 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
       title: 'All Lights On',
       description:
         'Turn on all 24 tower LEDs with a single command. Optionally specify an effect (0=off, 1=on, 2=breathe, 3=breatheFast, 4=breathe50%, 5=flicker); defaults to on.',
-      inputSchema: {
+      inputSchema: z.object({
         effect: z
           .number()
           .int()
@@ -108,7 +108,7 @@ export function registerLightTools(server: McpServer, tower: TowerController): v
           .max(5)
           .optional()
           .describe('Effect to apply to all LEDs (default: 1=on)'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {

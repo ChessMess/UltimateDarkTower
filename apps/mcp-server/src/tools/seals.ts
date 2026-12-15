@@ -1,7 +1,8 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import type { TowerSide, TowerLevels } from 'ultimatedarktower';
 import { TowerController, wrapToolHandler } from '../tower-controller.js';
 import { TowerSideSchema, TowerLevelsSchema, VolumeSchema } from '../utils/schemas.js';
+import { z } from 'zod';
 
 export function registerSealTools(server: McpServer, tower: TowerController): void {
   server.registerTool(
@@ -10,11 +11,11 @@ export function registerSealTools(server: McpServer, tower: TowerController): vo
       title: 'Break Seal',
       description:
         'Break a seal at the specified side and level. Plays the seal-breaking animation and sound.',
-      inputSchema: {
+      inputSchema: z.object({
         side: TowerSideSchema.describe('Side of the tower'),
         level: TowerLevelsSchema.describe('Level of the seal'),
         volume: VolumeSchema.optional().describe('Volume: 0=Loud, 1=Medium, 2=Quiet, 3=Mute'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -31,10 +32,10 @@ export function registerSealTools(server: McpServer, tower: TowerController): vo
     {
       title: 'Check Seal Status',
       description: 'Check if a specific seal has been broken',
-      inputSchema: {
+      inputSchema: z.object({
         side: TowerSideSchema.describe('Side of the tower'),
         level: TowerLevelsSchema.describe('Level of the seal'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {

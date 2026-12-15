@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { TowerController, wrapToolHandler } from '../tower-controller.js';
 import { SoundIndexSchema, StatefulVolumeSchema } from '../utils/schemas.js';
 import {
@@ -16,13 +16,13 @@ export function registerAudioTools(server: McpServer, tower: TowerController): v
       title: 'Play Sound',
       description:
         'Play a sound from the tower audio library by index number (1-113). Volume is 0 (loudest) to 3 (soft).',
-      inputSchema: {
+      inputSchema: z.object({
         soundIndex: SoundIndexSchema,
         loop: z.boolean().optional().describe('Loop the sound continuously'),
         volume: StatefulVolumeSchema.optional().describe(
           'Volume level: 0=Loud, 1=Medium, 2=Quiet, 3=Soft',
         ),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -37,13 +37,13 @@ export function registerAudioTools(server: McpServer, tower: TowerController): v
       title: 'Play Sound by Name',
       description:
         "Play a sound by name (e.g. 'Ashstrider', 'Battle Start'). Case-insensitive lookup.",
-      inputSchema: {
+      inputSchema: z.object({
         name: z.string().describe('Sound name from the audio library'),
         loop: z.boolean().optional().describe('Loop the sound continuously'),
         volume: StatefulVolumeSchema.optional().describe(
           'Volume level: 0=Loud, 1=Medium, 2=Quiet, 3=Soft',
         ),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -65,14 +65,14 @@ export function registerAudioTools(server: McpServer, tower: TowerController): v
       title: 'List Sounds',
       description:
         'List all available sounds from the tower audio library, optionally filtered by category',
-      inputSchema: {
+      inputSchema: z.object({
         category: z
           .string()
           .optional()
           .describe(
             'Filter by category: Adversary, Ally, Battle, Classic, Unlisted, Dungeon, Foe, Spawn, Quest, Glyph, State, Seals',
           ),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {

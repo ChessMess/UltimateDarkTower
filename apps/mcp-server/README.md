@@ -1,7 +1,7 @@
 # Return to Dark Tower — AI MCP Server
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.13-green.svg)](https://nodejs.org/)
 [![npm](https://img.shields.io/npm/v/mcp-server-return-to-dark-tower.svg)](https://www.npmjs.com/package/mcp-server-return-to-dark-tower)
 
 An MCP server that lets AI assistants like Claude, ChatGPT, and Gemini control the physical [Return to Dark Tower](https://restorationgames.com/return-to-dark-tower/) board game tower via Bluetooth. Connect, calibrate, play sounds, animate lights, rotate drums, break seals, and run dramatic game sequences — all through natural language.
@@ -74,7 +74,7 @@ Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the
 
 ## ⚡ Quick Start
 
-> Requires [Node.js 18+](https://nodejs.org). Run `node --version` to check.
+> Requires [Node.js 22.13+](https://nodejs.org). Run `node --version` to check.
 
 ### 🌐 For Web AI Chat Apps (Claude.ai, ChatGPT, etc.)
 
@@ -94,7 +94,7 @@ In your AI app's settings, add a new MCP connection pointing at:
 http://localhost:3001/mcp
 ```
 
-See [Web-Based AI Chat Apps](#-web-based-ai-chat-apps) for step-by-step instructions for Claude.ai and ChatGPT.
+See [Web-Based AI Chat Apps](#-web-based-ai-chat-apps) for step-by-step instructions for Claude.ai and ChatGPT, and for which requests the server accepts.
 
 **Step 3 — Ask it something like:**
 
@@ -148,7 +148,7 @@ This server implements the MCP standard. Once configured, your AI assistant gain
 
 Before you begin, make sure you have:
 
-1. **Node.js 18 or newer** — Download from [nodejs.org](https://nodejs.org). To check your version, run `node --version` in a terminal.
+1. **Node.js 22.13 or newer** — Download from [nodejs.org](https://nodejs.org). To check your version, run `node --version` in a terminal.
 2. **Bluetooth Low Energy (BLE) hardware** — Built into most Macs made after 2011 and most modern Windows PCs.
 3. **A physical Return to Dark Tower tower**, though you could use the resources in the server without a tower.
 
@@ -176,6 +176,13 @@ npx -y mcp-server-return-to-dark-tower --stdio-only
 > `--stdio-only` also opens a local port it never uses, and a second instance
 > fails to bind. Use `--stdio-only` for desktop clients (Claude Desktop, Cursor,
 > and friends) and `--http-only` for web clients.
+
+> **Protocol versions.** The server speaks the current MCP revision (2026-07-28) and still serves
+> older 2025-era clients, so existing client configs keep working unchanged.
+>
+> **Logs go to stderr.** Tower/Bluetooth logs are written to the server's stderr in every mode
+> (desktop clients such as Claude Desktop collect it in their MCP log files). They are no longer sent as MCP log
+> notifications, which the 2026-07-28 spec deprecates.
 
 If you'd rather install it globally (for faster startup after the first run):
 
@@ -461,7 +468,20 @@ npx mcp-server-return-to-dark-tower --http-only --port 3001
 
 To verify it's up, open [http://localhost:3001/health](http://localhost:3001/health) in your browser. You should see `{"status":"ok"}`.
 
-> **What is `localhost`?** It means "this computer". The server is running on your machine and is only accessible from your own browser — it's not exposed to the internet by default.
+> **What is `localhost`?** It means "this computer". The server listens on your machine's
+> loopback address (`127.0.0.1`) only, so other devices and the internet can't reach it.
+
+> **Who the HTTP server accepts.** These are the rules, checked on every request:
+>
+> - It listens on `127.0.0.1` only, so other machines on your network can't connect.
+> - The request must be addressed to `localhost`, `127.0.0.1` or `[::1]`. Anything arriving
+>   under another hostname, such as through a tunnel, gets `403`.
+> - A request **without** a browser `Origin` header is accepted. A request **with** one is
+>   accepted only from a localhost page (for example the MCP Inspector or your own dev
+>   server). Requests sent from any other website get `403`.
+>
+> Whether a particular web AI app can use the server depends on where **its** MCP requests come
+> from. They must come from your own machine and satisfy the rules above.
 
 ---
 
@@ -474,23 +494,9 @@ Remote MCP connections are available on **Pro, Max, Team, and Enterprise** plans
 3. Enter the URL: `http://localhost:3001/mcp`
 4. Save. The tower tools will appear in your next conversation.
 
-> **Heads up:** Claude.ai connects from your browser to `localhost`, which works as long as your browser and the server are on the same machine. If you want to use it from another device (like a phone), you'll need to expose the server publicly — see the note below.
-
-<details>
-<summary>Accessing from another device or sharing with others</summary>
-
-Use a tunneling tool like [ngrok](https://ngrok.com) to create a public URL for your local server:
-
-```bash
-# In a second terminal (while the server is running)
-ngrok http 3001
-```
-
-ngrok will print a public URL like `https://abc123.ngrok.io`. Use that URL instead of `http://localhost:3001` in your AI app's settings.
-
-⚠️ Anyone with that URL can send commands to your tower. Use ngrok's auth features or keep the session short.
-
-</details>
+> **Heads up:** this works only if the app's MCP requests satisfy "Who the HTTP server accepts"
+> above. Exposing the server through a public tunnel (ngrok and similar) is not supported: it
+> listens on loopback only and refuses non-localhost hostnames.
 
 ---
 
@@ -503,6 +509,9 @@ ChatGPT added MCP support in late 2025, available through **Developer Mode** (re
 3. Select **Streamable HTTP** as the transport type
 4. Enter the URL: `http://localhost:3001/mcp`
 5. Save and start a new conversation. Tower tools will be available.
+
+> **Heads up:** as with Claude.ai, this works only if ChatGPT's MCP requests satisfy "Who the
+> HTTP server accepts" above.
 
 > **Note:** OpenAI's MCP UI is evolving quickly. If "Connectors" has been renamed to "Apps" or similar, look for the MCP integration option there. Check [OpenAI's help docs](https://help.openai.com) for the latest steps.
 
