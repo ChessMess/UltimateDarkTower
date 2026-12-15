@@ -1,7 +1,7 @@
 # Return to Dark Tower — AI MCP Server
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.13-green.svg)](https://nodejs.org/)
 [![npm](https://img.shields.io/npm/v/mcp-server-return-to-dark-tower.svg)](https://www.npmjs.com/package/mcp-server-return-to-dark-tower)
 
 An MCP server that lets AI assistants like Claude, ChatGPT, and Gemini control the physical [Return to Dark Tower](https://restorationgames.com/return-to-dark-tower/) board game tower via Bluetooth. Connect, calibrate, play sounds, animate lights, rotate drums, break seals, and run dramatic game sequences — all through natural language.
@@ -31,14 +31,15 @@ Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the
 
 - [Return to Dark Tower — AI MCP Server](#return-to-dark-tower--ai-mcp-server)
   - [⚡ Quick Start](#-quick-start)
+    - [🖥️ For Desktop AI Tools (Claude Desktop, Claude Code, Cursor, VS Code, etc.)](#️-for-desktop-ai-tools-claude-desktop-claude-code-cursor-vs-code-etc)
     - [🌐 For Web AI Chat Apps (Claude.ai, ChatGPT, etc.)](#-for-web-ai-chat-apps-claudeai-chatgpt-etc)
-    - [🖥️ For Desktop AI Tools (Claude Desktop, Cursor, VS Code, etc.)](#️-for-desktop-ai-tools-claude-desktop-cursor-vs-code-etc)
   - [What is MCP?](#what-is-mcp)
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
     - [Install](#install)
   - [🖥️ Setup with Your AI Tool](#️-setup-with-your-ai-tool)
     - [Claude Desktop](#claude-desktop)
+    - [Claude Code](#claude-code)
     - [🎯 Cursor](#-cursor)
     - [🐙 VS Code (GitHub Copilot)](#-vs-code-github-copilot)
     - [🌊 Windsurf](#-windsurf)
@@ -51,10 +52,11 @@ Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the
     - [Claude.ai (Web)](#claudeai-web)
     - [ChatGPT / OpenAI](#chatgpt--openai)
     - [Custom Web Applications](#custom-web-applications)
+  - [🔧 Troubleshooting](#-troubleshooting)
   - [Available Tools](#available-tools)
-    - [Connection (8 tools)](#connection-8-tools)
+    - [Connection (9 tools)](#connection-9-tools)
     - [Audio (3 tools)](#audio-3-tools)
-    - [Lights (5 tools)](#lights-5-tools)
+    - [Lights (6 tools)](#lights-6-tools)
     - [Drums (4 tools)](#drums-4-tools)
     - [Seals (5 tools)](#seals-5-tools)
     - [State \& Glyphs (7 tools)](#state--glyphs-7-tools)
@@ -74,35 +76,19 @@ Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the
 
 ## ⚡ Quick Start
 
-> Requires [Node.js 18+](https://nodejs.org). Run `node --version` to check.
+> Requires [Node.js 22.13+](https://nodejs.org). Run `node --version` to check.
 
-### 🌐 For Web AI Chat Apps (Claude.ai, ChatGPT, etc.)
+### 🖥️ For Desktop AI Tools (Claude Desktop, Claude Code, Cursor, VS Code, etc.)
 
-**Step 1 — Open a terminal and start the server:**
+This is the recommended way to use the server.
+
+**Claude Code:** run this once in a terminal, then start Claude Code:
 
 ```bash
-npx -y mcp-server-return-to-dark-tower --http-only --port 3001
+claude mcp add return-to-dark-tower -- npx -y mcp-server-return-to-dark-tower --stdio-only
 ```
 
-`npx` fetches the package from npm on first run (cached after that) and starts the server. **Keep this terminal open** — the server runs as long as the window is open.
-
-**Step 2 — Connect your web AI app to the server.**
-
-In your AI app's settings, add a new MCP connection pointing at:
-
-```
-http://localhost:3001/mcp
-```
-
-See [Web-Based AI Chat Apps](#-web-based-ai-chat-apps) for step-by-step instructions for Claude.ai and ChatGPT.
-
-**Step 3 — Ask it something like:**
-
-> _"Connect to the tower, calibrate it, then turn on all the north doorway lights."_
-
----
-
-### 🖥️ For Desktop AI Tools (Claude Desktop, Cursor, VS Code, etc.)
+**Every other desktop tool:**
 
 **Step 1 — Add this to your AI tool's config file** (find the exact file path for your tool in [Setup with Your AI Tool](#️-setup-with-your-ai-tool)):
 
@@ -120,6 +106,34 @@ See [Web-Based AI Chat Apps](#-web-based-ai-chat-apps) for step-by-step instruct
 **Step 2 — Restart your AI tool.**
 
 When it starts, it runs the `npx` command above — `npx` fetches the package from npm (first run only, cached after that) and launches the server as a background process. No separate terminal needed.
+
+**Step 3 — Ask it something like:**
+
+> _"Connect to the tower, calibrate it, then turn on all the north doorway lights."_
+
+Nothing happening? See [Troubleshooting](#-troubleshooting).
+
+---
+
+### 🌐 For Web AI Chat Apps (Claude.ai, ChatGPT, etc.)
+
+> **This may not work with your app.** The server only accepts requests from your own computer.
+> Many web AI apps send their MCP requests from the company's servers, which can't reach it.
+> Use a desktop tool if you can. Details in [Web-Based AI Chat Apps](#-web-based-ai-chat-apps).
+
+**Step 1 — Open a terminal and start the server:**
+
+```bash
+npx -y mcp-server-return-to-dark-tower --http-only --port 3001
+```
+
+**Keep this terminal open** — the server runs as long as the window is open.
+
+**Step 2 — In your AI app's settings, add an MCP connection pointing at:**
+
+```
+http://localhost:3001/mcp
+```
 
 **Step 3 — Ask it something like:**
 
@@ -148,7 +162,7 @@ This server implements the MCP standard. Once configured, your AI assistant gain
 
 Before you begin, make sure you have:
 
-1. **Node.js 18 or newer** — Download from [nodejs.org](https://nodejs.org). To check your version, run `node --version` in a terminal.
+1. **Node.js 22.13 or newer** — Download from [nodejs.org](https://nodejs.org). To check your version, run `node --version` in a terminal.
 2. **Bluetooth Low Energy (BLE) hardware** — Built into most Macs made after 2011 and most modern Windows PCs.
 3. **A physical Return to Dark Tower tower**, though you could use the resources in the server without a tower.
 
@@ -164,10 +178,17 @@ Before you begin, make sure you have:
 
 The easiest way is to use `npx`, which runs the package directly from npm without any installation step:
 
+To check that it installs and starts on your machine:
+
 ```bash
-# Test that it works — this starts the server in stdio mode
-npx -y mcp-server-return-to-dark-tower --stdio-only
+npx -y mcp-server-return-to-dark-tower --http-only
 ```
+
+Then open [http://localhost:3001/health](http://localhost:3001/health) in a browser. You should see
+`"status":"ok"`. Press **Ctrl+C** in the terminal to stop it.
+
+> Running it with `--stdio-only` instead prints nothing and waits: that mode is for your AI tool
+> to talk to, not for you. It isn't frozen.
 
 > **What is `npx`?** It's a tool that comes bundled with Node.js. It downloads and runs a package from the [npm registry](https://npmjs.com) on demand, so you don't have to install anything globally.
 
@@ -176,6 +197,13 @@ npx -y mcp-server-return-to-dark-tower --stdio-only
 > `--stdio-only` also opens a local port it never uses, and a second instance
 > fails to bind. Use `--stdio-only` for desktop clients (Claude Desktop, Cursor,
 > and friends) and `--http-only` for web clients.
+
+> **Protocol versions.** The server speaks the current MCP revision (2026-07-28) and still serves
+> older 2025-era clients, so existing client configs keep working unchanged.
+>
+> **Logs go to stderr.** Tower/Bluetooth logs are written to the server's stderr in every mode
+> (desktop clients such as Claude Desktop collect it in their MCP log files). They are no longer sent as MCP log
+> notifications, which the 2026-07-28 spec deprecates.
 
 If you'd rather install it globally (for faster startup after the first run):
 
@@ -255,7 +283,23 @@ Claude Desktop reads its config file at startup. After saving changes, you must 
 
 After restarting Claude, you should see a hammer icon (🔨) in the chat input area indicating MCP tools are available.
 
-> **Windows note:** If `npx` doesn't work, try replacing `"command": "npx"` with `"command": "node"` and adding the full path to `node_modules/.bin/mcp-server-dark-tower.js` as the first arg, or install globally first.
+> **Windows note:** If the server doesn't start, wrap the command in `cmd`:
+> `"command": "cmd"` and `"args": ["/c", "npx", "-y", "mcp-server-return-to-dark-tower", "--stdio-only"]`.
+> Or install it globally (`npm install -g mcp-server-return-to-dark-tower`) and use
+> `"command": "mcp-server-dark-tower"` with `"args": ["--stdio-only"]`.
+
+---
+
+### Claude Code
+
+Claude Code adds servers from the command line. No config file to edit:
+
+```bash
+claude mcp add return-to-dark-tower -- npx -y mcp-server-return-to-dark-tower --stdio-only
+```
+
+This makes the server available in the current project. To have it in every project, add
+`--scope user` after `add`. Inside Claude Code, run `/mcp` to check that it's connected.
 
 ---
 
@@ -433,6 +477,7 @@ DeepSeek's web chat (`chat.deepseek.com`) and API do not currently support MCP �
 | Tool              | Config file                  | Root key          | Agent mode required?   |
 | ----------------- | ---------------------------- | ----------------- | ---------------------- |
 | Claude Desktop    | `claude_desktop_config.json` | `mcpServers`      | No (always on)         |
+| Claude Code       | `claude mcp add` command     | —                 | No                     |
 | Cursor            | `.cursor/mcp.json`           | `mcpServers`      | **Yes**                |
 | VS Code (Copilot) | `.vscode/mcp.json`           | `servers`         | **Yes**                |
 | Windsurf          | `mcp_config.json`            | `mcpServers`      | No (Cascade only)      |
@@ -451,17 +496,30 @@ Web-based AI tools can't launch processes on your machine the way desktop apps c
 Open a terminal and run:
 
 ```bash
-npx mcp-server-return-to-dark-tower --http-only --port 3001
+npx -y mcp-server-return-to-dark-tower --http-only --port 3001
 ```
 
 **Keep this terminal window open** while you use your web AI tool. The server exposes:
 
 - `http://localhost:3001/mcp` — the main MCP endpoint
-- `http://localhost:3001/health` — returns `{"status":"ok"}` if it's running
+- `http://localhost:3001/health` — reports `"status":"ok"` and whether the tower is connected
 
-To verify it's up, open [http://localhost:3001/health](http://localhost:3001/health) in your browser. You should see `{"status":"ok"}`.
+To verify it's up, open [http://localhost:3001/health](http://localhost:3001/health) in your browser. You should see `"status":"ok"`.
 
-> **What is `localhost`?** It means "this computer". The server is running on your machine and is only accessible from your own browser — it's not exposed to the internet by default.
+> **What is `localhost`?** It means "this computer". The server listens on your machine's
+> loopback address (`127.0.0.1`) only, so other devices and the internet can't reach it.
+
+> **Who the HTTP server accepts.** These are the rules, checked on every request:
+>
+> - It listens on `127.0.0.1` only, so other machines on your network can't connect.
+> - The request must be addressed to `localhost`, `127.0.0.1` or `[::1]`. Anything arriving
+>   under another hostname, such as through a tunnel, gets `403`.
+> - A request **without** a browser `Origin` header is accepted. A request **with** one is
+>   accepted only from a localhost page (for example the MCP Inspector or your own dev
+>   server). Requests sent from any other website get `403`.
+>
+> Whether a particular web AI app can use the server depends on where **its** MCP requests come
+> from. They must come from your own machine and satisfy the rules above.
 
 ---
 
@@ -474,23 +532,9 @@ Remote MCP connections are available on **Pro, Max, Team, and Enterprise** plans
 3. Enter the URL: `http://localhost:3001/mcp`
 4. Save. The tower tools will appear in your next conversation.
 
-> **Heads up:** Claude.ai connects from your browser to `localhost`, which works as long as your browser and the server are on the same machine. If you want to use it from another device (like a phone), you'll need to expose the server publicly — see the note below.
-
-<details>
-<summary>Accessing from another device or sharing with others</summary>
-
-Use a tunneling tool like [ngrok](https://ngrok.com) to create a public URL for your local server:
-
-```bash
-# In a second terminal (while the server is running)
-ngrok http 3001
-```
-
-ngrok will print a public URL like `https://abc123.ngrok.io`. Use that URL instead of `http://localhost:3001` in your AI app's settings.
-
-⚠️ Anyone with that URL can send commands to your tower. Use ngrok's auth features or keep the session short.
-
-</details>
+> **Heads up:** this works only if the app's MCP requests satisfy "Who the HTTP server accepts"
+> above. Exposing the server through a public tunnel (ngrok and similar) is not supported: it
+> listens on loopback only and refuses non-localhost hostnames.
 
 ---
 
@@ -504,59 +548,80 @@ ChatGPT added MCP support in late 2025, available through **Developer Mode** (re
 4. Enter the URL: `http://localhost:3001/mcp`
 5. Save and start a new conversation. Tower tools will be available.
 
+> **Heads up:** as with Claude.ai, this works only if ChatGPT's MCP requests satisfy "Who the
+> HTTP server accepts" above.
+
 > **Note:** OpenAI's MCP UI is evolving quickly. If "Connectors" has been renamed to "Apps" or similar, look for the MCP integration option there. Check [OpenAI's help docs](https://help.openai.com) for the latest steps.
 
 ---
 
 ### Custom Web Applications
 
-Building your own web app to control the tower? Use the HTTP endpoint directly.
-
-**Start the server** with both transports running simultaneously:
+Building your own app to control the tower? Use the official MCP client library rather than
+hand-writing requests:
 
 ```bash
-npx mcp-server-return-to-dark-tower
-# stdio on stdin/stdout  +  HTTP on http://localhost:3001/mcp
+npm install @modelcontextprotocol/client
 ```
 
-**Send a command with fetch:**
+Start the server with `--http-only`, then from Node.js:
 
 ```javascript
-// Generate a session ID once per user session
-const sessionId = crypto.randomUUID();
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
-const response = await fetch('http://localhost:3001/mcp', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'mcp-session-id': sessionId, // keeps this session's context consistent
-  },
-  body: JSON.stringify({
-    jsonrpc: '2.0',
-    id: 1,
-    method: 'tools/call',
-    params: {
-      name: 'tower_play_sound_by_name',
-      arguments: { name: 'Ashstrider' },
-    },
-  }),
+const client = new Client(
+  { name: 'my-tower-app', version: '1.0.0' },
+  { versionNegotiation: { mode: { pin: '2026-07-28' } } },
+);
+await client.connect(new StreamableHTTPClientTransport(new URL('http://localhost:3001/mcp')));
+
+const result = await client.callTool({
+  name: 'tower_play_sound_by_name',
+  arguments: { name: 'Ashstrider' },
 });
+console.log(result.content);
 
-const result = await response.json();
-console.log(result);
+await client.close();
 ```
 
-**Subscribe to streaming events (SSE):**
+The server keeps no sessions: each request stands alone, and `GET`/`DELETE` on `/mcp` return `405`.
 
-```javascript
-const eventSource = new EventSource('http://localhost:3001/mcp');
-eventSource.onmessage = (event) => {
-  const data = JSON.parse(event.data);
-  console.log('Tower event:', data);
-};
-```
+> **From a browser page:** the page must be served from `localhost` (any port), or the server
+> refuses it with `403`. The server doesn't send CORS headers, so have your dev server proxy
+> `/mcp` to `http://localhost:3001` (for example Vite's `server.proxy`). See the
+> [Architecture](#architecture) section for how HTTP and stdio share a single tower connection.
 
-> **CORS:** If your web app runs on a different port (e.g., `localhost:5173`), the browser will block requests to `localhost:3001` due to CORS. Configure your dev server to proxy `/mcp` requests, or add a CORS header to the MCP server. See the [Architecture](#architecture) section for details on how HTTP and stdio share a single tower connection.
+---
+
+## 🔧 Troubleshooting
+
+**The AI tool doesn't show the tower tools**
+
+- Fully quit and reopen the app (⌘Q on Mac). Closing the window isn't enough.
+- Check the config file is valid JSON. A missing comma or brace makes the app skip it silently.
+- Check `node --version` prints 22.13 or newer.
+- Read the server's log. Everything it prints goes to stderr, which desktop apps save:
+  Claude Desktop writes `mcp-server-return-to-dark-tower.log` in `~/Library/Logs/Claude/` (macOS)
+  or `%APPDATA%\Claude\logs\` (Windows).
+
+**The tower isn't found**
+
+- Make sure the tower is switched on and nearby.
+- The tower accepts one Bluetooth connection at a time. Close the official app on your phone or
+  tablet first.
+- macOS: allow Bluetooth for the app that starts the server (your AI app, or Terminal) in
+  System Settings → Privacy & Security → Bluetooth.
+- Linux: install BlueZ (see [Prerequisites](#prerequisites)).
+
+**`EADDRINUSE` / port 3001 already in use**
+
+Another copy of the server is already running. Stop it, or pick another port with `--port`.
+Desktop configs should always pass `--stdio-only`, so they never open a port.
+
+**`403 Forbidden` over HTTP**
+
+The request came from another computer, through a tunnel, or from a web page not served from
+`localhost`. See "Who the HTTP server accepts" under [Start the HTTP Server](#start-the-http-server).
 
 ---
 
@@ -697,11 +762,11 @@ Prompts are pre-built instruction templates you can invoke by name. They chain m
 └─────────────────┘     └──────────────────┘  │    ┌───────────────────┐     ┌─────────┐
                                                ├───▶│ TowerController   │────▶│  Tower  │
 ┌─────────────────┐     ┌──────────────────┐  │    │ (singleton)       │ BLE │  (HW)   │
-│   React App     │────▶│  HTTP transport   │──┘    └───────────────────┘     └─────────┘
+│  Your web app   │────▶│  HTTP transport   │──┘    └───────────────────┘     └─────────┘
 └─────────────────┘     └──────────────────┘
 ```
 
-The `TowerController` singleton wraps `UltimateDarkTower` (v2.0.0) and is shared by both transports. The library's `BluetoothAdapterFactory` auto-detects the Node.js environment and uses `@stoprocent/noble` for BLE communication.
+The `TowerController` singleton wraps the `ultimatedarktower` library and is shared by both transports. The library's `BluetoothAdapterFactory` auto-detects the Node.js environment and uses `@stoprocent/noble` for BLE communication.
 
 ---
 
@@ -717,13 +782,21 @@ The `TowerController` singleton wraps `UltimateDarkTower` (v2.0.0) and is shared
 
 ## Dependencies
 
-| Package                     | Purpose                   |
-| --------------------------- | ------------------------- |
-| `@modelcontextprotocol/sdk` | MCP server and transport  |
-| `ultimatedarktower`         | Tower BLE control library |
-| `@stoprocent/noble`         | Node.js BLE backend       |
-| `zod`                       | Schema validation         |
-| `express`                   | HTTP transport server     |
+| Package                        | Purpose                                         |
+| ------------------------------ | ----------------------------------------------- |
+| `@modelcontextprotocol/server` | MCP server, stdio transport (SDK v2)            |
+| `@modelcontextprotocol/node`   | HTTP transport adapter and localhost validation |
+| `ultimatedarktower`            | Tower BLE control library                       |
+| `ultimatedarktowerdata`        | Tower reference data (sounds, lights, glyphs)   |
+| `@stoprocent/noble`            | Node.js BLE backend                             |
+| `zod`                          | Tool input validation                           |
+
+--------------------------- | ------------------------- |
+| `@modelcontextprotocol/sdk` | MCP server and transport |
+| `ultimatedarktower` | Tower BLE control library |
+| `@stoprocent/noble` | Node.js BLE backend |
+| `zod` | Schema validation |
+| `express` | HTTP transport server |
 
 ---
 

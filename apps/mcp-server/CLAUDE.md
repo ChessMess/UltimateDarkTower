@@ -10,6 +10,31 @@ consumed.
 `src/game-content/` markdown (rules/heroes/adversaries/lore/… reference the server serves) is
 **not** TypeScript, so tsc won't emit it — the copy step is load-bearing. Don't drop it.
 
+## MCP protocol: 2026-07-28 via SDK v2 (both eras served)
+
+Built on the v2 TypeScript SDK (`@modelcontextprotocol/server` + `/node`), not the retired
+`@modelcontextprotocol/sdk`. `index.ts` has **one server factory** used by `serveStdio` and by
+`createMcpHandler` (HTTP, mounted with `node:http` + `toNodeHandler`). The SDK answers 2026-07-28
+clients natively and 2025-era clients via its stateless legacy fallback.
+
+- **No sessions.** HTTP builds a fresh `McpServer` per request, so the factory must only
+  _register_. Keep all state in module scope (the `TowerController` singleton), never on a server
+  instance.
+- **Logs → stderr** (`utils/logger.ts` `StderrLogOutput`). MCP logging is deprecated in the spec,
+  and stdout is the stdio protocol channel, so never log to stdout.
+- **HTTP binds `127.0.0.1` only.** The Host/Origin guards (`localhostHostValidation` +
+  `localhostOriginValidation`; Origin checking is a spec MUST) stop browser DNS-rebinding, not
+  LAN clients, which can forge `Host: localhost`. The loopback bind is the network boundary, so
+  don't widen it. `/mcp` and `/health` are the only routes.
+- **v1 `@modelcontextprotocol/sdk` is a devDependency on purpose.** It's the 2025-era client in
+  `scripts/verify-pack.mjs`. Never let it back into `dependencies` or non-test `src`.
+- v2 clients default to the legacy handshake. To exercise the modern path a client must opt in
+  (`versionNegotiation: { mode: { pin: '2026-07-28' } }`), which `verify:pack` does.
+
+**Before releasing, run `pnpm --filter mcp-server-return-to-dark-tower verify:pack`.** It packs
+the server, installs the tarball outside the workspace, and drives it with both protocol eras over
+stdio and HTTP. It's not in `pnpm run ci` because it needs the network (deps resolve from npm).
+
 ## Publishing
 
 Because it's `private: false`, Changesets publishes it automatically (the config `ignore` list
@@ -22,6 +47,7 @@ playbook (masked TypeError, npm Trusted Publisher entries, 2FA) lives in the **r
 ## Conventions
 
 - Zod-validates all hardware inputs (sides, levels, sound indices, effects).
-- One singleton `UltimateDarkTower` instance per process, reused across commands.
+- One singleton `UltimateDarkTower` instance per process (behind `TowerController`), reused
+  across commands and across the per-request `McpServer` instances.
 - Tests are vitest (colocated under `src/`). Depends on `ultimatedarktower` +
   `ultimatedarktowerdata` (`workspace:^`).

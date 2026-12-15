@@ -59,8 +59,8 @@ catalog:
   #    under `nodeLinker: hoisted` it dies with ERR_PNPM_MISSING_HOISTED_LOCATIONS.
   #  - tmp: `tmp@0.0.33` is pulled by external-editor (interactive CLI prompts); the
   #    fix ships only in 0.2.6+. Forcing 0.2.7 clears 2 alerts.
-  #  - fast-uri: pulled in at 3.1.3 by ajv@8.20.0 (prod dep of mcp-server via
-  #    @modelcontextprotocol/sdk, and of @udtc/adapters/@udtc/schema); ajv's own
+  #  - fast-uri: pulled in at 3.1.3 by ajv@8.20.0 (prod dep of @udtc/adapters/@udtc/schema;
+  #    dev-only in mcp-server via the 2025-era test client @modelcontextprotocol/sdk); ajv's own
   #    range (^3.0.1) already permits the GHSA-v2hh-gcrm-f6hx fix in 3.1.4 — this
   #    is a stale resolution, not a parent waiting to catch up. Stay in the 3.x
   #    line (4.x is outside ajv's declared range).
@@ -79,7 +79,8 @@ overrides:
   tmp: ^0.2.7
   # 3.1.6 patches four SSRF/host-confusion advisories (GHSA-5jgf-p345-68v8,
   # GHSA-fph4-wmhf-6fwf, GHSA-f65p-4m7j-42xc, GHSA-jqff-g426-hqxp). Reaches
-  # production: ajv <- @udtc/schema, @udtc/adapters, mcp-server.
+  # production: ajv <- @udtc/schema, @udtc/adapters (mcp-server: dev-only, via the SDK v1 test
+  # client — SDK v2 inlines its own ajv).
   fast-uri: ^3.1.6
   "minimatch@10.2.5>brace-expansion": ^5.0.8
   "brace-expansion@2": ^2.1.4
@@ -88,7 +89,8 @@ overrides:
   # takes patches through a lockfile refresh.
   "undici@6": ^6.28.0
   # GHSA advisories CVE-2026-8438x (3x MEDIUM) fixed in 4.13.5. Production:
-  # @hono/node-server <- @modelcontextprotocol/sdk <- mcp-server.
+  # @hono/node-server <- @modelcontextprotocol/node <- mcp-server (also dev-only via the
+  # SDK v1 test client).
   hono: ^4.13.5
   # js-yaml maintains parallel 3.x/4.x lines; GHSA-5p4m-2wfm-xmqj (!!omap quadratic
   # CPU) was patched in both. Both copies are changesets tooling (3.15.0 via
@@ -101,8 +103,8 @@ overrides:
   # future 5.x/6.x consumer isn't dragged back to the ESM-less 3 line.
   "nanoid@3": ^3.3.18
   # GHSA-4mjr-xmp4-gh2g / GHSA-x5fp-wj9c-mxmx: DoS via attacker-controlled
-  # isBuffer, and an array-limit bypass. Production: express/body-parser <-
-  # mcp-server. Two copies resolve (6.15.1, 6.15.3); both are in range.
+  # isBuffer, and an array-limit bypass. Dev-only since mcp-server dropped express (SDK v2):
+  # express <- @modelcontextprotocol/sdk v1, kept as mcp-server's 2025-era test client.
   qs: ^6.16.0
   # Thirteen advisories against 0.9.10 (injection bypasses of requireWellFormed
   # plus several quadratic-blowup DoS paths), all fixed by 0.9.12. Build-time

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { TOWER_AUDIO_LIBRARY, TOWER_LIGHT_SEQUENCES } from 'ultimatedarktowerdata';
 import { getSoundCategories, soundCategoryIndex } from '../utils/lookups.js';
 
@@ -12,12 +12,12 @@ export function registerPrompts(server: McpServer): void {
       title: 'Dramatic Entrance',
       description:
         'A dramatic tower startup sequence: connect, calibrate, play adversary sound, strobe lights, random rotate drums',
-      argsSchema: {
+      argsSchema: z.object({
         adversary: z
           .string()
           .optional()
           .describe("Adversary name to play spawn sound (e.g. 'Ashstrider')"),
-      },
+      }),
     },
     (args) => {
       const adversary = args.adversary ?? 'Ashstrider';
@@ -56,12 +56,12 @@ export function registerPrompts(server: McpServer): void {
     {
       title: 'Victory Sequence',
       description: 'Play a victory celebration: victory sound, victory lights, drum rotation',
-      argsSchema: {
+      argsSchema: z.object({
         soundIndex: z
           .string()
           .optional()
           .describe('Custom victory sound index (default: uses Victory sound)'),
-      },
+      }),
     },
     (args) => {
       const victorySoundEntry = (TOWER_AUDIO_LIBRARY as Record<string, AudioEntry>)['Victory'];
@@ -121,9 +121,9 @@ export function registerPrompts(server: McpServer): void {
     {
       title: 'Monthly Transition',
       description: 'Transition between game months: end sound, rotate, start sound, month lights',
-      argsSchema: {
+      argsSchema: z.object({
         month: z.string().optional().describe('Month number being entered'),
-      },
+      }),
     },
     (args) => {
       const monthEndEntry = (TOWER_AUDIO_LIBRARY as Record<string, AudioEntry>)['MonthEnded'];
@@ -154,9 +154,9 @@ export function registerPrompts(server: McpServer): void {
     {
       title: 'Dungeon Run',
       description: 'Set up a dungeon atmosphere: dungeon sound and idle lights',
-      argsSchema: {
+      argsSchema: z.object({
         type: z.string().optional().describe('Type of dungeon (for sound selection)'),
-      },
+      }),
     },
     (args) => {
       const dungeonNote = args.type
@@ -256,9 +256,9 @@ export function registerPrompts(server: McpServer): void {
     {
       title: 'Sound Browser',
       description: 'Browse the tower audio library, optionally filtered by category',
-      argsSchema: {
+      argsSchema: z.object({
         category: z.string().optional().describe('Filter by sound category'),
-      },
+      }),
     },
     (args) => {
       let soundList: string;

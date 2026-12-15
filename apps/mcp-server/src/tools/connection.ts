@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { BluetoothConnectionError } from 'ultimatedarktower';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { TowerController, wrapToolHandler } from '../tower-controller.js';
 
 export function registerConnectionTools(server: McpServer, tower: TowerController): void {
@@ -132,11 +132,11 @@ export function registerConnectionTools(server: McpServer, tower: TowerControlle
     {
       title: 'Set Connection Monitoring',
       description: 'Enable or disable connection monitoring with optional frequency and timeout',
-      inputSchema: {
+      inputSchema: z.object({
         enabled: z.boolean().describe('Enable or disable connection monitoring'),
         frequency: z.number().int().optional().describe('Monitoring frequency in milliseconds'),
         timeout: z.number().int().optional().describe('Connection timeout in milliseconds'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
@@ -153,11 +153,11 @@ export function registerConnectionTools(server: McpServer, tower: TowerControlle
     {
       title: 'Set Battery Monitoring',
       description: 'Configure battery heartbeat monitoring',
-      inputSchema: {
+      inputSchema: z.object({
         enabled: z.boolean().optional().describe('Enable or disable battery monitoring'),
         timeout: z.number().int().optional().describe('Heartbeat timeout in milliseconds'),
         verify: z.boolean().optional().describe('Verify connection on heartbeat timeout'),
-      },
+      }),
     },
     (args) =>
       wrapToolHandler(async () => {
