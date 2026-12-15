@@ -244,6 +244,11 @@ interface CreatorStore {
    * of them at once, rather than requiring the user to press undo() once per edit made inside.
    */
   restoreDoc: (doc: ScenarioDoc) => void;
+  /**
+   * Commit a document edited by a browser agent (WebMCP) as ONE undo entry. Nodes with no layout
+   * position are placed in a row under the current graph, so the author's layout never moves.
+   */
+  applyAgentDoc: (doc: ScenarioDoc) => void;
 }
 
 let _nodeCounter = 0;
@@ -1268,6 +1273,19 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
   },
 
   restoreDoc(doc) {
+    commitDoc(get, set, doc);
+  },
+
+  applyAgentDoc(doc) {
+    const positions = { ...(doc.meta.layout?.positions ?? {}) };
+    const missing = doc.graph.nodes.filter((n) => !Object.hasOwn(positions, n.id));
+    if (missing.length > 0) {
+      const bounds = computeGraphBounds(positions);
+      const y = bounds ? bounds.maxY + NODE_H + 80 : BASE_Y;
+      const x0 = bounds ? bounds.minX : BASE_X;
+      missing.forEach((n, i) => (positions[n.id] = { x: x0 + i * (NODE_W + 40), y }));
+      doc = { ...doc, meta: { ...doc.meta, layout: { ...doc.meta.layout, positions } } };
+    }
     commitDoc(get, set, doc);
   },
 
