@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0
+
+### Major Changes
+
+- 4fb9ead: Move to the MCP 2026-07-28 specification on the v2 TypeScript SDK (`@modelcontextprotocol/server` + `@modelcontextprotocol/node`, replacing `@modelcontextprotocol/sdk`).
+
+  The server now speaks the stateless 2026-07-28 protocol and still serves 2025-era clients, so existing client configs keep working. Tool, resource and prompt names and arguments are unchanged.
+
+  Breaking changes:
+
+  - **Logs go to stderr.** Tower/Bluetooth logs are no longer sent as MCP `notifications/message` (deprecated in 2026-07-28). Desktop clients such as Claude Desktop collect stderr in their MCP log files.
+  - **No HTTP sessions.** `Mcp-Session-Id` is no longer issued. `GET /mcp` (standalone SSE stream) and `DELETE /mcp` (session teardown) now answer `405`. `POST /mcp` and `GET /health` work as before.
+  - **Cross-origin HTTP requests are refused.** In addition to the existing localhost `Host` check, a request carrying a browser `Origin` header is accepted only from a localhost page (`403` otherwise), as the 2026-07-28 Streamable HTTP transport requires.
+  - **HTTP listens on loopback only (`127.0.0.1`).** It previously bound every interface, so any machine on the network could reach the tower by sending `Host: localhost`. `http://localhost:<port>/mcp` URLs keep working; a literal `http://[::1]:<port>` URL no longer does.
+  - **express removed.** The HTTP listener is plain `node:http`; `express` is no longer a dependency.
+
+### Minor Changes
+
+- 9b3f9d2: Build scenarios end to end with an AI. New tools keep a scenario **draft** on the server: `creator_new_scenario` (minimal valid scenario or a copy of the example), `creator_load_scenario`, `creator_get_scenario` (whole draft or a JSON Pointer), `creator_patch_scenario` (atomic JSON Patch, then dungeon rooms re-synced like the Creator, returning the new validation) and `creator_export_scenario` (refused until it validates). `creator_validate` and `creator_simulate` accept a `draftId` or a whole document. Drafts expire after 2 hours unused, at most 20 are kept, and a restart loses them. A `design_scenario` prompt walks through the loop. HTTP requests may now be up to 8 MiB, for scenarios with embedded art. The Creator's Import now auto-lays out a scenario when any node lacks a position, not only when none has one, so AI-added nodes don't stack in a row.
+- d406589: Add scenario-authoring tools that work without a tower: `creator_validate` (the Creator's and Player's four validation layers), `creator_simulate` (default-choice playthrough to an ending), `creator_get_doc` (the example scenario, node catalog or schema, for clients where the model cannot open resources itself) and `creator_list_reference` (real hero, foe, adversary, ally, location and node-kind ids). New resources serve the scenario schema, the node catalog and a complete example scenario. Tool, prompt and resource lists now carry a one-hour cache hint for 2026-07-28 clients. The tool definitions live in `@udtc/adapters/tools` so the Creator can register the same ones through WebMCP later.
+- af5a4e0: `creator_simulate` (and the engine's `autoplay()`) now also report what the player was shown: `prompts` lists the `ui.prompt` directives in play order (banners, reveals, and the choices the default inputs answered), the first 50 by default, and `promptCount` gives the total. An AI can now see that an authored banner or message actually appears during play.
+
+### Patch Changes
+
+- efc4ef5: Follow MCP 2026-07-28 best practices: the 12 query tools now declare `readOnlyHint`, the server sends usage `instructions` to clients, a client can run at most 32 tool calls at once (extra calls get a "Tower is busy" error), and shutdown now finishes in-flight requests before releasing the tower.
+- efc4ef5: Build the server as a single esbuild bundle (`dist/index.js`) instead of a `tsc` file tree. No
+  change to tools, resources, prompts or CLI flags. This prepares the server to bundle the Creator's
+  scenario-authoring code. The package no longer ships `.d.ts` files, which it never needed as a CLI.
+
 ## 1.0.10
 
 ### Patch Changes

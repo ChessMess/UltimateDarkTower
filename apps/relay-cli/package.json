@@ -1,6 +1,6 @@
 {
   "name": "ultimatedarktowerrelay-cli",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": false,
   "description": "UltimateDarkTowerRelay CLI — headless relay daemon (BLE tower emulator + WebSocket relay) for servers, Raspberry Pi, Docker, or an always-on host.",
   "type": "module",
