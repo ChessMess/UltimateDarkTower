@@ -1,5 +1,28 @@
 # @udtc/adapters
 
+## 0.4.0
+
+### Minor Changes
+
+- 9b3f9d2: Build scenarios end to end with an AI. New tools keep a scenario **draft** on the server: `creator_new_scenario` (minimal valid scenario or a copy of the example), `creator_load_scenario`, `creator_get_scenario` (whole draft or a JSON Pointer), `creator_patch_scenario` (atomic JSON Patch, then dungeon rooms re-synced like the Creator, returning the new validation) and `creator_export_scenario` (refused until it validates). `creator_validate` and `creator_simulate` accept a `draftId` or a whole document. Drafts expire after 2 hours unused, at most 20 are kept, and a restart loses them. A `design_scenario` prompt walks through the loop. HTTP requests may now be up to 8 MiB, for scenarios with embedded art. The Creator's Import now auto-lays out a scenario when any node lacks a position, not only when none has one, so AI-added nodes don't stack in a row.
+- 0d2c08a: Shared core for LLM scenario authoring. `@udtc/engine` exports `autoplay()` plus the simulator's
+  default-input helpers (`defaultInputFor`, `isTerminal`, `AUTO_RUN_CAP`), and drops the stale,
+  never-enforced `SUPPORTED_SCHEMA_RANGE`. `@udtc/schema` now owns `CURRENT_SCHEMA_VERSION` and
+  `isSupportedSchemaVersion`. `@udtc/adapters` gains a `./tools` entry point (scaffold, dungeon-room
+  sync, JSON Patch, the L4 engine check). The Creator and Player import these instead of keeping
+  their own copies, with no behavior change except that new scenarios are now stamped with the
+  current `ultimatedarktower` (7.1.3) and `ultimatedarktowerdata` (3.1.1) versions instead of
+  6.0.0 and 1.0.0.
+- d406589: Add scenario-authoring tools that work without a tower: `creator_validate` (the Creator's and Player's four validation layers), `creator_simulate` (default-choice playthrough to an ending), `creator_get_doc` (the example scenario, node catalog or schema, for clients where the model cannot open resources itself) and `creator_list_reference` (real hero, foe, adversary, ally, location and node-kind ids). New resources serve the scenario schema, the node catalog and a complete example scenario. Tool, prompt and resource lists now carry a one-hour cache hint for 2026-07-28 clients. The tool definitions live in `@udtc/adapters/tools` so the Creator can register the same ones through WebMCP later.
+- af5a4e0: `creator_simulate` (and the engine's `autoplay()`) now also report what the player was shown: `prompts` lists the `ui.prompt` directives in play order (banners, reveals, and the choices the default inputs answered), the first 50 by default, and `promptCount` gives the total. An AI can now see that an authored banner or message actually appears during play.
+
+### Patch Changes
+
+- Updated dependencies [0d2c08a]
+- Updated dependencies [af5a4e0]
+  - @udtc/engine@0.3.0
+  - @udtc/schema@0.4.0
+
 ## 0.3.1
 
 ### Patch Changes

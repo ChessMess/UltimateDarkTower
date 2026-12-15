@@ -1,5 +1,11 @@
 # ultimatedarktowerrelay-cli
 
+## 0.2.2
+
+### Patch Changes
+
+- 0412493: Add the missing `homepage` field so npm links to the package's README instead of the repo root.
+
 ## 0.2.1
 
 ### Patch Changes
