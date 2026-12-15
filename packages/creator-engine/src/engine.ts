@@ -15,14 +15,7 @@
 // entry points (step/replay) that thread run + resume, and re-exports the §2.3 public API. Test
 // suites and src/index.ts require THIS file ('../dist/engine' / './engine'); the file resolves ahead
 // of the ./engine/ directory, so the module tree is an implementation detail.
-import {
-  ENGINE_VERSION,
-  SUPPORTED_SCHEMA_RANGE,
-  serialize,
-  deserialize,
-  digest,
-  clone,
-} from './engine/core';
+import { ENGINE_VERSION, serialize, deserialize, digest, clone } from './engine/core';
 import { evalCondition } from './engine/conditions';
 import { applyEffect } from './engine/effects';
 import { deriveGlyphFacing, homeKingdomOf, recomputeGlyphFacing } from './engine/glyph';
@@ -91,15 +84,7 @@ export function replay(scenario: unknown, opts: InitOpts, inputs: Input[]): Step
   return results;
 }
 
-export {
-  ENGINE_VERSION,
-  SUPPORTED_SCHEMA_RANGE,
-  init,
-  serialize,
-  deserialize,
-  digest,
-  evalCondition,
-};
+export { ENGINE_VERSION, init, serialize, deserialize, digest, evalCondition };
 
 export const __internals = {
   applyEffect,

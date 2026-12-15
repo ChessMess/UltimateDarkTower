@@ -10,7 +10,8 @@ import {
   createDisplayAdapter,
   createResolver,
 } from '@udtc/adapters';
-import type { BoardState, LayerResult } from '@udtc/adapters';
+import type { BoardState } from '@udtc/adapters';
+import { l4EngineCheck, PLAYER_SEED } from '@udtc/adapters/tools';
 import { init, step, deserialize, ENGINE_VERSION } from '@udtc/engine';
 import type { Input, Directive, StepResult, EngineState } from '@udtc/engine';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
@@ -28,7 +29,6 @@ import {
   downloadRawSession,
 } from './persistence';
 
-const PLAYER_SEED = 'player-runtime-seed';
 const PLAYER_COUNT = 1;
 
 // Module-level singletons — survive component remounts.
@@ -286,19 +286,12 @@ export function unmountDisplay(): void {
 
 // ---- L1–L4 validation ----
 
-// L4 — engine.init structural simulation check. Player's extra tier on top of the shared
-// L1–L3 pipeline; runs only after L1–L3 pass (runScenarioValidation gates it).
-function l4EngineCheck(doc: unknown): LayerResult {
-  try {
-    init(doc, { seed: PLAYER_SEED, playerCount: PLAYER_COUNT });
-    return { ok: true, errors: [] };
-  } catch (e) {
-    return { ok: false, errors: [String(e)] };
-  }
-}
-
+// L4 — engine.init structural simulation check, on top of the shared L1–L3 pipeline (runs only
+// after L1–L3 pass). Shared with the MCP server's validate tool via @udtc/adapters/tools.
 export function validateScenario(doc: unknown): ValidationResults {
-  return runScenarioValidation(doc, { l4: l4EngineCheck });
+  return runScenarioValidation(doc, {
+    l4: (d) => l4EngineCheck(d, { seed: PLAYER_SEED, playerCount: PLAYER_COUNT }),
+  });
 }
 
 // ---- Load & start ----

@@ -17,6 +17,7 @@ const suites = [
   'select_hero_test.js',
   'decks_test.js',
   'regression_test.js',
+  'autoplay_test.js',
 ];
 
 let allPassed = true;

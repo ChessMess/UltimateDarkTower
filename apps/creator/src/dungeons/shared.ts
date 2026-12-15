@@ -10,16 +10,11 @@ export const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const DUNGEON_TRAITS = ['Beast', 'Magic', 'Humanoid', 'Melee', 'Undead', 'Stealth'] as const;
 export type DungeonTrait = (typeof DUNGEON_TRAITS)[number];
 
-export const DIRS = ['N', 'E', 'S', 'W'] as const;
-export type Dir = (typeof DIRS)[number];
+// DIRS/DELTA live in the shared tool core (dungeon sync uses them); one copy for both.
+import { DIRS, DELTA, type Dir } from '@udtc/adapters/tools';
+export { DIRS, DELTA };
+export type { Dir };
 export const OPPOSITE: Record<Dir, Dir> = { N: 'S', S: 'N', E: 'W', W: 'E' };
-// Screen coords: E = col+1, W = col-1, S = row+1, N = row-1 (matches engine geometry).
-export const DELTA: Record<Dir, { dc: number; dr: number }> = {
-  N: { dc: 0, dr: -1 },
-  S: { dc: 0, dr: 1 },
-  E: { dc: 1, dr: 0 },
-  W: { dc: -1, dr: 0 },
-};
 export const DIR_LABEL: Record<Dir, string> = { N: '↑ N', E: '→ E', S: '↓ S', W: '← W' };
 
 export type RoomExits = Partial<Record<Dir, 'wall' | 'door'>>;

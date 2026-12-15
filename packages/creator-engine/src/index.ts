@@ -9,7 +9,6 @@ import {
   digest,
   evalCondition,
   ENGINE_VERSION,
-  SUPPORTED_SCHEMA_RANGE,
 } from './engine';
 import { golden as goldenFixture, goldenFull as goldenFullFixture } from './golden-fixture';
 
@@ -28,8 +27,9 @@ export {
   digest,
   evalCondition,
   ENGINE_VERSION,
-  SUPPORTED_SCHEMA_RANGE,
   golden,
   goldenFull,
 };
 export * from './engine/types';
+export { autoplay, defaultInputFor, isTerminal, AUTO_RUN_CAP, SIM_SEED } from './autoplay';
+export type { AutoplayOptions, AutoplayResult } from './autoplay';
