@@ -2,9 +2,10 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   init,
   step,
-  type Input,
+  defaultInputFor,
+  isTerminal,
+  AUTO_RUN_CAP,
   type InputRequest,
-  type ActionChoice,
   type EngineState,
   type Directive,
   type StepResult,
@@ -29,85 +30,9 @@ interface StepEntry {
   turn: number;
 }
 
-// Guard against a scenario graph that loops without progressing. Real scenarios finish in
-// well under ~100 input boundaries (≤6 months × a few turns × 2 boundaries/turn).
-const AUTO_RUN_CAP = 2000;
-
-// Build a safe, non-faulting default Input for an awaiting request (see plan §1). Defaults are
-// verified against the engine's resume() handlers — every branch either advances or exits cleanly.
-function defaultInputFor(awaiting: InputRequest, state: EngineState): Input {
-  switch (awaiting.id) {
-    case 'action': {
-      const opts = awaiting.options?.map((o) => o.id) ?? [];
-      // legacy loop: 'pass' is the safe no-op; full-turn loop: 'endTurn' is (quest would fault
-      // without a questId, and everything else burns a latch without progressing the walk).
-      const value = (
-        opts.includes('pass') ? 'pass' : opts.includes('endTurn') ? 'endTurn' : (opts[0] ?? 'pass')
-      ) as ActionChoice;
-      return { requestId: 'action', value, kind: 'decision' };
-    }
-    case 'skullCounter':
-      return { requestId: 'skullCounter', value: 0, kind: 'observed' };
-    case 'heroSelect': {
-      // pick the first offered candidate — the pool is guaranteed non-empty at this boundary
-      const heroId = awaiting.options?.[0]?.id ?? '';
-      return { requestId: 'heroSelect', value: { heroId }, kind: 'decision' };
-    }
-    case 'target': {
-      const adv = state.adversary;
-      if (adv?.spawned && !adv.defeated) {
-        return { requestId: 'target', value: { adversary: true }, kind: 'decision' };
-      }
-      const foe = state.foes.find((f) => f.location != null) ?? state.foes[0];
-      return { requestId: 'target', value: foe ? { foeId: foe.foeId } : {}, kind: 'decision' };
-    }
-    case 'advantageSpend':
-      return { requestId: 'advantageSpend', value: { retreat: true }, kind: 'decision' };
-    case 'trade': {
-      // An empty trade faults (applyTrade dereferences unknown heroes); a self-trade is a no-op.
-      const hero = state.clock.activeHero;
-      return { requestId: 'trade', value: { from: hero, to: hero }, kind: 'decision' };
-    }
-    case 'moveTarget':
-      return {
-        requestId: 'moveTarget',
-        value: { to: state.heroes[state.clock.activeHero]?.location ?? null },
-        kind: 'decision',
-      };
-    case 'dungeonRoomAdvantage':
-      return { requestId: 'dungeonRoomAdvantage', value: { improve: false }, kind: 'decision' };
-    case 'dungeonMove':
-      return { requestId: 'dungeonMove', value: { leave: true }, kind: 'decision' };
-    case 'battleCard': {
-      // Never improves or retreats: reveal the next card when nothing is face-up, otherwise resolve
-      // it. Each input strictly advances revealed/resolved, so the battle ends after 2×level steps.
-      const b = state.clock.battle;
-      const pending = b && (b.revealedCount ?? 0) > (b.resolved ?? 0);
-      return {
-        requestId: 'battleCard',
-        value: pending ? { resolve: true } : { reveal: true },
-        kind: 'decision',
-      };
-    }
-    case 'battleHeroTarget': {
-      // pick the first other hero in turn order (a choice-scope hero.scope only prompts with ≥2 others)
-      const active = state.clock.activeHero;
-      const order = state.clock.turnOrder?.length
-        ? state.clock.turnOrder
-        : Object.keys(state.heroes);
-      const heroId = order.find((h) => h !== active) ?? active;
-      return { requestId: 'battleHeroTarget', value: { heroId }, kind: 'decision' };
-    }
-  }
-}
-
 // Resolve one input boundary with a default and step the engine forward.
 function advance(state: EngineState, awaiting: InputRequest): StepResult {
   return step(state, defaultInputFor(awaiting, state));
-}
-
-function isTerminal(status: string): boolean {
-  return status === 'won' || status === 'lost' || status === 'ended';
 }
 
 // Build a trace row from a StepResult (init or step). Reads typed EngineState fields directly.
