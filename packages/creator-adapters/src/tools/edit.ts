@@ -5,10 +5,24 @@ import type { CoreDoc, CoreNode } from './doc';
 import { dungeonsOf, syncDungeonNodes } from './dungeon-sync';
 import { applyPatch, type PatchOp } from './json-patch';
 
-/** Re-derive dungeon room nodes from library.dungeons. A doc with no graph is returned as-is. */
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Re-derive dungeon room nodes from library.dungeons. A doc too malformed to sync (no graph, no
+ * meta, a non-object node) is returned as-is, so validation reports the problem instead of a
+ * TypeError from the sync.
+ */
 export function withDungeonSync<N extends CoreNode>(doc: CoreDoc<N>): CoreDoc<N> {
-  if (!Array.isArray(doc?.graph?.nodes)) return doc;
-  const { nodes, positions } = syncDungeonNodes(doc, dungeonsOf(doc));
+  if (!Array.isArray(doc?.graph?.nodes) || !isObject(doc.meta)) return doc;
+  if (!doc.graph.nodes.every(isObject)) return doc;
+  let synced: ReturnType<typeof syncDungeonNodes<N>>;
+  try {
+    synced = syncDungeonNodes(doc, dungeonsOf(doc));
+  } catch {
+    return doc; // malformed library.dungeons: leave it for validation (l1/l2) to report
+  }
+  const { nodes, positions } = synced;
   return {
     ...doc,
     meta: {
@@ -29,7 +43,8 @@ export function editScenario<N extends CoreNode>(doc: CoreDoc<N>, ops: PatchOp[]
 
 /** True when some graph node has no layout position: the Creator then auto-lays out on import. */
 export function needsAutoLayout(doc: Partial<Pick<CoreDoc, 'meta' | 'graph'>>): boolean {
-  const positions = doc.meta?.layout?.positions ?? {};
-  const nodes = Array.isArray(doc.graph?.nodes) ? doc.graph.nodes : [];
-  return nodes.some((n) => !(n.id in positions));
+  const raw: unknown = doc.meta?.layout?.positions;
+  const positions = isObject(raw) ? raw : {};
+  const nodes: unknown[] = Array.isArray(doc.graph?.nodes) ? doc.graph.nodes : [];
+  return nodes.some((n) => !isObject(n) || !Object.hasOwn(positions, String(n.id)));
 }

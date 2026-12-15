@@ -156,3 +156,28 @@ describe('needsAutoLayout (the Creator import rule)', () => {
     expect(needsAutoLayout({})).toBe(false);
   });
 });
+
+describe('malformed documents reach validation instead of throwing', () => {
+  const golden = () => structuredClone(goldenFull) as CoreDoc;
+  it('patch: removing /meta, adding a null node, or breaking library.dungeons returns validation errors', () => {
+    for (const ops of [
+      [{ op: 'remove' as const, path: '/meta' }],
+      [{ op: 'add' as const, path: '/graph/nodes/-', value: null }],
+      [{ op: 'replace' as const, path: '/library/dungeons/azkol-vault-dungeon/rooms', value: 7 }],
+    ]) {
+      const { result } = patchScenarioTool.run({ ops }, golden());
+      expect(result.allOk, JSON.stringify(ops)).toBe(false);
+    }
+  });
+  it('needsAutoLayout: non-object positions or nodes, and inherited keys, never throw', () => {
+    const nodes = [{ id: 'constructor', kind: 'x' }];
+    expect(
+      needsAutoLayout({
+        meta: { layout: { positions: 'x' as never } },
+        graph: { entry: 'a', nodes },
+      }),
+    ).toBe(true);
+    expect(needsAutoLayout({ meta: {}, graph: { entry: 'a', nodes } })).toBe(true);
+    expect(needsAutoLayout({ meta: {}, graph: { entry: 'a', nodes: [null as never] } })).toBe(true);
+  });
+});
