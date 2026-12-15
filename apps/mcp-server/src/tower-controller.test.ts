@@ -114,3 +114,21 @@ describe('TowerController.calibrate', () => {
     await assertions;
   });
 });
+
+describe('wrapToolHandler in-flight cap', () => {
+  it('rejects calls past the cap and frees slots when calls settle', async () => {
+    const { wrapToolHandler, MAX_IN_FLIGHT_TOOL_CALLS } = await import('./tower-controller.js');
+    const releases: Array<() => void> = [];
+    const pending = Array.from({ length: MAX_IN_FLIGHT_TOOL_CALLS }, () =>
+      wrapToolHandler(() => new Promise<string>((r) => releases.push(() => r('ok')))),
+    );
+
+    const over = await wrapToolHandler(async () => 'should not run');
+    expect(over.isError).toBe(true);
+    expect(over.content[0].text).toMatch(/busy/);
+
+    releases.forEach((r) => r());
+    await Promise.all(pending);
+    expect((await wrapToolHandler(async () => 'ok')).isError).toBeUndefined();
+  });
+});

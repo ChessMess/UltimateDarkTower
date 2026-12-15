@@ -58,6 +58,13 @@ playbook (masked TypeError, npm Trusted Publisher entries, 2FA) lives in the **r
 ## Conventions
 
 - Zod-validates all hardware inputs (sides, levels, sound indices, effects).
+- **Query tools declare `annotations: { readOnlyHint: true }`**; clients use it to skip
+  confirmation prompts, so never put it on a tool that changes the tower's lights, sound, drums or state.
+  `tools/annotations.test.ts` pins the exact set.
+- `wrapToolHandler` caps concurrent tool calls (`MAX_IN_FLIGHT_TOOL_CALLS`), because the core
+  command queue has no length limit.
+- Shutdown order: close HTTP, `await` the MCP handler's and stdio's `close()`, then
+  `tower.cleanup()` last (an in-flight command still owns the BLE link).
 - One singleton `UltimateDarkTower` instance per process (behind `TowerController`), reused
   across commands and across the per-request `McpServer` instances.
 - Tests are vitest (colocated under `src/`). Depends on `ultimatedarktower` +

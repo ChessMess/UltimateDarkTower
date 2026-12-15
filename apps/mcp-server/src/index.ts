@@ -61,9 +61,15 @@ const tower = TowerController.getInstance();
 // One factory serves both transports AND both protocol eras: the SDK answers 2026-07-28 clients
 // natively and 2025-era (initialize/session) clients through its stateless legacy fallback.
 // It must only register — it runs on every HTTP request.
+const INSTRUCTIONS =
+  'Controls a physical Return to Dark Tower over Bluetooth. Call tower_connect before any ' +
+  'other tower tool, and tower_calibrate before rotating drums or breaking seals. The tower ' +
+  'runs one command at a time, at least 250 ms apart, so prefer one light sequence or ' +
+  'tower_set_lights call over many single-LED calls.';
+
 function serverFactory(name: string): () => McpServer {
   return () => {
-    const server = new McpServer({ name, version: VERSION });
+    const server = new McpServer({ name, version: VERSION }, { instructions: INSTRUCTIONS });
     registerAll(server, tower);
     return server;
   };
@@ -75,15 +81,15 @@ const onerror = (error: Error): void => console.error('MCP error:', error);
 
 let stdioHandle: StdioServerHandle | null = null;
 let httpServer: Server | null = null;
+let mcpHandler: ReturnType<typeof createMcpHandler> | null = null;
 
 function startStdio(): void {
   stdioHandle = serveStdio(serverFactory('return-to-dark-tower'), { onerror });
 }
 
 function startHttp(): void {
-  const handleMcp = toNodeHandler(
-    createMcpHandler(serverFactory('return-to-dark-tower-http'), { onerror }),
-  );
+  mcpHandler = createMcpHandler(serverFactory('return-to-dark-tower-http'), { onerror });
+  const handleMcp = toNodeHandler(mcpHandler);
   // DNS-rebinding protection. Origin validation is required by the 2026-07-28 Streamable HTTP
   // transport; the v1 server only checked Host. Both guards answer a rejected request (403)
   // themselves and return false.
@@ -126,12 +132,25 @@ function startHttp(): void {
   });
 }
 
-// Graceful shutdown
+// Graceful shutdown: stop taking requests, let in-flight ones finish, then release the tower.
+// A tower command mid-flight still owns the BLE link, so the tower goes last. A second signal,
+// or a request that never finishes, gets a hard exit after 5 s.
+let shuttingDown = false;
 async function shutdown(): Promise<void> {
+  if (shuttingDown) process.exit(1);
+  shuttingDown = true;
   console.error('Shutting down...');
-  await tower.cleanup();
-  if (stdioHandle) await stdioHandle.close();
-  if (httpServer) httpServer.close();
+  setTimeout(() => process.exit(1), 5000).unref();
+  try {
+    const server = httpServer;
+    if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
+    await mcpHandler?.close();
+    await stdioHandle?.close();
+  } catch (err) {
+    console.error('Shutdown error:', err);
+  } finally {
+    await tower.cleanup();
+  }
   process.exit(0);
 }
 

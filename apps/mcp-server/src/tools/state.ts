@@ -10,6 +10,7 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     'tower_get_state',
     {
       title: 'Get Tower State',
+      annotations: { readOnlyHint: true },
       description:
         'Get the full current tower state including drums, lights, audio, and beam sensor data',
     },
@@ -42,6 +43,7 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     'tower_get_glyphs',
     {
       title: 'Get All Glyph Positions',
+      annotations: { readOnlyHint: true },
       description:
         'Get the current facing direction of all 5 glyphs (cleanse, quest, battle, banner, reinforce)',
     },
@@ -55,6 +57,7 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     'tower_get_glyph',
     {
       title: 'Get Glyph Position',
+      annotations: { readOnlyHint: true },
       description: 'Get the current facing direction of a specific glyph',
       inputSchema: z.object({
         glyph: GlyphSchema.describe('The glyph to look up'),
@@ -71,6 +74,7 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     'tower_glyphs_facing',
     {
       title: 'Glyphs Facing Direction',
+      annotations: { readOnlyHint: true },
       description: 'Get all glyphs currently facing a given direction',
       inputSchema: z.object({
         direction: TowerSideSchema.describe('The direction to check'),
@@ -87,6 +91,7 @@ export function registerStateTools(server: McpServer, tower: TowerController): v
     'tower_skull_count',
     {
       title: 'Skull Drop Count',
+      annotations: { readOnlyHint: true },
       description: 'Get the cumulative number of skulls that have dropped into the tower',
     },
     () =>

@@ -31,6 +31,7 @@ export function registerSealTools(server: McpServer, tower: TowerController): vo
     'tower_is_seal_broken',
     {
       title: 'Check Seal Status',
+      annotations: { readOnlyHint: true },
       description: 'Check if a specific seal has been broken',
       inputSchema: z.object({
         side: TowerSideSchema.describe('Side of the tower'),
@@ -51,6 +52,7 @@ export function registerSealTools(server: McpServer, tower: TowerController): vo
     'tower_get_broken_seals',
     {
       title: 'Get Broken Seals',
+      annotations: { readOnlyHint: true },
       description: 'Get a list of all broken seals',
     },
     () =>
