@@ -17,6 +17,9 @@ check fails the build on an undeclared external, on bundled browser-only code (i
   that, not CI).
 - **`ajv` gets bundled, not declared.** ajv has no `exports` map, so Node ESM can't resolve the
   `ajv/dist/2020` import the validators use.
+- **The build also copies the glyph SVGs from `packages/assets/glyphs/` into `dist/glyphs/`**
+  (`loadGlyphSvg` falls back to the package under tsx). `@udtc/assets` serves bundler URLs, which
+  esbuild can't resolve for a Node bundle, so a build-time copy is the single-source route here.
 - The game-content markdown isn't code, so the copy step is load-bearing. `src/load-asset.ts`
   sits directly under `src/` so its directory is `src/` under tsx and `dist/` in the bundle.
 - `tsc` only typechecks (`noEmit`, base config with bundler resolution; see `CONFIGURATION.md`).

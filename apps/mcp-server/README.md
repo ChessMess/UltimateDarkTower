@@ -6,11 +6,15 @@
 
 An MCP server that lets AI assistants like Claude, ChatGPT, and Gemini control the physical [Return to Dark Tower](https://restorationgames.com/return-to-dark-tower/) board game tower via Bluetooth. Connect, calibrate, play sounds, animate lights, rotate drums, break seals, and run dramatic game sequences — all through natural language.
 
+No tower? The scenario-authoring tools work without one: an AI can design a custom scenario, check it with the same validation the [Scenario Creator](https://chessmess.github.io/UltimateDarkTower/creator/) uses, play it through, and hand you the JSON to import.
+
 ### Features <!-- omit in toc -->
 
 - **34 MCP tools** across 6 domains — connection, audio, lights, drums, seals, state & glyphs
 - **9 scenario-authoring tools** — build custom scenarios as drafts, edit, validate and simulate them, and export them for the Creator (no tower needed)
-- **15 tower state resources** — connection status, battery, drum positions, glyphs, seals, audio library, light effects
+- **9 tower state resources** — connection status, device info, battery, drum positions, glyphs, seals, audio library, light effects
+- **6 glyph icon resources** — the five tower glyphs and a combined sheet, as SVG
+- **3 scenario-authoring resources** — the scenario schema, node catalog and a complete example
 - **8 game knowledge resources** — rules, heroes, items, quests, adversaries, buildings, lore, glossary
 - **9 prompt templates** — scenario design, dramatic entrance, victory/defeat sequences, monthly transitions, dungeon runs, battle starts, game master setup, sound browser
 - **Dual transport** — stdio for desktop AI tools, Streamable HTTP for web apps
@@ -21,7 +25,7 @@ An MCP server that lets AI assistants like Claude, ChatGPT, and Gemini control t
 Ready-to-use AI agents for this server and the `ultimatedarktower` library:
 👉 **[return-to-dark-tower-agents](https://github.com/ChessMess/return-to-dark-tower-agents)**
 
-- **Return to Dark Tower agent** — system prompt for Claude.ai, ChatGPT, and other web AI tools; knows all 34 tools, 17 resources, and 8 prompts
+- **Return to Dark Tower agent** — system prompt for Claude.ai, ChatGPT, and other web AI tools; knows the tower tools, resources, and prompts
 - **Ultimate Dark Tower agent** — VS Code / GitHub Copilot coding agent for building apps with the `ultimatedarktower` npm library
 
 Supported in VS Code (GitHub Copilot), Claude.ai, ChatGPT, and 20+ tools via the [AGENTS.md standard](https://agents.md).
@@ -710,7 +714,9 @@ These work without a tower. An AI builds a custom scenario as a **draft** on the
 | `creator_list_reference`  | List real hero, foe, adversary, ally, location and node-kind ids               |
 | `creator_get_doc`         | Get the example scenario, node catalog or schema (same as the resources below) |
 
-Drafts live in the server's memory: they expire after 2 hours unused, at most 20 are kept, and restarting the server loses them. Export a scenario to keep it.
+Drafts live in the server's memory: they expire after 2 hours unused, at most 20 are kept, and restarting the server loses them. Export a scenario to keep it. If a tool says a draft id is unknown, the draft expired or the server restarted: start a new one, or load the exported JSON with `creator_load_scenario`.
+
+`creator_simulate` always takes the default choice at every prompt, so it proves the scenario reaches an ending, not that every branch works. Try the other branches (a battle, a dungeon) by hand with **Simulate** in the Creator.
 
 Try the prompt, or: _"Make a scenario where the heroes defend the citadel against Ashstrider. Validate and simulate it, then export it."_ Save the exported JSON to a `.json` file and open it with **Import** in the Creator.
 
@@ -798,6 +804,8 @@ Prompts are pre-built instruction templates you can invoke by name. They chain m
 └─────────────────┘     └──────────────────┘
 ```
 
+The scenario-authoring tools don't touch this path: they run the Creator's own validation and engine code (bundled from `@udtc/adapters/tools`), and keep drafts in server memory, so they work with no tower connected.
+
 The `TowerController` singleton wraps the `ultimatedarktower` library and is shared by both transports. The library's `BluetoothAdapterFactory` auto-detects the Node.js environment and uses `@stoprocent/noble` for BLE communication.
 
 ---
@@ -823,13 +831,6 @@ The `TowerController` singleton wraps the `ultimatedarktower` library and is sha
 | `@stoprocent/noble`            | Node.js BLE backend                             |
 | `zod`                          | Tool input validation                           |
 
---------------------------- | ------------------------- |
-| `@modelcontextprotocol/sdk` | MCP server and transport |
-| `ultimatedarktower` | Tower BLE control library |
-| `@stoprocent/noble` | Node.js BLE backend |
-| `zod` | Schema validation |
-| `express` | HTTP transport server |
-
 ---
 
 ## Development
@@ -838,7 +839,7 @@ Run from the monorepo root. `pnpm --filter mcp-server-return-to-dark-tower <scri
 
 ```bash
 pnpm --filter mcp-server-return-to-dark-tower dev        # Watch mode with tsx
-pnpm --filter mcp-server-return-to-dark-tower build      # Compile + copy game-content
+pnpm --filter mcp-server-return-to-dark-tower build      # esbuild bundle + copy assets
 pnpm --filter mcp-server-return-to-dark-tower typecheck  # tsc --noEmit
 pnpm --filter mcp-server-return-to-dark-tower test       # Vitest (build first)
 pnpm --filter mcp-server-return-to-dark-tower inspect    # Build + MCP Inspector
@@ -847,8 +848,9 @@ pnpm --filter mcp-server-return-to-dark-tower inspect    # Build + MCP Inspector
 Linting and formatting are workspace-wide, from the root: `pnpm lint`,
 `pnpm format`. Before committing, run the full gate with `pnpm run ci`.
 
-Note the build copies `src/game-content/*.md` into `dist/`, because `loadAsset()`
-resolves them relative to the compiled output. The test asserts on `dist/`, so
+The build bundles `src/index.ts` (with the private `@udtc/*` Creator code) into one
+`dist/index.js`, then copies in the files the server reads at runtime: `src/game-content/*.md`,
+the node catalog from `docs/creator/`, and the glyph SVGs from `@udtc/assets`. The test asserts on `dist/`, so
 build before you test — which is the order `pnpm run ci` already uses.
 
 ---
