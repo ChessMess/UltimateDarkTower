@@ -1,5 +1,11 @@
 # @udtc/creator
 
+## 0.3.1
+
+### Patch Changes
+
+- 1b6be51: Add a **Help** link to the Creator's top bar. It opens the Creator guides on GitHub in a new tab, starting with the quick start for making scenarios with an AI.
+
 ## 0.3.0
 
 ### Minor Changes
