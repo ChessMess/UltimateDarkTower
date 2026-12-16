@@ -2,7 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { LIGHT_EFFECTS } from 'ultimatedarktower';
 import { TOWER_AUDIO_LIBRARY, TOWER_LIGHT_SEQUENCES } from 'ultimatedarktowerdata';
 import { TowerController } from '../tower-controller.js';
-import { loadAsset } from '../load-asset.js';
+import { loadAsset, loadGlyphSvg } from '../load-asset.js';
 
 export function registerResources(server: McpServer, tower: TowerController): void {
   // --- Tower state resources ---
@@ -292,4 +292,35 @@ export function registerResources(server: McpServer, tower: TowerController): vo
       }),
     );
   }
+
+  // --- Glyph icon resources (SVG artwork, not tower state; tower://glyphs is the positions) ---
+
+  for (const g of GLYPH_ICONS) {
+    const uri = `tower://glyphs/${g.key}`;
+    server.registerResource(
+      `glyph-icon-${g.key}`,
+      uri,
+      { title: g.title, description: g.desc, mimeType: 'image/svg+xml' },
+      () => ({ contents: [{ uri, mimeType: 'image/svg+xml', text: loadGlyphSvg(g.file) }] }),
+    );
+  }
 }
+
+export const GLYPH_ICONS = [
+  { key: 'cleanse', file: 'cleanse.svg', title: 'Cleanse Glyph', desc: 'Cleanse glyph icon (SVG)' },
+  { key: 'quest', file: 'quest.svg', title: 'Quest Glyph', desc: 'Quest glyph icon (SVG)' },
+  { key: 'battle', file: 'battle.svg', title: 'Battle Glyph', desc: 'Battle glyph icon (SVG)' },
+  { key: 'banner', file: 'banner.svg', title: 'Banner Glyph', desc: 'Banner glyph icon (SVG)' },
+  {
+    key: 'reinforce',
+    file: 'reinforce.svg',
+    title: 'Reinforce Glyph',
+    desc: 'Reinforce glyph icon (SVG)',
+  },
+  {
+    key: 'all',
+    file: 'all_glyphs.svg',
+    title: 'All Glyphs',
+    desc: 'All five glyphs on one sheet (SVG)',
+  },
+] as const;

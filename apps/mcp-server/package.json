@@ -28,7 +28,7 @@
   },
   "author": "ChessMess",
   "scripts": {
-    "build": "rm -rf dist && node scripts/build.mjs && cp -R src/game-content dist/game-content && cp ../../docs/creator/node-catalog.md dist/node-catalog.md",
+    "build": "rm -rf dist && node scripts/build.mjs && cp -R src/game-content dist/game-content && cp ../../docs/creator/node-catalog.md dist/node-catalog.md && mkdir -p dist/glyphs && cp ../../packages/assets/glyphs/*.svg dist/glyphs/",
     "dev": "trap 'exit 0' INT TERM; tsx watch src/index.ts",
     "dev:mcp-server": "pnpm run dev",
     "start": "trap 'exit 0' INT TERM; node dist/index.js",

@@ -50,6 +50,9 @@ try {
     // Reads a markdown file from the installed package — catches a broken game-content copy/path.
     const { contents } = await client.readResource({ uri: 'tower://game/rules' });
     assert.ok(contents[0].text.length > 100, `${label}: game-content resource came back empty`);
+    // The glyph SVGs are copied in from @udtc/assets at build time; catches a missing copy.
+    const glyph = await client.readResource({ uri: 'tower://glyphs/cleanse' });
+    assert.ok(glyph.contents[0].text.includes('<svg'), `${label}: glyph SVG came back empty`);
     const res = await client.callTool({ name: 'tower_get_state', arguments: {} });
     assert.ok(!res.isError, `${label}: tower_get_state errored: ${JSON.stringify(res.content)}`);
     // Creator tools: the bundled @udtc/* code (ajv, engine) and the copied node catalog.
