@@ -29,6 +29,8 @@ import { registerWebMcpTools } from './webmcp';
 type BottomTab = 'problems' | 'simulator';
 
 const BOTTOM_COLLAPSED_KEY = 'udtc-bottom-collapsed';
+// The README leads with the AI quick start and indexes every docs/creator guide.
+const HELP_URL = 'https://github.com/ChessMess/UltimateDarkTower/blob/main/apps/creator/README.md';
 
 function loadBottomCollapsed(): boolean {
   try {
@@ -216,6 +218,15 @@ export default function App() {
               ⚠ Save failed — export now
             </span>
           )}
+          <a
+            className="switch-link"
+            href={HELP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Creator guides, including making scenarios with an AI (opens in a new tab)"
+          >
+            Help
+          </a>
           <button
             className="switch-link"
             onClick={() => void handleOpenInPlayer()}
