@@ -700,7 +700,7 @@ The request came from another computer, through a tunnel, or from a web page not
 
 ### Scenario Authoring (9 tools)
 
-These work without a tower. An AI builds a custom scenario as a **draft** on the server, checks it with the same validation the UDT Scenario Creator and Player use, plays it through, and hands back the JSON for the Creator's **Import**. The `design_scenario` prompt walks through the whole loop.
+These work without a tower. An AI builds a custom scenario as a **draft** on the server, checks it with the same validation the UDT Scenario Creator and Player use, plays it through, and hands back the JSON for the Creator's **Import**. The `design_scenario` prompt walks through the whole loop. For the whole workflow, including authoring in the Creator tab with WebMCP, see [Designing scenarios with an AI](https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/creator/ai-authoring.md).
 
 | Tool                      | Description                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------ |
