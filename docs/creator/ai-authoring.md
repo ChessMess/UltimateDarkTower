@@ -3,6 +3,8 @@
 An AI assistant can build and check Creator scenarios for you. There are two ways to connect one,
 and both use the same tools, so they behave the same way.
 
+**New to this?** Start with the step-by-step [quick start](ai-quickstart.md).
+
 |                   | MCP server                                                      | WebMCP in the Creator tab                         |
 | ----------------- | --------------------------------------------------------------- | ------------------------------------------------- |
 | Works with        | Claude Desktop, Claude Code, Cursor, VS Code and other MCP apps | a browser agent in a browser that supports WebMCP |

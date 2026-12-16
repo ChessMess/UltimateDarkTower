@@ -55,7 +55,7 @@ export const components = [
     dir: 'apps/creator',
     title: 'Scenario Creator',
     blurb:
-      'Create custom Return To Dark Tower Scenarios with simple drag-n-drop! Build custom decks, dungeons, quests, rules, and events. Design the game you want to play!',
+      'Create custom Return To Dark Tower Scenarios with simple drag-n-drop! Build custom decks, dungeons, quests, rules, and events — or have an AI build one for you (see Docs). Design the game you want to play!',
     category: 'app',
     demo: 'creator',
     glyph: 'quest',
@@ -164,7 +164,7 @@ export const components = [
     dir: 'apps/mcp-server',
     title: 'Tower MCP Server',
     blurb:
-      'Point Claude, ChatGPT, or any MCP client at your tower — 34 tools for lights, sounds, drums, and seals, with the game rules bundled as context.',
+      'Point Claude, ChatGPT, or any MCP client at your tower — lights, sounds, drums, and seals, with the game rules bundled as context. No tower? It also builds Scenario Creator scenarios for you.',
     category: 'app',
     demo: null,
     glyph: 'cleanse',

@@ -6,6 +6,9 @@
 
 ---
 
+> **Want an AI to build scenarios for you?** Start with the [AI quick start](../../docs/creator/ai-quickstart.md):
+> install one thing, connect Claude, ask for a scenario, import it here. No tower or coding needed.
+
 ## What this is
 
 A browser app for authoring custom scenarios. A scenario is a single JSON document: its setup
@@ -44,6 +47,7 @@ Both use the same `creator_*` tools. See [Designing scenarios with an AI](../../
 | [Node catalog](../../docs/creator/node-catalog.md)         | Every node kind, its props and outputs, and which ones the engine runs |
 | [Saving and loading](../../docs/creator/save-load.md)      | The browser library vs. exported `.json` files, and why it matters     |
 | [Board Designer](../../docs/creator/board-designer.md)     | Custom boards: art, locations, spots and adjacency                     |
+| [AI quick start](../../docs/creator/ai-quickstart.md)      | Step-by-step: connect Claude and make your first scenario              |
 | [Designing with an AI](../../docs/creator/ai-authoring.md) | The MCP server and WebMCP routes                                       |
 
 ## Running it
