@@ -58,6 +58,16 @@ half-loading a document whose shape this build can't read (schema 0.5.0's `spots
 `anchors` is the first schema change this guard exists to catch). There is no migration path —
 see `docs/creator/board-designer.md`'s "0.5.0 is not backward compatible" note.
 
+## WebMCP (`src/webmcp.ts`)
+
+`registerWebMcpTools()` (called once from `App.tsx`) registers the shared `creator_*` definitions
+from `@udtc/adapters/tools` with `window.toolManager` (WebMCP CG draft, 14 Dec 2026); browsers
+without it get a no-op. "The draft" is the live document: tools take no `draftId`, patches commit
+through `store.applyAgentDoc` (one undo step; unpositioned nodes placed under the graph), and
+new/load go through the Import path but refuse while `isDirty`. Export is deliberately not
+exposed. Change tool behavior in the core, not here, so the MCP server and the tab stay identical.
+User guide: `docs/creator/ai-authoring.md`.
+
 ## Vite boot gotcha (`os.platform is not a function`) — historical, fixed upstream
 
 `vite.config.ts`'s `optimizeDeps.include` pre-bundles the linked `@udtc/engine`/`@udtc/schema`/

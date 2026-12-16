@@ -24,6 +24,7 @@ import {
   type DraftEnvelope,
 } from './utils';
 import { ThemeToggle } from '@udtc/theme';
+import { registerWebMcpTools } from './webmcp';
 
 type BottomTab = 'problems' | 'simulator';
 
@@ -55,6 +56,10 @@ export default function App() {
   const dismissStaleScenario = useCreatorStore((s) => s.dismissStaleScenario);
 
   useDraftPersistence();
+
+  // WebMCP: expose the creator_* tools to a browser agent, when the browser supports it. The
+  // cleanup unregisters them (StrictMode mounts twice in dev; a duplicate name is rejected).
+  useEffect(() => registerWebMcpTools(), []);
 
   // Global undo/redo (Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z, Ctrl+Y). Document-scoped (see store's
   // undoStack/redoStack), so it's wired here rather than in CreatorCanvas — Decks/Dungeons/Boards
