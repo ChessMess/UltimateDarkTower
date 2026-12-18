@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bugs in the official Return to Dark Tower app</title>
+    <link rel="icon" type="image/svg+xml" href="../media/glyphs/battle.svg" />
+    <style>
+      body { margin: 0; background: #0a0810; color: #efeaf7; font: 16px/1.6 system-ui, sans-serif; }
+      main { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      h1, h2, h3 { color: #ecca6b; line-height: 1.25; }
+      h2 { margin-top: 2.5rem; border-bottom: 1px solid #2b2340; padding-bottom: 0.3rem; }
+      a { color: #a58dff; }
+      code { background: #15111f; padding: 0.1em 0.35em; border-radius: 4px; }
+      table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+      th, td { border: 1px solid #2b2340; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+      th { background: #15111f; }
+      img { max-width: 100%; height: auto; border: 1px solid #2b2340; border-radius: 6px; margin: 0.5rem 0; }
+      hr { border: 0; border-top: 1px solid #2b2340; margin: 2.5rem 0; }
+      .back, .note { color: #a49bba; font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="back"><a href="../">← Ultimate Dark Tower</a></p>
+<h1>Bugs in the official app</h1>
+<p>The bugs we've found in the official app, version 1.3.9, easiest to reproduce first. Add new ones as they turn<br>
+up. The numbers follow that order.</p>
+<p>Every bug here was seen in the official app by following its steps, from a fresh start and without edited<br>
+saves.</p>
+<h2>Starting a game from a seed</h2>
+<p>Most steps below begin with a seed. To use one: tap <strong>Start New Game</strong>, connect and calibrate the tower, then<br>
+on the Cooperative / Competitive screen tap <strong>Use Seed</strong>, type the seed and start the game. Seeds can be typed<br>
+in small letters or capitals, with or without the dashes.</p>
+<h2>The list</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Ease</th>
+<th>#</th>
+<th>Bug</th>
+<th>Effect on a game</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A few minutes</td>
+<td>1</td>
+<td>The expansion screen shows the core game's logo in Ukrainian</td>
+<td>None: looks only</td>
+</tr>
+<tr>
+<td>A few minutes</td>
+<td>2</td>
+<td>A typed seed with both expansions is accepted</td>
+<td>Edge case: a mistyped seed only</td>
+</tr>
+<tr>
+<td>A few minutes</td>
+<td>3</td>
+<td>Adversaries' critical cards aren't marked as critical</td>
+<td>Small; may be meant</td>
+</tr>
+<tr>
+<td>A few minutes</td>
+<td>4</td>
+<td>Tomas's hideout "in the South" is placed in the West</td>
+<td>Some: a kingdom twice</td>
+</tr>
+<tr>
+<td>One sitting</td>
+<td>5</td>
+<td>The adversary never attacks with 1, 2 or 3 players</td>
+<td>Big: an easier game</td>
+</tr>
+<tr>
+<td>One sitting</td>
+<td>6</td>
+<td>After a resume, a new companion doesn't help that month</td>
+<td>Small: one help lost</td>
+</tr>
+<tr>
+<td>One sitting</td>
+<td>7</td>
+<td>A penalty that promises Savage strikes gives Ready ones</td>
+<td>Some: too weak</td>
+</tr>
+<tr>
+<td>One sitting</td>
+<td>8</td>
+<td>Grigor can help twice in one month, then skip the next</td>
+<td>Small; may be meant</td>
+</tr>
+<tr>
+<td>Longer</td>
+<td>9</td>
+<td>Completing Fires Below shows no reward line</td>
+<td>Small: looks only</td>
+</tr>
+<tr>
+<td>Longer</td>
+<td>10</td>
+<td>Resuming a game set up through the menus misreads its seed</td>
+<td>None you'd notice</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>A few minutes</h2>
+<h3>1. The expansion screen shows the core game's logo in Ukrainian</h3>
+<ul>
+<li><strong>Should happen:</strong> in English, the Core Game tile shows the English logo, as the main menu does.</li>
+<li><strong>Happens:</strong> it shows the Ukrainian logo.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps, on the tablet in English.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>With the app in English, tap <strong>Start New Game</strong>, then connect and calibrate the tower.</li>
+<li>On the Cooperative / Competitive screen, tap <strong>Continue</strong>.</li>
+<li>The next screen, Choose Game Mode, shows the Core Game tile with the Ukrainian logo.</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> none needed.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/1-expansion-logo.jpg"><img src="bug-shots/1-expansion-logo.jpg" alt="The Choose Game Mode screen, with the Ukrainian logo on the Core Game tile" style="max-width: 100%;"></a></p>
+<hr>
+<h3>2. A typed seed with both expansions is accepted</h3>
+<p>An edge case. The setup screens let you pick only one expansion, so the app never makes a seed with both; this one<br>
+only comes from typing a bad seed.</p>
+<ul>
+<li><strong>Should happen:</strong> the app refuses a seed that names both expansions, as the setup screens do.</li>
+<li><strong>Happens:</strong> it accepts the seed and plays a game with both. After closing and reopening the app,<br>
+<strong>Continue</strong> hangs on Loading for good, and that game is lost.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps, three times with two different seeds.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the seed.</li>
+<li>Drop one skull, so that month 2 starts and the game saves.</li>
+<li>Close the app completely (swipe it away), then open it again.</li>
+<li>Tap <strong>Continue</strong>, then connect and calibrate the tower. It stays on Loading, with "Seed: Unknown" under<br>
+it.</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">L4A6-AAT9-4R1A</code> (Gleb, Gravemaw, both expansions, 1 player). <code class="notranslate">L446-AAT9-4R1A</code> (Miras) does the<br>
+same.</li>
+</ul>
+<hr>
+<h3>3. Adversaries' critical cards aren't marked as critical</h3>
+<ul>
+<li><strong>Should happen:</strong> a critical card is shown with a red border and a "Critical Hit!" banner.</li>
+<li><strong>Happens:</strong> an adversary's critical card is shown like any other card, with a gold border and no<br>
+banner. Other foes' critical cards are marked. It could be a choice, to make the last battle harder.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps, with Ashstrider. The other seven adversaries' critical<br>
+cards lack the critical mark in the data too. Whether Omar points the card out was not tried.</li>
+<li><strong>Steps:</strong> the cards are dealt in an order that follows the seed, so do exactly this, with no other<br>
+battle first:
+<ol>
+<li>Start a game from the seed.</li>
+<li>Tap the battle button (bottom right, left-most), choose <strong>Brigands</strong>, tap <strong>Battle</strong>. Pick cards 2 and<br>
+5 (top row). Both are critical: red border, "Critical Hit!". Confirm both and tap <strong>Continue</strong>.</li>
+<li>Tap the main goal and hold <strong>Hold to Complete</strong>. Ashstrider emerges.</li>
+<li>Battle <strong>Ashstrider</strong>. Pick card 6 first (bottom row, left), then four more.</li>
+<li>Card 6 is revealed first: "Place a skull on four buildings in your current kingdom. This card cannot<br>
+be improved." That is Ashstrider's critical card. It has no red border and no banner.</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">LA9A-AAT9-4RWC</code> (Zaida, Ashstrider, 1 player).</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/3-brigands-critical.jpg"><img src="bug-shots/3-brigands-critical.jpg" alt="A Brigands critical card: red border and Critical Hit!" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/3-ashstrider-critical.jpg"><img src="bug-shots/3-ashstrider-critical.jpg" alt="Ashstrider's critical card: no border, no banner" style="max-width: 100%;"></a></p>
+<hr>
+<h3>4. Tomas's hideout "in the South" is placed in the West</h3>
+<ul>
+<li><strong>Should happen:</strong> with Tomas as ally (without Covenant), his three dungeons are in three different<br>
+kingdoms.</li>
+<li><strong>Happens:</strong> the South doesn't get one, and the West can get two.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps: the three Dungeon Spawn screens showed West, North and<br>
+West.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the seed. The main goal is Delve the Three Dungeons. Each dungeon's place appears on a<br>
+Dungeon Spawn screen once you complete the one before.</li>
+<li>In the opening screens, the first Dungeon Spawn screen puts Tomas's Ruins at Lonelight Hills, marked W.</li>
+<li>Tap the dungeon button (the middle of the three, bottom right), choose Tomas's Ruins, and take the torch to the right four times.<br>
+The last room says "You have cleared the ruins." Tap <strong>Continue</strong>.</li>
+<li>The second Dungeon Spawn screen puts Tomas's Cave at Broken Lands, marked N.</li>
+<li>Enter Tomas's Cave. Take the torch right twice, then up, then right twice, to the Cave Exit. Tap<br>
+<strong>Continue</strong>.</li>
+<li>The third Dungeon Spawn screen puts Tomas's Tomb at The Grass Sea, marked W again. No dungeon is in the<br>
+South.</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">L46A-AAT9-4R1A</code> (Tomas, Gravemaw, 1 player).</li>
+<li><strong>Also seen:</strong> in the saves of <code class="notranslate">6J6A-A28Q-AZSM</code> (Tomas, Empress of Shades, 3 players), the dungeons are at<br>
+The Grass Sea (West), Egan's End (North) and Forest of Shades (East). From the seed, the first should have<br>
+been in the South.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/4-first-dungeon.jpg"><img src="bug-shots/4-first-dungeon.jpg" alt="First Dungeon Spawn: Tomas's Ruins at Lonelight Hills, marked W" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/4-second-dungeon.jpg"><img src="bug-shots/4-second-dungeon.jpg" alt="Second: Tomas's Cave at Broken Lands, marked N" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/4-third-dungeon.jpg"><img src="bug-shots/4-third-dungeon.jpg" alt="Third: Tomas's Tomb at The Grass Sea, marked W" style="max-width: 100%;"></a></p>
+<hr>
+<h2>One sitting</h2>
+<h3>5. The adversary never attacks with 1, 2 or 3 players</h3>
+<ul>
+<li><strong>Should happen:</strong> once it's on the board, the adversary destroys a building every 2 or 3 turns.</li>
+<li><strong>Happens:</strong> with 1, 2 or 3 players, it never does. With 4 players it does.</li>
+<li><strong>Verified</strong> (2026-12-17 and 18), following these steps with all four seeds:
+<ul>
+<li>1, 2 and 3 players: 8 turns after Ashstrider emerged, no attack.</li>
+<li>4 players: "Ashstrider rages. Destroy a building in its current kingdom." three times in 8 turns.</li>
+</ul>
+</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the 1-player seed.</li>
+<li>On turn 1, tap the main goal and hold <strong>Hold to Complete</strong>. Ashstrider emerges.</li>
+<li>Drop skulls for 8 turns. No turn has an attack.</li>
+<li>Do the same with the 4-player seed. "Ashstrider rages. Destroy a building in its current kingdom." comes<br>
+every 2 or 3 turns.</li>
+</ol>
+</li>
+<li><strong>Seeds:</strong> all Zaida and Ashstrider, with the same random number:
+<ul>
+<li>1 player: <code class="notranslate">LA9A-AAT9-4RWC</code></li>
+<li>2 players: <code class="notranslate">LA9A-A1T9-4RWC</code></li>
+<li>3 players: <code class="notranslate">LA9A-A2T9-4RWC</code></li>
+<li>4 players: <code class="notranslate">LA9A-A3T9-4RWC</code></li>
+</ul>
+</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/5-attack-4-players.jpg"><img src="bug-shots/5-attack-4-players.jpg" alt="With 4 players: Ashstrider rages. Destroy a building in its current kingdom." style="max-width: 100%;"></a></p>
+<hr>
+<h3>6. After a resume, a new companion doesn't help that month</h3>
+<ul>
+<li><strong>Should happen:</strong> a new companion helps once in every month that's left, this month included if it has<br>
+turns left.</li>
+<li><strong>Happens:</strong> if you closed and resumed the game earlier in the same month, the companion doesn't help until<br>
+next month.</li>
+<li><strong>Verified</strong> (2026-12-17) with Grigor, following these steps both ways. Without the resume he helped on<br>
+turn 2 of month 2. With it, he didn't help at all in month 2. Other companions (all but Yana, Xyr and<br>
+Berat) appear to also be affected.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the seed and drop one skull. Month 2 begins.</li>
+<li>Close the app completely, open it again, tap <strong>Continue</strong>, and connect and calibrate the tower.</li>
+<li>Tap the companion quest, <strong>Recruit Grigor</strong>, and hold <strong>Hold to Complete</strong>.</li>
+<li>Drop 6 skulls, to the start of month 3. Grigor never helps.</li>
+<li>To compare, repeat without step 2. On the second skull drop Grigor helps: "I ran into one of the servants<br>
+of the Tower… Remove a foe token from the board: Brigands".</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">L45A-AAT9-4R1A</code> (Nimet, Gravemaw, 1 player).</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/6-grigor-helps.jpg"><img src="bug-shots/6-grigor-helps.jpg" alt="Without a resume: Grigor's help in month 2" style="max-width: 100%;"></a></p>
+<hr>
+<h3>7. A penalty that promises Savage strikes gives Ready ones</h3>
+<ul>
+<li><strong>Should happen:</strong> failing Gravemaw's Seeds of Savagery quest makes every foe do its Savage strike: a hero is<br>
+hit if a foe of that kind is anywhere in their kingdom.</li>
+<li><strong>Happens:</strong> the failure screen promises a Savage strike, then every foe does its Ready strike: a hero is<br>
+only hit if a foe of that kind is on or next to their space.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps in an unedited game: the Brigands and the Clan of Neuri both<br>
+made their Ready strike. In an older test save with the Brigands made Lethal, they made the Ready strike too.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the seed. Month 2's adversary quest is Seeds of Savagery, at Hissing Groves.</li>
+<li>Don't complete it. Drop 7 skulls: month 2 ends on the 7th.</li>
+<li>The Seeds of Savagery screen says "Each foe will do a Savage Strike."</li>
+<li>The next screens: "Brigands strike! Each hero loses 1 item if a brigand is on or adjacent to their<br>
+space." and the Clan of Neuri's strike, worded the same way. Those are their Ready strikes. A Savage<br>
+strike says "in their current kingdom".</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">L49A-AAT9-4R1A</code> (Zaida, Gravemaw, 1 player).</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/7-promise.jpg"><img src="bug-shots/7-promise.jpg" alt="The failed quest: each foe will do a Savage Strike" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/7-strike.jpg"><img src="bug-shots/7-strike.jpg" alt="The next screen: the Brigands' Ready strike, on or adjacent to their space" style="max-width: 100%;"></a></p>
+<hr>
+<h3>8. Grigor can help twice in one month, then skip the next</h3>
+<ul>
+<li><strong>Should happen:</strong> a companion helps once in each month that's left.</li>
+<li><strong>Happens:</strong> Grigor's help for one month can come on the last turn of the month before. He then helps twice<br>
+in that month and not at all in the next. It may be meant.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps. His help turns follow the seed, so this repeats as long as<br>
+the game isn't closed and resumed.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the seed and drop one skull. Month 2 begins.</li>
+<li>Tap the companion quest, <strong>Recruit Grigor</strong>, and hold <strong>Hold to Complete</strong>. Tap <strong>Continue</strong>.</li>
+<li>Drop skulls. On the 2nd, Grigor helps: "I ran into one of the servants of the Tower… Clan of Neuri".</li>
+<li>On the 5th, the turn that ends month 2, he helps again ("… Brigands").</li>
+<li>Drop 5 more skulls, to the start of month 4. Grigor doesn't help in month 3.</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">L45A-AA9E-CS1A</code> (Nimet, Gravemaw, 1 player).</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/8-grigor-last-turn.jpg"><img src="bug-shots/8-grigor-last-turn.jpg" alt="Grigor's second help in month 2, on its last turn" style="max-width: 100%;"></a></p>
+<hr>
+<h2>Longer</h2>
+<h3>9. Completing Fires Below shows no reward line</h3>
+<ul>
+<li><strong>Should happen:</strong> a completed quest's screen ends with a line saying what you gained or avoided. Other<br>
+quests like this one have one, such as "The rivers are not set on fire."</li>
+<li><strong>Happens:</strong> Ashstrider's Fires Below quest shows its title and story, then nothing.</li>
+<li><strong>Verified</strong> (2026-12-17), following these steps.</li>
+<li><strong>Steps:</strong>
+<ol>
+<li>Start a game from the seed. Month 4's adversary quest is Fires Below, at Ash Hills.</li>
+<li>Drop skulls until month 4 begins (12 drops).</li>
+<li>Tap the dungeon button (the middle of the three), choose <strong>The Serpent's Skin</strong>. Take the torch down,<br>
+<strong>Continue</strong>, down again, <strong>Continue</strong>, then right, to the Fiery Pit.</li>
+<li>Tap <strong>Continue</strong>. The Fires Below screen has no reward line under its story.</li>
+</ol>
+</li>
+<li><strong>Seed:</strong> <code class="notranslate">LA9A-AAU9-4RWC</code> (Zaida, Ashstrider, 1 player).</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/9-fires-below.jpg"><img src="bug-shots/9-fires-below.jpg" alt="Fires Below completed: no line under the story" style="max-width: 100%;"></a></p>
+<hr>
+<h3>10. Resuming a game set up through the menus misreads its seed</h3>
+<ul>
+<li><strong>Should happen:</strong> after a resume, the app's random choices start again from the game's seed, so the same<br>
+seed played the same way gives the same game.</li>
+<li><strong>Happens:</strong> a game set up through the menus keeps its seed in capitals, and after a resume the app reads it<br>
+as a different number. Played the same way, it then differs from the same seed typed in with <strong>Use Seed</strong><br>
+(typed seeds are kept in small letters, so they aren't affected). The choices are still random, so a player<br>
+won't notice in one game.</li>
+<li><strong>Verified</strong> (2026-12-18), following these steps. Both games matched screen for screen, except for when<br>
+the recruited companion helped. In our games, Letha's help came on turns 3.4, 4.7, 5.1 and 6.3 in the menu game,<br>
+and on 3.3, 4.6, 5.6 and 6.7 in the typed game.</li>
+<li><strong>Steps:</strong> the menus pick the seed, so yours will differ from ours, and so will your companion.
+<ol>
+<li>Tap <strong>Start New Game</strong>, connect and calibrate, then tap <strong>Continue</strong> (not Use Seed). Make any choices<br>
+(we chose the core game, 1 player, Zaida, Ashstrider, Brigands, Clan of Neuri and Mormo) and start.</li>
+<li>Open the Game Menu (top right) and note the Game Seed.</li>
+<li>Drop one skull. Close the app, reopen it, tap <strong>Continue</strong>, connect, and drop 4 more skulls.</li>
+<li>Close and reopen again, tap <strong>Continue</strong>. Complete month 2's companion quest (tap it and hold <strong>Hold to<br>
+Complete</strong>).</li>
+<li>Play on, noting every turn in months 3 to 6 on which the new companion helps.</li>
+<li>Start a new game with <strong>Use Seed</strong> and the seed from step 2, and repeat steps 3 to 5. The companion helps<br>
+on different turns in at least one month. One month alone can match by chance.</li>
+</ol>
+</li>
+<li><strong>Our seed:</strong> <code class="notranslate">LA9A-AAZK-TKJV</code>, from the menus. Typing it gives the second game of the pair.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/10-game-seed.jpg"><img src="bug-shots/10-game-seed.jpg" alt="The Game Menu shows the seed" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/10-letha-typed-3-3.jpg"><img src="bug-shots/10-letha-typed-3-3.jpg" alt="Our typed game: Letha helps on turn 3 of month 3" style="max-width: 100%;"></a></p>
+<p><a target="_blank" rel="noopener noreferrer" href="bug-shots/10-letha-menu-3-4.jpg"><img src="bug-shots/10-letha-menu-3-4.jpg" alt="Our menu game: Letha helps on turn 4" style="max-width: 100%;"></a></p>
+      <p class="note">A fan project for Restoration Games’ Return to Dark Tower. Not affiliated with Restoration Games.
+      Screenshots are of the official app.</p>
+    </main>
+  </body>
+</html>

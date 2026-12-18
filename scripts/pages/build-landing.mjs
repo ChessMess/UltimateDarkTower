@@ -189,7 +189,14 @@ const html =
     .split('<!-- COMPONENTS -->')
     .join(sections)
     .split('<!-- BUILT_AT -->')
-    .join(built);
+    .join(built)
+    // docs/pages/bugs/ is self-contained: delete the folder and the link goes with it.
+    .split('<!-- BUGS_LINK -->')
+    .join(
+      existsSync(resolve(pagesDir, 'bugs'))
+        ? ' · <a href="./bugs/">Bugs in the official app</a>'
+        : '',
+    );
 
 writeFileSync(outFile, html);
 console.log(

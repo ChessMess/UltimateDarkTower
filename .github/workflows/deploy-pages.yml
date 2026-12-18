@@ -86,6 +86,7 @@ jobs:
           node scripts/pages/build-landing.mjs "$SITE/index.html"
           cp docs/pages/styles.css "$SITE/styles.css"
           cp -r docs/pages/media "$SITE/media"
+          if [ -d docs/pages/bugs ]; then cp -r docs/pages/bugs "$SITE/bugs"; fi
           touch "$SITE/.nojekyll"
           mkdir -p "$SITE/dist/examples/controller"
           cp docs/pages/legacy-controller-redirect.html \
