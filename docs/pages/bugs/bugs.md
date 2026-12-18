@@ -1,6 +1,6 @@
 # Bugs in the official app
 
-The bugs we've found in the official app, version 1.3.9, easiest to reproduce first. Add new ones as they turn
+The bugs I've found in the official app, version 1.3.9, easiest to reproduce first. Add new ones as they turn
 up. The numbers follow that order.
 
 Every bug here was seen in the official app by following its steps, from a fresh start and without edited
@@ -237,11 +237,11 @@ only comes from typing a bad seed.
   (typed seeds are kept in small letters, so they aren't affected). The choices are still random, so a player
   won't notice in one game.
 - **Verified** (2026-12-18), following these steps. Both games matched screen for screen, except for when
-  the recruited companion helped. In our games, Letha's help came on turns 3.4, 4.7, 5.1 and 6.3 in the menu game,
+  the recruited companion helped. In my games, Letha's help came on turns 3.4, 4.7, 5.1 and 6.3 in the menu game,
   and on 3.3, 4.6, 5.6 and 6.7 in the typed game.
-- **Steps:** the menus pick the seed, so yours will differ from ours, and so will your companion.
+- **Steps:** the menus pick the seed, so yours will differ from mine, and so will your companion.
   1. Tap **Start New Game**, connect and calibrate, then tap **Continue** (not Use Seed). Make any choices
-     (we chose the core game, 1 player, Zaida, Ashstrider, Brigands, Clan of Neuri and Mormo) and start.
+     (I chose the core game, 1 player, Zaida, Ashstrider, Brigands, Clan of Neuri and Mormo) and start.
   2. Open the Game Menu (top right) and note the Game Seed.
   3. Drop one skull. Close the app, reopen it, tap **Continue**, connect, and drop 4 more skulls.
   4. Close and reopen again, tap **Continue**. Complete month 2's companion quest (tap it and hold **Hold to
@@ -249,10 +249,10 @@ only comes from typing a bad seed.
   5. Play on, noting every turn in months 3 to 6 on which the new companion helps.
   6. Start a new game with **Use Seed** and the seed from step 2, and repeat steps 3 to 5. The companion helps
      on different turns in at least one month. One month alone can match by chance.
-- **Our seed:** `LA9A-AAZK-TKJV`, from the menus. Typing it gives the second game of the pair.
+- **My seed:** `LA9A-AAZK-TKJV`, from the menus. Typing it gives the second game of the pair.
 
 ![The Game Menu shows the seed](bug-shots/10-game-seed.jpg)
 
-![Our typed game: Letha helps on turn 3 of month 3](bug-shots/10-letha-typed-3-3.jpg)
+![My typed game: Letha helps on turn 3 of month 3](bug-shots/10-letha-typed-3-3.jpg)
 
-![Our menu game: Letha helps on turn 4](bug-shots/10-letha-menu-3-4.jpg)
+![My menu game: Letha helps on turn 4](bug-shots/10-letha-menu-3-4.jpg)
