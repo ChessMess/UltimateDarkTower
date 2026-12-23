@@ -8,14 +8,20 @@
  *
  * | Direction         | type     | Data                                          |
  * | ----------------- | -------- | --------------------------------------------- |
- * | table → companion | `ready`  | repeats each second until answered            |
+ * | table → companion | `ready`  | repeats each second until answered; `game`: the one it has, or null |
+ * | companion → table | `load`   | `game`: its name, `state`: a kept `GameSession`, or null for a new one |
+ * | table → companion | `state`  | `game`, and `state`: the whole `GameSession`, on every change |
  * | companion → table | `packet` | `data`: the bytes written to a real tower     |
  * | companion → table | `seals`  | `open`: every open seal, as [level, side]     |
  * | table → companion | `skull`  | a skull was dropped                           |
  * | companion → table | `closed` | the companion is gone, or has let go of it    |
+ *
+ * The companion keeps the game: this page doesn't save a linked one itself (`main.tsx`). `game` ties
+ * each `state` to its `load`, so a blank or older table never replaces what the companion holds.
  */
 import { TOWER_COMMANDS, rtdt_unpack_state, type TowerState } from 'ultimatedarktower';
 import type { TowerRenderView } from 'ultimatedarktowerdisplay';
+import type { GameSession } from '@/session';
 import type { SealRef, TowerStateSource } from '@/sources/types';
 
 const LEVELS = ['top', 'middle', 'bottom'] as const;
@@ -25,7 +31,11 @@ const ROTATION_SEQUENCE = 15;
 /** Longer than the longest turn the 3D drums make. */
 export const ROTATION_MS = 2400;
 
-export type CompanionStatus = 'off' | 'waiting' | 'connected';
+/** How long to wait for more changes before sharing them. */
+const SHARE_MS = 250;
+
+/** `unreadable`: the companion kept a game this version can't open. It stays as it is there. */
+export type CompanionStatus = 'off' | 'waiting' | 'connected' | 'unreadable';
 
 /** The companion's address from the page URL, or null when this page isn't linked to one. */
 export function companionOrigin(search: string, hasOpener: boolean): string | null {
@@ -46,6 +56,10 @@ export interface LinkHost {
   /** Loaded late, so the sound tables stay out of the first download. */
   loadSounds(): Promise<typeof import('./sounds')>;
   onStatus(status: CompanionStatus): void;
+  /** Opens a kept game, or a new one for null. Throws if it can't be read. */
+  load(state: unknown): void;
+  /** The whole game as it stands, or null while there's none to read. */
+  capture(): GameSession | null;
 }
 
 export class CompanionLink {
@@ -56,6 +70,11 @@ export class CompanionLink {
   private status: CompanionStatus = 'off';
   private pinging: ReturnType<typeof setInterval> | undefined;
   private rotating: ReturnType<typeof setTimeout> | undefined;
+
+  /** The game the companion opened here; null before, and nothing is shared. */
+  private game: string | null = null;
+  private shared = '';
+  private sharing: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly host: LinkHost) {}
 
@@ -71,8 +90,28 @@ export class CompanionLink {
     if (!this.sound) return;
     this.setStatus('waiting');
     clearInterval(this.pinging);
-    this.post({ type: 'ready' });
-    this.pinging = setInterval(() => this.post({ type: 'ready' }), 1000);
+    this.post({ type: 'ready', game: this.game });
+    this.pinging = setInterval(() => this.post({ type: 'ready', game: this.game }), 1000);
+  }
+
+  /** Something changed here: share it once things are quiet. */
+  changed(): void {
+    if (this.game === null) return;
+    clearTimeout(this.sharing);
+    this.sharing = setTimeout(() => this.share(), SHARE_MS);
+  }
+
+  /** Give the companion the game as it stands, if it differs from what it was last given. */
+  share(): void {
+    clearTimeout(this.sharing);
+    if (this.game === null) return;
+    const state = this.host.capture();
+    if (!state) return;
+    // A capture stamps the time, which alone is no change.
+    const now = JSON.stringify({ ...state, meta: { ...state.meta, updatedAt: '' } });
+    if (now === this.shared) return;
+    this.shared = now;
+    this.post({ type: 'state', game: this.game, state });
   }
 
   /** The 3D tower as it now is; it's rebuilt when popped out, and each new one needs its sound turned on. */
@@ -97,17 +136,37 @@ export class CompanionLink {
       type?: unknown;
       data?: unknown;
       open?: unknown;
+      game?: unknown;
+      state?: unknown;
     };
     if (message?.rtdt !== 1) return;
     // A page's last message, sent as it reloads, can arrive with no sender.
     if (event.source !== this.host.opener && !(event.source === null && message.type === 'closed'))
       return;
     if (message.type === 'closed') return this.ready();
+    if (message.type === 'load') return this.load(message.game, message.state);
     if (message.type === 'packet' && Array.isArray(message.data)) this.packet(message.data);
     else if (message.type === 'seals' && Array.isArray(message.open)) this.seals(message.open);
     else return;
     clearInterval(this.pinging);
+    if (this.status !== 'unreadable') this.setStatus('connected');
+  }
+
+  private load(game: unknown, state: unknown): void {
+    if (typeof game !== 'string') return;
+    clearInterval(this.pinging);
+    clearTimeout(this.sharing);
+    this.game = null;
+    try {
+      this.host.load(state ?? null);
+    } catch (err) {
+      console.error('Could not open the game the companion kept', err);
+      return this.setStatus('unreadable');
+    }
+    this.game = game;
+    this.shared = '';
     this.setStatus('connected');
+    this.changed();
   }
 
   private packet(data: unknown[]): void {
@@ -155,7 +214,7 @@ export class CompanionLink {
     this.host.source.load(this.host.source.getState(), seals);
   }
 
-  private post(message: { type: string }): void {
+  private post(message: { type: string; [data: string]: unknown }): void {
     this.host.opener.postMessage({ rtdt: 1, ...message }, this.host.origin);
   }
 

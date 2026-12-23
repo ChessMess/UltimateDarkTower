@@ -11,18 +11,24 @@ function setup() {
   const view = { applyState: vi.fn(), applyAudioConfig: vi.fn(), playSample: vi.fn() };
   view.playSample.mockReturnValue({ stop: vi.fn() });
   const loadSounds = vi.fn(async () => ({ audioConfig: {}, playCalibration: vi.fn() }));
+  const onStatus = vi.fn();
+  const load = vi.fn();
+  const board = { turn: 1 };
   const link = new CompanionLink({
     opener,
     origin: ORIGIN,
     source,
     loadSounds,
-    onStatus: () => {},
+    onStatus,
+    load,
+    capture: () => ({ ...board, meta: { updatedAt: String(Math.random()) } }) as never,
   });
   link.paint(view as never);
   const send = (data: object, origin = ORIGIN, from: unknown = opener) =>
     link.receive({ data: { rtdt: 1, ...data }, origin, source: from as Window });
   const sent = () => opener.postMessage.mock.calls.map(([m]) => (m as { type: string }).type);
-  return { link, opener, source, view, send, sent };
+  const last = () => opener.postMessage.mock.calls.at(-1)?.[0];
+  return { link, opener, source, view, send, sent, last, load, onStatus, board };
 }
 
 function packet(change: (state: TowerState) => void): number[] {
@@ -105,6 +111,44 @@ describe('companion link', () => {
       { level: 'middle', side: 'north' },
       { level: 'top', side: 'south' },
     ]);
+  });
+
+  it('shares its game only once the companion has opened one, and only when it changed', () => {
+    const { link, send, sent, last, load, board } = setup();
+    link.start();
+    link.changed();
+    vi.advanceTimersByTime(300);
+    link.share();
+    expect(sent()).toEqual(['ready']);
+
+    send({ type: 'load', game: 'a', state: { kept: 1 } });
+    expect(load).toHaveBeenCalledWith({ kept: 1 });
+    vi.advanceTimersByTime(300);
+    expect(last()).toMatchObject({ type: 'state', game: 'a', state: { turn: 1 } });
+    link.changed();
+    vi.advanceTimersByTime(300);
+    expect(sent()).toEqual(['ready', 'state']);
+
+    board.turn = 2;
+    link.share();
+    expect(last()).toMatchObject({ type: 'state', game: 'a', state: { turn: 2 } });
+    link.ready();
+    expect(last()).toMatchObject({ type: 'ready', game: 'a' });
+  });
+
+  it('never shares over a kept game it could not open', () => {
+    const { link, send, sent, load, onStatus } = setup();
+    link.start();
+    load.mockImplementation(() => {
+      throw new Error('older version');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    send({ type: 'load', game: 'a', state: {} });
+    send({ type: 'seals', open: [] });
+    link.changed();
+    vi.advanceTimersByTime(2000);
+    expect(sent()).toEqual(['ready']);
+    expect(onStatus).toHaveBeenLastCalledWith('unreadable');
   });
 
   it('runs a calibration, and ends a rotation’s lights once the drums are done', () => {

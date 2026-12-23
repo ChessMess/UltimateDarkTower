@@ -10,6 +10,7 @@
  */
 import type { TowerState } from 'ultimatedarktower';
 import type { BoardState } from 'ultimatedarktowerboard';
+import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
 import type { SealRef } from '@/sources/types';
 
 /**
@@ -62,6 +63,11 @@ export interface GameProgress {
 export interface TowerSlice {
   state: TowerState;
   brokenSeals: SealRef[];
+  /**
+   * Where the skulls in the tower lie, as last seen at rest. Absent in saves from before it
+   * existed; skulls it doesn't cover are dropped in from the top (`lib/skullSync`).
+   */
+  skulls?: SkullPose[];
 }
 
 /**

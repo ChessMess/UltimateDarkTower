@@ -13,6 +13,7 @@ import type {
   SelectionStore,
 } from 'ultimatedarktowerboard';
 import { FOE_BY_ID } from 'ultimatedarktowerboard';
+import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
 import { ManualTowerSource } from '@/sources/ManualTowerSource';
 import { BridgeTowerSource, type RelayStatus } from '@/sources/BridgeTowerSource';
 import type { BoardStateSource, SealRef, TowerStateSource, Unsubscribe } from '@/sources/types';
@@ -54,6 +55,10 @@ interface GameStore {
   // --- projected snapshots (primitives / fresh refs so selectors update) ---
   skullDropCount: number;
   brokenSeals: SealRef[];
+  /** Where the skulls in the tower last lay at rest. Written by the stage, saved with the game. */
+  skullPoses: SkullPose[];
+  /** False from a game's loading until the stage has put `skullPoses` in the 3D tower. */
+  skullsPlaced: boolean;
   drumPositions: [number, number, number];
   boardState: BoardState | null;
 
@@ -159,6 +164,8 @@ interface GameStore {
   /** `off` when no companion app opened this page, or before Start is clicked. */
   companionStatus: CompanionStatus;
   startCompanion(): void;
+  /** Open a game the companion kept for us, or a fresh one for `null`. Throws if it can't be read. */
+  openFromCompanion(saved: unknown): void;
 
   // --- board actions (PRD-02) ---
   placeFoe(foeId: string, foe: string, location: string, status?: FoeStatus): void;
@@ -202,6 +209,11 @@ export const companionLink =
         source: towerSource,
         loadSounds: () => import('@/link/sounds'),
         onStatus: (companionStatus) => useGameStore.setState({ companionStatus }),
+        load: (saved) => useGameStore.getState().openFromCompanion(saved),
+        capture: () => {
+          const s = useGameStore.getState();
+          return s.boardSource ? s.captureSession() : null; // no board to read until it mounts
+        },
       });
 
 let boardUnsub: Unsubscribe | null = null;
@@ -231,9 +243,13 @@ export const useGameStore = create<GameStore>((set, get) => {
    */
   const applySession = (session: GameSession) => {
     const board = get().boardSource;
+    set({ skullPoses: session.tower.skulls ?? [], skullsPlaced: false });
     applyGameSession(session, towerSource, board);
     set(board ? { session } : { session, pendingBoardState: session.board });
-    // The companion's seals and drums, over the loaded game's.
+  };
+  /** The same for a game opened here: the companion's seals and drums then go over it. */
+  const openHere = (session: GameSession) => {
+    applySession(session);
     companionLink?.ready();
   };
 
@@ -245,6 +261,8 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     skullDropCount: towerSource.getSkullDropCount(),
     brokenSeals: towerSource.getBrokenSeals(),
+    skullPoses: [],
+    skullsPlaced: false,
     drumPositions: [
       towerSource.getState().drum[0].position,
       towerSource.getState().drum[1].position,
@@ -336,6 +354,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
 
     dropSkull: () => {
+      companionLink?.share(); // as it stands before the drop
       towerSource.dropSkull();
       companionLink?.skull();
     },
@@ -349,6 +368,13 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     companionStatus: 'off',
     startCompanion: () => companionLink?.start(),
+    openFromCompanion(saved) {
+      applySession(
+        saved === null
+          ? createNewGameSession(createDefaultConfig())
+          : deserializeSession(JSON.stringify(saved)),
+      );
+    },
 
     placeFoe: (foeId, foe, location, status) =>
       get().boardSource?.placeFoe(foeId, foe, location, status),
@@ -385,13 +411,13 @@ export const useGameStore = create<GameStore>((set, get) => {
       get().boardSource?.setSpaceMarker(location, marker, on),
 
     captureSession() {
-      const { session, boardSource } = get();
+      const { session, boardSource, skullPoses } = get();
       if (!boardSource) throw new Error('Board not ready — cannot capture session yet.');
-      return captureSession(session, towerSource, boardSource);
+      return captureSession(session, towerSource, boardSource, skullPoses);
     },
 
     newGame(config, name) {
-      applySession(createNewGameSession(config, name));
+      openHere(createNewGameSession(config, name));
     },
 
     resetSession() {
@@ -400,7 +426,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       // Keep the session's identity; only the play state is wiped.
       fresh.meta.id = session.meta.id;
       fresh.meta.createdAt = session.meta.createdAt;
-      applySession(fresh);
+      openHere(fresh);
     },
 
     advanceTurn() {
@@ -463,7 +489,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         }
         throw err;
       }
-      applySession(loaded);
+      openHere(loaded);
       return true;
     },
 
@@ -476,7 +502,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
 
     importSessionText(text) {
-      applySession(parseSessionText(text));
+      openHere(parseSessionText(text));
     },
   };
 });

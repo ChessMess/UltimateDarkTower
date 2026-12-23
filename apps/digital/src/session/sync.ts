@@ -9,6 +9,7 @@
  * Tower & board are deep-cloned at the boundary so a captured snapshot never aliases the
  * live, still-mutating source state.
  */
+import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
 import type { BoardStateSource, TowerStateSource } from '@/sources/types';
 import { cloneSession } from './serialize';
 import type { GameSession } from './types';
@@ -18,11 +19,13 @@ export function captureSession(
   base: GameSession,
   tower: TowerStateSource,
   board: BoardStateSource,
+  skulls: SkullPose[] = [],
 ): GameSession {
   const next = cloneSession(base);
   next.tower = {
     state: structuredClone(tower.getState()),
     brokenSeals: tower.getBrokenSeals().map((s) => ({ ...s })),
+    skulls: structuredClone(skulls),
   };
   next.board = structuredClone(board.getState());
   next.meta.updatedAt = new Date().toISOString();
@@ -40,6 +43,7 @@ export function applyGameSession(
   tower: TowerStateSource,
   board: BoardStateSource | null,
 ): void {
-  tower.load(session.tower.state, session.tower.brokenSeals);
+  // The board first: how many skulls are still in the tower depends on how many it has collected.
   board?.load(session.board);
+  tower.load(session.tower.state, session.tower.brokenSeals);
 }

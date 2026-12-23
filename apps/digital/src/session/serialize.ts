@@ -35,6 +35,12 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+function isPose(v: unknown): boolean {
+  const numbers = (a: unknown, n: number) =>
+    Array.isArray(a) && a.length === n && a.every((x) => Number.isFinite(x));
+  return isObject(v) && numbers(v.position, 3) && numbers(v.rotation, 4);
+}
+
 /**
  * Parse + validate a JSON string back into a `GameSession`.
  * Throws `GameSessionLoadError` on malformed JSON, wrong schema version, or missing shape.
@@ -78,6 +84,10 @@ export function deserializeSession(json: string): GameSession {
   if (!Array.isArray(parsed.playerBoards)) {
     throw new GameSessionLoadError('Missing or invalid "playerBoards".');
   }
+
+  // A bad number here would crash the physics engine. Without them the skulls drop in from the top.
+  if (tower.skulls !== undefined && !(Array.isArray(tower.skulls) && tower.skulls.every(isPose)))
+    delete tower.skulls;
 
   return parsed as unknown as GameSession;
 }

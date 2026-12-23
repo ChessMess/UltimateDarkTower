@@ -28,9 +28,11 @@ export function CompanionPanel() {
     <section className="panel">
       <h2>Companion app</h2>
       <p className={`bridge-status${status === 'connected' ? ' is-connected' : ''}`}>
-        {status === 'connected'
-          ? 'Connected — the app is driving the tower.'
-          : 'Waiting for the app. Connect to the virtual table there.'}
+        {status === 'unreadable'
+          ? 'This version of the table can’t open the board your app saved. The saved copy is unchanged.'
+          : status === 'connected'
+            ? 'Connected — the app is driving the tower and keeps this board with its game.'
+            : 'Waiting for the app. Connect to the virtual table there.'}
       </p>
     </section>
   );

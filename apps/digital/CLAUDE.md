@@ -41,7 +41,8 @@ Three traps worth remembering:
 ## The companion app link
 
 `src/link/companionLink.ts` makes the table the tower for a companion app that opened it with
-`window.open(…?companion=<origin>)`; its header lists the messages. It decides no rules. Two traps:
+`window.open(…?companion=<origin>)`; its header lists the messages. It decides no rules. The companion keeps a linked game: `main.tsx` then neither
+loads nor autosaves the `localStorage` one, and each `state` sent back names the `load` it belongs to. Traps:
 
 - **Sounds come from `@udtc/assets`** (`link/sounds.ts`). The display package's `DEFAULT_TOWER_SOUND_PACK` points at
   `/audio/assets/…`, which this app doesn't serve.
@@ -85,6 +86,9 @@ always-visible Pop Out button rebuilds the whole `Tower3DView` behind the scenes
 plugin. `ensurePhysics()` in `TowerBoardStage.tsx` re-attaches lazily, keyed on view identity,
 on the next tower paint — don't cache the `SkullPhysicsHandle` across a pop-out/pop-in without
 that identity check, it'll go silently dead.
+
+Where skulls lie at rest is part of the session (`tower.skulls`, optional). The stage writes `skullPoses` to the
+store, and `fillTower()` puts them back after a load or a re-attach. Physics waits for the drums to stop first.
 
 ## `localStorage` in tests needs `src/test/setup.ts`
 

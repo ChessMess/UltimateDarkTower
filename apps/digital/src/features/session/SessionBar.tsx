@@ -4,7 +4,7 @@
  * friend" path. This is a thin UI over the store's session actions.
  */
 import { useRef, useState } from 'react';
-import { useGameStore } from '@/state/gameStore';
+import { companionLink, useGameStore } from '@/state/gameStore';
 import { NewGameWizard } from './NewGameWizard';
 
 export function SessionBar() {
@@ -52,8 +52,13 @@ export function SessionBar() {
       >
         Reset
       </button>
-      <button onClick={guard(saveSession, 'Saved.')}>Save</button>
-      <button onClick={guard(() => loadSession() || flashThrow(), 'Loaded.')}>Load</button>
+      {/* A companion app keeps a linked game. These are for this page's own one, and would mix the two. */}
+      {!companionLink && (
+        <>
+          <button onClick={guard(saveSession, 'Saved.')}>Save</button>
+          <button onClick={guard(() => loadSession() || flashThrow(), 'Loaded.')}>Load</button>
+        </>
+      )}
       <button onClick={guard(exportSession, 'Exported file.')}>Export</button>
       <button
         onClick={() => {

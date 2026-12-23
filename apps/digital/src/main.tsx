@@ -10,11 +10,14 @@ if (!root) throw new Error('Root element #root not found');
 
 // Resume the last game on refresh (PRD-04 FR-04.7): loads before the first paint, and a
 // missing/malformed save can't crash boot — `loadSession` returns false or sets `staleSession`.
-useGameStore.getState().loadSession();
-startAutosave();
+// Not a companion's game, which the companion keeps: it would replace the one saved here.
 const link = companionLink;
 if (link) {
   window.addEventListener('message', (event) => link.receive(event));
+  useGameStore.subscribe(() => link.changed());
+} else {
+  useGameStore.getState().loadSession();
+  startAutosave();
 }
 
 createRoot(root).render(

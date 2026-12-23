@@ -1,4 +1,4 @@
-import type { SkullPhysicsHandle } from 'ultimatedarktowerdisplay/physics';
+import type { SkullPhysicsHandle, SkullPose } from 'ultimatedarktowerdisplay/physics';
 
 /**
  * Reconcile the 3D scene's skulls to `next` drops. Returns the new "previous"
@@ -20,4 +20,32 @@ export function syncSkulls(
   }
   for (let i = prev; i < next; i++) handle.dropSkull();
   return next;
+}
+
+/**
+ * Puts `count` skulls in a fresh or reloaded tower: the ones whose resting places are known go back
+ * there, and the rest drop in from the top.
+ */
+export function placeSkulls(
+  handle: Pick<SkullPhysicsHandle, 'dropSkull' | 'restoreSkulls'>,
+  poses: readonly SkullPose[],
+  count: number,
+): void {
+  const known = poses.slice(0, count);
+  handle.restoreSkulls(known);
+  for (let i = known.length; i < count; i++) handle.dropSkull();
+}
+
+/** How far, in model radii, a skull at rest may tremble between two looks: a twelfth of its own radius. */
+const TREMBLE = 0.002;
+
+/** Whether two looks at the skulls show the same ones in the same places. */
+export function samePoses(a: readonly SkullPose[], b: readonly SkullPose[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (p, i) =>
+        p.id === b[i].id && p.position.every((n, k) => Math.abs(n - b[i].position[k]) < TREMBLE),
+    )
+  );
 }
