@@ -85,6 +85,16 @@ export default defineConfig({
           alias: sharedAlias,
         },
       },
+      {
+        extends: true,
+        test: {
+          // Needs REAL three: skulls land on colliders built from real geometry.
+          name: 'physics',
+          environment: 'jsdom',
+          globals: true,
+          include: ['tests/physics/**/*.test.ts'],
+        },
+      },
     ],
   },
 });

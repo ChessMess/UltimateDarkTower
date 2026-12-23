@@ -9,6 +9,7 @@ export type {
   PhysicsConfig,
   ResolvedPhysicsConfig,
   SkullPhysicsHandle,
+  SkullPose,
   SealAutoShakeConfig,
   DeepRequired,
 } from './types';
@@ -54,6 +55,7 @@ export function attachSkullPhysics(
         drumNode: ctx.drumNode,
         onFrame: ctx.registerFrameCallback,
         onSealsApplied: ctx.onSealsApplied,
+        getBrokenSeals: ctx.getBrokenSeals,
         onStateApplied: ctx.onStateApplied,
         onModelLoaded: ctx.onModelLoaded,
         modelRadius: ctx.modelRadius,
@@ -90,6 +92,12 @@ export function attachSkullPhysics(
     },
     clearSkulls(): void {
       pm.clearSkulls();
+    },
+    getSkullPoses() {
+      return pm.getSkullPoses();
+    },
+    restoreSkulls(poses) {
+      pm.restoreSkulls(poses);
     },
     shakeSkulls(options) {
       pm.shakeSkulls(options);

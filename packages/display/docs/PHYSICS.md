@@ -86,7 +86,7 @@ Rapier infers kinematic velocity from successive poses, so rotating drums natura
 
 ### Seal state ↔ collider state
 
-`Tower3DView.applySeals(brokenSeals)` fires `SealManager.onSealsApplied(broken)` after visual updates. The physics manager subscribes and toggles the corresponding seal collider via `collider.setEnabled(!isBroken)`.
+`Tower3DView.applySeals(brokenSeals)` fires `SealManager.onSealsApplied(broken)` after visual updates. The physics manager subscribes and toggles the corresponding seal collider via `collider.setEnabled(!isBroken)`. Seals broken before the physics was attached, or before the model loaded, are read from the view once the colliders exist, and shake nothing.
 
 If a skull is resting on a seal when that seal breaks, the collider is disabled in that frame and the skull falls. Restoring the seal re-enables the collider.
 
@@ -213,6 +213,8 @@ A deeply-nested partial. Every field is optional; missing leaves fall back to `D
 interface SkullPhysicsHandle {
   dropSkull(): number | null;
   clearSkulls(): void;
+  getSkullPoses(): SkullPose[];
+  restoreSkulls(poses: readonly SkullPose[]): void;
   shakeSkulls(options?: { strength?: number }): void;
   shakeSelectedSkull(id: number | number[], options?: { strength?: number }): void;
   getSkullIdForObject(obj: THREE.Object3D): number | null;
@@ -228,6 +230,8 @@ interface SkullPhysicsHandle {
 
 - `dropSkull()` — Add one skull just above `modelTopY`. No-op once `skull.maxCount` simultaneous skulls are live; calls made before init resolves are queued and replayed once it does. Returns the new skull's stable **id** (see [Unsticking skulls](#unsticking-skulls)), or `null` when queued or refused at the cap.
 - `clearSkulls()` — Remove every active skull immediately and cancel any queued drops. Safe to call before init resolves.
+- `getSkullPoses()` — Every live skull's `{ id, position, rotation }` as plain JSON, for saving. Positions are in model radii.
+- `restoreSkulls(poses)` — Replace every skull with ones at `poses`. They appear once the model has loaded and the drums have stood still for 0.25 s, since a turning drum would sweep them away. Until then they count as `pending`, `getSkullPoses()` returns the poses as given, and drops wait. Apply the saved drum positions and seals first.
 - `shakeSkulls(options?)` — Impulse-nudge every skull currently classified `inTower`. See [Unsticking skulls](#unsticking-skulls).
 - `shakeSelectedSkull(id, options?)` — Impulse-nudge one skull, or a batch of them, by id, regardless of zone. See [Unsticking skulls](#unsticking-skulls).
 - `getSkullIdForObject(obj)` — Walk an `Object3D` up its parent chain to find a live skull's id, or `null`. Useful for wiring your own picking instead of `skull.clickToShake`.

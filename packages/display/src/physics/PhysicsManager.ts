@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { SealIdentifier, TowerPhysicsHooks, TowerState } from '../types';
 import type { PointerTarget } from '../3d/ScenePlugin';
-import type { PhysicsConfig, ResolvedPhysicsConfig } from './types';
+import type { PhysicsConfig, ResolvedPhysicsConfig, SkullPose } from './types';
 import { resolvePhysics } from './PhysicsResolver';
 import { buildStaticColliderSpecs } from './buildColliders';
 import { loadSkullModel, type SkullTemplate } from './SkullModelLoader';
@@ -128,6 +128,9 @@ interface SkullRef {
   ownsAssets: boolean;
 }
 
+/** How long the drums must stand still before restored skulls appear. */
+const RESTORE_STILL_S = 0.25;
+
 function sealKey(level: SealLevel, side: SealSide): string {
   return `${level}:${side}`;
 }
@@ -186,6 +189,11 @@ export class PhysicsManager {
   private pointerTargetUnsub: (() => void) | null = null;
   /** Number of dropSkull() calls received before colliders were built. Drained on ready. */
   private pendingDrops = 0;
+  /** Skulls to put back once the drums are still; null when there are none waiting. */
+  private pendingRestore: SkullPose[] | null = null;
+  /** Seconds since a drum last moved, and the rotations that was judged by. */
+  private stillFor = 0;
+  private lastDrumPose = '';
   /** Loaded skull-model template (null until first `modelUrl` resolves, or stays null if unset). */
   private skullTemplate: SkullTemplate | null = null;
   /** The URL the current `skullTemplate` came from, used to short-circuit no-op config updates. */
@@ -276,7 +284,7 @@ export class PhysicsManager {
 
   /** Drain queued drops when both the GLB tower and (if configured) the skull template are ready. */
   private drainPendingDropsIfReady(): void {
-    if (!this.ready) return;
+    if (!this.ready || this.pendingRestore) return;
     if (this.config.skull.modelUrl && !this.config.skull.meshFactory && !this.skullTemplate) return;
     while (this.pendingDrops > 0) {
       this.pendingDrops--;
@@ -311,6 +319,9 @@ export class PhysicsManager {
 
     this.buildStaticColliders();
     this.buildGlbTrimeshColliders(info.root);
+    // Seals broken before the colliders existed, or before this was attached:
+    // open them now, or the next `applySeals` would count them as new.
+    this.applyBrokenSeals(this.hooks.getBrokenSeals(), true);
     if (this.config.debug.colliders) this.buildDebugOverlay();
     // Apply seal-debug overlay visibility if it was set before colliders existed.
     this.applySealDebugVisibility();
@@ -328,7 +339,7 @@ export class PhysicsManager {
    */
   dropSkull(): number | null {
     if (this.disposed) return null;
-    if (!this.rapier || !this.world || !this.ready) {
+    if (!this.rapier || !this.world || !this.ready || this.pendingRestore) {
       this.pendingDrops++;
       return null;
     }
@@ -340,8 +351,6 @@ export class PhysicsManager {
     }
     if (this.skulls.length >= this.config.skull.maxCount) return null;
 
-    const id = this.nextSkullId++;
-    const RAPIER = this.rapier;
     const R = this.bounds.modelRadius;
     const r = R * this.config.skull.radiusFactor;
     const spawnY = this.bounds.modelTopY + R * 0.02;
@@ -357,14 +366,27 @@ export class PhysicsManager {
     const spawnX = Math.cos(jitterAngle) * jitterRadius;
     const spawnZ = Math.sin(jitterAngle) * jitterRadius;
 
+    return this.spawnSkull(this.rapier, this.world, [spawnX, spawnY, spawnZ]);
+  }
+
+  /** One skull at a world position, not yet moving. */
+  private spawnSkull(
+    RAPIER: RAPIER_NS,
+    world: RapierWorld,
+    [x, y, z]: SkullPose['position'],
+    [qx, qy, qz, qw]: SkullPose['rotation'] = [0, 0, 0, 1],
+  ): number {
+    const id = this.nextSkullId++;
+    const r = this.bounds.modelRadius * this.config.skull.radiusFactor;
     const bodyDesc = RAPIER.RigidBodyDesc.dynamic()
-      .setTranslation(spawnX, spawnY, spawnZ)
+      .setTranslation(x, y, z)
+      .setRotation({ x: qx, y: qy, z: qz, w: qw })
       .setCcdEnabled(true)
       .setAngularDamping(this.config.skull.angularDamping)
       .setLinearDamping(this.config.skull.linearDamping)
       .setCanSleep(this.config.skull.canSleep)
       .setAdditionalSolverIterations(this.config.skull.additionalSolverIterations);
-    const body = this.world.createRigidBody(bodyDesc);
+    const body = world.createRigidBody(bodyDesc);
 
     // Collider dispatch: hull only when we have a loaded template AND the
     // user asked for it. Factory mode forces sphere — no model data to hull.
@@ -397,7 +419,7 @@ export class PhysicsManager {
         colliderDesc.setDensity(this.config.skull.density);
       }
     }
-    this.world.createCollider(colliderDesc, body);
+    world.createCollider(colliderDesc, body);
 
     let mesh: THREE.Object3D;
     let ownsAssets = false;
@@ -414,7 +436,8 @@ export class PhysicsManager {
       ownsAssets = true;
       mesh = sphere;
     }
-    mesh.position.set(spawnX, spawnY, spawnZ);
+    mesh.position.set(x, y, z);
+    mesh.quaternion.set(qx, qy, qz, qw);
     mesh.userData.skullId = id;
     this.hooks.scene.add(mesh);
 
@@ -429,7 +452,63 @@ export class PhysicsManager {
   clearSkulls(): void {
     if (this.disposed) return;
     this.pendingDrops = 0;
+    this.pendingRestore = null;
     this.despawnAllSkulls();
+  }
+
+  /** See `SkullPhysicsHandle.getSkullPoses`. */
+  getSkullPoses(): SkullPose[] {
+    if (this.pendingRestore) return this.pendingRestore.map((p) => ({ ...p }));
+    const R = this.bounds.modelRadius;
+    const round = (n: number): number => Math.round(n * 1e4) / 1e4;
+    return this.skulls.map(({ id, body }) => {
+      const t = body.translation();
+      const q = body.rotation();
+      return {
+        id,
+        position: [round(t.x / R), round(t.y / R), round(t.z / R)],
+        rotation: [round(q.x), round(q.y), round(q.z), round(q.w)],
+      };
+    });
+  }
+
+  /** See `SkullPhysicsHandle.restoreSkulls`. `step()` puts them in place. */
+  restoreSkulls(poses: readonly SkullPose[]): void {
+    this.clearSkulls();
+    if (this.disposed || poses.length === 0) return;
+    this.pendingRestore = poses.slice(0, this.config.skull.maxCount);
+    this.stillFor = 0;
+  }
+
+  /** Per-frame, after the drums' bodies have caught up: puts waiting skulls back once the drums are still. */
+  private placeRestoredSkulls(dt: number): void {
+    if (!this.pendingRestore || !this.rapier || !this.world) return;
+    const pose = [...this.drumColliders.values()]
+      .map(({ body }) => {
+        const q = body.rotation();
+        return [q.x, q.y, q.z, q.w].map((n) => n.toFixed(4)).join();
+      })
+      .join(';');
+    this.stillFor = pose === this.lastDrumPose ? this.stillFor + dt : 0;
+    this.lastDrumPose = pose;
+    if (this.stillFor < RESTORE_STILL_S) return;
+    if (this.config.skull.modelUrl && !this.config.skull.meshFactory && !this.skullTemplate) return;
+
+    const R = this.bounds.modelRadius;
+    const poses = this.pendingRestore;
+    this.pendingRestore = null;
+    // The seals are as they were when these skulls came to rest: nothing to shake loose.
+    this.pendingSealChecks = [];
+    for (const { position, rotation } of poses) {
+      const q = new THREE.Quaternion(...rotation).normalize();
+      this.spawnSkull(
+        this.rapier,
+        this.world,
+        [position[0] * R, position[1] * R, position[2] * R],
+        [q.x, q.y, q.z, q.w],
+      );
+    }
+    this.drainPendingDropsIfReady();
   }
 
   /** Tear down the Rapier world and release all references. Safe to re-call. */
@@ -498,7 +577,7 @@ export class PhysicsManager {
    * poll every frame.
    */
   getSkullCounts(): SkullCounts {
-    const pending = this.pendingDrops;
+    const pending = this.pendingDrops + (this.pendingRestore?.length ?? 0);
     const total = this.skulls.length;
     if (!this.world || !this.ready || total === 0) {
       return { total, inTower: 0, onBoard: 0, inTransit: total, pending };
@@ -1157,6 +1236,7 @@ export class PhysicsManager {
       s.mesh.quaternion.set(r.x, r.y, r.z, r.w);
       if (t.y < oobY) this.despawnSkullAt(i);
     }
+    this.placeRestoredSkulls(dt);
 
     if (this.debugLines) this.updateDebugOverlay();
   }
@@ -1313,9 +1393,10 @@ export class PhysicsManager {
     this.prevBeamCount = count;
   }
 
-  /** Apply broken-seal updates by toggling seal collider enablement. */
-  private applyBrokenSeals(broken: SealIdentifier[]): void {
-    if (!this.world) return;
+  /** Apply broken-seal updates by toggling seal collider enablement. `quiet`: without a shake. */
+  private applyBrokenSeals(broken: SealIdentifier[], quiet = false): void {
+    // Before the model is ready there are no colliders; `onModelReady` reads the seals then.
+    if (!this.world || !this.ready) return;
     const newBroken = new Set<string>(broken.map((b) => sealKey(b.level, b.side)));
     const newlyBroken = new Set<string>();
 
@@ -1330,7 +1411,7 @@ export class PhysicsManager {
     }
     this.brokenSet = newBroken;
 
-    if (newlyBroken.size === 0) return;
+    if (quiet || newlyBroken.size === 0) return;
     if (this.config.seal.shakeSkullsOnSealRemoval === false) return;
     const dueAt = this.simClock + this.config.seal.shakeSkullsOnSealRemovalDelaySeconds;
     this.pendingSealChecks.push({ dueAt, keys: newlyBroken });

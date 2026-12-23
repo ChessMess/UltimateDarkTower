@@ -297,6 +297,16 @@ export type ResolvedPhysicsConfig = Omit<DeepRequired<PhysicsConfig>, 'skull' | 
  * to `skull.maxCount`), `clearSkulls` to remove them all, and `dispose` to tear
  * down the physics world and remove all subscriptions.
  */
+/** Where one skull is. Plain JSON, so a host can save it. */
+export interface SkullPose {
+  /** The live skull's id. Ignored on restore, which gives new ones. */
+  id: number;
+  /** World position, in model radii, so it doesn't depend on the model's scale. */
+  position: [number, number, number];
+  /** Quaternion, as `[x, y, z, w]`. */
+  rotation: [number, number, number, number];
+}
+
 export interface SkullPhysicsHandle {
   /**
    * Add one skull above the top opening. Calls past the current
@@ -314,6 +324,18 @@ export interface SkullPhysicsHandle {
    * any drops queued before init resolved. Safe to call at any time.
    */
   clearSkulls(): void;
+  /**
+   * Where every live skull is, for saving. While a restore is waiting, the
+   * poses it will use, so saving early can't lose them.
+   */
+  getSkullPoses(): SkullPose[];
+  /**
+   * Replace every skull with ones at `poses`. They appear once the model has
+   * loaded and the drums have stood still for a moment: a turning drum would
+   * sweep them away. Drops meanwhile wait, then fall as usual. Doesn't trigger
+   * `seal.shakeSkullsOnSealRemoval` for seals already broken.
+   */
+  restoreSkulls(poses: readonly SkullPose[]): void;
   /**
    * Impulse-nudge every skull **currently classified `inTower`** (see
    * {@link getSkullCounts}) — the zone a wedged skull sits in. Skulls
