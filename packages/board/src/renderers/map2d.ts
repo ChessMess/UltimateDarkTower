@@ -849,11 +849,12 @@ export class BoardMap2D implements BoardRenderer {
     }
     const target = event.target as Element | null;
 
-    // Armed: a click on a space target reports a location; other clicks are ignored.
+    // Armed: a click on a space target, or on any token standing on such a space, reports its
+    // location; other clicks are ignored.
     if (this.locationPick?.isArmed()) {
-      const space = target?.closest('.udt-space') as SVGElement | null;
-      if (space) {
-        const location = space.getAttribute('data-location') ?? '';
+      const location = target?.closest('[data-location]')?.getAttribute('data-location') ?? '';
+      const offered = [...(this.svg?.querySelectorAll('.udt-space') ?? [])];
+      if (offered.some((space) => space.getAttribute('data-location') === location)) {
         this.onLocationPick?.(location);
         this.locationPick.pick(location);
       }

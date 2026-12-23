@@ -1,7 +1,6 @@
 /**
  * The card names a player board can hold, derived from the box inventory (PRD-03 §9).
- * Only card *names* are bundled — the rules text on those cards is © Restoration Games
- * and stays out of the app.
+ * These are the names a save holds; `cardText.ts` has what each card says.
  *
  * Base game only: `GameConfig.expansions` is always `[]` in the MVP, so offering
  * Alliances/Covenant/Dark Horde cards would list things the setup flow can't configure.

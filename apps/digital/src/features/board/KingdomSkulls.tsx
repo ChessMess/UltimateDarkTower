@@ -12,22 +12,24 @@ export function KingdomSkulls() {
 
   return (
     <section className="panel">
-      <h2>Kingdom skulls</h2>
-      {!boardState ? (
-        <p className="muted">Loading board…</p>
-      ) : (
-        <ul className="rows">
-          {KINGDOMS.map((k) => (
-            <li key={k}>
-              <span>{k}</span>
-              <span>
-                {skullsInKingdom(boardState, k)} skulls · {destroyedInKingdom(boardState, k)}{' '}
-                destroyed
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <details>
+        <summary>Kingdom skulls</summary>
+        {!boardState ? (
+          <p className="muted">Loading board…</p>
+        ) : (
+          <ul className="rows">
+            {KINGDOMS.map((k) => (
+              <li key={k}>
+                <span>{k}</span>
+                <span>
+                  {skullsInKingdom(boardState, k)} skulls · {destroyedInKingdom(boardState, k)}{' '}
+                  destroyed
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
     </section>
   );
 }

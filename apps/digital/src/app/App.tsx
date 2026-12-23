@@ -35,11 +35,11 @@ export function App() {
         <aside className="pane pane-left">
           <ArrivalNote />
           <SkullCollectBanner />
-          <TowerPanel />
-          {companionLink ? <CompanionPanel /> : <BridgePanel />}
-          <BoardPalette />
           <BoardInspector />
+          <TowerPanel />
+          <BoardPalette />
           <KingdomSkulls />
+          {companionLink ? <CompanionPanel /> : <BridgePanel />}
         </aside>
 
         <div className="pane pane-stage">

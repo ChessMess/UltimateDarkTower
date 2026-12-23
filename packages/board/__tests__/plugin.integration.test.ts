@@ -246,6 +246,13 @@ describe('Board3DPlugin ↔ Tower3DView integration', () => {
     );
     expect(consumed).toBe(true);
     expect(picked).toEqual(['Dayside']);
+
+    // A token stands for the space it's on.
+    const tokens = pointerSpy.mock.calls[0][0] as PointerTarget;
+    const token = tokensOf(tokens)[0];
+    const { location } = token.userData.selection as TokenSelection;
+    tokens.onPointerDown?.({ object: token } as unknown as THREE.Intersection, {} as PointerEvent);
+    expect(picked).toEqual(['Dayside', location]);
   });
 
   it('armed skull pick exposes only building space targets', async () => {

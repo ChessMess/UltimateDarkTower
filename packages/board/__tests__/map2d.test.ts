@@ -457,12 +457,20 @@ describe('BoardMap2D', () => {
     space.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(onLocationPick).toHaveBeenCalledWith('Radiant Mountains');
     expect(picked).toEqual(['Radiant Mountains']);
-    // Token clicks are ignored while armed.
+    // A token click while armed picks the space it stands on, and selects nothing.
     onTokenSelect.mockClear();
     (host.querySelector('.udt-token[data-id="foe-1"]') as SVGGElement).dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
     );
     expect(onTokenSelect).not.toHaveBeenCalled();
+    expect(picked).toHaveLength(2);
+
+    // Unless its space isn't offered.
+    locationPick.arm({ kind: 'building', label: 'skull', targets: 'buildings' });
+    const again = host.querySelector('.udt-token[data-id="foe-1"]') as SVGGElement;
+    again.setAttribute('data-location', 'Broken Lands');
+    again.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(picked).toHaveLength(2);
   });
 
   it('armed skull pick only offers building spaces', () => {

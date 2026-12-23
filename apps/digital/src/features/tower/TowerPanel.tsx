@@ -51,50 +51,56 @@ export function TowerPanel() {
         <p className="muted">Your app isn’t ready for a skull. Finish its messages first.</p>
       )}
 
-      <h3>Collecting fallen skulls</h3>
-      <p className="muted">
-        Auto sweeps them off the board floor; Click collects one at a time; Off leaves them for the
-        assign dialog's pool stepper.
-      </p>
-      <div className="collect-mode-grid">
-        {COLLECT_MODES.map((m) => (
-          <button
-            key={m.value}
-            className={`seal-btn${mode === m.value ? ' is-broken' : ''}`}
-            aria-pressed={mode === m.value}
-            onClick={() => setMode(m.value)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
+      <details>
+        <summary>Collecting fallen skulls</summary>
+        <p className="muted">
+          Auto sweeps them off the board floor; Click collects one at a time; Off leaves them for
+          the assign dialog's pool stepper.
+        </p>
+        <div className="collect-mode-grid">
+          {COLLECT_MODES.map((m) => (
+            <button
+              key={m.value}
+              className={`seal-btn${mode === m.value ? ' is-broken' : ''}`}
+              aria-pressed={mode === m.value}
+              onClick={() => setMode(m.value)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </details>
 
-      <h3>Seals ({brokenSeals.length} broken)</h3>
-      <p className="muted">Tap a seal to break it and reveal its glyph. Tap again to undo.</p>
-      <div className="seal-grid">
-        {LEVELS.map((level) =>
-          SIDES.map((side) => {
-            const isBroken = broken.has(sealKey(level, side));
-            return (
-              <button
-                key={`${level}-${side}`}
-                className={`seal-btn${isBroken ? ' is-broken' : ''}`}
-                title={`${level} ${side}${isBroken ? ' — broken' : ''}`}
-                aria-pressed={isBroken}
-                onClick={() => toggleSeal({ level, side })}
-              >
-                {level[0].toUpperCase()}
-                {side[0].toUpperCase()}
-              </button>
-            );
-          }),
-        )}
-      </div>
+      <details>
+        <summary>Seals ({brokenSeals.length} broken)</summary>
+        <p className="muted">Tap a seal to break it and reveal its glyph. Tap again to undo.</p>
+        <div className="seal-grid">
+          {LEVELS.map((level) =>
+            SIDES.map((side) => {
+              const isBroken = broken.has(sealKey(level, side));
+              return (
+                <button
+                  key={`${level}-${side}`}
+                  className={`seal-btn${isBroken ? ' is-broken' : ''}`}
+                  title={`${level} ${side}${isBroken ? ' — broken' : ''}`}
+                  aria-pressed={isBroken}
+                  onClick={() => toggleSeal({ level, side })}
+                >
+                  {level[0].toUpperCase()}
+                  {side[0].toUpperCase()}
+                </button>
+              );
+            }),
+          )}
+        </div>
+      </details>
 
-      <p className="muted tower-note">
-        Drums, lights &amp; sounds are driven by the game&apos;s app. Connect it below to have them
-        animate here; otherwise mirror the app by hand.
-      </p>
+      {!companionLink && (
+        <p className="muted tower-note">
+          Drums, lights &amp; sounds are driven by the game&apos;s app. Connect it below to have
+          them animate here; otherwise mirror the app by hand.
+        </p>
+      )}
     </section>
   );
 }

@@ -1,0 +1,63 @@
+/**
+ * What the cards and virtue tiles say, from `ultimatedarktowerdata`. Looked up by the stored name, so saves hold only
+ * names. The text is © Restoration Games, shown with permission.
+ */
+import {
+  COMPANION_CARDS,
+  HERO_BY_ID,
+  KINGDOM_VIRTUES,
+  POTIONS_AND_GEAR,
+  QUEST_ITEMS,
+  TREASURES,
+  type Virtue,
+} from '@/lib/udtData';
+import type { Kingdom, ListKey } from '@/session';
+
+const ICONS: Record<string, string> = { S: 'spirit', W: 'warriors', I: 'influence', C: 'charges' };
+/** The data writes the cards' icons as codes: `2[S]` is two spirit. */
+export const spellOut = (text: string): string =>
+  text.replace(/(\d*)\s?\[([SWIC])\]/g, (_, n: string, icon: string, at: number) => {
+    const word = n === '1' ? ICONS[icon].replace(/s$/, '') : ICONS[icon];
+    return n ? `${n} ${word}` : at ? ` ${word}` : word;
+  });
+
+const lines = (...parts: (string | undefined)[]) => spellOut(parts.filter(Boolean).join(' '));
+
+const TEXT: Record<ListKey, Map<string, string>> = {
+  gear: new Map(POTIONS_AND_GEAR.map((g) => [g.name, lines(g.effect)])),
+  treasures: new Map(
+    TREASURES.map((t) => {
+      const a = t.advantage;
+      const bonus =
+        a &&
+        `+${a.count} ${a.type} Advantage${a.count > 1 ? 's' : ''}${a.condition ? ` ${a.condition}` : ''}.`;
+      return [t.name, lines(t.text, bonus)];
+    }),
+  ),
+  questItems: new Map(QUEST_ITEMS.map((q) => [q.name, lines(q.effect)])),
+  companions: new Map(COMPANION_CARDS.map((c) => [c.name, lines(c.ability, c.advantage)])),
+};
+
+export const cardText = (list: ListKey, name: string): string | undefined =>
+  TEXT[list].get(name) || undefined;
+
+export interface HeroSheet {
+  bannerAction?: string;
+  /** Active from the start. */
+  printed: readonly Virtue[];
+  /** In the order of the board's tiles. */
+  tiles: readonly Virtue[];
+  kingdom: Virtue;
+}
+
+export function heroSheet(heroId: string, kingdom: Kingdom): HeroSheet {
+  const hero = HERO_BY_ID[heroId];
+  const said = (v: Virtue): Virtue => ({ name: v.name, ability: spellOut(v.ability) });
+  const side = (kingdom[0].toUpperCase() + kingdom.slice(1)) as keyof typeof KINGDOM_VIRTUES;
+  return {
+    bannerAction: hero?.bannerAction && spellOut(hero.bannerAction),
+    printed: (hero?.defaultVirtues ?? []).map(said),
+    tiles: (hero?.unlockableVirtues ?? []).map(said),
+    kingdom: said(KINGDOM_VIRTUES[side]),
+  };
+}

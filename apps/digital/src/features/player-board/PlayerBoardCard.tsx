@@ -2,9 +2,7 @@
  * The full per-hero tracker (PRD-03 FR-03.2–FR-03.6). A player-owned tracker: it stores
  * and displays values but enforces no rules. Pools are steppers; treasures (≤4) and gear
  * (≤6) and the open-ended quest items / companions are picked from the base-game card
- * lists (`itemOptions.ts`); virtues are toggle tiles. Card *names* come from the box
- * inventory; the rules text on the cards is © Restoration Games and stays unbundled
- * (FR-03.6 / IP caveat), so virtue tiles remain generic.
+ * lists (`itemOptions.ts`); virtues are toggle tiles. What each says comes from `cardText.ts`.
  */
 import { useState } from 'react';
 import { HERO_BY_ID } from '@/lib/udtData';
@@ -21,6 +19,7 @@ import {
   type PlayerBoard,
   type ResourceKey,
 } from '@/session';
+import { cardText, heroSheet } from './cardText';
 import { ITEM_OPTIONS, type ItemOption } from './itemOptions';
 
 type Update = (fn: (pb: PlayerBoard) => PlayerBoard) => void;
@@ -66,6 +65,7 @@ function Stepper({
 }
 
 function ListSection({
+  list,
   label,
   items,
   cap,
@@ -75,6 +75,7 @@ function ListSection({
   onAdd,
   onRemove,
 }: {
+  list: ListKey;
   label: string;
   items: string[];
   cap?: number;
@@ -109,7 +110,10 @@ function ListSection({
         <ul className="pb-chips">
           {items.map((it, i) => (
             <li className="pb-chip" key={`${it}-${i}`}>
-              <span>{it}</span>
+              <span>
+                {it}
+                <small>{cardText(list, it)}</small>
+              </span>
               <button onClick={() => onRemove(i)} aria-label={`Remove ${it}`}>
                 ✕
               </button>
@@ -136,6 +140,7 @@ function ListSection({
           <button type="submit" disabled={!draft}>
             Add
           </button>
+          {draft && <small>{cardText(list, draft)}</small>}
         </form>
       )}
     </div>
@@ -144,6 +149,7 @@ function ListSection({
 
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
+  const sheet = heroSheet(pb.heroId, pb.homeKingdom);
   const resource = (key: ResourceKey) => (delta: number) =>
     update((b) => withResource(b, key, delta));
   const listAdd = (key: ListKey) => (label: string) => update((b) => withListAdded(b, key, label));
@@ -183,7 +189,17 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       ) : null}
 
       <div className="pb-section">
+        {sheet.bannerAction && (
+          <p className="pb-said">
+            <strong>Banner action</strong> {sheet.bannerAction}
+          </p>
+        )}
         <h4>Virtues</h4>
+        {sheet.printed.map((v) => (
+          <p className="pb-said" key={v.name}>
+            <strong>{v.name}</strong> {v.ability}
+          </p>
+        ))}
         <div className="pb-virtues">
           {pb.virtues.hero.map((tile, i) => (
             <button
@@ -192,7 +208,8 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
               onClick={() => update((b) => withVirtueToggled(b, i))}
               aria-pressed={tile.active}
             >
-              <span>Virtue {i + 1}</span>
+              <span>{sheet.tiles[i]?.name ?? `Virtue ${i + 1}`}</span>
+              <span className="pb-virtue-text">{sheet.tiles[i]?.ability}</span>
               <small>{tile.active ? 'active' : 'inactive'}</small>
             </button>
           ))}
@@ -201,13 +218,15 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
             onClick={() => update((b) => withVirtueToggled(b, 'kingdom'))}
             aria-pressed={pb.virtues.kingdom.active}
           >
-            <span>Kingdom</span>
+            <span>{sheet.kingdom.name}</span>
+            <span className="pb-virtue-text">{sheet.kingdom.ability}</span>
             <small>{pb.virtues.kingdom.active ? 'active' : 'inactive'}</small>
           </button>
         </div>
       </div>
 
       <ListSection
+        list="gear"
         label="Gear"
         items={pb.gear}
         cap={LIST_CAPS.gear}
@@ -217,6 +236,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onRemove={listRemove('gear')}
       />
       <ListSection
+        list="treasures"
         label="Treasures"
         items={pb.treasures}
         cap={LIST_CAPS.treasures}
@@ -226,6 +246,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onRemove={listRemove('treasures')}
       />
       <ListSection
+        list="questItems"
         label="Quest items"
         items={pb.questItems}
         placeholder="Choose a quest item…"
@@ -236,6 +257,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onRemove={listRemove('questItems')}
       />
       <ListSection
+        list="companions"
         label="Companions"
         items={pb.companions}
         placeholder="Choose a companion…"
@@ -245,8 +267,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       />
 
       <p className="muted pb-ipnote">
-        Card names come from the box inventory; card &amp; virtue <em>text</em> isn&apos;t bundled
-        (© Restoration Games).
+        Card and virtue text © Restoration Games, used with permission.
       </p>
     </div>
   );

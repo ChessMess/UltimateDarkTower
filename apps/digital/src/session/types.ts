@@ -74,14 +74,14 @@ export interface TowerSlice {
 
 /**
  * One virtue tile. Hero tiles and the kingdom tile both flip between an inactive and an
- * active side (rules.md: tiles start inactive side up; activate at a Citadel). The card
- * text is © Restoration Games and is NOT bundled — `label` is an optional player note.
+ * active side (rules.md: tiles start inactive side up; activate at a Citadel). What
+ * each says comes from `features/player-board/cardText.ts`; `label` is an optional player note.
  */
 export interface VirtueTile {
   /** Stable slot id: `hero-1`..`hero-3` or `kingdom`. */
   id: string;
   active: boolean;
-  /** Optional player-entered name (no IP text is shipped). */
+  /** Optional player-entered name. */
   label?: string;
 }
 
@@ -90,8 +90,8 @@ export interface VirtueTile {
  * these values but enforces no costs or rules. Gear / treasures / quest items / companions
  * hold base-game card *names* (picked from `features/player-board/itemOptions.ts`, which
  * derives them from `ultimatedarktowerdata`'s box inventory) — plain strings, so sessions
- * saved when these were free-text still load. The rules *text* on those cards, and virtue
- * text, is © Restoration Games and stays unbundled.
+ * saved when these were free-text still load. What each
+ * card and virtue says is in `cardText.ts`, not in the save.
  *
  * Pools (`warriors`/`spirit`/`corruption`/`potions`) are simple counts; `treasures` (≤4)
  * and `gear` (≤6, "one of each of the 6 types") are capacity-limited labeled lists;

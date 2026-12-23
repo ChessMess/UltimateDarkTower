@@ -710,6 +710,14 @@ export class Board3DPlugin implements ScenePlugin {
   private handlePointerDown(hit: THREE.Intersection): boolean {
     const selection = findSelection(hit.object);
     if (!selection) return false;
+    if (this.isArmed()) {
+      // A token stands for its space; one on a space that isn't offered does nothing.
+      const space = this.armedSpaceTargets().find(
+        (t) => t.userData.location === selection.location,
+      );
+      if (space) this.pickSpace(selection.location);
+      return true;
+    }
     this.selectedKey = selectionKey(selection);
     this.applyHighlight();
     this.options.onTokenSelect?.(selection);
@@ -764,9 +772,13 @@ export class Board3DPlugin implements ScenePlugin {
   private handleSpacePointerDown(hit: THREE.Intersection): boolean {
     const location = findLocation(hit.object);
     if (location == null) return false;
+    this.pickSpace(location);
+    return true; // consume → no orbit / side-select
+  }
+
+  private pickSpace(location: LocationName): void {
     this.options.onLocationPick?.(location);
     this.options.locationPick?.pick(location);
-    return true; // consume → no orbit / side-select
   }
 
   private applyHighlight(): void {

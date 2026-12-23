@@ -363,6 +363,22 @@ label {
   font-weight: 700;
 }
 
+.panel summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.3rem 0;
+}
+.board-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+}
+.board-neighbors button {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.8rem;
@@ -510,6 +526,25 @@ label {
   color: var(--muted);
   font-size: 0.66rem;
 }
+.pb-virtue-text,
+.pb-said,
+.pb-chip small,
+.pb-add small {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.pb-said {
+  margin: 0 0 0.35rem;
+}
+.pb-chip small,
+.pb-add small {
+  display: block;
+  color: var(--muted);
+}
+.pb-add small {
+  flex-basis: 100%;
+}
 .pb-virtue.is-active {
   border-color: mediumseagreen;
   background: color-mix(in srgb, mediumseagreen 18%, transparent);
@@ -544,8 +579,8 @@ label {
   padding: 0.1rem 0.2rem 0.1rem 0.45rem;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.74rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
 }
 .pb-chip button {
   background: none;
@@ -559,6 +594,7 @@ label {
 }
 .pb-add {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.3rem;
 }
 .pb-add select {

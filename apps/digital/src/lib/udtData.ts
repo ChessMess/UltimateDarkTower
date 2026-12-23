@@ -27,6 +27,14 @@ export {
   // Box inventory (card names) — keyed by expansion name.
   EXPANSIONS,
 
+  // What the cards and virtues say.
+  COMPANION_CARDS,
+  KINGDOM_VIRTUES,
+  POTIONS_AND_GEAR,
+  QUEST_ITEMS,
+  TREASURES,
+  type Virtue,
+
   // Seed encode/decode.
   decodeSeed,
   createSeed,

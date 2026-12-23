@@ -6,9 +6,9 @@
  * default Object.is equality treats every render's new object as a change and
  * loops forever.
  */
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { LocationPickStore, TokenSelection } from 'ultimatedarktowerboard';
+import type { PendingPlacement, TokenSelection } from 'ultimatedarktowerboard';
 import { useGameStore } from '@/state/gameStore';
 import type { BoardStateSource } from '@/sources/types';
 import type { GameSession } from '@/session';
@@ -116,9 +116,53 @@ export function useBoardSelection(): TokenSelection | null {
   return useSyncExternalStore(subscribe, getSnapshot);
 }
 
-/** The stage's armed "click a space to place" store, or null until the stage mounts. */
-export function useBoardLocationPick(): LocationPickStore | null {
-  return useGameStore((s) => s.boardLocationPick);
+/** Selects a token on the board, as clicking it does. */
+export function useSelectOnBoard() {
+  const store = useGameStore((s) => s.boardSelection);
+  return useCallback((selection: TokenSelection) => store?.set(selection), [store]);
+}
+
+/**
+ * "Click a space on the board" for one panel. The stage has a single pick store, and every panel
+ * hears its events, so this answers only the clicks its own `arm` asked for. One click ends it,
+ * unless `onPick` returns true for another; so do `cancel`, another panel's `arm`, and unmounting.
+ */
+export function usePickOnBoard(onPick: (location: string) => boolean | void) {
+  const store = useGameStore((s) => s.boardLocationPick);
+  const mine = useRef<PendingPlacement | null>(null);
+  const [armed, setArmed] = useState(false);
+  // A ref, so a new callback each render doesn't subscribe again.
+  const onPickRef = useRef(onPick);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  });
+  useEffect(() => {
+    if (!store) return;
+    const unsubscribe = store.subscribe((event) => {
+      if (event.type === 'picked') {
+        if (mine.current && !onPickRef.current(event.location)) store.disarm();
+        return;
+      }
+      if (event.type === 'disarmed' || event.pending !== mine.current) mine.current = null;
+      setArmed(mine.current !== null);
+    });
+    return () => {
+      unsubscribe();
+      if (mine.current) store.disarm();
+      mine.current = null;
+    };
+  }, [store]);
+  const arm = useCallback(
+    (request: PendingPlacement) => {
+      mine.current = request;
+      store?.arm(request);
+    },
+    [store],
+  );
+  const cancel = useCallback(() => {
+    if (mine.current) store?.disarm();
+  }, [store]);
+  return { ready: store !== null, armed, arm, cancel };
 }
 
 /**

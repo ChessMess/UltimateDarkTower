@@ -7,8 +7,15 @@
 import { useState } from 'react';
 import { FOE_STATUSES } from '@/lib/udtData';
 import type { BoardState, FoeStatus, TokenSelection } from 'ultimatedarktowerboard';
-import { adversaryOf, buildingAt, markersAt, skullsAt } from 'ultimatedarktowerboard';
-import { useBoardActions, useBoardSelection, useBoardState, useSession } from '@/lib/hooks';
+import { adversaryOf, buildingAt, markersAt, neighborsOf, skullsAt } from 'ultimatedarktowerboard';
+import {
+  useBoardActions,
+  useBoardSelection,
+  useBoardState,
+  usePickOnBoard,
+  useSelectOnBoard,
+  useSession,
+} from '@/lib/hooks';
 import { SKULLS_TO_DESTROY } from '@/sources/ManualBoardSource';
 import {
   adversaryName,
@@ -27,32 +34,63 @@ export function BoardInspector() {
   const boardState = useBoardState();
   const actions = useBoardActions();
 
+  if (!selection || !boardState)
+    return (
+      <section className="panel">
+        <p className="muted">Click a piece or building on the board to move or change it.</p>
+      </section>
+    );
   return (
     <section className="panel">
-      <h2>Selected token</h2>
-      {!selection || !boardState ? (
-        <p className="muted">Click a token or building on the board to inspect it.</p>
-      ) : (
-        <TokenDetail
-          key={`${selection.kind}:${selection.id}:${selection.location}`}
-          selection={selection}
-          boardState={boardState}
-          actions={actions}
-        />
-      )}
+      <TokenDetail
+        key={`${selection.kind}:${selection.id}:${selection.location}`}
+        selection={selection}
+        boardState={boardState}
+        actions={actions}
+      />
     </section>
   );
 }
 
-function MoveRow({ from, onMove }: { from: string; onMove: (to: string) => void }) {
+/** One click for a space next door, two for any other on the board, and the list for the keyboard. */
+function MoveRow({
+  kind,
+  name,
+  from,
+  onMove,
+}: {
+  kind: string;
+  name: string;
+  from: string;
+  onMove: (to: string) => void;
+}) {
   const [to, setTo] = useState(from);
+  const pick = usePickOnBoard(onMove);
   return (
-    <div className="board-move">
-      <LocationSelect value={to} onChange={setTo} />
-      <button disabled={to === from} onClick={() => onMove(to)}>
-        Move
+    <>
+      <button
+        className="tower-drop"
+        disabled={!pick.ready}
+        onClick={() =>
+          pick.armed ? pick.cancel() : pick.arm({ kind, label: `Move ${name}`, targets: 'all' })
+        }
+      >
+        {pick.armed ? 'Cancel — click a space…' : 'Move: click a space'}
       </button>
-    </div>
+      <div className="board-neighbors" role="group" aria-label="Move next door">
+        {neighborsOf(from).map((l) => (
+          <button key={l} onClick={() => onMove(l)}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="board-move">
+        <LocationSelect value={to} onChange={setTo} />
+        <button disabled={to === from} onClick={() => onMove(to)}>
+          Move
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -88,6 +126,12 @@ function TokenDetail({
 }) {
   const { kind, id, location } = selection;
   const session = useSession();
+  // Still selected where it lands, for a move of several spaces.
+  const select = useSelectOnBoard();
+  const move = (token: string, to: string) => {
+    actions.moveToken(token, to);
+    select({ kind, id: token, location: to });
+  };
 
   if (kind === 'foe') {
     const foe = boardState.tokens[id];
@@ -113,7 +157,12 @@ function TokenDetail({
             </p>
           </>
         )}
-        <MoveRow from={foe.location} onMove={(to) => actions.moveToken(id, to)} />
+        <MoveRow
+          kind={kind}
+          name={foeName(foe.art ?? '')}
+          from={foe.location}
+          onMove={(to) => move(id, to)}
+        />
         <button className="board-remove" onClick={() => actions.removeFoe(id)}>
           Remove foe
         </button>
@@ -142,7 +191,12 @@ function TokenDetail({
             </li>
           )}
         </ul>
-        <MoveRow from={hero.location} onMove={(to) => actions.moveToken(id, to)} />
+        <MoveRow
+          kind={kind}
+          name={heroName(id)}
+          from={hero.location}
+          onMove={(to) => move(id, to)}
+        />
         <button className="board-remove" onClick={() => actions.removeHero(id)}>
           Remove hero
         </button>
@@ -164,7 +218,12 @@ function TokenDetail({
             <span>{adv.location ?? '—'}</span>
           </li>
         </ul>
-        <MoveRow from={adv.location ?? ''} onMove={(to) => actions.moveToken(adv.id, to)} />
+        <MoveRow
+          kind={kind}
+          name={adversaryName(adv.id)}
+          from={adv.location ?? ''}
+          onMove={(to) => move(adv.id, to)}
+        />
         <button className="board-remove" onClick={() => actions.clearAdversary()}>
           Clear adversary
         </button>
