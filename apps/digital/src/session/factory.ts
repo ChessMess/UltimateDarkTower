@@ -114,10 +114,12 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
   // all, and `resetSession` rebuilds from that same stored config — undefined should still
   // default on, matching the wizard's "checked by default" behavior for a fresh game.
   if (config.autoPlaceSkulls !== false) {
+    const { on, each } = config.startingSkulls ?? {
+      on: ['Sanctuary', 'Village'],
+      each: STARTING_SKULLS_PER_SANCTUARY_VILLAGE,
+    };
     for (const l of BOARD_LOCATIONS) {
-      if (l.building === 'Sanctuary' || l.building === 'Village') {
-        board.tokens[skullTokenId(l.name)].n = STARTING_SKULLS_PER_SANCTUARY_VILLAGE;
-      }
+      if (l.building && on.includes(l.building)) board.tokens[skullTokenId(l.name)].n = each;
     }
   }
   return {

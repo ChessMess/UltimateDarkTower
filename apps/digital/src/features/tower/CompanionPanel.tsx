@@ -1,5 +1,7 @@
 /** Shown only when a companion app opened the table (see `link/companionLink`). */
 import { useState } from 'react';
+import { adversaryName } from '@/features/board/boardData';
+import { FOE_BY_ID } from '@/lib/udtData';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
 export function CompanionStart() {
@@ -19,6 +21,25 @@ export function CompanionStart() {
         Start
       </button>
     </div>
+  );
+}
+
+/** The last foe the app placed, so it's easy to find, and to take back. */
+export function ArrivalNote() {
+  const arrival = useGameStore((s) => s.arrival);
+  const undo = useGameStore((s) => s.undoArrival);
+  const dismiss = useGameStore((s) => s.dismissArrival);
+  if (!arrival) return null;
+  const name = FOE_BY_ID[arrival.foe]?.name ?? adversaryName(arrival.foe);
+  return (
+    <section className="panel" role="status">
+      <h2>{name}</h2>
+      <p>Placed at {arrival.location}. It’s selected on the board.</p>
+      <div className="board-place-actions">
+        <button onClick={dismiss}>OK</button>
+        <button onClick={undo}>Undo</button>
+      </div>
+    </section>
   );
 }
 

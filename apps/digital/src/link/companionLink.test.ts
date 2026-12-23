@@ -13,8 +13,10 @@ function setup() {
   const loadSounds = vi.fn(async () => ({ audioConfig: {}, playCalibration: vi.fn() }));
   const onStatus = vi.fn();
   const load = vi.fn();
+  const host = { setup: vi.fn(), foe: vi.fn(), onDrops: vi.fn() };
   const board = { turn: 1 };
   const link = new CompanionLink({
+    ...host,
     opener,
     origin: ORIGIN,
     source,
@@ -28,7 +30,7 @@ function setup() {
     link.receive({ data: { rtdt: 1, ...data }, origin, source: from as Window });
   const sent = () => opener.postMessage.mock.calls.map(([m]) => (m as { type: string }).type);
   const last = () => opener.postMessage.mock.calls.at(-1)?.[0];
-  return { link, opener, source, view, send, sent, last, load, onStatus, board };
+  return { host, link, opener, source, view, send, sent, last, load, onStatus, board };
 }
 
 function packet(change: (state: TowerState) => void): number[] {
@@ -48,6 +50,23 @@ describe('companion link', () => {
     expect(companionOrigin('?companion=http%3A%2F%2Fcompanion.example', false)).toBeNull();
     expect(companionOrigin('', true)).toBeNull();
     expect(companionOrigin('?companion=nonsense', true)).toBeNull();
+  });
+
+  it('passes on the setup, foes and drops, and says which foe it placed', () => {
+    const { link, send, host, last } = setup();
+    link.start();
+    send({ type: 'load', game: 'g', state: null });
+    send({ type: 'setup', seed: 'S', players: 2 });
+    expect(host.setup).toHaveBeenCalledWith(expect.objectContaining({ seed: 'S', players: 2 }));
+    send({ type: 'foe', id: 'a', foe: 'oreks', location: 'Bone Hills' });
+    expect(host.foe).toHaveBeenCalledWith({ id: 'a', foe: 'oreks', location: 'Bone Hills' });
+    expect(last()).toMatchObject({ type: 'state', game: 'g', foe: 'a' });
+    send({ type: 'foe', id: 'b', foe: 7 });
+    expect(host.foe).toHaveBeenCalledOnce();
+    send({ type: 'drops', allowed: 'yes' });
+    expect(host.onDrops).toHaveBeenLastCalledWith(false);
+    send({ type: 'drops', allowed: true });
+    expect(host.onDrops).toHaveBeenLastCalledWith(true);
   });
 
   it('says ready until answered, and again when the companion closes', () => {

@@ -5,7 +5,7 @@
 import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { TowerPanel } from '@/features/tower/TowerPanel';
 import { BridgePanel } from '@/features/tower/BridgePanel';
-import { CompanionPanel, CompanionStart } from '@/features/tower/CompanionPanel';
+import { ArrivalNote, CompanionPanel, CompanionStart } from '@/features/tower/CompanionPanel';
 import { companionLink } from '@/state/gameStore';
 import { BoardPalette } from '@/features/board/BoardPalette';
 import { BoardInspector } from '@/features/board/BoardInspector';
@@ -33,6 +33,7 @@ export function App() {
 
       <main className="panes">
         <aside className="pane pane-left">
+          <ArrivalNote />
           <SkullCollectBanner />
           <TowerPanel />
           {companionLink ? <CompanionPanel /> : <BridgePanel />}

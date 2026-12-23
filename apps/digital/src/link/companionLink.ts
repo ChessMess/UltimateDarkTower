@@ -10,7 +10,10 @@
  * | ----------------- | -------- | --------------------------------------------- |
  * | table → companion | `ready`  | repeats each second until answered; `game`: the one it has, or null |
  * | companion → table | `load`   | `game`: its name, `state`: a kept `GameSession`, or null for a new one |
- * | table → companion | `state`  | `game`, and `state`: the whole `GameSession`, on every change |
+ * | companion → table | `setup`  | a new game's `CompanionSetup`. Ignored by a game that has one |
+ * | companion → table | `foe`    | a foe or the adversary arrives: `CompanionFoe`. Its `id` tells a repeat |
+ * | companion → table | `drops`  | `allowed`: whether the game would take a skull now |
+ * | table → companion | `state`  | `game`, `state`: the whole `GameSession`, on every change, and `foe`: the last one's `id` |
  * | companion → table | `packet` | `data`: the bytes written to a real tower     |
  * | companion → table | `seals`  | `open`: every open seal, as [level, side]     |
  * | table → companion | `skull`  | a skull was dropped                           |
@@ -49,6 +52,23 @@ export function companionOrigin(search: string, hasOpener: boolean): string | nu
   }
 }
 
+/** What a new game starts from: this package's ids, and building kinds. The players' heroes are chosen here. */
+export interface CompanionSetup {
+  seed: string;
+  difficulty: string;
+  players: number;
+  adversary: string;
+  /** Of levels 2, 3 and 4. */
+  foes: string[];
+  skulls: { on: string[]; each: number };
+}
+
+export interface CompanionFoe {
+  id: string;
+  foe: string;
+  location: string;
+}
+
 export interface LinkHost {
   opener: Pick<Window, 'postMessage'>;
   origin: string;
@@ -60,6 +80,10 @@ export interface LinkHost {
   load(state: unknown): void;
   /** The whole game as it stands, or null while there's none to read. */
   capture(): GameSession | null;
+  /** Lays out a new game. Anything not known here is refused. */
+  setup(setup: Partial<CompanionSetup>): void;
+  foe(foe: CompanionFoe): void;
+  onDrops(allowed: boolean): void;
 }
 
 export class CompanionLink {
@@ -74,6 +98,7 @@ export class CompanionLink {
   /** The game the companion opened here; null before, and nothing is shared. */
   private game: string | null = null;
   private shared = '';
+  private lastFoe: string | undefined;
   private sharing: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly host: LinkHost) {}
@@ -111,7 +136,7 @@ export class CompanionLink {
     const now = JSON.stringify({ ...state, meta: { ...state.meta, updatedAt: '' } });
     if (now === this.shared) return;
     this.shared = now;
-    this.post({ type: 'state', game: this.game, state });
+    this.post({ type: 'state', game: this.game, state, foe: this.lastFoe });
   }
 
   /** The 3D tower as it now is; it's rebuilt when popped out, and each new one needs its sound turned on. */
@@ -138,6 +163,7 @@ export class CompanionLink {
       open?: unknown;
       game?: unknown;
       state?: unknown;
+      allowed?: unknown;
     };
     if (message?.rtdt !== 1) return;
     // A page's last message, sent as it reloads, can arrive with no sender.
@@ -145,6 +171,9 @@ export class CompanionLink {
       return;
     if (message.type === 'closed') return this.ready();
     if (message.type === 'load') return this.load(message.game, message.state);
+    if (message.type === 'setup') return this.host.setup(event.data as Partial<CompanionSetup>);
+    if (message.type === 'foe') return this.foe(event.data as object);
+    if (message.type === 'drops') return this.host.onDrops(message.allowed === true);
     if (message.type === 'packet' && Array.isArray(message.data)) this.packet(message.data);
     else if (message.type === 'seals' && Array.isArray(message.open)) this.seals(message.open);
     else return;
@@ -167,6 +196,15 @@ export class CompanionLink {
     this.shared = '';
     this.setStatus('connected');
     this.changed();
+  }
+
+  private foe({ id, foe, location }: { id?: unknown; foe?: unknown; location?: unknown }): void {
+    if (typeof id !== 'string' || typeof foe !== 'string' || typeof location !== 'string') return;
+    this.host.foe({ id, foe, location });
+    this.lastFoe = id;
+    // At once, so the companion knows it needn't send this one again.
+    this.shared = '';
+    this.share();
   }
 
   private packet(data: unknown[]): void {

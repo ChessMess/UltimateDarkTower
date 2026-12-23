@@ -43,10 +43,17 @@ export function SessionBar() {
 
   return (
     <div className="session-bar">
-      <button onClick={() => setShowWizard(true)}>New</button>
+      {/* A companion app starts a linked game, and sets it up. */}
+      {!companionLink && <button onClick={() => setShowWizard(true)}>New</button>}
       <button
         onClick={guard(() => {
-          if (window.confirm('Restart this game from its setup? Tower, board, and progress reset.'))
+          if (
+            window.confirm(
+              companionLink
+                ? 'Put this table back to its setup? Foes that arrived since are taken off, and the app won’t place them again.'
+                : 'Restart this game from its setup? Tower, board, and progress reset.',
+            )
+          )
             resetSession();
         }, 'Reset.')}
       >

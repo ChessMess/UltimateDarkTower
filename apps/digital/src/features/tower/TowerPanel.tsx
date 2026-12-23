@@ -11,6 +11,7 @@
  */
 import { useCollectMode, useTowerActions, useTowerState } from '@/lib/hooks';
 import type { SealRef } from '@/sources/types';
+import { companionLink, useGameStore } from '@/state/gameStore';
 
 const SIDES = ['north', 'east', 'south', 'west'] as const;
 const LEVELS = ['top', 'middle', 'bottom'] as const;
@@ -26,6 +27,10 @@ export function TowerPanel() {
   const { skullDropCount, brokenSeals } = useTowerState();
   const { dropSkull, breakSeal, restoreSeal } = useTowerActions();
   const { mode, setMode } = useCollectMode();
+  // A skull the app ignored would lie in the tower without having ended a turn.
+  const waiting = useGameStore(
+    (s) => companionLink !== null && !(s.companionStatus === 'connected' && s.dropsAllowed),
+  );
 
   const broken = new Set(brokenSeals.map((s) => sealKey(s.level, s.side)));
   const toggleSeal = (seal: SealRef) =>
@@ -39,9 +44,12 @@ export function TowerPanel() {
         <span className="stat-label">Skulls dropped</span>
         <span className="stat-value">{skullDropCount}</span>
       </div>
-      <button className="tower-drop" onClick={dropSkull}>
+      <button className="tower-drop" onClick={dropSkull} disabled={waiting}>
         Drop skull
       </button>
+      {waiting && (
+        <p className="muted">Your app isn’t ready for a skull. Finish its messages first.</p>
+      )}
 
       <h3>Collecting fallen skulls</h3>
       <p className="muted">

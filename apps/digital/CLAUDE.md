@@ -42,7 +42,8 @@ Three traps worth remembering:
 
 `src/link/companionLink.ts` makes the table the tower for a companion app that opened it with
 `window.open(…?companion=<origin>)`; its header lists the messages. It decides no rules. The companion keeps a linked game: `main.tsx` then neither
-loads nor autosaves the `localStorage` one, and each `state` sent back names the `load` it belongs to. Traps:
+loads nor autosaves the `localStorage` one, and each `state` sent back names the `load` it belongs to. Its `setup` lays
+out the board without heroes; `chooseHeroes` adds them to the live game, as foes may already have arrived. Traps:
 
 - **Sounds come from `@udtc/assets`** (`link/sounds.ts`). The display package's `DEFAULT_TOWER_SOUND_PACK` points at
   `/audio/assets/…`, which this app doesn't serve.

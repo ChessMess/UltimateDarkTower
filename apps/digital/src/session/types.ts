@@ -44,6 +44,8 @@ export interface GameConfig {
   seed?: string;
   /** Auto-place the official app's starting skulls (2 on each Sanctuary/Village) at setup. */
   autoPlaceSkulls: boolean;
+  /** The buildings that start with skulls, and how many on each, where a companion app said. */
+  startingSkulls?: { on: string[]; each: number };
 }
 
 /** Where the game is in the 6-month cadence + UI progress markers. */

@@ -12,12 +12,19 @@ import type {
   LocationPickStore,
   SelectionStore,
 } from 'ultimatedarktowerboard';
-import { FOE_BY_ID } from 'ultimatedarktowerboard';
+import { adversaryOf } from 'ultimatedarktowerboard';
 import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
 import { ManualTowerSource } from '@/sources/ManualTowerSource';
 import { BridgeTowerSource, type RelayStatus } from '@/sources/BridgeTowerSource';
 import type { BoardStateSource, SealRef, TowerStateSource, Unsubscribe } from '@/sources/types';
-import { CompanionLink, companionOrigin, type CompanionStatus } from '@/link/companionLink';
+import {
+  CompanionLink,
+  companionOrigin,
+  type CompanionFoe,
+  type CompanionSetup,
+  type CompanionStatus,
+} from '@/link/companionLink';
+import { ADVERSARY_ROSTER, BOARD_LOCATIONS, FOE_BY_ID } from '@/lib/udtData';
 import {
   applyGameSession,
   captureSession,
@@ -25,9 +32,11 @@ import {
   copySessionToClipboard,
   createDefaultConfig,
   createNewGameSession,
+  createPlayerBoard,
   deserializeSession,
   downloadSession,
   GameSessionLoadError,
+  homeCitadelFor,
   nextTurn,
   parseSessionText,
   previousTurn,
@@ -166,6 +175,18 @@ interface GameStore {
   startCompanion(): void;
   /** Open a game the companion kept for us, or a fresh one for `null`. Throws if it can't be read. */
   openFromCompanion(saved: unknown): void;
+  /** Lay out the companion's new game, all but the heroes, unless this one already is. */
+  setupFromCompanion(setup: Partial<CompanionSetup>): void;
+  /** Put the heroes in a game under way, without disturbing the rest of the board. */
+  chooseHeroes(heroes: GameConfig['heroes']): void;
+  /** Place a foe, or the adversary, that the companion says arrives. */
+  foeFromCompanion(foe: CompanionFoe): void;
+  /** The last of those, until dismissed. The adversary has no `tokenId`, but maybe `from`: where it stood before. */
+  arrival: { tokenId?: string; foe: string; location: string; from?: string } | null;
+  dismissArrival(): void;
+  undoArrival(): void;
+  /** Whether the companion's game would take a skull now. */
+  dropsAllowed: boolean;
 
   // --- board actions (PRD-02) ---
   placeFoe(foeId: string, foe: string, location: string, status?: FoeStatus): void;
@@ -214,6 +235,9 @@ export const companionLink =
           const s = useGameStore.getState();
           return s.boardSource ? s.captureSession() : null; // no board to read until it mounts
         },
+        setup: (setup) => useGameStore.getState().setupFromCompanion(setup),
+        foe: (foe) => useGameStore.getState().foeFromCompanion(foe),
+        onDrops: (dropsAllowed) => useGameStore.setState({ dropsAllowed }),
       });
 
 let boardUnsub: Unsubscribe | null = null;
@@ -356,6 +380,8 @@ export const useGameStore = create<GameStore>((set, get) => {
     dropSkull: () => {
       companionLink?.share(); // as it stands before the drop
       towerSource.dropSkull();
+      // Off until the companion has seen to this one, and says so.
+      set({ dropsAllowed: false });
       companionLink?.skull();
     },
     breakSeal: (seal) => towerSource.breakSeal(seal),
@@ -371,10 +397,80 @@ export const useGameStore = create<GameStore>((set, get) => {
     openFromCompanion(saved) {
       applySession(
         saved === null
-          ? createNewGameSession(createDefaultConfig())
+          ? // Bare until its `setup` says which buildings start with skulls.
+            createNewGameSession({ ...createDefaultConfig(), autoPlaceSkulls: false })
           : deserializeSession(JSON.stringify(saved)),
       );
+      set({ arrival: null });
     },
+    setupFromCompanion({ seed, difficulty, players, adversary, foes, skulls }) {
+      if (typeof seed !== 'string' || !seed || get().session.config.seed) return;
+      const foe = (i: number) => (Array.isArray(foes) && FOE_BY_ID[foes[i]] ? foes[i] : null);
+      const each = Number(skulls?.each);
+      const session = createNewGameSession({
+        ...createDefaultConfig(),
+        seed,
+        difficulty: difficulty === 'Gritty' ? 'Gritty' : 'Heroic',
+        playerCount: Math.min(4, Math.max(1, Math.trunc(Number(players)) || 1)),
+        adversary: ADVERSARY_ROSTER.some((a) => a.id === adversary) ? adversary! : null,
+        foes: { level2: foe(0), level3: foe(1), level4: foe(2) },
+        startingSkulls: {
+          on: Array.isArray(skulls?.on) ? skulls.on : [],
+          each: Number.isInteger(each) && each > 0 && each < 4 ? each : 0,
+        },
+      });
+      // The tower is the companion's, and may already be lit.
+      session.tower = {
+        state: towerSource.getState(),
+        brokenSeals: towerSource.getBrokenSeals(),
+        skulls: get().skullPoses,
+      };
+      applySession(session);
+    },
+    chooseHeroes(heroes) {
+      const { session, boardSource } = get();
+      set({
+        session: {
+          ...session,
+          config: { ...session.config, heroes, playerCount: heroes.length },
+          playerBoards: heroes.map((h) => createPlayerBoard(h.heroId, h.homeKingdom)),
+        },
+      });
+      for (const h of heroes) {
+        const citadel = homeCitadelFor(h.homeKingdom);
+        if (citadel) boardSource?.placeHero(h.heroId, citadel, h.homeKingdom);
+      }
+    },
+    arrival: null,
+    foeFromCompanion({ id, foe, location }) {
+      const { boardSource, boardState, boardSelection } = get();
+      if (!boardSource || !boardState || !BOARD_LOCATIONS.some((l) => l.name === location)) return;
+      if (ADVERSARY_ROSTER.some((a) => a.id === foe)) {
+        const from = adversaryOf(boardState)?.location;
+        if (from === location) return;
+        boardSource.setAdversary(foe, location);
+        set({ arrival: { foe, location, from } });
+        return boardSelection?.set({ kind: 'adversary', id: foe, location });
+      }
+      const tokenId = `${foe}-c${id}`;
+      const level = FOE_BY_ID[foe]?.level;
+      if (!level || tokenId in boardState.tokens) return;
+      const status = boardState.meta?.levelStatus as Partial<Record<FoeLevel, FoeStatus>>;
+      boardSource.placeFoe(tokenId, foe, location, status?.[level]);
+      set({ arrival: { tokenId, foe, location } });
+      boardSelection?.set({ kind: 'foe', id: tokenId, location });
+    },
+    dismissArrival: () => set({ arrival: null }),
+    undoArrival() {
+      const { arrival, boardSource, boardSelection } = get();
+      if (!arrival || !boardSource) return;
+      if (arrival.tokenId) boardSource.removeFoe(arrival.tokenId);
+      else if (arrival.from) boardSource.setAdversary(arrival.foe, arrival.from);
+      else boardSource.clearAdversary();
+      boardSelection?.set(null);
+      set({ arrival: null });
+    },
+    dropsAllowed: false,
 
     placeFoe: (foeId, foe, location, status) =>
       get().boardSource?.placeFoe(foeId, foe, location, status),
