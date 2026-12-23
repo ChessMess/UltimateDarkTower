@@ -18,23 +18,23 @@ limitation and ghost-connection handling, see [MACOS_BLE_PERIPHERAL_LIMITATION.m
 
 ## The three echo rules
 
-The real tower sends a state notification (on the UART notify characteristic) after **every** command write.
-`TowerEmulator` replicates this in the command characteristic's `onWriteRequest` handler. Three rules govern the
-echo:
+A real tower answers a command write with a state notification (on the UART notify characteristic).
+`TowerEmulator` replicates this, a little simplified, in the command characteristic's `onWriteRequest` handler.
+Three rules govern the echo:
 
 ### 1. Always echo
 
-Without a response the companion app has no flow control and fires rapid command pairs within ~1ms. Every
-write must produce a notification back. (`TowerEmulator` only echoes once a notify subscription exists —
+The companion app waits for a notification after a seal, a rotation or a calibration, so every write produces one.
+(A real tower may skip a write that changes nothing. `TowerEmulator` only echoes once a notify subscription exists —
 `_txUpdateValue` is set in `onSubscribe`; the real tower also sends an initial heartbeat immediately on
 subscribe.)
 
 ### 2. Clear the transient fields (bytes 15 and 19)
 
-The real tower always returns **byte 15 (audio)** and **byte 19 (LED sequence override)** as `0` in its
-response, regardless of what was written. These are "fire-and-forget": the tower executes the sound/animation,
-then reports them as complete. If the echo preserves non-zero values, the companion app reads the response as
-"still animating" and falls back to an **18-second hardcoded timeout** before sending the next command.
+After a seal reveal, the companion app waits for **byte 19 (LED sequence override)** to be `0`, which a real tower
+reports when the sequence ends. If the echo kept the command's value, the app would wait until its **18-second
+timeout**. **Byte 15 (audio)** doesn't affect the app. A real tower repeats it while the sound plays and then reports
+`0`; the emulator goes straight to `0`.
 
 `TowerEmulator` builds the echo by copying the command bytes and then:
 
@@ -46,8 +46,9 @@ response[19] = 0                               // clear LED override — animati
 
 ### 3. Delay the echo for animations (byte 19 ≠ 0)
 
-When the command triggers a visual animation (byte 19, LED override, is non-zero), the real tower delays its
-response until the animation finishes. `TowerEmulator` mirrors this with `ANIMATION_ECHO_DELAY_MS` (**1600 ms**,
+When the command triggers a visual animation (byte 19, LED override, is non-zero), the real tower reports `0` there
+only when the animation finishes. (Most sequences are also answered at once, with their own number, which the emulator
+leaves out.) `TowerEmulator` mirrors this with `ANIMATION_ECHO_DELAY_MS` (**1600 ms**,
 measured visually from the `sealReveal` animation, ~1.5–2 s):
 
 ```
@@ -69,7 +70,7 @@ timing matters most for the first:
 | Pattern        | Example command              | App behavior                                                         | Echo-timing impact                                                               |
 | -------------- | ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Wait-for-echo  | `sealReveal` (`0x0e`)        | App blocks until the response arrives, then sends seal LED positions | **Critical** — too fast interrupts the animation; too slow shows a visible pause |
-| Internal timer | `rotationAllDrums` (`0x0f`)  | App uses its own 8–13s timer regardless of the echo                  | Low — the echo arrives during the timer window                                   |
+| Wait-for-drums | `rotationAllDrums` (`0x0f`)  | App waits for the requested drum positions, or 18s                   | Low — the app's next screen waits, but nothing is interrupted                    |
 | Rapid pair     | `flareThenFadeBase` (`0x03`) | Two commands sent 1–31ms apart without waiting                       | None — the echo is ignored for pacing                                            |
 
 See [TOWER_TECH_NOTES.md — Tower Response Behavior](../../packages/core/docs/TOWER_TECH_NOTES.md#tower-response-behavior)
