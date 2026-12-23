@@ -20,7 +20,7 @@ import { tokenUrls, tokenArt, skullGlb } from '@udtc/assets/tokens';
 import { boardFullPng } from '@udtc/assets/board';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
-import { useGameStore } from '@/state/gameStore';
+import { companionLink, useGameStore } from '@/state/gameStore';
 import { syncSkulls } from './skullSync';
 
 // Art comes from @udtc/assets, emitted by this app's own Vite build (no public/ copies).
@@ -133,6 +133,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
           view?.applyState(towerSource.getState(), true);
           view?.applySeals(towerSource.getBrokenSeals());
         }
+        companionLink?.paint(stageRef.current?.tower3D ?? null);
         void ensurePhysics();
       },
     });
@@ -144,6 +145,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
       if (!view) return;
       view.applyState(state);
       view.applySeals(towerSource.getBrokenSeals());
+      companionLink?.paint(view);
 
       void ensurePhysics(); // no-op once bound to this view; self-heals after a pop-out
       if (physics && physicsView === view.view3D) {

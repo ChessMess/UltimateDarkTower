@@ -84,7 +84,7 @@ export function TowerPanel() {
       </div>
 
       <p className="muted tower-note">
-        Drums, lights &amp; sounds are driven by the official app. Connect it below to have them
+        Drums, lights &amp; sounds are driven by the game&apos;s app. Connect it below to have them
         animate here; otherwise mirror the app by hand.
       </p>
     </section>

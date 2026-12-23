@@ -16,6 +16,7 @@ import { FOE_BY_ID } from 'ultimatedarktowerboard';
 import { ManualTowerSource } from '@/sources/ManualTowerSource';
 import { BridgeTowerSource, type RelayStatus } from '@/sources/BridgeTowerSource';
 import type { BoardStateSource, SealRef, TowerStateSource, Unsubscribe } from '@/sources/types';
+import { CompanionLink, companionOrigin, type CompanionStatus } from '@/link/companionLink';
 import {
   applyGameSession,
   captureSession,
@@ -154,6 +155,11 @@ interface GameStore {
   connectRelay(url: string): Promise<void>;
   disconnectRelay(): void;
 
+  // --- companion app link ---
+  /** `off` when no companion app opened this page, or before Start is clicked. */
+  companionStatus: CompanionStatus;
+  startCompanion(): void;
+
   // --- board actions (PRD-02) ---
   placeFoe(foeId: string, foe: string, location: string, status?: FoeStatus): void;
   removeFoe(foeId: string): void;
@@ -185,6 +191,19 @@ interface GameStore {
  */
 const towerSource = new BridgeTowerSource(new ManualTowerSource());
 
+/** Set when a companion app opened this page: the table is then its tower. */
+const origin = companionOrigin(window.location.search, Boolean(window.opener));
+export const companionLink =
+  origin === null
+    ? null
+    : new CompanionLink({
+        opener: window.opener as Window,
+        origin,
+        source: towerSource,
+        loadSounds: () => import('@/link/sounds'),
+        onStatus: (companionStatus) => useGameStore.setState({ companionStatus }),
+      });
+
 let boardUnsub: Unsubscribe | null = null;
 
 const COLLECT_MODE_STORAGE_KEY = 'udtd.skullCollectMode';
@@ -214,6 +233,8 @@ export const useGameStore = create<GameStore>((set, get) => {
     const board = get().boardSource;
     applyGameSession(session, towerSource, board);
     set(board ? { session } : { session, pendingBoardState: session.board });
+    // The companion's seals and drums, over the loaded game's.
+    companionLink?.ready();
   };
 
   return {
@@ -314,7 +335,10 @@ export const useGameStore = create<GameStore>((set, get) => {
       });
     },
 
-    dropSkull: () => towerSource.dropSkull(),
+    dropSkull: () => {
+      towerSource.dropSkull();
+      companionLink?.skull();
+    },
     breakSeal: (seal) => towerSource.breakSeal(seal),
     restoreSeal: (seal) => towerSource.restoreSeal(seal),
     rotateDrum: (drumIndex, position) => towerSource.rotateDrum(drumIndex, position),
@@ -322,6 +346,9 @@ export const useGameStore = create<GameStore>((set, get) => {
     relayStatus: towerSource.status,
     connectRelay: (url) => towerSource.connect(url),
     disconnectRelay: () => towerSource.disconnect(),
+
+    companionStatus: 'off',
+    startCompanion: () => companionLink?.start(),
 
     placeFoe: (foeId, foe, location, status) =>
       get().boardSource?.placeFoe(foeId, foe, location, status),

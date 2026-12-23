@@ -38,6 +38,15 @@ Three traps worth remembering:
   deliberately **not** in `vite.config.ts`'s `optimizeDeps.include`; the export condition is
   sufficient, same as core's `browser` condition.
 
+## The companion app link
+
+`src/link/companionLink.ts` makes the table the tower for a companion app that opened it with
+`window.open(…?companion=<origin>)`; its header lists the messages. It decides no rules. Two traps:
+
+- **Sounds come from `@udtc/assets`** (`link/sounds.ts`). The display package's `DEFAULT_TOWER_SOUND_PACK` points at
+  `/audio/assets/…`, which this app doesn't serve.
+- **Play a packet's sound with `playSample`, never through `applyState`** — the next packet would cut it off.
+
 ## Framing: display, not a rules engine
 
 UTDD is a **display, not a rules engine.** In the full game the official companion app is the

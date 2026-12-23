@@ -5,6 +5,8 @@
 import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { TowerPanel } from '@/features/tower/TowerPanel';
 import { BridgePanel } from '@/features/tower/BridgePanel';
+import { CompanionPanel, CompanionStart } from '@/features/tower/CompanionPanel';
+import { companionLink } from '@/state/gameStore';
 import { BoardPalette } from '@/features/board/BoardPalette';
 import { BoardInspector } from '@/features/board/BoardInspector';
 import { KingdomSkulls } from '@/features/board/KingdomSkulls';
@@ -19,6 +21,7 @@ export function App() {
   return (
     <div className="app">
       <StaleSessionDialog />
+      <CompanionStart />
       <header className="app-header">
         <div className="app-title">
           <h1>UltimateDarkTowerDigital</h1>
@@ -32,7 +35,7 @@ export function App() {
         <aside className="pane pane-left">
           <SkullCollectBanner />
           <TowerPanel />
-          <BridgePanel />
+          {companionLink ? <CompanionPanel /> : <BridgePanel />}
           <BoardPalette />
           <BoardInspector />
           <KingdomSkulls />
