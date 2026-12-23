@@ -403,11 +403,12 @@ label {
   gap: 0.3rem 0.6rem;
   margin: 0.5rem 0;
 }
+/* Label over stepper: side by side, two to a row, they don't fit the 300px pane. */
 .pb-stat {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.15rem;
 }
 .pb-stat-label {
   font-size: 0.78rem;

@@ -23,6 +23,7 @@ import {
   statusForLevel,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
+import { nextFoeId } from './foeId';
 
 type PlaceKind = 'foe' | 'hero' | 'adversary' | 'skull' | 'marker';
 
@@ -35,8 +36,6 @@ const ARM_KIND: Record<PlaceKind, { kind: TokenSelection['kind']; targets: 'all'
     skull: { kind: 'building', targets: 'buildings' },
     marker: { kind: 'marker', targets: 'all' },
   };
-
-let foeSeq = 0;
 
 export function BoardPalette() {
   const boardState = useBoardState();
@@ -76,7 +75,7 @@ export function BoardPalette() {
         if (!foeType) break;
         const level = foeLevelOf(foeType);
         const status = level && boardState ? statusForLevel(boardState, level) : undefined;
-        placeFoe(`${foeType}-${++foeSeq}`, foeType, loc, status);
+        placeFoe(nextFoeId(boardState?.tokens ?? {}, foeType), foeType, loc, status);
         break;
       }
       case 'hero':
