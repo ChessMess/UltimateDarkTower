@@ -32,8 +32,8 @@ import {
 let _disWarningLogged = false;
 
 // Delay (ms) before the TowerEmulator echoes a response for commands that trigger
-// a visual animation (ledOverride != 0). The real tower only responds after the
-// animation completes; without this delay the companion app sends the next
+// a visual animation (ledOverride != 0). The real tower only reports 0 there after
+// the animation completes; without this delay the companion app sends the next
 // command within ~60ms, interrupting the animation on the client's physical tower.
 // Measured visually from sealReveal animation duration (~1.5-2s).
 const ANIMATION_ECHO_DELAY_MS = 1600;
@@ -197,24 +197,21 @@ export class TowerEmulator extends EventEmitter<TowerEmulatorEventMap> {
           this._lastCommand = Buffer.from(data);
           this.emit('command', data);
           // Echo a tower-state response so the companion app's state machine advances.
-          // The real tower sends a state notification after every BLE write; without
-          // this the companion has no flow control and fires command pairs within 1ms.
+          // It waits for one after a seal, a rotation or a calibration.
           //
-          // Clear transient fields (audio, LED override) to match real tower behavior:
-          // the real tower returns these as 0 after executing an animation/sound,
-          // signalling "animation complete." Without clearing, the companion app
-          // interprets the echoed values as "still animating" and falls back to an
-          // 18-second timeout before sending the next command.
+          // Clear the LED override: the real tower reports 0 once a sequence is over, and
+          // after a seal reveal the companion app waits for that, for up to 18 seconds.
+          // Audio is cleared too, which the app ignores; a real tower repeats it while
+          // the sound plays, then reports 0.
           //
           // When the command triggers a visual animation (ledOverride != 0), delay
-          // the echo to match the real tower's response timing. The real tower only
-          // responds after the animation finishes (~1.5s for sealReveal, similar for
-          // others). Without this delay the companion sends the next command within
+          // the echo to match the real tower, which reports 0 only after the animation
+          // finishes (~1.5-2s for sealReveal). Without this delay the companion sends the next command within
           // 60ms, interrupting the animation on the client's physical tower.
           if (this._txUpdateValue) {
             const response = Buffer.from(data);
             response[0] = TOWER_STATE_NOTIFICATION_TYPE; // 0x00
-            response[15] = 0; // Clear audio (sample + loop) — real tower always returns 0
+            response[15] = 0; // Clear audio (sample + loop)
             response[19] = 0; // Clear LED override — animation complete
 
             const hasAnimation = data[19] !== 0;

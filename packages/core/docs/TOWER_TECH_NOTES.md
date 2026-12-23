@@ -404,64 +404,60 @@ The 20th byte (command type) is added by the command layer, while the tower stat
 
 ## Tower Response Behavior
 
-After every BLE write, the tower sends a **state notification** back to the connected app via the TX (notify) characteristic. This response uses the same 20-byte packet format as commands, with byte 0 set to `0x00` (TOWER_STATE). Understanding this response is critical for correct command flow control.
+After a BLE write, the tower sends a **state notification** back to the connected app via the TX (notify) characteristic. This response uses the same 20-byte packet format as commands, with byte 0 set to `0x00` (TOWER_STATE).
 
-### Transient Fields Are Cleared in Responses
+How the tower responds, below, was mostly seen in Bluetooth logs of the official app driving a real tower (December 2026, one session). Treat the timings as examples.
 
-Two fields are **transient** — they appear in the command but are always returned as `0` in the tower's response:
+### What a Response Repeats
 
-| Byte | Field                 | Command value                                | Response value | Why                                                           |
-| ---- | --------------------- | -------------------------------------------- | -------------- | ------------------------------------------------------------- |
-| 15   | Audio (sample + loop) | Sound to play (e.g. `0x70` = TowerSeal)      | Always `0`     | Tower plays the sound, then reports "no sound playing"        |
-| 19   | LED Sequence Override | Animation to play (e.g. `0x0e` = sealReveal) | Always `0`     | Tower starts the animation, then reports "animation complete" |
+- **Drums, LEDs, beam counter and volume** are **persistent**: they echo the command's values.
+- **Audio (byte 15)** repeats the sample **while it plays**. When the sound ends, the tower sends another state notification by itself, with byte 15 = `0`.
+- **LED sequence override (byte 19)** is reported twice: within about 60 ms with the sequence's own number, then `0` when it ends. The first response can still carry the LED values from before the sequence. For `sealReveal`, only the second was seen.
+- **A write that changes nothing may get no response**, and of two writes a few milliseconds apart, only one may be answered. Don't count responses to pace commands.
 
-All other fields (drums, LED states, beam counter, volume) are **persistent** — they echo back with the values from the command.
+The official app (known from studying it, not from these logs) doesn't compare a response with its command. After `sealReveal`, and after sequences that hold the game up, it waits for byte 19 = `0`; after a rotation, for the drum positions it asked for. Both waits give up after a timeout (**18 seconds** for a seal or a rotation). The audio byte plays no part in this.
 
-The companion app uses these cleared fields as flow control: it waits for a response with `audio = 0` and `ledOverride = 0` before sending the next command. If these fields are not cleared, the app interprets the response as "still animating" and falls back to an **18-second hardcoded timeout**.
-
-**Code reference:** `updateTowerStateFromResponse()` in `UltimateDarkTower.ts` explicitly resets audio: `newState.audio = { sample: 0, loop: false, volume: ... }`.
+**Code reference:** `updateTowerStateFromResponse()` in `UltimateDarkTower.ts` resets audio in the library's own state, whatever the response says.
 
 ### Animation Response Timing
 
-The tower does **not** respond immediately. When a command includes an LED Sequence Override (byte 19 ≠ 0), the tower delays its response until the animation finishes. Observed timings:
+| LED Override | Name             | When the tower reports it finished                                   |
+| ------------ | ---------------- | -------------------------------------------------------------------- |
+| `0x0e`       | sealReveal       | ~1.5–2 seconds                                                       |
+| `0x0f`       | rotationAllDrums | After the drums stop (8–21 seconds, varies). Byte 19 is still `0x0f` |
+| `0x13`       | monthStarted     | ~8.5 seconds                                                         |
 
-| LED Override | Name             | Response delay                                   |
-| ------------ | ---------------- | ------------------------------------------------ |
-| `0x0e`       | sealReveal       | ~1.5–2 seconds                                   |
-| `0x0f`       | rotationAllDrums | Duration of drum rotation (8–21 seconds, varies) |
-| `0x13`       | monthStarted     | ~16 seconds                                      |
+A rotation that starts with uncalibrated drums takes longer: the tower calibrates a drum before moving it. One such turn of all three drums took 17.3 seconds, and its response reported the drums as calibrated.
 
-For commands **without** an LED override (byte 19 = 0), the response is near-immediate.
-
-This timing matters because the companion app blocks on the response before sending subsequent commands for certain sequences (notably sealReveal). Responding too early causes the app to send the next command before the animation finishes, visually interrupting it.
-
-> **Note:** For `rotationAllDrums` (0x0f), the companion app uses its own internal timeout (~8–13s) rather than waiting for the tower response, so the tower response delay is less critical for this sequence.
+For commands **without** an LED override (byte 19 = 0), the response comes within about 60 ms.
 
 ### Response Types
 
 The tower response byte 0 indicates the response type:
 
-| Value | Name                    | Description                                                      |
-| ----- | ----------------------- | ---------------------------------------------------------------- |
-| `0`   | TOWER_STATE             | Normal state echo (most common — sent after every command)       |
-| `1`   | INVALID_STATE           | Error: invalid state data received                               |
-| `2`   | HARDWARE_FAILURE        | Error: hardware failure detected                                 |
-| `3`   | MECH_JIGGLE_TRIGGERED   | Drum unjam jiggle triggered                                      |
-| `4`   | MECH_DURATION           | Diagnostic: rotation duration (ms) after drum rotation completes |
-| `5`   | MECH_UNEXPECTED_TRIGGER | Error: unexpected mechanical trigger                             |
-| `6`   | DIFFERENTIAL_READINGS   | Diagnostic: voltage readings                                     |
-| `7`   | BATTERY_READING         | Battery level in millivolts                                      |
-| `8`   | CALIBRATION_FINISHED    | Calibration sequence completed                                   |
+| Value | Name                    | Description                                         |
+| ----- | ----------------------- | --------------------------------------------------- |
+| `0`   | TOWER_STATE             | Normal state echo (most common)                     |
+| `1`   | INVALID_STATE           | Error: invalid state data received                  |
+| `2`   | HARDWARE_FAILURE        | Error: hardware failure detected                    |
+| `3`   | MECH_JIGGLE_TRIGGERED   | Drum unjam jiggle triggered                         |
+| `4`   | MECH_DURATION           | Diagnostic: a duration in ms, sent while drums turn |
+| `5`   | MECH_UNEXPECTED_TRIGGER | Error: unexpected mechanical trigger                |
+| `6`   | DIFFERENTIAL_READINGS   | Diagnostic: voltage readings                        |
+| `7`   | BATTERY_READING         | Battery level in millivolts                         |
+| `8`   | CALIBRATION_FINISHED    | Calibration sequence completed                      |
 
-The `TOWER_STATE` (0) response is the one relevant for command flow control. The `MECH_DURATION` (4) response is sent _additionally_ after drum rotations and contains the rotation time in milliseconds — it is a diagnostic value, not used for flow control.
+The `TOWER_STATE` (0) response is the one relevant for command flow control. The `MECH_DURATION` (4) responses come _additionally_ while drums turn. In one rotation of all three drums there were five, of 831 to 986 ms each: the same number as the quarter turns made, so each is probably the time of one. They are diagnostic and not used for flow control.
 
 ### Implications for BLE Emulators and Relays
 
 Any software that acts as a BLE peripheral mimicking the tower (e.g., for command relay) **must**:
 
-1. **Send a state notification after every write.** Without this, the companion app has no flow control and may fire commands in rapid succession (within 1ms).
-2. **Clear byte 15 (audio) and byte 19 (LED override) in the response.** Without this, the companion app waits up to 18 seconds before sending the next command.
-3. **Delay the response when byte 19 ≠ 0.** Without this, the companion app sends the next command within ~60ms, which can interrupt animations on any downstream tower hardware.
+1. **Send a state notification for each write.** A real tower may skip some, but the companion app waits for one after a seal, a rotation or a calibration.
+2. **Report byte 19 (LED override) as `0` once the sequence is over.** Without this, the companion app waits up to 18 seconds after a seal reveal.
+3. **Don't report that `0` too early.** Otherwise the companion app sends the next command within ~60ms, which can interrupt animations on any downstream tower hardware.
+
+Clearing byte 15 (audio) as well is harmless, though a real tower repeats it while the sound plays.
 
 ## Noble (Node.js) Platform Notes
 
