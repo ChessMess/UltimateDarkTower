@@ -32,7 +32,7 @@ collide with anything — they're pure markers.
   automatically (`+Y Up`, on by default — see the export checklist below).
   Every coordinate in this guide is given in **Blender's own coordinate
   system**, not glTF's. The one consequence worth memorizing: **"north" is
-  Blender `−Y`**, "south" is `+Y`, "east" is `+X`, "west" is `−X`. (Height is
+  Blender `−Y`**, "south" is `+Y`, "east" is `−X`, "west" is `+X`. (Height is
   Blender `+Z` either way — that axis doesn't flip.)
 - **Reference table** — measured directly from the current `tower.glb`, given
   here in Blender coordinates, so you can sanity-check what you're looking at

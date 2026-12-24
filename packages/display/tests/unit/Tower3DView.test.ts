@@ -59,9 +59,9 @@ describe('computeRedLightPosition', () => {
     expect(p.z).toBeCloseTo(RED_LIGHT_LAYOUT.ringInsetRadius, 10);
   });
 
-  it('layer 0 light 1 (ring, East) → +X axis inset at topY', () => {
+  it('layer 0 light 1 (ring, East) → −X axis inset at topY', () => {
     const p = computeRedLightPosition(0, 1, R);
-    expect(p.x).toBeCloseTo(RED_LIGHT_LAYOUT.ringInsetRadius, 10);
+    expect(p.x).toBeCloseTo(-RED_LIGHT_LAYOUT.ringInsetRadius, 10);
     expect(p.y).toBeCloseTo(LED_LAYOUT.topY, 10);
     expect(p.z).toBeCloseTo(0, 10);
   });
@@ -69,7 +69,7 @@ describe('computeRedLightPosition', () => {
   it('layer 3 light 0 (ledge, NE) → LEDGE_LED_LAYOUT radius at LEDGE_LED_LAYOUT y', () => {
     const p = computeRedLightPosition(3, 0, R);
     const expected = Math.sin(Math.PI / 4) * LEDGE_LED_LAYOUT.radius;
-    expect(p.x).toBeCloseTo(expected, 10);
+    expect(p.x).toBeCloseTo(-expected, 10);
     expect(p.y).toBeCloseTo(LEDGE_LED_LAYOUT.y, 10);
     expect(p.z).toBeCloseTo(expected, 10);
   });
@@ -513,9 +513,9 @@ describe('Tower3DView instance', () => {
       expect(pose.position.z).toBeCloseTo(RF, 10);
     });
 
-    it('east middle: +X axis at middleY', () => {
+    it('east middle: −X axis at middleY', () => {
       const pose = computeSealLedPose(1, 1, R, RF);
-      expect(pose.position.x).toBeCloseTo(RF, 10);
+      expect(pose.position.x).toBeCloseTo(-RF, 10);
       expect(pose.position.y).toBeCloseTo(LED_LAYOUT.middleY, 10);
       expect(pose.position.z).toBeCloseTo(0, 10);
     });
@@ -582,7 +582,7 @@ describe('Tower3DView instance', () => {
           'east',
           'middle',
           (p) => {
-            expect(p.x).toBeCloseTo(radius * cfg.radiusFactor, 10);
+            expect(p.x).toBeCloseTo(-radius * cfg.radiusFactor, 10);
             expect(p.z).toBeCloseTo(0, 10);
           },
         ],
@@ -598,7 +598,7 @@ describe('Tower3DView instance', () => {
           'west',
           'top',
           (p) => {
-            expect(p.x).toBeCloseTo(-radius * cfg.radiusFactor, 10);
+            expect(p.x).toBeCloseTo(radius * cfg.radiusFactor, 10);
             expect(p.z).toBeCloseTo(0, 10);
           },
         ],

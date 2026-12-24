@@ -47,9 +47,9 @@ export function placeSkulls(
   for (let i = known.length; i < count; i++) drop(handle, i < known.length + missing);
 }
 
-/** The side of the tower a skull is on: north is +z and east +x, as the 3D tower stands. */
+/** The side of the tower a skull is on: north is +z and east −x, as the 3D tower stands on the board. */
 export function sideOf([x, , z]: SkullPose['position']): Kingdom {
-  if (Math.abs(x) > Math.abs(z)) return x > 0 ? 'east' : 'west';
+  if (Math.abs(x) > Math.abs(z)) return x > 0 ? 'west' : 'east';
   return z > 0 ? 'north' : 'south';
 }
 
