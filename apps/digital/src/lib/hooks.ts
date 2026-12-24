@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { PendingPlacement, TokenSelection } from 'ultimatedarktowerboard';
+import { skullsLeft } from '@/session';
 import { useGameStore } from '@/state/gameStore';
 import type { BoardStateSource } from '@/sources/types';
 import type { GameSession } from '@/session';
@@ -77,6 +78,16 @@ export function useSkullPool() {
       pending: (s.boardState?.meta?.skullsPending as number | undefined) ?? 0,
       placeSkulls: s.placeSkulls,
       adjustPendingSkulls: s.adjustPendingSkulls,
+    })),
+  );
+}
+
+/** How many skulls are left to take, and the correction by hand. */
+export function useSkullSupply() {
+  return useGameStore(
+    useShallow((s) => ({
+      left: s.boardState ? skullsLeft(s.boardState, s.skullDropCount) : null,
+      adjust: s.adjustSupply,
     })),
   );
 }

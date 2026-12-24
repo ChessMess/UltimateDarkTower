@@ -767,3 +767,12 @@ label {
   opacity: 0.5;
   cursor: default;
 }
+
+/* The supply's − and + sit against its number. */
+.stat:has(button) {
+  align-items: center;
+  gap: 0.4rem;
+}
+.stat:has(button) .stat-label {
+  margin-right: auto;
+}

@@ -13,7 +13,7 @@ function setup() {
   const loadSounds = vi.fn(async () => ({ audioConfig: {}, playCalibration: vi.fn() }));
   const onStatus = vi.fn();
   const load = vi.fn();
-  const host = { setup: vi.fn(), foe: vi.fn(), onDrops: vi.fn() };
+  const host = { setup: vi.fn(), foe: vi.fn(), turn: vi.fn(), onDrops: vi.fn() };
   const board = { turn: 1 };
   const link = new CompanionLink({
     ...host,
@@ -63,6 +63,10 @@ describe('companion link', () => {
     expect(last()).toMatchObject({ type: 'state', game: 'g', foe: 'a' });
     send({ type: 'foe', id: 'b', foe: 7 });
     expect(host.foe).toHaveBeenCalledOnce();
+    send({ type: 'turn', month: 2, turn: 0 });
+    send({ type: 'turn', month: '2', turn: 1 });
+    send({ type: 'turn', month: 2, turn: 1 });
+    expect(host.turn.mock.calls).toEqual([[2, 1]]);
     send({ type: 'drops', allowed: 'yes' });
     expect(host.onDrops).toHaveBeenLastCalledWith(false);
     send({ type: 'drops', allowed: true });

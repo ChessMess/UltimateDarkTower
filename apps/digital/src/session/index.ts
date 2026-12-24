@@ -7,4 +7,5 @@ export * from './setup';
 export * from './progress';
 export * from './serialize';
 export * from './storage';
+export * from './supply';
 export * from './sync';

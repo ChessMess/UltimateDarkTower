@@ -41,7 +41,9 @@ import {
   parseSessionText,
   previousTurn,
   saveToLocalStorage,
+  MONTHS,
   setMonth as setMonthOnProgress,
+  skullsLeft,
   STORAGE_KEY,
   type GameConfig,
   type GameSession,
@@ -163,6 +165,8 @@ interface GameStore {
    * uncounted (an OOB despawn, or a drop refused past `skull.maxCount`) — not a placement.
    */
   adjustPendingSkulls(delta: number): void;
+  /** Correct the supply by hand: some quests take skulls out of the game. It stays within what's left. */
+  adjustSupply(delta: number): void;
 
   // --- official app bridge (PRD-05) ---
   /** Where the relay connection stands. Drives `BridgePanel`. */
@@ -187,6 +191,8 @@ interface GameStore {
   arrival: { tokenId?: string; foe: string; location: string; from?: string } | null;
   dismissArrival(): void;
   undoArrival(): void;
+  /** The month and turn are the companion's. */
+  turnFromCompanion(month: number, turn: number): void;
   /** Whether the companion's game would take a skull now. */
   dropsAllowed: boolean;
 
@@ -239,6 +245,7 @@ export const companionLink =
         },
         setup: (setup) => useGameStore.getState().setupFromCompanion(setup),
         foe: (foe) => useGameStore.getState().foeFromCompanion(foe),
+        turn: (month, turn) => useGameStore.getState().turnFromCompanion(month, turn),
         onDrops: (dropsAllowed) => useGameStore.setState({ dropsAllowed }),
       });
 
@@ -333,9 +340,23 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (!source) return;
       const board = source.getState();
       const pending = (board.meta?.skullsPending as number | undefined) ?? 0;
+      const offset = (board.meta?.supplyOffset as number | undefined) ?? 0;
+      const next = Math.max(0, pending + delta);
       source.load({
         ...board,
-        meta: { ...board.meta, skullsPending: Math.max(0, pending + delta) },
+        // These came from the tower, not the supply.
+        meta: { ...board.meta, skullsPending: next, supplyOffset: offset + next - pending },
+      });
+    },
+    adjustSupply(delta) {
+      const source = get().boardSource;
+      if (!source) return;
+      const board = source.getState();
+      const left = skullsLeft(board, towerSource.getSkullDropCount());
+      const offset = (board.meta?.supplyOffset as number | undefined) ?? 0;
+      source.load({
+        ...board,
+        meta: { ...board.meta, supplyOffset: offset + Math.max(-left, delta) },
       });
     },
 
@@ -471,6 +492,12 @@ export const useGameStore = create<GameStore>((set, get) => {
       else boardSource.clearAdversary();
       boardSelection?.set(null);
       set({ arrival: null });
+    },
+    turnFromCompanion(month, turn) {
+      const { session } = get();
+      const { progress } = session;
+      if (month > MONTHS || (progress.month === month && progress.turn === turn)) return;
+      set({ session: withProgress(session, { ...progress, month, turn }) });
     },
     dropsAllowed: false,
 

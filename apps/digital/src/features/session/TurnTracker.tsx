@@ -5,6 +5,7 @@
  */
 import { useMemo } from 'react';
 import { activeReminders, MONTHS, turnsInMonth } from '@/session';
+import { companionLink } from '@/state/gameStore';
 import { useProgress, useProgressActions, useSession } from '@/lib/hooks';
 
 export function TurnTracker() {
@@ -20,32 +21,42 @@ export function TurnTracker() {
 
   return (
     <div className="turn-tracker">
-      <div className="turn-readout">
-        <button onClick={retreatTurn} disabled={atStart} aria-label="Previous turn">
-          ‹
-        </button>
-        <span className="turn-month">
-          Month{' '}
-          <select
-            value={progress.month}
-            onChange={(e) => goToMonth(Number(e.target.value))}
-            aria-label="Month"
-          >
-            {Array.from({ length: MONTHS }, (_, i) => i + 1).map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>{' '}
-          / {MONTHS}
-        </span>
-        <span className="turn-turn">
-          Turn {progress.turn} / {lastTurn}
-        </span>
-        <button onClick={advanceTurn} disabled={atEnd} aria-label="Next turn">
-          ›
-        </button>
-      </div>
+      {companionLink ? (
+        // The app's to say. It can also shorten a month, so how many turns are left isn't known here.
+        <div className="turn-readout">
+          <span className="turn-month">
+            Month {progress.month} / {MONTHS}
+          </span>
+          <span className="turn-turn">Turn {progress.turn}</span>
+        </div>
+      ) : (
+        <div className="turn-readout">
+          <button onClick={retreatTurn} disabled={atStart} aria-label="Previous turn">
+            ‹
+          </button>
+          <span className="turn-month">
+            Month{' '}
+            <select
+              value={progress.month}
+              onChange={(e) => goToMonth(Number(e.target.value))}
+              aria-label="Month"
+            >
+              {Array.from({ length: MONTHS }, (_, i) => i + 1).map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>{' '}
+            / {MONTHS}
+          </span>
+          <span className="turn-turn">
+            Turn {progress.turn} / {lastTurn}
+          </span>
+          <button onClick={advanceTurn} disabled={atEnd} aria-label="Next turn">
+            ›
+          </button>
+        </div>
+      )}
 
       {reminders.length > 0 && (
         <ul className="turn-reminders">

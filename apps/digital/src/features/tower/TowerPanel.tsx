@@ -9,7 +9,7 @@
  * are intentionally absent here; the bridge (PRD-05, see `BridgePanel`) drives them through
  * the same `TowerStateSource`. Every action flows through the store → source → shared 3D scene.
  */
-import { useCollectMode, useTowerActions, useTowerState } from '@/lib/hooks';
+import { useCollectMode, useSkullSupply, useTowerActions, useTowerState } from '@/lib/hooks';
 import type { SealRef } from '@/sources/types';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
@@ -27,6 +27,7 @@ export function TowerPanel() {
   const { skullDropCount, brokenSeals } = useTowerState();
   const { dropSkull, breakSeal, restoreSeal } = useTowerActions();
   const { mode, setMode } = useCollectMode();
+  const supply = useSkullSupply();
   // A skull the app ignored would lie in the tower without having ended a turn.
   const waiting = useGameStore(
     (s) => companionLink !== null && !(s.companionStatus === 'connected' && s.dropsAllowed),
@@ -44,6 +45,27 @@ export function TowerPanel() {
         <span className="stat-label">Skulls dropped</span>
         <span className="stat-value">{skullDropCount}</span>
       </div>
+      {supply.left !== null && (
+        <div className="stat">
+          <span className="stat-label">Skulls left</span>
+          <button
+            onClick={() => supply.adjust(-1)}
+            disabled={!supply.left}
+            aria-label="Fewer skulls left"
+          >
+            −
+          </button>
+          <span className="stat-value">{supply.left}</span>
+          <button onClick={() => supply.adjust(1)} aria-label="More skulls left">
+            +
+          </button>
+        </div>
+      )}
+      {supply.left === 0 && (
+        <p className="reminder reminder-danger" role="status">
+          No skulls are left. If you must take one now, you lose the game.
+        </p>
+      )}
       <button className="tower-drop" onClick={dropSkull} disabled={waiting}>
         Drop skull
       </button>

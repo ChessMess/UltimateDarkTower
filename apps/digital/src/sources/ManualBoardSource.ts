@@ -87,8 +87,8 @@ export class ManualBoardSource implements BoardStateSource {
   }
 
   /**
-   * Destroy a building at its 4th skull — the base game rule. One-way: skulls return to
-   * supply (the stack zeroes) and `destroyed` stays set until an explicit `restoreBuilding`.
+   * Destroy a building at its 4th skull — the base game rule. One-way: the stack
+   * zeroes (3 leave the game, the 4th returns to the supply: `session/supply`) and `destroyed` stays set until an explicit `restoreBuilding`.
    * The board library is a dumb container (it never auto-destroys), so UTDD applies this
    * rule here.
    */

@@ -13,6 +13,7 @@
  * | companion → table | `setup`  | a new game's `CompanionSetup`. Ignored by a game that has one |
  * | companion → table | `foe`    | a foe or the adversary arrives: `CompanionFoe`. Its `id` tells a repeat |
  * | companion → table | `drops`  | `allowed`: whether the game would take a skull now |
+ * | companion → table | `turn`   | `month`, `turn`: where the game is |
  * | table → companion | `state`  | `game`, `state`: the whole `GameSession`, on every change, and `foe`: the last one's `id` |
  * | companion → table | `packet` | `data`: the bytes written to a real tower     |
  * | companion → table | `seals`  | `open`: every open seal, as [level, side]     |
@@ -83,6 +84,7 @@ export interface LinkHost {
   /** Lays out a new game. Anything not known here is refused. */
   setup(setup: Partial<CompanionSetup>): void;
   foe(foe: CompanionFoe): void;
+  turn(month: number, turn: number): void;
   onDrops(allowed: boolean): void;
 }
 
@@ -164,6 +166,8 @@ export class CompanionLink {
       game?: unknown;
       state?: unknown;
       allowed?: unknown;
+      month?: unknown;
+      turn?: unknown;
     };
     if (message?.rtdt !== 1) return;
     // A page's last message, sent as it reloads, can arrive with no sender.
@@ -173,6 +177,16 @@ export class CompanionLink {
     if (message.type === 'load') return this.load(message.game, message.state);
     if (message.type === 'setup') return this.host.setup(event.data as Partial<CompanionSetup>);
     if (message.type === 'foe') return this.foe(event.data as object);
+    if (message.type === 'turn') {
+      const { month, turn } = message;
+      if (
+        Number.isInteger(month) &&
+        Number.isInteger(turn) &&
+        Math.min(month as number, turn as number) > 0
+      )
+        this.host.turn(month as number, turn as number);
+      return;
+    }
     if (message.type === 'drops') return this.host.onDrops(message.allowed === true);
     if (message.type === 'packet' && Array.isArray(message.data)) this.packet(message.data);
     else if (message.type === 'seals' && Array.isArray(message.open)) this.seals(message.open);

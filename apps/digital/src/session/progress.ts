@@ -63,8 +63,7 @@ export interface Reminder {
 /**
  * The active loss reminders for a session, minus any the player has dismissed
  * (`progress.dismissedReminders`). Data-driven: corruption per hero and the final month.
- * The skull-supply loss ("must drop a skull with none left") isn't tracked as a number in
- * MVP, so it's shown as a standing note rather than a triggered alert.
+ * Running out of skulls shows beside Drop skull instead (`TowerPanel`), as it can pass again.
  */
 export function activeReminders(session: GameSession): Reminder[] {
   const dismissed = new Set(session.progress.dismissedReminders ?? []);

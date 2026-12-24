@@ -8,7 +8,7 @@ import {
 } from 'ultimatedarktowerboard';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_LOCATIONS } from '@/lib/udtData';
-import { deserializeSession } from '@/session';
+import { deserializeSession, skullsLeft } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { useGameStore } from './gameStore';
 
@@ -53,6 +53,19 @@ describe('a companion’s game', () => {
     const before = board();
     store().setupFromCompanion({ ...SETUP, seed: 'OTHER' });
     expect(board()).toEqual(before);
+  });
+
+  it('takes the starting skulls from the supply, and the month and turn from the companion', () => {
+    store().setupFromCompanion(SETUP);
+    expect(skullsLeft(board(), 0)).toBe(8);
+    store().dismissReminder('final-month');
+    store().turnFromCompanion(2, 3);
+    store().turnFromCompanion(7, 1);
+    expect(store().session.progress).toMatchObject({
+      month: 2,
+      turn: 3,
+      dismissedReminders: ['final-month'],
+    });
   });
 
   it('refuses what it doesn’t know', () => {
