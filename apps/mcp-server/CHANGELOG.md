@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1
+
+### Patch Changes
+
+- c761017: Correct what Reinforcing gives and costs: a village gives 6 warriors, or 12 for 1 spirit, and the other buildings' spirit
+  costs are named.
+- Updated dependencies [c761017]
+  - ultimatedarktowerdata@3.1.2
+
 ## 2.1.0
 
 ### Minor Changes

@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.1.0
+
+### Minor Changes
+
+- c761017: On the flat map, a building with nothing on it can be clicked, and heroes, foes and the adversary stand on a coloured
+  disc so they're easy to see.
+- c761017: `tokenLabel` writes a name beside a token, readable without zooming in, on the 2D map and the 3D board. Covenant's doom
+  skulls (`data.doom` on a skull token, read with `doomSkullsAt`) are drawn black on a pale disc, and violet in 3D. A building token on a space that has no
+  building of its own is drawn there with its skulls, and is offered when placing skulls. A model in `tokenArt` can have a
+  `color`.
+
+### Patch Changes
+
+- c761017: Moving is quicker on the digital table: click a piece, then one of the spaces next door, or **Move** and any space on
+  the board. While a space is being picked, clicking a piece or building there now counts too, not only the ring beside
+  it. Hero boards show what every card and virtue says. The left column is shorter, and starts with the piece you
+  selected. Fixed: placing a skull or a foe by clicking the board could also place the other.
+- Updated dependencies [c761017]
+  - ultimatedarktowerdata@3.1.2
+
 ## 3.0.0
 
 ### Minor Changes
