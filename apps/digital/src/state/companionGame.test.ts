@@ -169,6 +169,16 @@ describe('a companion’s game', () => {
     expect(at('Dayside')[0]).toBe('endless-necropolis');
   });
 
+  it('destroys the Colossus where it was moved to, not where it was built', () => {
+    const monuments = [{ id: 'colossus-of-bjorn', location: "Egan's End" }];
+    store().setupFromCompanion({ ...SETUP, skulls: { on: [], each: 0 }, monuments });
+    store().monumentsFromCompanion({ 'colossus-of-bjorn': 1 });
+    store().moveColossus("Egan's End", 'Bone Hills');
+    store().monumentsFromCompanion({ 'colossus-of-bjorn': 2 });
+    expect(Object.values(board().tokens).filter((t) => t.location === 'Bone Hills')).toEqual([]);
+    expect(Object.values(board().tokens).some((t) => t.typeId === 'monument')).toBe(false);
+  });
+
   it('places a wasteland, and takes it back for good', () => {
     store().setupFromCompanion({ ...SETUP, monuments: MONUMENTS });
     store().foeFromCompanion({ id: '9', foe: 'wasteland', location: 'Bone Hills' });
@@ -242,7 +252,7 @@ describe('a companion’s game', () => {
       true,
       0,
     ]);
-    expect(left()).toBe(22);
+    expect(left()).toBe(23); // one of the two ordinary ones is the 4th, which goes back
   });
 
   it('places a repeated foe once, and takes the last arrival back', () => {

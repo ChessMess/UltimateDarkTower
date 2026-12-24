@@ -122,6 +122,7 @@ export function useBoardActions() {
       removeSkull: s.removeSkull,
       restoreBuilding: s.restoreBuilding,
       setMonument: s.setMonument,
+      moveColossus: s.moveColossus,
       setOfferings: s.setOfferings,
       setSpaceMarker: s.setSpaceMarker,
     })),

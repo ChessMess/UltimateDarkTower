@@ -9,16 +9,19 @@ import type {
   BoardState,
   BoardStateController,
   FoeStatus,
+  PlacedToken,
 } from 'ultimatedarktowerboard';
 import {
   buildingAt,
   buildingTokenId,
   monumentAt,
+  monumentTokenId,
   skullsAt,
   skullTokenId,
 } from 'ultimatedarktowerboard';
-import { foundationAt, foundationOf } from '@/lib/monuments';
-import { doomAt, offsetOnLoss } from '@/session/supply';
+import { COLOSSUS, colossusFits, foundationOf, takesSkulls } from '@/lib/monuments';
+import { BOARD_LOCATIONS } from '@/lib/udtData';
+import { doomAt, LOST_WITH_BUILDING, offsetOnLoss } from '@/session/supply';
 import type { BoardStateSource, Unsubscribe } from './types';
 
 /** A building is destroyed when its skull stack reaches this (base game: the 4th skull). */
@@ -82,10 +85,10 @@ export class ManualBoardSource implements BoardStateSource {
 
   addSkull(location: string, n = 1, doom = false): void {
     const state = this.controller.getState();
-    if (foundationAt(state, location)) return;
+    if (!takesSkulls(state, location)) return;
     this.controller.addSkull(location, n);
     if (doom) this.setDoom(location, doomAt(state, location) + n);
-    this.destroyIfFull(location);
+    this.destroyIfFull(location, !doom);
   }
 
   removeSkull(location: string, n = 1, doom = false): void {
@@ -115,6 +118,34 @@ export class ManualBoardSource implements BoardStateSource {
     this.destroyIfFull(location); // the Necropolis's skulls, if it's taken off
   }
 
+  moveColossus(from: string, to: string): void {
+    const state = this.controller.getState();
+    if (from === to || monumentAt(state, from) !== COLOSSUS || !colossusFits(state, to)) return;
+    const { [monumentTokenId(from)]: monument, ...tokens } = state.tokens;
+    const skulls = tokens[skullTokenId(from)];
+    // Nothing is left where it stood, not even a building to put skulls on.
+    delete tokens[buildingTokenId(from)];
+    delete tokens[skullTokenId(from)];
+    // Its skulls stay out of the game when it stands on a destroyed building, which is no longer counted.
+    const lost = tokens[buildingTokenId(to)] ? LOST_WITH_BUILDING : 0;
+    const put = (id: string, token: PlacedToken) => (tokens[id] = { ...token, id, location: to });
+    put(monumentTokenId(to), monument);
+    put(buildingTokenId(to), {
+      ...monument,
+      typeId: 'building',
+      art: undefined,
+      data: { destroyed: false },
+    });
+    put(skullTokenId(to), skulls ?? { ...monument, typeId: 'skull', art: undefined, n: 0 });
+    this.controller.applyState({ ...state, tokens, meta: this.offsetBy(state, -lost) });
+  }
+
+  private offsetBy(state: BoardState, change: number): BoardState['meta'] {
+    if (!change) return state.meta;
+    const offset = ((state.meta?.supplyOffset as number | undefined) ?? 0) + change;
+    return { ...state.meta, supplyOffset: offset };
+  }
+
   setSpaceMarker(location: string, marker: string, on: boolean): void {
     this.controller.setSpaceMarker(location, marker, on);
     if (on && foundationOf(marker)) {
@@ -130,28 +161,36 @@ export class ManualBoardSource implements BoardStateSource {
    * The board library is a dumb container (it never auto-destroys), so UTDD applies this
    * rule here.
    */
-  private destroyIfFull(location: string): void {
+  private destroyIfFull(location: string, fourthBack = false): void {
     const state = this.controller.getState();
     if (!state.tokens[buildingTokenId(location)]) return; // not a building space — nothing to destroy
     const building = buildingAt(state, location);
     const skulls = state.tokens[skullTokenId(location)]?.n ?? 0;
     if (building.destroyed || skulls < skullLimit(state, location)) return;
-    this.destroyBuilding(location);
+    this.destroyBuilding(location, fourthBack);
   }
 
-  destroyBuilding(location: string): void {
+  destroyBuilding(location: string, fourthBack = false): void {
     const state = this.controller.getState();
     if (!state.tokens[buildingTokenId(location)] || buildingAt(state, location).destroyed) return;
     const monument = monumentAt(state, location);
-    const change = offsetOnLoss(skullsAt(state, location), doomAt(state, location), !!monument);
+    const [skulls, doom] = [skullsAt(state, location), doomAt(state, location)];
+    if (!BOARD_LOCATIONS.some((l) => l.name === location && l.building)) {
+      // The Colossus, moved to a space that never had a building: it leaves nothing behind.
+      const tokens = { ...state.tokens };
+      for (const id of [buildingTokenId, skullTokenId, monumentTokenId])
+        delete tokens[id(location)];
+      this.controller.applyState({ ...state, tokens, meta: this.offsetBy(state, doom - skulls) });
+      return;
+    }
+    const change = offsetOnLoss(skulls, doom, !!monument, fourthBack);
     this.controller.destroyBuilding(location);
     if (monument) this.controller.setMonument(location, null);
     this.controller.setSkulls(location, 0);
-    if (doomAt(state, location)) this.setDoom(location, 0);
+    if (doom) this.setDoom(location, 0);
     if (!change) return;
     const now = this.controller.getState();
-    const offset = ((now.meta?.supplyOffset as number | undefined) ?? 0) + change;
-    this.controller.applyState({ ...now, meta: { ...now.meta, supplyOffset: offset } });
+    this.controller.applyState({ ...now, meta: this.offsetBy(now, change) });
   }
 
   load(state: BoardState): void {

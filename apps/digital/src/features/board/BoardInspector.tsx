@@ -25,7 +25,15 @@ import {
 } from '@/lib/hooks';
 import { monumentText } from '@/features/player-board/cardText';
 import { companionLink } from '@/state/gameStore';
-import { foundationAt, foundationId, foundationOf, OFFERINGS, offeringsFor } from '@/lib/monuments';
+import {
+  COLOSSUS,
+  colossusFits,
+  foundationAt,
+  foundationId,
+  foundationOf,
+  OFFERINGS,
+  offeringsFor,
+} from '@/lib/monuments';
 import { doomAt } from '@/session';
 import { skullLimit } from '@/sources/ManualBoardSource';
 import {
@@ -265,6 +273,9 @@ function TokenDetail({
   const card = monumentText(monument ?? foundation ?? '');
   const covenant = session.config.expansions?.includes('covenant');
   const doom = doomAt(boardState, location);
+  const heroesHere = Object.values(boardState.tokens).filter(
+    (t) => t.typeId === 'hero' && t.location === location,
+  );
   return (
     <>
       <h3 className="board-detail-title">
@@ -364,6 +375,34 @@ function TokenDetail({
                 Build the Monument
               </button>
             )
+          )}
+        </>
+      )}
+      {monument === COLOSSUS && (
+        <>
+          <MoveRow
+            key={location}
+            kind="building"
+            name={card?.name ?? ''}
+            from={location}
+            onMove={(to) => {
+              if (!colossusFits(boardState, to)) return setBlocked(to);
+              setBlocked('');
+              actions.moveColossus(location, to);
+              // The hero who reinforces goes with it. With more than one here, only the players know who that is.
+              if (heroesHere.length === 1) actions.moveToken(heroesHere[0].id, to);
+              select({ kind: 'building', id: to, location: to });
+            }}
+          />
+          <p className="muted">
+            {heroesHere.length === 1
+              ? `${heroName(heroesHere[0].id)} goes with it.`
+              : 'Move the hero who used it to the same space.'}
+          </p>
+          {blocked && !colossusFits(boardState, blocked) && (
+            <p className="muted" role="status">
+              {blocked} has a building or foundation, so it can’t go there.
+            </p>
           )}
         </>
       )}

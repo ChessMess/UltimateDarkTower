@@ -11,7 +11,7 @@ import type { FoeStatus, TokenSelection } from 'ultimatedarktowerboard';
 import { adversaryOf, foesOf, heroesOf } from 'ultimatedarktowerboard';
 import { useBoardActions, useBoardState, usePickOnBoard, useSession } from '@/lib/hooks';
 import {
-  BUILDING_LOCATIONS,
+  buildingLocations,
   FOE_LEVELS,
   LOCATIONS,
   adversaryName,
@@ -58,9 +58,11 @@ export function BoardPalette() {
   const effectiveHeroId = heroes.some((h) => h.heroId === heroId)
     ? heroId
     : (heroes[0]?.heroId ?? '');
-  const isBuilding = (name: string) => BUILDING_LOCATIONS.some((b) => b.name === name);
+  const buildings = buildingLocations(boardState);
   const placeLocation =
-    kind === 'skull' && !isBuilding(location) ? (BUILDING_LOCATIONS[0]?.name ?? '') : location;
+    kind === 'skull' && !buildings.some((b) => b.name === location)
+      ? (buildings[0]?.name ?? '')
+      : location;
 
   const ready = Boolean(boardState);
   const canPlace =

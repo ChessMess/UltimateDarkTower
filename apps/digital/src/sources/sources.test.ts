@@ -5,11 +5,13 @@ import {
   buildingAt,
   foesOf,
   markersAt,
+  monumentAt,
   skullsAt,
   type FoeStatus,
 } from 'ultimatedarktowerboard';
 import { ManualTowerSource } from './ManualTowerSource';
 import { ManualBoardSource } from './ManualBoardSource';
+import { doomAt, skullsLeft } from '@/session';
 
 describe('ManualTowerSource', () => {
   it('starts calibrated with zero skulls', () => {
@@ -142,5 +144,53 @@ describe('ManualBoardSource — PRD-02 board actions', () => {
     board.placeFoe('sw-1', 'shadow-wolves', 'Broken Lands', 'ready');
     board.moveToken('sw-1', 'Dayside');
     expect(board.getState().tokens['sw-1']?.location).toBe('Dayside');
+  });
+});
+
+describe('ManualBoardSource — moving the Colossus of Bjorn', () => {
+  const colossus = () => {
+    const board = new ManualBoardSource(new BoardStateController());
+    board.setMonument('Howling Desert', 'colossus-of-bjorn');
+    board.addSkull('Howling Desert', 1);
+    board.addSkull('Howling Desert', 1, true);
+    return board;
+  };
+  const left = (board: ManualBoardSource) => skullsLeft(board.getState(), 0);
+
+  it('takes its skulls along, and leaves no building behind', () => {
+    const board = colossus();
+    const before = left(board);
+    board.moveColossus('Howling Desert', 'Bone Hills');
+    board.addSkull('Howling Desert', 1);
+    const state = board.getState();
+    expect(monumentAt(state, 'Bone Hills')).toBe('colossus-of-bjorn');
+    expect(monumentAt(state, 'Howling Desert')).toBeUndefined();
+    expect([skullsAt(state, 'Bone Hills'), doomAt(state, 'Bone Hills')]).toEqual([2, 1]);
+    expect(skullsAt(state, 'Howling Desert')).toBe(0);
+    expect(left(board)).toBe(before);
+  });
+
+  it('takes its skulls out of the game when it is destroyed away from home', () => {
+    const board = colossus();
+    board.moveColossus('Howling Desert', 'Bone Hills');
+    board.addSkull('Bone Hills', 2);
+    const state = board.getState();
+    expect(Object.values(state.tokens).filter((t) => t.location === 'Bone Hills')).toEqual([]);
+    expect(left(board)).toBe(24 - 3); // the doom skull was never in this supply
+  });
+
+  it('stays put when the space has a building, but may replace a destroyed one', () => {
+    const board = colossus();
+    const other = Object.values(board.getState().tokens).find(
+      (t) => t.typeId === 'building' && t.location !== 'Howling Desert',
+    )!.location;
+    board.moveColossus('Howling Desert', other);
+    expect(monumentAt(board.getState(), other)).toBeUndefined();
+    board.addSkull(other, 4);
+    const before = left(board);
+    board.moveColossus('Howling Desert', other);
+    expect(monumentAt(board.getState(), other)).toBe('colossus-of-bjorn');
+    expect(buildingAt(board.getState(), other).destroyed).toBe(false);
+    expect(left(board)).toBe(before);
   });
 });

@@ -24,7 +24,7 @@ import {
   type CompanionSetup,
   type CompanionStatus,
 } from '@/link/companionLink';
-import { builtAt, foundationAt, foundationId, OFFERINGS } from '@/lib/monuments';
+import { builtAt, foundationAt, foundationId, OFFERINGS, takesSkulls } from '@/lib/monuments';
 import {
   ADVERSARY_ROSTER,
   BOARD_LOCATIONS,
@@ -241,6 +241,7 @@ interface GameStore {
   removeSkull(location: string, n?: number, doom?: boolean): void;
   restoreBuilding(location: string): void;
   setMonument(location: string, monument: string | null): void;
+  moveColossus(from: string, to: string): void;
   /** The offerings on a Monument's foundation. */
   setOfferings(monument: string, n: number): void;
   setSpaceMarker(location: string, marker: string, on: boolean): void;
@@ -374,7 +375,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       const before = source.getState();
       let total = 0;
       for (const [location, n] of Object.entries(assignments)) {
-        if (n <= 0 || foundationAt(before, location)) continue;
+        if (n <= 0 || !takesSkulls(before, location)) continue;
         source.addSkull(location, n, doom);
         total += n;
       }
@@ -665,6 +666,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     removeSkull: (location, n, doom) => get().boardSource?.removeSkull(location, n, doom),
     restoreBuilding: (location) => get().boardSource?.restoreBuilding(location),
     setMonument: (location, monument) => get().boardSource?.setMonument(location, monument),
+    moveColossus: (from, to) => get().boardSource?.moveColossus(from, to),
     setOfferings(monument, n) {
       const source = get().boardSource;
       if (!source) return;

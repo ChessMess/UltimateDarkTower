@@ -21,7 +21,7 @@ import type {
 } from 'ultimatedarktowerdisplay/physics';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
 import { tokenUrls, tokenArt, skullGlb } from '@udtc/assets/tokens';
-import { markerImage } from '@/features/board/markers';
+import { markerImage, markerLabel } from '@/features/board/markers';
 import { boardFullPng } from '@udtc/assets/board';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
@@ -172,6 +172,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
       container,
       // `tokenArt` carries the skull's 3D model, which `resolveTokenImage` does not cover.
       resolveTokenImage,
+      tokenLabel: (ref) => (ref.kind === 'marker' ? markerLabel(ref.id) : null),
       tokenArt,
       boardImageUrl: boardFullPng,
       modelUrl: towerGlb,

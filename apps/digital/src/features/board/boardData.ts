@@ -12,6 +12,7 @@ import {
   HERO_BY_ID,
   type FoeLevel,
 } from '@/lib/udtData';
+import { takesSkulls } from '@/lib/monuments';
 
 export const KINGDOMS = ['north', 'east', 'south', 'west'] as const;
 
@@ -23,8 +24,9 @@ export interface BoardLoc {
 
 /** All 60 locations (in library order). */
 export const LOCATIONS = BOARD_LOCATIONS as readonly BoardLoc[];
-/** The 16 building spaces — the only legal skull/monument targets. */
-export const BUILDING_LOCATIONS = LOCATIONS.filter((l) => Boolean(l.building));
+/** The spaces with a building to put skulls on. */
+export const buildingLocations = (state: BoardState | null): BoardLoc[] =>
+  state ? LOCATIONS.filter((l) => takesSkulls(state, l.name)) : [];
 
 /** Tiered foes grouped by their level (2–4), derived from the roster. */
 export const FOE_LEVELS = [...new Set(FOES.map((f) => f.level))]
