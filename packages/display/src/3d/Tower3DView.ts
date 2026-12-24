@@ -1324,7 +1324,8 @@ export class Tower3DView implements ITowerDisplay {
    * so token placements rotate with the art.
    */
   setGameBoardKingdom(side: TowerSide): void {
-    this.lighting.boardDisc.northKingdom = SIDES.indexOf(side) as 0 | 1 | 2 | 3;
+    // `northKingdom` counts the other way round: 1 brings the board's east to +Z, which puts its north in the west.
+    this.lighting.boardDisc.northKingdom = ((4 - SIDES.indexOf(side)) % 4) as 0 | 1 | 2 | 3;
     this.groundDiscManager?.refreshBoardOrientation(this.lighting);
   }
 

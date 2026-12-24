@@ -83,7 +83,7 @@ describe('placeSkulls', () => {
 
 it('knows which side of the tower a skull is on', () => {
   expect(sideOf([0.1, 0, 0.9])).toBe('north');
-  expect(sideOf([0.9, 0, -0.1])).toBe('east');
+  expect(sideOf([-0.9, 0, 0.1])).toBe('east');
   expect(sideOf([-0.1, 0, -0.9])).toBe('south');
-  expect(sideOf([-0.9, 0, 0.1])).toBe('west');
+  expect(sideOf([0.9, 0, -0.1])).toBe('west');
 });

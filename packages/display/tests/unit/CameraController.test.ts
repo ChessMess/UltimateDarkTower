@@ -63,7 +63,7 @@ describe('CameraController', () => {
     tween.target.t = 1;
     tween.vars.onUpdate?.();
 
-    expect(camera.position.x).toBeCloseTo(defaultZ, 10);
+    expect(camera.position.x).toBeCloseTo(-defaultZ, 10);
     expect(camera.position.y).toBeCloseTo(-5, 10);
     expect(camera.position.z).toBeCloseTo(0, 10);
     expect(controls.target.x).toBeCloseTo(0, 10);
@@ -87,7 +87,7 @@ describe('CameraController', () => {
     tween.target.t = 1;
     tween.vars.onUpdate?.();
 
-    expect(camera.position.x).toBeCloseTo(-horizontalDistance + 3, 10);
+    expect(camera.position.x).toBeCloseTo(horizontalDistance + 3, 10);
     expect(camera.position.y).toBeCloseTo(9, 10);
     expect(camera.position.z).toBeCloseTo(5, 10);
     expect(controls.target.x).toBeCloseTo(3, 10);

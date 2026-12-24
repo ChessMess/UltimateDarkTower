@@ -11,11 +11,12 @@ export const SIDE_LABELS: Record<TowerSide, string> = {
   west: 'W',
 };
 
+/** North is +Z. Seen from above, N→E→S→W runs clockwise as on the board, so east is −X. */
 export const SIDE_AZIMUTH: Record<TowerSide, number> = {
   north: 0,
-  east: Math.PI / 2,
+  east: -Math.PI / 2,
   south: Math.PI,
-  west: -Math.PI / 2,
+  west: Math.PI / 2,
 };
 
 // --- LED Layer Layout ---
@@ -26,7 +27,7 @@ export const TOWER_LAYER_COUNT = 6;
 export const LIGHTS_PER_LAYER = 4;
 
 /** Cardinal azimuths (rad) for ring lights. Indexed by RING_LIGHT_POSITIONS (N=0, E=1, S=2, W=3). */
-export const RING_AZIMUTH: readonly number[] = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+export const RING_AZIMUTH: readonly number[] = [0, -Math.PI / 2, Math.PI, Math.PI / 2];
 
 /** Layer-index (0/1/2) → seal level string. Aligned with LED_LAYOUT.topY/middleY/bottomY. */
 export const RING_LEVEL_BY_LAYER_INDEX: readonly ('top' | 'middle' | 'bottom')[] = [
@@ -44,7 +45,7 @@ export const DRUM_LEVELS_BY_INDEX: readonly ('top' | 'middle' | 'bottom')[] = [
   'bottom',
 ];
 
-/** Radians of Y-rotation per cardinal step (N→E→S→W). Sign chosen so position 0 = base orientation. Flip if drums rotate the wrong way visually. */
+/** Radians of Y-rotation per cardinal step (N→E→S→W): clockwise seen from above, like {@link SIDE_AZIMUTH}. */
 export const DRUM_RADIANS_PER_SIDE = -Math.PI / 2;
 
 /**
@@ -103,10 +104,10 @@ export const DRUM_SHAKE_DURATION_S = 0.5;
 
 /** Corner azimuths (rad) for ledge/base lights. Indexed by LEDGE_BASE_LIGHT_POSITIONS (NE=0, SE=1, SW=2, NW=3). */
 export const CORNER_AZIMUTH: readonly number[] = [
-  Math.PI / 4,
-  (3 * Math.PI) / 4,
-  (5 * Math.PI) / 4,
   (7 * Math.PI) / 4,
+  (5 * Math.PI) / 4,
+  (3 * Math.PI) / 4,
+  Math.PI / 4,
 ];
 
 /**

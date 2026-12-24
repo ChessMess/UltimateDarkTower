@@ -278,8 +278,8 @@ There is no light intensity, distance, or decay to configure. Each LED's brightn
 
 Layer/azimuth assignment via `computeRedLightPosition()` ([utils.ts](../src/3d/utils.ts)):
 
-- **Layers 0–2** (top/middle/bottom rings): cardinal `RING_AZIMUTH = [0, π/2, π, -π/2]` (N/E/S/W), radial `RED_LIGHT_LAYOUT.ringInsetRadius = 0.35` (inset inside the drum)
-- **Layers 3–5** (ledge/base1/base2): corner `CORNER_AZIMUTH = [π/4, 3π/4, 5π/4, 7π/4]` (NE/SE/SW/NW), radial `RED_LIGHT_LAYOUT.cornerNearSurfaceRadius = 0.52` (near outer surface, between cardinal seal positions)
+- **Layers 0–2** (top/middle/bottom rings): cardinal `RING_AZIMUTH = [0, -π/2, π, π/2]` (N/E/S/W), radial `RED_LIGHT_LAYOUT.ringInsetRadius = 0.35` (inset inside the drum)
+- **Layers 3–5** (ledge/base1/base2): corner `CORNER_AZIMUTH = [7π/4, 5π/4, 3π/4, π/4]` (NE/SE/SW/NW), radial `RED_LIGHT_LAYOUT.cornerNearSurfaceRadius = 0.52` (near outer surface, between cardinal seal positions)
 
 Y position from `LED_Y_FRACTIONS` keyed by layer index ([constants.ts:78-85](../src/3d/constants.ts#L78-L85)):
 
@@ -533,8 +533,8 @@ Every spatial parameter that drives lighting placement is expressed as a **fract
 Azimuth tables ([constants.ts:29, 57-62](../src/3d/constants.ts#L29-L62)):
 
 ```ts
-RING_AZIMUTH   = [0, π/2, π, -π/2]            // N, E, S, W
-CORNER_AZIMUTH = [π/4, 3π/4, 5π/4, 7π/4]      // NE, SE, SW, NW
+RING_AZIMUTH   = [0, -π/2, π, π/2]            // N, E, S, W
+CORNER_AZIMUTH = [7π/4, 5π/4, 3π/4, π/4]      // NE, SE, SW, NW
 ```
 
 Polar→Cartesian ([utils.ts](../src/3d/utils.ts)):
@@ -544,7 +544,7 @@ x = sin(azimuth) * r;
 z = cos(azimuth) * r;
 ```
 
-Coordinate axes used throughout: X east-positive, Y up-positive, Z toward-camera-positive.
+Coordinate axes used throughout: X west-positive, Y up-positive, Z north-positive (toward the default camera). Seen from above, north, east, south, west run clockwise, as on the board.
 
 ## 16. Render pipeline
 
