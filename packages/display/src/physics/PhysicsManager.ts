@@ -7,6 +7,7 @@ import { buildStaticColliderSpecs } from './buildColliders';
 import { loadSkullModel, type SkullTemplate } from './SkullModelLoader';
 import {
   cloneSkullMesh,
+  paintSkull,
   buildHullColliderDesc,
   computeShakeImpulse,
   findSkullIdForObject,
@@ -126,6 +127,9 @@ interface SkullRef {
    * spawns, so the manager only calls `removeFromParent()` for those.
    */
   ownsAssets: boolean;
+  /** The colour asked for at the drop; its materials are then this skull's own. */
+  color?: number;
+  ownMaterials: THREE.Material[];
 }
 
 /** How long the drums must stand still before restored skulls appear. */
@@ -187,8 +191,8 @@ export class PhysicsManager {
   private nextSkullId = 1;
   /** Unsubscribe for the `skull.clickToShake` pointer target, when registered. */
   private pointerTargetUnsub: (() => void) | null = null;
-  /** Number of dropSkull() calls received before colliders were built. Drained on ready. */
-  private pendingDrops = 0;
+  /** dropSkull() calls received before colliders were built, in order. Drained on ready. */
+  private pendingDrops: { color?: number }[] = [];
   /** Skulls to put back once the drums are still; null when there are none waiting. */
   private pendingRestore: SkullPose[] | null = null;
   /** Seconds since a drum last moved, and the rotations that was judged by. */
@@ -286,10 +290,9 @@ export class PhysicsManager {
   private drainPendingDropsIfReady(): void {
     if (!this.ready || this.pendingRestore) return;
     if (this.config.skull.modelUrl && !this.config.skull.meshFactory && !this.skullTemplate) return;
-    while (this.pendingDrops > 0) {
-      this.pendingDrops--;
-      this.dropSkull();
-    }
+    const drops = this.pendingDrops;
+    this.pendingDrops = [];
+    for (const drop of drops) this.dropSkull(drop);
   }
 
   /**
@@ -337,16 +340,16 @@ export class PhysicsManager {
    * Returns the new skull's stable id, or `null` when the drop was queued
    * or refused at `maxCount`.
    */
-  dropSkull(): number | null {
+  dropSkull(options: { color?: number } = {}): number | null {
     if (this.disposed) return null;
     if (!this.rapier || !this.world || !this.ready || this.pendingRestore) {
-      this.pendingDrops++;
+      this.pendingDrops.push(options);
       return null;
     }
     // Defer when a model URL is set but the template hasn't resolved yet.
     // `meshFactory` short-circuits this (it doesn't need a template).
     if (this.config.skull.modelUrl && !this.config.skull.meshFactory && !this.skullTemplate) {
-      this.pendingDrops++;
+      this.pendingDrops.push(options);
       return null;
     }
     if (this.skulls.length >= this.config.skull.maxCount) return null;
@@ -366,7 +369,13 @@ export class PhysicsManager {
     const spawnX = Math.cos(jitterAngle) * jitterRadius;
     const spawnZ = Math.sin(jitterAngle) * jitterRadius;
 
-    return this.spawnSkull(this.rapier, this.world, [spawnX, spawnY, spawnZ]);
+    return this.spawnSkull(
+      this.rapier,
+      this.world,
+      [spawnX, spawnY, spawnZ],
+      undefined,
+      options.color,
+    );
   }
 
   /** One skull at a world position, not yet moving. */
@@ -375,6 +384,7 @@ export class PhysicsManager {
     world: RapierWorld,
     [x, y, z]: SkullPose['position'],
     [qx, qy, qz, qw]: SkullPose['rotation'] = [0, 0, 0, 1],
+    color?: number,
   ): number {
     const id = this.nextSkullId++;
     const r = this.bounds.modelRadius * this.config.skull.radiusFactor;
@@ -441,7 +451,9 @@ export class PhysicsManager {
     mesh.userData.skullId = id;
     this.hooks.scene.add(mesh);
 
-    this.skulls.push({ id, body, mesh, ownsAssets });
+    const ownMaterials =
+      color === undefined || this.config.skull.meshFactory ? [] : paintSkull(mesh, color);
+    this.skulls.push({ id, body, mesh, ownsAssets, color, ownMaterials });
     return id;
   }
 
@@ -451,7 +463,7 @@ export class PhysicsManager {
    */
   clearSkulls(): void {
     if (this.disposed) return;
-    this.pendingDrops = 0;
+    this.pendingDrops = [];
     this.pendingRestore = null;
     this.despawnAllSkulls();
   }
@@ -461,13 +473,14 @@ export class PhysicsManager {
     if (this.pendingRestore) return this.pendingRestore.map((p) => ({ ...p }));
     const R = this.bounds.modelRadius;
     const round = (n: number): number => Math.round(n * 1e4) / 1e4;
-    return this.skulls.map(({ id, body }) => {
+    return this.skulls.map(({ id, body, color }) => {
       const t = body.translation();
       const q = body.rotation();
       return {
         id,
         position: [round(t.x / R), round(t.y / R), round(t.z / R)],
         rotation: [round(q.x), round(q.y), round(q.z), round(q.w)],
+        ...(color !== undefined && { color }),
       };
     });
   }
@@ -499,13 +512,14 @@ export class PhysicsManager {
     this.pendingRestore = null;
     // The seals are as they were when these skulls came to rest: nothing to shake loose.
     this.pendingSealChecks = [];
-    for (const { position, rotation } of poses) {
+    for (const { position, rotation, color } of poses) {
       const q = new THREE.Quaternion(...rotation).normalize();
       this.spawnSkull(
         this.rapier,
         this.world,
         [position[0] * R, position[1] * R, position[2] * R],
         [q.x, q.y, q.z, q.w],
+        color,
       );
     }
     this.drainPendingDropsIfReady();
@@ -577,7 +591,7 @@ export class PhysicsManager {
    * poll every frame.
    */
   getSkullCounts(): SkullCounts {
-    const pending = this.pendingDrops + (this.pendingRestore?.length ?? 0);
+    const pending = this.pendingDrops.length + (this.pendingRestore?.length ?? 0);
     const total = this.skulls.length;
     if (!this.world || !this.ready || total === 0) {
       return { total, inTower: 0, onBoard: 0, inTransit: total, pending };
@@ -1446,6 +1460,7 @@ export class PhysicsManager {
     if (!skull) return;
     this.world.removeRigidBody(skull.body);
     skull.mesh.removeFromParent();
+    for (const m of skull.ownMaterials) m.dispose();
     if (skull.ownsAssets) {
       skull.mesh.traverse((obj) => {
         const m = obj as THREE.Mesh;

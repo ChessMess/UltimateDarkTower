@@ -305,6 +305,8 @@ export interface SkullPose {
   position: [number, number, number];
   /** Quaternion, as `[x, y, z, w]`. */
   rotation: [number, number, number, number];
+  /** The colour it was dropped with, if any. */
+  color?: number;
 }
 
 export interface SkullPhysicsHandle {
@@ -317,8 +319,11 @@ export interface SkullPhysicsHandle {
    * `getSkullIdForObject`), or `null` when the drop was queued (init not
    * yet resolved, or a skull model still loading) or refused at
    * `skull.maxCount`.
+   *
+   * `color` (e.g. `0x111111`) paints this one skull, and stays with it in its
+   * pose. Not applied to a `skull.meshFactory`'s meshes, only remembered.
    */
-  dropSkull(): number | null;
+  dropSkull(options?: { color?: number }): number | null;
   /**
    * Remove every active skull from the world immediately. Also cancels
    * any drops queued before init resolved. Safe to call at any time.

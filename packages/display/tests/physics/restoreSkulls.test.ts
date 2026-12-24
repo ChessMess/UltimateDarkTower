@@ -1,5 +1,6 @@
 // With the real Rapier: skulls saved from one tower come back in place in another.
 import * as THREE from 'three';
+import { cloneSkullMesh, paintSkull } from '../../src/physics/SkullSpawner';
 import { PhysicsManager } from '../../src/physics/PhysicsManager';
 import type { SealIdentifier, TowerPhysicsHooks } from '../../src/types';
 
@@ -92,5 +93,30 @@ describe('restoring skulls', () => {
     manager.clearSkulls();
     run(1);
     expect(manager.getSkullCounts()).toMatchObject({ total: 0, pending: 0 });
+  });
+
+  it('keeps a skull’s colour, from before the physics loads to a restore', async () => {
+    const before = await makeTower();
+    before.manager.dropSkull({ color: 0x111111 });
+    before.manager.dropSkull();
+    await before.manager.init();
+    before.run(1);
+    const saved = JSON.parse(JSON.stringify(before.manager.getSkullPoses()));
+    expect(saved.map((p: { color?: number }) => p.color)).toEqual([0x111111, undefined]);
+    const after = await makeTower();
+    await after.manager.init();
+    after.manager.restoreSkulls(saved);
+    after.run(1);
+    expect(after.manager.getSkullPoses().map((p) => p.color)).toEqual([0x111111, undefined]);
+  });
+
+  it('paints one skull without touching the others that share its model', () => {
+    const material = new THREE.MeshStandardMaterial({ color: 0xeeeeee });
+    const template = new THREE.Group().add(new THREE.Mesh(new THREE.SphereGeometry(1), material));
+    const color = (o: THREE.Object3D) =>
+      ((o.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial).color.getHex();
+    const [black, grey] = [cloneSkullMesh(template, 1), cloneSkullMesh(template, 1)];
+    expect(paintSkull(black, 0x111111)).toHaveLength(1);
+    expect([color(black), color(grey)]).toEqual([0x111111, 0xeeeeee]);
   });
 });

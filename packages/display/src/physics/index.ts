@@ -87,8 +87,8 @@ export function attachSkullPhysics(
   const pm = state.manager;
 
   return {
-    dropSkull() {
-      return pm.dropSkull();
+    dropSkull(options) {
+      return pm.dropSkull(options);
     },
     clearSkulls(): void {
       pm.clearSkulls();
