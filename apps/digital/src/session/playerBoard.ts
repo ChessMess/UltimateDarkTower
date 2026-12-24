@@ -13,23 +13,27 @@ export const TREASURE_CAP = 4;
 export const GEAR_CAP = 6;
 
 /** Corruption: 0..2 in normal play; the 3rd is a game loss. */
-export const CORRUPTION_MAX = 2;
-export const CORRUPTION_LOSS = 3;
+const CORRUPTION_LOSS = 3;
+
+/** The corruption that loses the game: the 3rd, or the 4th for the Undaunted Aegis (Iron-Willed). */
+export const corruptionLoss = (heroId: string): number =>
+  heroId === 'undaunted-aegis' ? CORRUPTION_LOSS + 1 : CORRUPTION_LOSS;
 
 /** Each hero places 3 hero virtue tiles + 1 kingdom virtue tile (rules.md). */
 export const HERO_VIRTUE_COUNT = 3;
 
 /** Fungible pools tracked as plain counts. */
-export type ResourceKey = 'warriors' | 'spirit' | 'spores';
+export type ResourceKey = 'warriors' | 'spirit' | 'spores' | 'blessings';
 
 /** Distinct-card collections tracked as labeled lists (some capacity-limited). */
-export type ListKey = 'gear' | 'questItems' | 'companions';
+export type ListKey = 'gear' | 'questItems' | 'companions' | 'spells';
 
 /** Item caps; `undefined` = unlimited. */
 export const LIST_CAPS: Record<ListKey, number | undefined> = {
   gear: GEAR_CAP,
   questItems: undefined,
   companions: undefined,
+  spells: undefined,
 };
 
 /** Bump a pool by `delta`, never below 0. */
@@ -40,19 +44,19 @@ export function withResource(pb: PlayerBoard, key: ResourceKey, delta: number): 
 /** True once a labeled list is at its capacity (so the UI can hide "add"). */
 export function listIsFull(pb: PlayerBoard, key: ListKey): boolean {
   const cap = LIST_CAPS[key];
-  return cap !== undefined && pb[key].length >= cap;
+  return cap !== undefined && (pb[key] ?? []).length >= cap;
 }
 
 /** Append a trimmed label to a list, unless blank or the list is full. */
 export function withListAdded(pb: PlayerBoard, key: ListKey, label: string): PlayerBoard {
   const value = label.trim();
   if (!value || listIsFull(pb, key)) return pb;
-  return { ...pb, [key]: [...pb[key], value] };
+  return { ...pb, [key]: [...(pb[key] ?? []), value] };
 }
 
 /** Remove the item at `index` from a list. */
 export function withListRemoved(pb: PlayerBoard, key: ListKey, index: number): PlayerBoard {
-  return { ...pb, [key]: pb[key].filter((_, i) => i !== index) };
+  return { ...pb, [key]: (pb[key] ?? []).filter((_, i) => i !== index) };
 }
 
 function flip(tile: VirtueTile): VirtueTile {
@@ -73,9 +77,9 @@ export function withVirtueToggled(pb: PlayerBoard, which: 'kingdom' | number): P
   };
 }
 
-/** The 3rd corruption is the loss condition (display only). */
+/** Whether a hero's corruption loses the game (display only). */
 export function isCorruptionLoss(pb: PlayerBoard): boolean {
-  return pb.corruptions.length >= CORRUPTION_LOSS;
+  return pb.corruptions.length >= corruptionLoss(pb.heroId);
 }
 
 /** How many virtue tiles (hero + kingdom) are on their active side. */

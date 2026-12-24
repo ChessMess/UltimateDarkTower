@@ -50,7 +50,7 @@ export function PlayerBoardPane() {
             >
               {HERO_BY_ID[pb.heroId]?.name ?? pb.heroId}
               {isCorruptionLoss(pb) && (
-                <span className="pb-tab-flag" title="3rd corruption — game loss">
+                <span className="pb-tab-flag" title="Too many corruptions — game loss">
                   !
                 </span>
               )}

@@ -27,13 +27,15 @@ export const GAME_SESSION_SCHEMA_VERSION = 3;
 export type GameMode = 'cooperative'; // 'competitive' is a future mode
 export type Difficulty = 'Heroic' | 'Gritty';
 export type Kingdom = 'north' | 'south' | 'east' | 'west';
+/** As `ultimatedarktowerdata` names a card's or hero's `source`. */
+export type ExpansionId = 'covenant';
 
 /** The official-app setup, entered by hand (FR-04.1). */
 export interface GameConfig {
   mode: GameMode;
   difficulty: Difficulty;
-  /** Base game only in MVP — always `[]`. */
-  expansions: string[];
+  /** The expansions in play: their cards join the base game's decks, and their heroes can be chosen. */
+  expansions: ExpansionId[];
   playerCount: number;
   heroes: { heroId: string; homeKingdom: Kingdom }[];
   adversary: string | null;
@@ -88,7 +90,7 @@ export interface VirtueTile {
 /**
  * Per-hero tracked state (PRD-03). UTDD is a player-owned tracker — it stores and shows
  * these values but enforces no costs or rules. Gear / treasures / quest items / companions
- * hold base-game card *names* (picked from `features/player-board/itemOptions.ts`, which
+ * hold card *names* (picked from `features/player-board/itemOptions.ts`, which
  * derives them from `ultimatedarktowerdata`'s box inventory) — plain strings, so sessions
  * saved when these were free-text still load. What each
  * card and virtue says is in `cardText.ts`, not in the save.
@@ -107,6 +109,10 @@ export interface PlayerBoard {
   potions: string[];
   /** Spore tokens, in games against the Lingering Rot. */
   spores?: number;
+  /** Covenant's blessings, a count: the data has no text for them. */
+  blessings?: number;
+  /** The Reverent Astromancer's prepared spells and invocations. */
+  spells?: string[];
   treasures: string[];
   /** Carried gear, capped at 6 (`GEAR_CAP`) — one of each of the six gear types. */
   gear: string[];

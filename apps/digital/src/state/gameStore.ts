@@ -33,6 +33,7 @@ import {
   createDefaultConfig,
   createNewGameSession,
   createPlayerBoard,
+  dealStartingCards,
   deserializeSession,
   downloadSession,
   GameSessionLoadError,
@@ -453,11 +454,11 @@ export const useGameStore = create<GameStore>((set, get) => {
     chooseHeroes(heroes) {
       const { session, boardSource } = get();
       set({
-        session: {
+        session: dealStartingCards({
           ...session,
           config: { ...session.config, heroes, playerCount: heroes.length },
           playerBoards: heroes.map((h) => createPlayerBoard(h.heroId, h.homeKingdom)),
-        },
+        }),
       });
       for (const h of heroes) {
         const citadel = homeCitadelFor(h.homeKingdom);

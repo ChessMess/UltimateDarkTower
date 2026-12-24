@@ -33,6 +33,7 @@ export {
   KINGDOM_VIRTUES,
   POTIONS_AND_GEAR,
   QUEST_ITEMS,
+  SPELLS,
   TREASURES,
   type Virtue,
 

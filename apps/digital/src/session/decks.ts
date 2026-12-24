@@ -4,28 +4,27 @@
  * can't be made. Like the rest of the table they keep no rules but the piles': who may take what is up to the players.
  */
 import { CORRUPTIONS, POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
-import { CORRUPTION_LOSS } from './playerBoard';
-import type { Deck, DeckKey, Decks, GameSession, PlayerBoard } from './types';
+import { corruptionLoss } from './playerBoard';
+import type { Deck, DeckKey, Decks, ExpansionId, GameSession, PlayerBoard } from './types';
 
 const MARKET_SIZE = 3;
 /**
- * The most a hero can take. A 3rd corruption ends the game, so there is never a 4th. A 5th treasure may be taken, and
- * then one must be lost.
+ * The most a hero can take. The corruption that ends the game is the last. A 5th treasure may be taken, and then one
+ * must be lost.
  */
-export const HAND_CAPS: Record<DeckKey, number> = {
-  treasures: Infinity,
-  potions: Infinity,
-  corruptions: CORRUPTION_LOSS,
-};
+export const handCap = (key: DeckKey, heroId: string): number =>
+  key === 'corruptions' ? corruptionLoss(heroId) : Infinity;
 
-/** Every base game card of a deck, once per copy. */
-export const FULL_DECKS: Record<DeckKey, readonly string[]> = {
-  treasures: TREASURES.filter((t) => t.source === 'base').map((t) => t.name),
-  potions: POTIONS_AND_GEAR.filter((p) => p.kind === 'potion').flatMap((p) =>
-    Array<string>(p.count).fill(p.name),
-  ),
-  corruptions: CORRUPTIONS.filter((c) => c.source === 'base').map((c) => c.name),
-};
+/** Every card of a deck, once per copy: the base game's, and those of the expansions in play. */
+export function fullDeck(key: DeckKey, expansions: readonly ExpansionId[] = []): string[] {
+  if (key === 'potions')
+    return POTIONS_AND_GEAR.filter((p) => p.kind === 'potion').flatMap((p) =>
+      Array<string>(p.count).fill(p.name),
+    );
+  return (key === 'treasures' ? TREASURES : CORRUPTIONS)
+    .filter((c) => c.source === 'base' || expansions.some((e) => e === c.source))
+    .map((c) => c.name);
+}
 
 function shuffled(cards: readonly string[]): string[] {
   const out = [...cards];
@@ -45,8 +44,12 @@ function refilled({ draw, market, size }: Deck): Deck {
 }
 
 /** A shuffled deck of the cards nobody holds. */
-function createDeck(key: DeckKey, held: readonly string[] = []): Deck {
-  const draw = shuffled(FULL_DECKS[key]);
+function createDeck(
+  key: DeckKey,
+  expansions: readonly ExpansionId[],
+  held: readonly string[] = [],
+): Deck {
+  const draw = shuffled(fullDeck(key, expansions));
   for (const card of held) {
     const i = draw.indexOf(card);
     if (i >= 0) draw.splice(i, 1);
@@ -54,11 +57,17 @@ function createDeck(key: DeckKey, held: readonly string[] = []): Deck {
   return refilled({ draw, market: [], size: key === 'treasures' ? MARKET_SIZE : 0 });
 }
 
-export const createDecks = (): Decks => ({
-  treasures: createDeck('treasures'),
-  potions: createDeck('potions'),
-  corruptions: createDeck('corruptions'),
+export const createDecks = (expansions: readonly ExpansionId[]): Decks => ({
+  treasures: createDeck('treasures', expansions),
+  potions: createDeck('potions', expansions),
+  corruptions: createDeck('corruptions', expansions),
 });
+
+/** The cards heroes begin with: the Undaunted Aegis has 1 random corruption (Iron-Willed). */
+export const dealStartingCards = (session: GameSession): GameSession =>
+  session.playerBoards.some((pb) => pb.heroId === 'undaunted-aegis')
+    ? gainCard(session, 'corruptions', 'undaunted-aegis')
+    : session;
 
 const areCards = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((c) => typeof c === 'string');
@@ -88,6 +97,7 @@ export function withDecks(session: GameSession): GameSession {
       return d as Deck;
     return createDeck(
       key,
+      session.config.expansions ?? [],
       out.playerBoards.flatMap((pb) => pb[key]),
     );
   };
@@ -141,7 +151,7 @@ export function gainCard(
   const deck = session.decks[key];
   const hand = session.playerBoards.find((pb) => pb.heroId === heroId)?.[key];
   const name = card ?? deck.draw[0];
-  if (!hand || hand.length >= HAND_CAPS[key] || !name) return session;
+  if (!hand || hand.length >= handCap(key, heroId) || !name) return session;
   const rest = card === undefined ? { ...deck, draw: deck.draw.slice(1) } : pulled(deck, card);
   return rest ? withHand(withDeck(session, key, rest), key, heroId, [...hand, name]) : session;
 }

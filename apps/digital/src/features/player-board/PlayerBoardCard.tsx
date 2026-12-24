@@ -1,15 +1,14 @@
 /**
  * The full per-hero tracker (PRD-03 FR-03.2–FR-03.6). A player-owned tracker: it stores
  * and displays values but enforces no rules. Pools are steppers; treasures, potions and corruptions
- * come from their decks (`DeckSection.tsx`); gear (≤6) and the open-ended quest items / companions are picked from the base-game card
+ * come from their decks (`DeckSection.tsx`); gear (≤6) and the open-ended quest items / companions are picked from the card
  * lists (`itemOptions.ts`); virtues are toggle tiles. What each says comes from `cardText.ts`.
  */
 import { useState } from 'react';
 import { useSession } from '@/lib/hooks';
 import { HERO_BY_ID } from '@/lib/udtData';
 import {
-  CORRUPTION_LOSS,
-  CORRUPTION_MAX,
+  corruptionLoss,
   LIST_CAPS,
   TREASURE_CAP,
   isCorruptionLoss,
@@ -137,7 +136,10 @@ function ListSection({
 
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
-  const sporesInPlay = useSession().config.adversary === 'lingering-rot';
+  const { config } = useSession();
+  const sporesInPlay = config.adversary === 'lingering-rot';
+  const loss = corruptionLoss(pb.heroId);
+  const last = loss === 3 ? '3rd' : '4th';
   const sheet = heroSheet(pb.heroId, pb.homeKingdom);
   const resource = (key: ResourceKey) => (delta: number) =>
     update((b) => withResource(b, key, delta));
@@ -158,15 +160,18 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         {(sporesInPlay || Boolean(pb.spores)) && (
           <Stepper label="Spores" value={pb.spores ?? 0} onDelta={resource('spores')} />
         )}
+        {config.expansions.includes('covenant') && (
+          <Stepper label="Blessings" value={pb.blessings ?? 0} onDelta={resource('blessings')} />
+        )}
       </div>
 
       {isCorruptionLoss(pb) ? (
         <p className="pb-banner pb-banner-danger">
-          {CORRUPTION_LOSS}rd corruption — this is a game loss (per the rules).
+          {last} corruption — this is a game loss (per the rules).
         </p>
-      ) : pb.corruptions.length === CORRUPTION_MAX ? (
+      ) : pb.corruptions.length === loss - 1 ? (
         <p className="pb-banner pb-banner-warn">
-          At {CORRUPTION_MAX} corruption — a 3rd ends the game.
+          At {loss - 1} corruption — a {last} ends the game.
         </p>
       ) : null}
 
@@ -207,6 +212,17 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         </div>
       </div>
 
+      {pb.heroId === 'reverent-astromancer' && (
+        <ListSection
+          list="spells"
+          label="Prepared spells"
+          items={pb.spells ?? []}
+          placeholder="Prepare a spell…"
+          options={ITEM_OPTIONS.spells}
+          onAdd={listAdd('spells')}
+          onRemove={listRemove('spells')}
+        />
+      )}
       <ListSection
         list="gear"
         label="Gear"
@@ -219,7 +235,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       />
       <DeckSection list="treasures" label="Treasures" cap={TREASURE_CAP} pb={pb} />
       <DeckSection list="potions" label="Potions" pb={pb} />
-      <DeckSection list="corruptions" label="Corruptions" cap={CORRUPTION_MAX} pb={pb} />
+      <DeckSection list="corruptions" label="Corruptions" cap={loss - 1} pb={pb} />
       <ListSection
         list="questItems"
         label="Quest items"

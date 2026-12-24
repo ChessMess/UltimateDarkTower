@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EXPANSIONS } from '@/lib/udtData';
 import {
   gainCard,
-  FULL_DECKS,
+  fullDeck,
   loseCard,
   removeCard,
   resizeMarket,
@@ -24,7 +24,7 @@ const game = () =>
   });
 const all = (s: GameSession, key: DeckKey) =>
   [...s.decks[key].draw, ...s.decks[key].market, ...s.playerBoards.flatMap((pb) => pb[key])].sort();
-const whole = (key: DeckKey) => [...FULL_DECKS[key]].sort();
+const whole = (key: DeckKey) => fullDeck(key).sort();
 
 describe('decks', () => {
   it('are the cards in the box', () => {
@@ -86,7 +86,7 @@ describe('decks', () => {
 
   it('run out quietly', () => {
     let s = game();
-    for (const card of FULL_DECKS.treasures) s = removeCard(s, 'treasures', card);
+    for (const card of fullDeck('treasures')) s = removeCard(s, 'treasures', card);
     expect(s.decks.treasures).toEqual({ draw: [], market: [], size: 3 });
     expect(gainCard(s, 'treasures', A)).toBe(s);
   });

@@ -50,6 +50,8 @@ export const MARKER_GROUPS: { label: string; markers: Marker[] }[] = [
       drawn('siege-tree', 'Siege tree', 'Siege tree', '#15803d'),
       drawn('river-of-fire', 'River of fire (beside the river)', 'Fire', '#c2410c'),
       drawn('ambush', 'Ambush (a warrior)', 'Ambush', '#9f1239'),
+      drawn('quarry', 'Quarry (Relentless Warden)', 'Quarry', '#b45309'),
+      drawn('protection', 'Protection', 'Protect', '#0369a1'),
       drawn('power-skull', 'Power skull', 'Power skull', '#111827'),
       drawn('other', 'Other token', 'Token', '#0891b2'),
     ],

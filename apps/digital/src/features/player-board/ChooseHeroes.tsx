@@ -1,17 +1,17 @@
 /** A companion app's new game knows everything but this: who plays, and from which kingdoms. */
 import { useState } from 'react';
-import { HEROES } from '@/lib/udtData';
-import type { GameConfig, Kingdom } from '@/session';
+import { useSession } from '@/lib/hooks';
+import { heroesIn, type GameConfig, type Kingdom } from '@/session';
 import { useGameStore } from '@/state/gameStore';
 
 const KINGDOMS: Kingdom[] = ['north', 'east', 'south', 'west'];
-const BASE_HEROES = HEROES.filter((h) => h.source === 'base');
 
 export function ChooseHeroes({ count }: { count: number }) {
   const chooseHeroes = useGameStore((s) => s.chooseHeroes);
+  const choices = heroesIn(useSession().config.expansions);
   const [heroes, setHeroes] = useState<GameConfig['heroes']>(() =>
     Array.from({ length: count }, (_, i) => ({
-      heroId: BASE_HEROES[i].id,
+      heroId: choices[i].id,
       homeKingdom: KINGDOMS[i],
     })),
   );
@@ -33,7 +33,7 @@ export function ChooseHeroes({ count }: { count: number }) {
           <label>
             Hero {i + 1}
             <select value={h.heroId} onChange={(e) => change(i, { heroId: e.target.value })}>
-              {BASE_HEROES.map((hero) => (
+              {choices.map((hero) => (
                 <option key={hero.id} value={hero.id}>
                   {hero.name}
                 </option>

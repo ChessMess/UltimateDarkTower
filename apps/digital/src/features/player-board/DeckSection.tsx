@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useCardsAction, useSession } from '@/lib/hooks';
 import {
   gainCard,
-  HAND_CAPS,
+  handCap,
   loseCard,
   removeCard,
   resizeMarket,
@@ -54,7 +54,7 @@ export function DeckSection({
   const change = useCardsAction();
   const [picked, setPicked] = useState('');
   const hand = pb[list];
-  const full = hand.length >= HAND_CAPS[list];
+  const full = hand.length >= handCap(list, pb.heroId);
   const over = deck.market.length - deck.size;
   // By name, so it doesn't give away the deck's order.
   const known = [...new Set([...deck.market, ...deck.draw])].sort();

@@ -9,6 +9,7 @@ import {
   KINGDOM_VIRTUES,
   POTIONS_AND_GEAR,
   QUEST_ITEMS,
+  SPELLS,
   TREASURES,
   type Virtue,
 } from '@/lib/udtData';
@@ -40,6 +41,7 @@ const TEXT: Record<CardList, Map<string, string>> = {
     }),
   ),
   questItems: new Map(QUEST_ITEMS.map((q) => [q.name, lines(q.effect)])),
+  spells: new Map(SPELLS.map((s) => [s.name, lines(s.effect)])),
   companions: new Map(COMPANION_CARDS.map((c) => [c.name, lines(c.ability, c.advantage)])),
 };
 

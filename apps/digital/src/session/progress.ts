@@ -5,7 +5,7 @@
  * *reminds* you of the loss conditions, but never enforces them. All functions here are
  * pure transforms over `GameProgress` / `GameSession`.
  */
-import { CORRUPTION_LOSS, CORRUPTION_MAX } from './playerBoard';
+import { corruptionLoss } from './playerBoard';
 import type { GameProgress, GameSession } from './types';
 
 /** The base game runs six months. */
@@ -70,17 +70,18 @@ export function activeReminders(session: GameSession): Reminder[] {
   const reminders: Reminder[] = [];
 
   for (const pb of session.playerBoards) {
-    if (pb.corruptions.length >= CORRUPTION_LOSS) {
+    const loss = corruptionLoss(pb.heroId);
+    if (pb.corruptions.length >= loss) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
-        text: `${pb.heroId} has ${CORRUPTION_LOSS} corruption — that is a loss.`,
+        text: `${pb.heroId} has ${loss} corruption — that is a loss.`,
       });
-    } else if (pb.corruptions.length >= CORRUPTION_MAX) {
+    } else if (pb.corruptions.length === loss - 1) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
-        text: `${pb.heroId} is at ${CORRUPTION_MAX} corruption — a 3rd ends the game.`,
+        text: `${pb.heroId} is at ${loss - 1} corruption — a ${loss === 3 ? '3rd' : '4th'} ends the game.`,
       });
     }
   }

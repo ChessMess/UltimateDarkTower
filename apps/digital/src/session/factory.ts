@@ -3,12 +3,13 @@
  * so setup (PRD-04) and tests agree on base-game starting values.
  */
 import { createDefaultTowerState } from 'ultimatedarktower';
-import { BOARD_LOCATIONS } from '@/lib/udtData';
+import { BOARD_LOCATIONS, HEROES } from '@/lib/udtData';
 import { createDefaultBoardState, skullTokenId } from 'ultimatedarktowerboard';
-import { createDecks } from './decks';
+import { createDecks, dealStartingCards } from './decks';
 import { HERO_VIRTUE_COUNT } from './playerBoard';
 import {
   GAME_SESSION_SCHEMA_VERSION,
+  type ExpansionId,
   type GameConfig,
   type GameProgress,
   type GameSession,
@@ -70,6 +71,10 @@ export function homeCitadelFor(kingdom: Kingdom): string | undefined {
   return BOARD_LOCATIONS.find((l) => l.kingdom === kingdom && l.building === 'Citadel')?.name;
 }
 
+/** The heroes who can be chosen: the base game's, and those of the expansions in play. */
+export const heroesIn = (expansions: readonly ExpansionId[]) =>
+  HEROES.filter((h) => h.source === 'base' || expansions.some((e) => e === h.source));
+
 export function createPlayerBoard(heroId: string, homeKingdom: Kingdom): PlayerBoard {
   return {
     heroId,
@@ -123,7 +128,7 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
       if (l.building && on.includes(l.building)) board.tokens[skullTokenId(l.name)].n = each;
     }
   }
-  return {
+  return dealStartingCards({
     schemaVersion: GAME_SESSION_SCHEMA_VERSION,
     meta: { id: newId(), name, createdAt: now, updatedAt: now, appVersion: APP_VERSION },
     config,
@@ -131,6 +136,6 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
     tower: createDefaultTowerSlice(),
     board,
     playerBoards: config.heroes.map((h) => createPlayerBoard(h.heroId, h.homeKingdom)),
-    decks: createDecks(),
-  };
+    decks: createDecks(config.expansions),
+  });
 }
