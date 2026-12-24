@@ -60,6 +60,11 @@ export function skullsAt(state: BoardState, location: LocationName): number {
   return state.tokens[skullTokenId(location)]?.n ?? 0;
 }
 
+/** How many of the skulls at `location` are Covenant's doom skulls (`data.doom` on the skull token). */
+export function doomSkullsAt(state: BoardState, location: LocationName): number {
+  return (state.tokens[skullTokenId(location)]?.data?.doom as number | undefined) ?? 0;
+}
+
 /** The monument id at `location`, or `undefined` if none is placed. */
 export function monumentAt(state: BoardState, location: LocationName): string | undefined {
   return state.tokens[monumentTokenId(location)]?.art;
@@ -79,7 +84,7 @@ export function questsAt(state: BoardState, location: LocationName): string[] {
     .map((t) => t.art ?? t.id);
 }
 
-/** Total skulls on `kingdom`'s building spaces. Omit `board` for the built-in RtDT board. */
+/** Total skulls on `kingdom`'s spaces. Omit `board` for the built-in RtDT board. */
 export function skullsInKingdom(
   state: BoardState,
   kingdom: BoardKingdom,
@@ -87,8 +92,8 @@ export function skullsInKingdom(
 ): number {
   const resolved = resolveBoard(board);
   let total = 0;
-  for (const loc of resolved.buildingLocations) {
-    if (resolved.locationByName[loc]?.kingdom === kingdom) total += skullsAt(state, loc);
+  for (const { name, kingdom: k } of resolved.def.locations) {
+    if (k === kingdom) total += skullsAt(state, name);
   }
   return total;
 }

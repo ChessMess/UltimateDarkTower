@@ -40,6 +40,10 @@ export interface BoardTower3DOptions {
   tokenArt?: TokenArtConfig;
   /** Override the default 3D sprite art path; `null` → fallback. */
   resolveTokenImage?: (ref: TokenArtRef, view: BoardView) => string | null;
+  /**
+   * A name to write beside a token, at a size that reads without zooming in. `null`/omitted → none.
+   */
+  tokenLabel?: (ref: TokenArtRef) => string | null | undefined;
   /** Shared armed space-pick channel (lets palette placement work in 3D). */
   locationPick?: LocationPickStore;
   /** Fired when a token is clicked in the 3D scene. */
@@ -83,6 +87,7 @@ export function createBoardTower3D(options: BoardTower3DOptions): BoardTower3DHa
     boardState: options.boardState,
     tokenArt: options.tokenArt,
     resolveTokenImage: options.resolveTokenImage,
+    tokenLabel: options.tokenLabel,
     locationPick: options.locationPick,
     onTokenSelect: options.onTokenSelect,
     onLocationPick: options.onLocationPick,

@@ -66,6 +66,10 @@ export interface BoardStageViewOptions {
   tokenArt?: TokenArtConfig;
   /** Override the default token-art path; `null` → fallback. */
   resolveTokenImage?: (ref: TokenArtRef, view: BoardView) => string | null;
+  /**
+   * A name to write beside a token, at a size that reads without zooming in. `null`/omitted → none.
+   */
+  tokenLabel?: (ref: TokenArtRef) => string | null | undefined;
   /** Tower GLB URL — required to enable the 3D tower. */
   modelUrl?: string;
   /**
@@ -213,6 +217,7 @@ export class BoardStageView {
       board: options.board,
       tokenArt: options.tokenArt,
       resolveTokenImage: options.resolveTokenImage,
+      tokenLabel: options.tokenLabel,
       enableZoom: options.enableZoom,
       maxZoom: options.maxZoom,
       dragMode: options.dragMode,
@@ -505,6 +510,7 @@ export class BoardStageView {
       board: this.options.board,
       tokenArt: this.options.tokenArt,
       resolveTokenImage: this.options.resolveTokenImage,
+      tokenLabel: this.options.tokenLabel,
       locationPick: this.view.locationPick,
       onTokenSelect: (sel) => {
         this.view.selection.set(sel);

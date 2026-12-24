@@ -5,6 +5,7 @@
 // consumers are unaffected. Pure data + pure functions — no `three`, no Display, so this
 // stays importable from the light root entry.
 
+import type { BoardState } from '../state/boardState';
 import type { BoardKingdom, BoardSpot, BoardSpotMap } from './udtReexports';
 import { BOARD_ADJACENCY, BOARD_IMAGE_INFO, BOARD_LOCATIONS, BOARD_SPOTS } from './udtReexports';
 
@@ -167,6 +168,29 @@ export function resolveSpot(
   // A spot with an empty `accepts` opts out entirely — the id-equality fallback below must not
   // resurrect it (an author who explicitly emptied `accepts` is saying "nothing goes here").
   return spots.find((s) => s.id === typeId && s.accepts.length > 0);
+}
+
+/**
+ * Where a building, or the skulls on it, are drawn at `loc`: the space's own spot. On a space that has none, where a
+ * building was moved to (Covenant's Colossus of Bjorn), it's the foe's or the marker's, whichever is free, or between
+ * them.
+ */
+export function resolveBuildingSpot(
+  board: ResolvedBoard,
+  state: BoardState | undefined,
+  loc: string,
+  typeId: 'building' | 'skull',
+): BoardSpot | undefined {
+  const own = resolveSpot(board, loc, typeId);
+  const [foe, marker] = [resolveSpot(board, loc, 'foe'), resolveSpot(board, loc, 'marker')];
+  if (own || !foe || !marker) return own ?? foe ?? marker;
+  const taken = Object.values(state?.tokens ?? {})
+    .filter((token) => token.location === loc)
+    .map((token) => resolveSpot(board, loc, token.typeId));
+  const free = [foe, marker].find((spot) => !taken.includes(spot));
+  if (free) return free;
+  const at = { x: (marker.at.x + foe.at.x) / 2, y: (marker.at.y + foe.at.y) / 2 };
+  return { id: typeId, at, accepts: [typeId] };
 }
 
 /**

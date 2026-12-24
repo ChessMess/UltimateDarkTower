@@ -496,4 +496,57 @@ describe('BoardMap2D', () => {
     expect(host.querySelector('.udt-space[data-location="Dayside"]')).not.toBeNull(); // Bazaar
     expect(host.querySelector('.udt-space[data-location="Broken Lands"]')).toBeNull(); // not a building
   });
+
+  it('draws a building and its skulls where one was moved to, doom skulls black, and names tokens', () => {
+    const host = document.createElement('div');
+    const map = new BoardMap2D(host, {
+      resolveTokenImage: (ref) => `/${ref.id}.png`,
+      tokenLabel: (ref) => (ref.kind === 'marker' ? ref.id.toUpperCase() : null),
+    });
+    const s = createDefaultBoardState();
+    const at = { location: 'Bone Hills' }; // no building spot
+    s.tokens['monument:Bone Hills'] = {
+      id: 'monument:Bone Hills',
+      typeId: 'monument',
+      art: 'colossus',
+      ...at,
+    };
+    s.tokens['skull:Bone Hills'] = {
+      id: 'skull:Bone Hills',
+      typeId: 'skull',
+      n: 2,
+      data: { doom: 1 },
+      ...at,
+    };
+    s.tokens['quarry'] = { id: 'quarry', typeId: 'marker', art: 'quarry', location: 'Dayside' };
+    s.tokens['tree'] = { id: 'tree', typeId: 'marker', art: 'tree', location: 'Dayside' };
+    map.render(s);
+    const art = [...host.querySelectorAll('[data-location="Bone Hills"] image')].map((i) =>
+      i.getAttribute('href'),
+    );
+    expect(art).toEqual(['/colossus.png', '/doom-skull.png', '/skull.png']);
+    const names = [...host.querySelectorAll('.udt-token-label')];
+    expect(names.map((t) => t.textContent)).toEqual(['QUARRY', 'TREE']);
+    expect(names[0].getAttribute('y')).not.toBe(names[1].getAttribute('y'));
+
+    // It keeps off the pieces there, whichever they are.
+    const places = () =>
+      ['building', 'foe', 'marker'].map(
+        (kind) =>
+          host
+            .querySelector(`.udt-token[data-kind="${kind}"][data-location="Bone Hills"]`)
+            ?.getAttribute('transform')
+            ?.match(/translate\([^)]*\)/)?.[0],
+      );
+    s.tokens['foe:1'] = { id: 'foe:1', typeId: 'foe', art: 'oreks', ...at };
+    map.render({ ...s, tokens: { ...s.tokens } });
+    expect(new Set(places().slice(0, 2)).size).toBe(2);
+    expect(places()[1]).toBeDefined();
+    s.tokens['waste'] = { id: 'waste', typeId: 'marker', art: 'wasteland', ...at };
+    map.render({ ...s, tokens: { ...s.tokens } });
+    expect(new Set(places()).size).toBe(3);
+    delete s.tokens['foe:1'];
+    map.render({ ...s, tokens: { ...s.tokens } });
+    expect(places()[0]).not.toBe(places()[2]);
+  });
 });

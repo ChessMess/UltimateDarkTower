@@ -140,6 +140,7 @@ const OFFICIAL_2D_ICON: Partial<Record<'foe' | 'adversary' | 'skull', Record<str
   },
   skull: {
     skull: 'grey-skull.png',
+    'doom-skull': 'black-skull.png',
   },
 };
 
@@ -204,12 +205,16 @@ const OFFICIAL_3D_MODEL: Partial<
         file: string;
         scale?: number;
         rotation?: { x?: number; y?: number; z?: number };
+        color?: string;
         dracoDecoderPath?: string | null;
       }
     >
   >
 > = {
-  skull: { skull: { file: 'skull.glb', scale: 0.6 } },
+  skull: {
+    skull: { file: 'skull.glb', scale: 0.6 },
+    'doom-skull': { file: 'skull.glb', scale: 0.6, color: '#8f78c8' },
+  },
 };
 
 /**
@@ -338,6 +343,8 @@ export type TokenModelRef =
       scale?: number;
       /** Euler rotation (radians) to correct the model's native up/forward axis. */
       rotation?: { x?: number; y?: number; z?: number };
+      /** Paint the model this colour (any CSS colour). Default: its own materials. */
+      color?: string;
       /** Draco decoder source for THIS model; defaults to Display's gstatic CDN. `null` → uncompressed. */
       dracoDecoderPath?: string | null;
     };

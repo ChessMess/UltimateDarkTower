@@ -25,10 +25,10 @@ import type {
   CameraConfig,
 } from 'ultimatedarktowerdisplay';
 import type { BoardState, LocationName } from '../state/boardState';
-import { adversaryOf, buildingAt, monumentAt, skullsAt } from '../state/selectors';
+import { adversaryOf, buildingAt, monumentAt } from '../state/selectors';
 import type { BoardKingdom } from '../data/udtReexports';
 import type { BoardDefinition, ResolvedBoard } from '../data/boardDefinition';
-import { resolveBoard, resolveSpot } from '../data/boardDefinition';
+import { resolveBoard, resolveBuildingSpot, resolveSpot } from '../data/boardDefinition';
 import type { BoardFocus, BoardViewAngle } from '../renderers/shared';
 import { DEFAULT_FOCUS, focusEquals } from '../renderers/shared';
 import {
@@ -46,7 +46,7 @@ import type {
   BoardView,
 } from '../renderers/assetPaths';
 import {
-  MAX_FANNED_SKULLS,
+  skullFan,
   customTokenKindsPresent,
   fanOffset,
   groupByLocation,
@@ -134,6 +134,10 @@ export interface Board3DPluginOptions {
    * the 2D map.
    */
   resolveTokenImage?: (ref: TokenArtRef, view: BoardView) => string | null;
+  /**
+   * A name to write beside a token, at a size that reads without zooming in. `null`/omitted → none.
+   */
+  tokenLabel?: (ref: TokenArtRef) => string | null | undefined;
   /**
    * Map a token to a 3D model rendered in place of its 2D sprite. Return `null`/`undefined`
    * to fall back to the sprite. Mirrors {@link resolveTokenImage} for the 3D path and works
@@ -450,28 +454,24 @@ export class Board3DPlugin implements ScenePlugin {
 
     // Buildings: skull stacks + monument / destroyed (wasteland) overlays (a click selects the building).
     for (const loc of Object.keys(this.boardData.def.spots)) {
-      const skulls = skullsAt(state, loc);
-      if (skulls > 0) {
-        const skullSpot = resolveSpot(this.boardData, loc, 'skull');
-        if (skullSpot) {
-          const base = this.worldAt(skullSpot.at);
-          const count = Math.min(skulls, MAX_FANNED_SKULLS);
-          const radius = this.fanRadius();
-          for (let i = 0; i < count; i++) {
-            const pos = base.clone().add(fanVec3(i, count, radius));
-            this.addToken(
-              { kind: 'building', id: loc, location: loc },
-              { kind: 'skull', id: 'skull' },
-              pos,
-              this.skullSize(),
-            );
-          }
-        }
+      const skulls = skullFan(state, loc);
+      const skullSpot =
+        skulls.length > 0 && resolveBuildingSpot(this.boardData, state, loc, 'skull');
+      if (skullSpot) {
+        const base = this.worldAt(skullSpot.at);
+        skulls.forEach((id, i) =>
+          this.addToken(
+            { kind: 'building', id: loc, location: loc },
+            { kind: 'skull', id },
+            base.clone().add(fanVec3(i, skulls.length, this.fanRadius())),
+            this.skullSize(),
+          ),
+        );
       }
       const building = buildingAt(state, loc);
       const monument = monumentAt(state, loc);
       if (monument || building.destroyed) {
-        const spot = resolveSpot(this.boardData, loc, 'building');
+        const spot = resolveBuildingSpot(this.boardData, state, loc, 'building');
         if (spot) {
           const pos = this.worldAt(spot.at);
           const selection: TokenSelection = { kind: 'building', id: loc, location: loc };
@@ -528,7 +528,8 @@ export class Board3DPlugin implements ScenePlugin {
       const base = this.worldAt(spot.at);
       entries.forEach((entry, i) => {
         const pos = base.clone().add(fanVec3(i, entries.length, radius));
-        this.addToken(toSelection(entry), toArt(entry), pos, this.tokenSize());
+        const below = entries.slice(0, i).filter((e) => this.options.tokenLabel?.(toArt(e))).length;
+        this.addToken(toSelection(entry), toArt(entry), pos, this.tokenSize(), below);
       });
     }
   }
@@ -538,6 +539,7 @@ export class Board3DPlugin implements ScenePlugin {
     art: TokenArtRef,
     position: THREE.Vector3,
     size: number,
+    namesBelow = 0,
   ): void {
     let node: THREE.Object3D | null;
     if (this.options.tokenFactory) {
@@ -558,6 +560,15 @@ export class Board3DPlugin implements ScenePlugin {
     }
     if (node) {
       node.renderOrder = zFor3D(selection.kind);
+      const name = this.options.tokenLabel?.(art);
+      const label = name ? makeLabel(name) : null;
+      if (label) {
+        // Constant on screen, whatever the token's own size.
+        label.scale.divideScalar(node.scale.y);
+        label.position.y = 0.5;
+        label.center.y = -1.05 * namesBelow; // above the names of others on the space
+        node.add(label);
+      }
       this.register(node, selection);
     }
   }
@@ -594,10 +605,11 @@ export class Board3DPlugin implements ScenePlugin {
   private cloneModelMesh(
     template: SkullTemplate,
     size: number,
-    model: { scale?: number; rotation?: { x?: number; y?: number; z?: number } },
+    model: Exclude<TokenModelRef, string>,
   ): THREE.Object3D {
     const mesh = (template.template as THREE.Mesh).clone();
     mesh.userData.shared = true;
+    if (model.color) mesh.material = painted(mesh.material, model.color);
     const s = size * (model.scale ?? 1);
     mesh.scale.setScalar(s); // template is normalized to a unit bounding sphere (radius 1)
     mesh.position.y = s; // lift so the sphere's bottom rests on the disc (rotation-invariant)
@@ -739,7 +751,11 @@ export class Board3DPlugin implements ScenePlugin {
     if (!this.isArmed()) return [];
     const targets = this.options.locationPick?.getPending()?.targets ?? 'all';
     return targets === 'buildings'
-      ? this.spaceTargets.filter((t) => t.userData.isBuilding === true)
+      ? this.spaceTargets.filter(
+          (t) =>
+            t.userData.isBuilding === true ||
+            this.boardState?.tokens[t.userData.location as string]?.typeId === 'building',
+        )
       : this.spaceTargets;
   }
 
@@ -848,6 +864,54 @@ function angleToCameraConfig(angle: BoardViewAngle): CameraConfig {
   return angle === 'overhead'
     ? { elevationFactor: 9, targetHeightFactor: -0.2, distanceFactor: 1.3 } // steep, near top-down
     : { elevationFactor: 3, targetHeightFactor: -0.3, distanceFactor: 1.7 }; // oblique 3/4, pulled back
+}
+
+/** One painted copy per colour, kept like the originals it's made from. */
+const paintedMaterials = new WeakMap<THREE.Material, Map<string, THREE.Material>>();
+function painted(
+  material: THREE.Material | THREE.Material[],
+  color: string,
+): THREE.Material | THREE.Material[] {
+  if (Array.isArray(material)) return material.map((m) => painted(m, color) as THREE.Material);
+  const copies = paintedMaterials.get(material) ?? new Map<string, THREE.Material>();
+  paintedMaterials.set(material, copies);
+  let copy = copies.get(color);
+  if (!copy) {
+    copy = material.clone();
+    (copy as THREE.MeshStandardMaterial).color?.set(color);
+    copies.set(color, copy);
+  }
+  return copy;
+}
+
+/** How tall a label is on screen, as a share of the view's height. */
+const LABEL_HEIGHT = 0.024;
+
+/** A name on a dark plate, the same size at any distance. Null where there's no canvas to draw it on. */
+function makeLabel(text: string): THREE.Sprite | null {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const font = 'bold 40px sans-serif';
+  ctx.font = font;
+  canvas.width = Math.ceil(ctx.measureText(text).width) + 28;
+  canvas.height = 56;
+  ctx.font = font; // resizing the canvas resets it
+  ctx.fillStyle = 'rgba(15, 17, 23, 0.8)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#fff';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 14, 30);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, sizeAttenuation: false }),
+  );
+  sprite.scale.set((LABEL_HEIGHT * canvas.width) / canvas.height, LABEL_HEIGHT, 1);
+  sprite.center.set(0.5, 0); // stands on the token's top edge
+  sprite.renderOrder = 12;
+  sprite.raycast = () => {}; // clicks go to what's under it
+  return sprite;
 }
 
 function disposeObject(object: THREE.Object3D): void {
