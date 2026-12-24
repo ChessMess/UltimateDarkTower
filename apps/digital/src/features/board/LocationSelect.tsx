@@ -1,8 +1,9 @@
 /**
  * A `<select>` of board locations grouped by kingdom (PRD-02), optionally restricted to the
- * 16 building spaces. Shared by the placement palette and the inspector's move control.
+ * spaces with a building. Shared by the placement palette and the inspector's move control.
  */
-import { BUILDING_LOCATIONS, KINGDOMS, LOCATIONS } from './boardData';
+import { useBoardState } from '@/lib/hooks';
+import { buildingLocations, KINGDOMS, LOCATIONS } from './boardData';
 
 export function LocationSelect({
   value,
@@ -15,7 +16,8 @@ export function LocationSelect({
   buildingsOnly?: boolean;
   id?: string;
 }) {
-  const pool = buildingsOnly ? BUILDING_LOCATIONS : LOCATIONS;
+  const boardState = useBoardState();
+  const pool = buildingsOnly ? buildingLocations(boardState) : LOCATIONS;
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
       {KINGDOMS.map((kingdom) => {

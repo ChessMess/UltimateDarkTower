@@ -81,6 +81,7 @@ interface ScenePluginContext {
   registerFrameCallback(cb: (dtSeconds: number) => void): () => void;
   onStateApplied(cb: (state: TowerState) => void): () => void;
   onSealsApplied(cb: (broken: SealIdentifier[]) => void): () => void;
+  getBrokenSeals(): SealIdentifier[]; // as last applied
   onModelLoaded(cb: (info: ScenePluginModelInfo) => void): () => void;
   registerPointerTarget(target: PointerTarget): () => void;
   getSide(): TowerSide; // 'north' before camera ready

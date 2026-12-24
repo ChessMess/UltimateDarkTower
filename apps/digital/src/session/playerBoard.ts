@@ -13,55 +13,50 @@ export const TREASURE_CAP = 4;
 export const GEAR_CAP = 6;
 
 /** Corruption: 0..2 in normal play; the 3rd is a game loss. */
-export const CORRUPTION_MAX = 2;
-export const CORRUPTION_LOSS = 3;
+const CORRUPTION_LOSS = 3;
+
+/** The corruption that loses the game: the 3rd, or the 4th for the Undaunted Aegis (Iron-Willed). */
+export const corruptionLoss = (heroId: string): number =>
+  heroId === 'undaunted-aegis' ? CORRUPTION_LOSS + 1 : CORRUPTION_LOSS;
 
 /** Each hero places 3 hero virtue tiles + 1 kingdom virtue tile (rules.md). */
 export const HERO_VIRTUE_COUNT = 3;
 
 /** Fungible pools tracked as plain counts. */
-export type ResourceKey = 'warriors' | 'spirit' | 'corruption' | 'potions';
+export type ResourceKey = 'warriors' | 'spirit' | 'spores' | 'blessings';
 
 /** Distinct-card collections tracked as labeled lists (some capacity-limited). */
-export type ListKey = 'treasures' | 'gear' | 'questItems' | 'companions';
-
-/** Upper bounds per pool (lower bound is always 0). */
-const RESOURCE_MAX: Partial<Record<ResourceKey, number>> = {
-  // Allow reaching 3 so the loss can be shown; you can't meaningfully hold a 4th.
-  corruption: CORRUPTION_LOSS,
-};
+export type ListKey = 'gear' | 'questItems' | 'companions' | 'spells';
 
 /** Item caps; `undefined` = unlimited. */
 export const LIST_CAPS: Record<ListKey, number | undefined> = {
-  treasures: TREASURE_CAP,
   gear: GEAR_CAP,
   questItems: undefined,
   companions: undefined,
+  spells: undefined,
 };
 
-/** Bump a pool by `delta`, clamped to [0, max]. */
+/** Bump a pool by `delta`, never below 0. */
 export function withResource(pb: PlayerBoard, key: ResourceKey, delta: number): PlayerBoard {
-  const max = RESOURCE_MAX[key] ?? Infinity;
-  const next = Math.min(max, Math.max(0, pb[key] + delta));
-  return { ...pb, [key]: next };
+  return { ...pb, [key]: Math.max(0, (pb[key] ?? 0) + delta) };
 }
 
 /** True once a labeled list is at its capacity (so the UI can hide "add"). */
 export function listIsFull(pb: PlayerBoard, key: ListKey): boolean {
   const cap = LIST_CAPS[key];
-  return cap !== undefined && pb[key].length >= cap;
+  return cap !== undefined && (pb[key] ?? []).length >= cap;
 }
 
 /** Append a trimmed label to a list, unless blank or the list is full. */
 export function withListAdded(pb: PlayerBoard, key: ListKey, label: string): PlayerBoard {
   const value = label.trim();
   if (!value || listIsFull(pb, key)) return pb;
-  return { ...pb, [key]: [...pb[key], value] };
+  return { ...pb, [key]: [...(pb[key] ?? []), value] };
 }
 
 /** Remove the item at `index` from a list. */
 export function withListRemoved(pb: PlayerBoard, key: ListKey, index: number): PlayerBoard {
-  return { ...pb, [key]: pb[key].filter((_, i) => i !== index) };
+  return { ...pb, [key]: (pb[key] ?? []).filter((_, i) => i !== index) };
 }
 
 function flip(tile: VirtueTile): VirtueTile {
@@ -82,9 +77,19 @@ export function withVirtueToggled(pb: PlayerBoard, which: 'kingdom' | number): P
   };
 }
 
-/** The 3rd corruption is the loss condition (display only). */
+/** The tile at `index` leaves the game for another hero's, which starts active (Covenant's Cenotaph). */
+export function withVirtueSwapped(
+  pb: PlayerBoard,
+  index: number,
+  from: NonNullable<VirtueTile['from']>,
+): PlayerBoard {
+  const hero = pb.virtues.hero.map((t, i) => (i === index ? { id: t.id, active: true, from } : t));
+  return { ...pb, virtues: { ...pb.virtues, hero } };
+}
+
+/** Whether a hero's corruption loses the game (display only). */
 export function isCorruptionLoss(pb: PlayerBoard): boolean {
-  return pb.corruption >= CORRUPTION_LOSS;
+  return pb.corruptions.length >= corruptionLoss(pb.heroId);
 }
 
 /** How many virtue tiles (hero + kingdom) are on their active side. */

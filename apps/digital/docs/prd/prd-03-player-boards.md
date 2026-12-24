@@ -83,7 +83,8 @@ displays the values; it does not enforce rules or costs.
 
 Resolved for MVP (decisions made during implementation):
 
-- **Bundled card/virtue/companion text** — _none_. The text is © Restoration Games, so UTDD
+- **Bundled card/virtue/companion text** — **shown since December 2026**, with permission, from
+  `ultimatedarktowerdata` (`features/player-board/cardText.ts`). Before that, _none_: the text is © Restoration Games, so UTDD
   ships **no card text**. Virtue tiles stay generic ("Virtue 1–3" + "Kingdom") with an
   optional player label.
   **Updated:** card _names_ are a separate matter and turned out to be available all along

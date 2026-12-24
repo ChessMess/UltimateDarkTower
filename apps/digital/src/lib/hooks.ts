@@ -6,9 +6,10 @@
  * default Object.is equality treats every render's new object as a change and
  * loops forever.
  */
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { LocationPickStore, TokenSelection } from 'ultimatedarktowerboard';
+import type { PendingPlacement, TokenSelection } from 'ultimatedarktowerboard';
+import { skullsLeft } from '@/session';
 import { useGameStore } from '@/state/gameStore';
 import type { BoardStateSource } from '@/sources/types';
 import type { GameSession } from '@/session';
@@ -33,6 +34,8 @@ export function useTowerActions() {
   return useGameStore(
     useShallow((s) => ({
       dropSkull: s.dropSkull,
+      dropExtraSkull: s.dropExtraSkull,
+      dropDoomSkull: s.dropDoomSkull,
       breakSeal: s.breakSeal,
       restoreSeal: s.restoreSeal,
     })),
@@ -71,12 +74,33 @@ export function useCollectMode() {
 }
 
 /** The pending-skull pool: how many await placement, plus the ways to drain/correct it. */
+/** Where the skulls waiting to be placed came out, as `["east", 2]`, or none if it isn't known. */
+export function useSkullSides(doom: boolean): [string, number][] {
+  const from = useGameStore(
+    (s) => s.boardState?.meta?.[doom ? 'doomFrom' : 'skullsFrom'] as string[] | undefined,
+  );
+  const count = new Map<string, number>();
+  for (const side of from ?? []) count.set(side, (count.get(side) ?? 0) + 1);
+  return [...count];
+}
+
 export function useSkullPool() {
   return useGameStore(
     useShallow((s) => ({
       pending: (s.boardState?.meta?.skullsPending as number | undefined) ?? 0,
+      doomPending: (s.boardState?.meta?.doomPending as number | undefined) ?? 0,
       placeSkulls: s.placeSkulls,
       adjustPendingSkulls: s.adjustPendingSkulls,
+    })),
+  );
+}
+
+/** How many skulls are left to take, and the correction by hand. */
+export function useSkullSupply() {
+  return useGameStore(
+    useShallow((s) => ({
+      left: s.boardState ? skullsLeft(s.boardState, s.skullDropCount) : null,
+      adjust: s.adjustSupply,
     })),
   );
 }
@@ -97,6 +121,9 @@ export function useBoardActions() {
       addSkull: s.addSkull,
       removeSkull: s.removeSkull,
       restoreBuilding: s.restoreBuilding,
+      setMonument: s.setMonument,
+      moveColossus: s.moveColossus,
+      setOfferings: s.setOfferings,
       setSpaceMarker: s.setSpaceMarker,
     })),
   );
@@ -116,9 +143,53 @@ export function useBoardSelection(): TokenSelection | null {
   return useSyncExternalStore(subscribe, getSnapshot);
 }
 
-/** The stage's armed "click a space to place" store, or null until the stage mounts. */
-export function useBoardLocationPick(): LocationPickStore | null {
-  return useGameStore((s) => s.boardLocationPick);
+/** Selects a token on the board, as clicking it does. */
+export function useSelectOnBoard() {
+  const store = useGameStore((s) => s.boardSelection);
+  return useCallback((selection: TokenSelection) => store?.set(selection), [store]);
+}
+
+/**
+ * "Click a space on the board" for one panel. The stage has a single pick store, and every panel
+ * hears its events, so this answers only the clicks its own `arm` asked for. One click ends it,
+ * unless `onPick` returns true for another; so do `cancel`, another panel's `arm`, and unmounting.
+ */
+export function usePickOnBoard(onPick: (location: string) => boolean | void) {
+  const store = useGameStore((s) => s.boardLocationPick);
+  const mine = useRef<PendingPlacement | null>(null);
+  const [armed, setArmed] = useState(false);
+  // A ref, so a new callback each render doesn't subscribe again.
+  const onPickRef = useRef(onPick);
+  useEffect(() => {
+    onPickRef.current = onPick;
+  });
+  useEffect(() => {
+    if (!store) return;
+    const unsubscribe = store.subscribe((event) => {
+      if (event.type === 'picked') {
+        if (mine.current && !onPickRef.current(event.location)) store.disarm();
+        return;
+      }
+      if (event.type === 'disarmed' || event.pending !== mine.current) mine.current = null;
+      setArmed(mine.current !== null);
+    });
+    return () => {
+      unsubscribe();
+      if (mine.current) store.disarm();
+      mine.current = null;
+    };
+  }, [store]);
+  const arm = useCallback(
+    (request: PendingPlacement) => {
+      mine.current = request;
+      store?.arm(request);
+    },
+    [store],
+  );
+  const cancel = useCallback(() => {
+    if (mine.current) store?.disarm();
+  }, [store]);
+  return { ready: store !== null, armed, arm, cancel };
 }
 
 /**
@@ -152,4 +223,9 @@ export function useProgressActions() {
  */
 export function usePlayerBoardAction() {
   return useGameStore((s) => s.updatePlayerBoard);
+}
+
+/** The same for moves that touch a deck too; callers pass a transform from `session/decks`. */
+export function useCardsAction() {
+  return useGameStore((s) => s.updateCards);
 }

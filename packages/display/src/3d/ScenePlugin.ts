@@ -69,6 +69,8 @@ export interface ScenePluginContext {
   onStateApplied(cb: (state: TowerState) => void): () => void;
   /** Fires after every `Tower3DView.applySeals` with the broken-seal list. Returns unsubscribe. */
   onSealsApplied(cb: (broken: SealIdentifier[]) => void): () => void;
+  /** The broken seals as last applied, for a plugin attached after they were. */
+  getBrokenSeals(): SealIdentifier[];
   /**
    * Fires once the GLB model has loaded and is in the scene. If the model is
    * already loaded when called, fires synchronously. Returns unsubscribe.

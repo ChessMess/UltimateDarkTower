@@ -1,26 +1,29 @@
 /**
  * The full per-hero tracker (PRD-03 FR-03.2–FR-03.6). A player-owned tracker: it stores
- * and displays values but enforces no rules. Pools are steppers; treasures (≤4) and gear
- * (≤6) and the open-ended quest items / companions are picked from the base-game card
- * lists (`itemOptions.ts`); virtues are toggle tiles. Card *names* come from the box
- * inventory; the rules text on the cards is © Restoration Games and stays unbundled
- * (FR-03.6 / IP caveat), so virtue tiles remain generic.
+ * and displays values but enforces no rules. Pools are steppers; treasures, potions and corruptions
+ * come from their decks (`DeckSection.tsx`); gear (≤6) and the open-ended quest items / companions are picked from the card
+ * lists (`itemOptions.ts`); virtues are toggle tiles. What each says comes from `cardText.ts`.
  */
 import { useState } from 'react';
+import { glyphsFacing } from '@/lib/glyphs';
+import { useSession, useTowerState } from '@/lib/hooks';
 import { HERO_BY_ID } from '@/lib/udtData';
 import {
-  CORRUPTION_LOSS,
-  CORRUPTION_MAX,
+  corruptionLoss,
   LIST_CAPS,
+  TREASURE_CAP,
   isCorruptionLoss,
   withListAdded,
   withListRemoved,
   withResource,
+  withVirtueSwapped,
   withVirtueToggled,
   type ListKey,
   type PlayerBoard,
   type ResourceKey,
 } from '@/session';
+import { cardText, heroSheet, swappedVirtue, virtuesOutside } from './cardText';
+import { DeckSection } from './DeckSection';
 import { ITEM_OPTIONS, type ItemOption } from './itemOptions';
 
 type Update = (fn: (pb: PlayerBoard) => PlayerBoard) => void;
@@ -29,35 +32,31 @@ function Stepper({
   label,
   value,
   onDelta,
-  max,
-  suffix,
-  danger,
-  warn,
 }: {
   label: string;
   value: number;
   onDelta: (delta: number) => void;
-  max?: number;
-  suffix?: string;
-  danger?: boolean;
-  warn?: boolean;
 }) {
   return (
-    <div className={`pb-stat${danger ? ' pb-stat-danger' : warn ? ' pb-stat-warn' : ''}`}>
+    <div className="pb-stat">
       <span className="pb-stat-label">{label}</span>
       <div className="pb-stepper">
         <button onClick={() => onDelta(-1)} disabled={value <= 0} aria-label={`Decrease ${label}`}>
           −
         </button>
-        <span className="pb-stat-value">
-          {value}
-          {suffix ? <span className="muted">{suffix}</span> : null}
-        </span>
-        <button
-          onClick={() => onDelta(1)}
-          disabled={max !== undefined && value >= max}
-          aria-label={`Increase ${label}`}
-        >
+        <input
+          className="pb-stat-value"
+          type="number"
+          min={0}
+          aria-label={label}
+          value={value}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const to = e.target.valueAsNumber;
+            if (to >= 0) onDelta(Math.floor(to) - value);
+          }}
+        />
+        <button onClick={() => onDelta(1)} aria-label={`Increase ${label}`}>
           +
         </button>
       </div>
@@ -66,6 +65,7 @@ function Stepper({
 }
 
 function ListSection({
+  list,
   label,
   items,
   cap,
@@ -75,6 +75,7 @@ function ListSection({
   onAdd,
   onRemove,
 }: {
+  list: ListKey;
   label: string;
   items: string[];
   cap?: number;
@@ -109,7 +110,10 @@ function ListSection({
         <ul className="pb-chips">
           {items.map((it, i) => (
             <li className="pb-chip" key={`${it}-${i}`}>
-              <span>{it}</span>
+              <span>
+                {it}
+                <small>{cardText(list, it)}</small>
+              </span>
               <button onClick={() => onRemove(i)} aria-label={`Remove ${it}`}>
                 ✕
               </button>
@@ -136,14 +140,120 @@ function ListSection({
           <button type="submit" disabled={!draft}>
             Add
           </button>
+          {draft && <small>{cardText(list, draft)}</small>}
         </form>
       )}
     </div>
   );
 }
 
+/** What's printed on every hero board. */
+const REINFORCE = [
+  ['Citadel', '1 potion', '5 spirit: 1 virtue'],
+  ['Sanctuary', '1 spirit', '5 spirit: remove all your corruptions'],
+  ['Village', '6 warriors', '1 spirit: 12 warriors'],
+  ['Bazaar', '1 gear', '2 spirit: 1 treasure from the market'],
+];
+
+function TurnHelp() {
+  return (
+    <details>
+      <summary>Your turn, and what buildings give</summary>
+      <p className="pb-said">
+        Start with your banner action. Then, in any order: move 3 (1 spirit doubles it), take one
+        heroic action (cleanse, battle or quest; gain 2 spirit after it), and Reinforce once. End by
+        dropping a skull.
+      </p>
+      <table className="pb-help">
+        <thead>
+          <tr>
+            <th>Reinforce at</th>
+            <th>Free</th>
+            <th>Or spend</th>
+          </tr>
+        </thead>
+        <tbody>
+          {REINFORCE.map(([at, free, spend]) => (
+            <tr key={at}>
+              <th>{at}</th>
+              <td>{free}</td>
+              <td>{spend}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+/** The Cenotaph of the First Prophet's Reinforce: an inactive tile for one of a hero who isn't in the game. */
+function SwapVirtue({
+  pb,
+  names,
+  update,
+}: {
+  pb: PlayerBoard;
+  names: (string | undefined)[];
+  update: Update;
+}) {
+  const outside = virtuesOutside(useSession().playerBoards);
+  const [old, setOld] = useState('');
+  const [picked, setPicked] = useState('');
+  const gives = pb.virtues.hero[Number(old)]?.active === false ? old : '';
+  const gains = outside[picked === '' ? -1 : Number(picked)];
+  return (
+    <details className="pb-deck">
+      <summary>Swap a virtue at the Cenotaph</summary>
+      <div className="pb-add">
+        <select value={gives} onChange={(e) => setOld(e.target.value)} aria-label="Virtue to lose">
+          <option value="">Lose an inactive one…</option>
+          {pb.virtues.hero.map(
+            (tile, i) =>
+              !tile.active && (
+                <option key={tile.id} value={i}>
+                  {names[i]}
+                </option>
+              ),
+          )}
+        </select>
+        <select
+          value={gains ? picked : ''}
+          onChange={(e) => setPicked(e.target.value)}
+          aria-label="Virtue to gain"
+        >
+          <option value="">Gain…</option>
+          {outside.map(({ from, hero, virtue }, i) => (
+            <option key={`${from.heroId}-${from.tile}`} value={i}>
+              {virtue.name} ({hero})
+            </option>
+          ))}
+        </select>
+        <button
+          disabled={gives === '' || !gains}
+          onClick={() => {
+            update((b) => withVirtueSwapped(b, Number(gives), gains.from));
+            setOld('');
+            setPicked('');
+          }}
+        >
+          Swap
+        </button>
+        {gains && <small>{gains.virtue.ability}</small>}
+      </div>
+    </details>
+  );
+}
+
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
+  const { config } = useSession();
+  const { drumPositions, brokenSeals } = useTowerState();
+  const glyphs = glyphsFacing(pb.homeKingdom, drumPositions, brokenSeals);
+  const sporesInPlay = config.adversary === 'lingering-rot';
+  const loss = corruptionLoss(pb.heroId);
+  const last = loss === 3 ? '3rd' : '4th';
+  const sheet = heroSheet(pb.heroId, pb.homeKingdom);
+  const tiles = pb.virtues.hero.map((tile, i) => swappedVirtue(tile) ?? sheet.tiles[i]);
   const resource = (key: ResourceKey) => (delta: number) =>
     update((b) => withResource(b, key, delta));
   const listAdd = (key: ListKey) => (label: string) => update((b) => withListAdded(b, key, label));
@@ -160,30 +270,48 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       <div className="pb-stats">
         <Stepper label="Warriors" value={pb.warriors} onDelta={resource('warriors')} />
         <Stepper label="Spirit" value={pb.spirit} onDelta={resource('spirit')} />
-        <Stepper label="Potions" value={pb.potions} onDelta={resource('potions')} />
-        <Stepper
-          label="Corruption"
-          value={pb.corruption}
-          onDelta={resource('corruption')}
-          max={CORRUPTION_LOSS}
-          suffix={` / ${CORRUPTION_MAX}`}
-          danger={isCorruptionLoss(pb)}
-          warn={pb.corruption === CORRUPTION_MAX}
-        />
+        {(sporesInPlay || Boolean(pb.spores)) && (
+          <Stepper label="Spores" value={pb.spores ?? 0} onDelta={resource('spores')} />
+        )}
+        {config.expansions.includes('covenant') && (
+          <Stepper
+            label="Blessings (+1 Wild each, lost at end of turn)"
+            value={pb.blessings ?? 0}
+            onDelta={resource('blessings')}
+          />
+        )}
       </div>
 
       {isCorruptionLoss(pb) ? (
         <p className="pb-banner pb-banner-danger">
-          {CORRUPTION_LOSS}rd corruption — this is a game loss (per the rules).
+          {last} corruption — this is a game loss (per the rules).
         </p>
-      ) : pb.corruption === CORRUPTION_MAX ? (
+      ) : pb.corruptions.length === loss - 1 ? (
         <p className="pb-banner pb-banner-warn">
-          At {CORRUPTION_MAX} corruption — a 3rd ends the game.
+          At {loss - 1} corruption — a {last} ends the game.
         </p>
       ) : null}
 
+      {glyphs.length > 0 && (
+        <p className="pb-banner pb-banner-warn">
+          The tower shows {glyphs.join(' and ')} to your home kingdom: spend 1 spirit each time you
+          take {glyphs.length > 1 ? 'either action' : 'that action'}.
+        </p>
+      )}
+
       <div className="pb-section">
+        <TurnHelp />
+        {sheet.bannerAction && (
+          <p className="pb-said">
+            <strong>Banner action</strong> {sheet.bannerAction}
+          </p>
+        )}
         <h4>Virtues</h4>
+        {sheet.printed.map((v) => (
+          <p className="pb-said" key={v.name}>
+            <strong>{v.name}</strong> {v.ability}
+          </p>
+        ))}
         <div className="pb-virtues">
           {pb.virtues.hero.map((tile, i) => (
             <button
@@ -192,7 +320,8 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
               onClick={() => update((b) => withVirtueToggled(b, i))}
               aria-pressed={tile.active}
             >
-              <span>Virtue {i + 1}</span>
+              <span>{tiles[i]?.name ?? `Virtue ${i + 1}`}</span>
+              <span className="pb-virtue-text">{tiles[i]?.ability}</span>
               <small>{tile.active ? 'active' : 'inactive'}</small>
             </button>
           ))}
@@ -201,13 +330,29 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
             onClick={() => update((b) => withVirtueToggled(b, 'kingdom'))}
             aria-pressed={pb.virtues.kingdom.active}
           >
-            <span>Kingdom</span>
+            <span>{sheet.kingdom.name}</span>
+            <span className="pb-virtue-text">{sheet.kingdom.ability}</span>
             <small>{pb.virtues.kingdom.active ? 'active' : 'inactive'}</small>
           </button>
         </div>
+        {config.monuments?.some((m) => m.id === 'cenotaph-of-the-first-prophet') && (
+          <SwapVirtue pb={pb} names={tiles.map((v) => v?.name)} update={update} />
+        )}
       </div>
 
+      {pb.heroId === 'reverent-astromancer' && (
+        <ListSection
+          list="spells"
+          label="Prepared spells"
+          items={pb.spells ?? []}
+          placeholder="Prepare a spell…"
+          options={ITEM_OPTIONS.spells}
+          onAdd={listAdd('spells')}
+          onRemove={listRemove('spells')}
+        />
+      )}
       <ListSection
+        list="gear"
         label="Gear"
         items={pb.gear}
         cap={LIST_CAPS.gear}
@@ -216,16 +361,11 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onAdd={listAdd('gear')}
         onRemove={listRemove('gear')}
       />
+      <DeckSection list="treasures" label="Treasures" cap={TREASURE_CAP} pb={pb} />
+      <DeckSection list="potions" label="Potions" pb={pb} />
+      <DeckSection list="corruptions" label="Corruptions" cap={loss - 1} pb={pb} />
       <ListSection
-        label="Treasures"
-        items={pb.treasures}
-        cap={LIST_CAPS.treasures}
-        placeholder="Choose a treasure…"
-        options={ITEM_OPTIONS.treasures}
-        onAdd={listAdd('treasures')}
-        onRemove={listRemove('treasures')}
-      />
-      <ListSection
+        list="questItems"
         label="Quest items"
         items={pb.questItems}
         placeholder="Choose a quest item…"
@@ -236,6 +376,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onRemove={listRemove('questItems')}
       />
       <ListSection
+        list="companions"
         label="Companions"
         items={pb.companions}
         placeholder="Choose a companion…"
@@ -245,8 +386,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       />
 
       <p className="muted pb-ipnote">
-        Card names come from the box inventory; card &amp; virtue <em>text</em> isn&apos;t bundled
-        (© Restoration Games).
+        Card and virtue text © Restoration Games, used with permission.
       </p>
     </div>
   );

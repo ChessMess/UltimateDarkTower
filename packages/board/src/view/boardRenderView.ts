@@ -53,6 +53,10 @@ export interface BoardRenderViewOptions {
   tokenArt?: TokenArtConfig;
   /** Override the default 2D-map art path; `null` → fallback. `view` is `'2d'` here. */
   resolveTokenImage?: (ref: TokenArtRef, view: BoardView) => string | null;
+  /**
+   * A name to write beside a token, at a size that reads without zooming in. `null`/omitted → none.
+   */
+  tokenLabel?: (ref: TokenArtRef) => string | null | undefined;
   /** Mouse zoom/pan on the 2D map (wheel to zoom, drag to pan, double-click to reset). Default `true`. */
   enableZoom?: boolean;
   /** Max 2D-map zoom-in factor relative to the focus view (default `8`). */
@@ -105,6 +109,7 @@ export class BoardRenderView {
         board: options.board,
         tokenArt: options.tokenArt,
         resolveTokenImage: options.resolveTokenImage,
+        tokenLabel: options.tokenLabel,
         enableZoom: options.enableZoom,
         maxZoom: options.maxZoom,
         dragMode: options.dragMode,

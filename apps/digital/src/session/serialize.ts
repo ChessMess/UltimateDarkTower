@@ -7,6 +7,7 @@
  *
  * MVP policy is reject-only on version mismatch (no migrators yet; see PRD-04).
  */
+import { withDecks } from './decks';
 import { GAME_SESSION_SCHEMA_VERSION, type GameSession } from './types';
 
 export class GameSessionLoadError extends Error {
@@ -33,6 +34,12 @@ export function serializeSession(session: GameSession): string {
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function isPose(v: unknown): boolean {
+  const numbers = (a: unknown, n: number) =>
+    Array.isArray(a) && a.length === n && a.every((x) => Number.isFinite(x));
+  return isObject(v) && numbers(v.position, 3) && numbers(v.rotation, 4);
 }
 
 /**
@@ -79,5 +86,9 @@ export function deserializeSession(json: string): GameSession {
     throw new GameSessionLoadError('Missing or invalid "playerBoards".');
   }
 
-  return parsed as unknown as GameSession;
+  // A bad number here would crash the physics engine. Without them the skulls drop in from the top.
+  if (tower.skulls !== undefined && !(Array.isArray(tower.skulls) && tower.skulls.every(isPose)))
+    delete tower.skulls;
+
+  return withDecks(parsed as unknown as GameSession);
 }

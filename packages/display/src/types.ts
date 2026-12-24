@@ -46,6 +46,8 @@ export interface TowerPhysicsHooks {
    * broken-seals list. Returns an unsubscribe function.
    */
   onSealsApplied: (cb: (broken: SealIdentifier[]) => void) => () => void;
+  /** The broken seals as last applied, for an add-on attached after they were. */
+  getBrokenSeals: () => SealIdentifier[];
   /**
    * Register a callback that fires after every `applyState` call with the
    * decoded state. Useful for add-ons that need to react to game-state

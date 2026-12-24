@@ -64,7 +64,11 @@ export const skullGlb: string = tokenUrls['markers/skull.glb'];
  */
 export const tokenArt: Record<
   string,
-  Record<string, { model3d: { url: string; scale: number } }>
+  Record<string, { model3d: { url: string; scale: number; color?: string } }>
 > = {
-  skull: { skull: { model3d: { url: skullGlb, scale: 0.6 } } },
+  skull: {
+    skull: { model3d: { url: skullGlb, scale: 0.6 } },
+    // Covenant's doom skulls: the same sculpt, in black.
+    'doom-skull': { model3d: { url: skullGlb, scale: 0.6, color: '#8f78c8' } },
+  },
 };

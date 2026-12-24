@@ -6,8 +6,8 @@
 import { useState } from 'react';
 import { buildingAt, destroyedInKingdom, skullsAt, skullsInKingdom } from 'ultimatedarktowerboard';
 import { useBoardState, useSkullPool } from '@/lib/hooks';
-import { SKULLS_TO_DESTROY } from '@/sources/ManualBoardSource';
-import { BUILDING_LOCATIONS, KINGDOMS } from './boardData';
+import { skullLimit } from '@/sources/ManualBoardSource';
+import { buildingLocations, KINGDOMS } from './boardData';
 
 export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
   const boardState = useBoardState();
@@ -59,7 +59,7 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
 
         <div className="wizard-body">
           {KINGDOMS.map((kingdom) => {
-            const locs = BUILDING_LOCATIONS.filter((l) => l.kingdom === kingdom);
+            const locs = buildingLocations(boardState).filter((l) => l.kingdom === kingdom);
             if (locs.length === 0) return null;
             return (
               <div key={kingdom}>
@@ -72,7 +72,8 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
                     const current = skullsAt(boardState, loc.name);
                     const assigned = assignments[loc.name] ?? 0;
                     const destroyed = buildingAt(boardState, loc.name).destroyed;
-                    const willDestroy = !destroyed && current + assigned >= SKULLS_TO_DESTROY;
+                    const limit = skullLimit(boardState, loc.name);
+                    const willDestroy = !destroyed && current + assigned >= limit;
                     return (
                       <li key={loc.name}>
                         <span className={willDestroy ? 'board-destroyed' : ''}>
@@ -85,7 +86,8 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
                         </span>
                         <span className="skull-row-controls">
                           <span className="muted">
-                            {current + assigned} / {SKULLS_TO_DESTROY}
+                            {current + assigned}
+                            {limit < Infinity && ` / ${limit}`}
                           </span>
                           <button
                             disabled={destroyed || assigned <= 0}

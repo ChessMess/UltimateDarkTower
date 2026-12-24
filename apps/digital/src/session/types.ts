@@ -10,6 +10,7 @@
  */
 import type { TowerState } from 'ultimatedarktower';
 import type { BoardState } from 'ultimatedarktowerboard';
+import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
 import type { SealRef } from '@/sources/types';
 
 /**
@@ -26,13 +27,15 @@ export const GAME_SESSION_SCHEMA_VERSION = 3;
 export type GameMode = 'cooperative'; // 'competitive' is a future mode
 export type Difficulty = 'Heroic' | 'Gritty';
 export type Kingdom = 'north' | 'south' | 'east' | 'west';
+/** As `ultimatedarktowerdata` names a card's or hero's `source`. */
+export type ExpansionId = 'covenant';
 
 /** The official-app setup, entered by hand (FR-04.1). */
 export interface GameConfig {
   mode: GameMode;
   difficulty: Difficulty;
-  /** Base game only in MVP — always `[]`. */
-  expansions: string[];
+  /** The expansions in play: their cards join the base game's decks, and their heroes can be chosen. */
+  expansions: ExpansionId[];
   playerCount: number;
   heroes: { heroId: string; homeKingdom: Kingdom }[];
   adversary: string | null;
@@ -43,6 +46,10 @@ export interface GameConfig {
   seed?: string;
   /** Auto-place the official app's starting skulls (2 on each Sanctuary/Village) at setup. */
   autoPlaceSkulls: boolean;
+  /** The buildings that start with skulls, and how many on each, where a companion app said. */
+  startingSkulls?: { on: string[]; each: number };
+  /** Covenant: the foundations it starts with, where a companion app said. */
+  monuments?: { id: string; location: string }[];
 }
 
 /** Where the game is in the 6-month cadence + UI progress markers. */
@@ -51,6 +58,8 @@ export interface GameProgress {
   turn: number;
   activeHeroId?: string;
   dismissedReminders?: string[];
+  /** What the companion app last said of each Monument: 0 not built, 1 built, 2 destroyed. */
+  monuments?: Record<string, number>;
   notes?: string;
 }
 
@@ -62,30 +71,37 @@ export interface GameProgress {
 export interface TowerSlice {
   state: TowerState;
   brokenSeals: SealRef[];
+  /**
+   * Where the skulls in the tower lie, as last seen at rest. Absent in saves from before it
+   * existed; skulls it doesn't cover are dropped in from the top (`lib/skullSync`).
+   */
+  skulls?: SkullPose[];
 }
 
 /**
  * One virtue tile. Hero tiles and the kingdom tile both flip between an inactive and an
- * active side (rules.md: tiles start inactive side up; activate at a Citadel). The card
- * text is © Restoration Games and is NOT bundled — `label` is an optional player note.
+ * active side (rules.md: tiles start inactive side up; activate at a Citadel). What
+ * each says comes from `features/player-board/cardText.ts`; `label` is an optional player note.
  */
 export interface VirtueTile {
   /** Stable slot id: `hero-1`..`hero-3` or `kingdom`. */
   id: string;
   active: boolean;
-  /** Optional player-entered name (no IP text is shipped). */
+  /** Covenant's Cenotaph of the First Prophet swaps a tile for another hero's: whose, and which of their three. */
+  from?: { heroId: string; tile: number };
+  /** Optional player-entered name. */
   label?: string;
 }
 
 /**
  * Per-hero tracked state (PRD-03). UTDD is a player-owned tracker — it stores and shows
  * these values but enforces no costs or rules. Gear / treasures / quest items / companions
- * hold base-game card *names* (picked from `features/player-board/itemOptions.ts`, which
+ * hold card *names* (picked from `features/player-board/itemOptions.ts`, which
  * derives them from `ultimatedarktowerdata`'s box inventory) — plain strings, so sessions
- * saved when these were free-text still load. The rules *text* on those cards, and virtue
- * text, is © Restoration Games and stays unbundled.
+ * saved when these were free-text still load. What each
+ * card and virtue says is in `cardText.ts`, not in the save.
  *
- * Pools (`warriors`/`spirit`/`corruption`/`potions`) are simple counts; `treasures` (≤4)
+ * Pools (`warriors`/`spirit`) are simple counts; `treasures` (≤4)
  * and `gear` (≤6, "one of each of the 6 types") are capacity-limited labeled lists;
  * `virtues` are toggle tiles. See `playerBoard.ts` for the constants and transforms.
  */
@@ -94,11 +110,18 @@ export interface PlayerBoard {
   homeKingdom: Kingdom;
   warriors: number;
   spirit: number;
-  /** 0..2 in play; a 3rd ends the game (flagged, never enforced). */
-  corruption: number;
-  potions: number;
-  /** Distinct treasure cards, capped at 4 (`TREASURE_CAP`). */
+  /** Cards from the shuffled decks (`decks.ts`). At most 4 treasures; a 3rd corruption ends the game. */
+  corruptions: string[];
+  potions: string[];
+  /** Spore tokens, in games against the Lingering Rot. */
+  spores?: number;
+  /** Covenant's blessings, a count: they are all alike. */
+  blessings?: number;
+  /** The Reverent Astromancer's prepared spells and invocations. */
+  spells?: string[];
   treasures: string[];
+  /** Covenant's wands, by name, once their charges differ from what they start with (`chargesOn`). */
+  charges?: Record<string, number>;
   /** Carried gear, capped at 6 (`GEAR_CAP`) — one of each of the six gear types. */
   gear: string[];
   questItems: string[];
@@ -106,6 +129,17 @@ export interface PlayerBoard {
   /** 3 hero virtue tiles + 1 kingdom virtue tile, each toggling active/inactive. */
   virtues: { hero: VirtueTile[]; kingdom: VirtueTile };
 }
+
+/** One shuffled deck. Only treasures have a face-up market, so `size` is 0 for the others. */
+export interface Deck {
+  /** Face down, top first. */
+  draw: string[];
+  market: string[];
+  /** How many cards the market should hold. */
+  size: number;
+}
+export type DeckKey = 'treasures' | 'potions' | 'corruptions';
+export type Decks = Record<DeckKey, Deck>;
 
 export interface GameSessionMeta {
   id: string;
@@ -124,4 +158,6 @@ export interface GameSession {
   tower: TowerSlice;
   board: BoardState;
   playerBoards: PlayerBoard[];
+  /** Every loaded game has them: `withDecks` adds them to saves from before December 2026. */
+  decks: Decks;
 }

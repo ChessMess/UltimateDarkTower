@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { HERO_BY_ID } from '@/lib/udtData';
 import { useSession, usePlayerBoardAction } from '@/lib/hooks';
 import { isCorruptionLoss } from '@/session';
+import { companionLink } from '@/state/gameStore';
+import { ChooseHeroes } from './ChooseHeroes';
 import { PlayerBoardCard } from './PlayerBoardCard';
 
 export function PlayerBoardPane() {
@@ -15,11 +17,16 @@ export function PlayerBoardPane() {
   const boards = session.playerBoards;
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  if (boards.length === 0 && companionLink && session.config.seed)
+    return <ChooseHeroes key={session.meta.id} count={session.config.playerCount} />;
+
   if (boards.length === 0) {
     return (
       <section className="panel">
         <h2>Player boards</h2>
-        <p className="muted">No heroes yet — start a game with “New”.</p>
+        <p className="muted">
+          No heroes yet — start a game {companionLink ? 'in your app' : 'with “New”'}.
+        </p>
       </section>
     );
   }
@@ -43,7 +50,7 @@ export function PlayerBoardPane() {
             >
               {HERO_BY_ID[pb.heroId]?.name ?? pb.heroId}
               {isCorruptionLoss(pb) && (
-                <span className="pb-tab-flag" title="3rd corruption — game loss">
+                <span className="pb-tab-flag" title="Too many corruptions — game loss">
                   !
                 </span>
               )}

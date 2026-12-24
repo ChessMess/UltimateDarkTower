@@ -1,8 +1,14 @@
 import type { BoardState, LocationName } from '../state/boardState';
-import { adversaryOf, buildingAt, monumentAt, skullsAt } from '../state/selectors';
+import { adversaryOf, buildingAt, monumentAt } from '../state/selectors';
 import type { BoardKingdom } from '../data/udtReexports';
 import type { BoardDefImageInfo, BoardDefinition, ResolvedBoard } from '../data/boardDefinition';
-import { boardScaleFactor, resolveBoard, resolveSpot, spotPxFor } from '../data/boardDefinition';
+import {
+  boardScaleFactor,
+  resolveBoard,
+  resolveBuildingSpot,
+  resolveSpot,
+  spotPxFor,
+} from '../data/boardDefinition';
 import type { BoardFocus, BoardRenderer } from './shared';
 import { DEFAULT_FOCUS, focusEquals } from './shared';
 import { normalizeAssetBaseUrl, resolveTokenImageFor, tintFor, zFor2D } from './assetPaths';
@@ -12,7 +18,7 @@ import { pointerAngleDeg, viewBoxPointToClient } from './rotate';
 import type { ClientPoint } from './rotate';
 import type { TokenSelection, TokenArtRef, TokenArtConfig, BoardView } from './assetPaths';
 import {
-  MAX_FANNED_SKULLS,
+  skullFan,
   customTokenKindsPresent,
   fanOffset,
   groupByLocation,
@@ -109,6 +115,10 @@ export interface BoardMap2DOptions {
    * (→ fallback). `view` is `'2d'` here; the same callback shape is reused by the 3D plugin.
    */
   resolveTokenImage?: (ref: TokenArtRef, view: BoardView) => string | null;
+  /**
+   * A name to write beside a token, at a size that reads without zooming in. `null`/omitted → none.
+   */
+  tokenLabel?: (ref: TokenArtRef) => string | null | undefined;
   /** Fired when a token is clicked. Selection is renderer-local UI state — it is never written to BoardState. */
   onTokenSelect?: (selection: TokenSelection) => void;
   /**
@@ -173,6 +183,7 @@ export class BoardMap2D implements BoardRenderer {
   private readonly boardData: ResolvedBoard;
   /** Token/fan geometry scaled to `boardData`'s image size. */
   private readonly geom: BoardGeometry;
+  private readonly tokenLabel: BoardMap2DOptions['tokenLabel'];
 
   private svg?: SVGSVGElement;
   private rotateLayer?: SVGGElement;
@@ -217,6 +228,7 @@ export class BoardMap2D implements BoardRenderer {
     const { width, height } = this.boardData.def.imageInfo;
     this.baseViewBox = { x: 0, y: 0, w: width, h: height };
     this.assetBaseUrl = normalizeAssetBaseUrl(options.assetBaseUrl);
+    this.tokenLabel = options.tokenLabel;
     this.boardImageUrl = options.boardImageUrl;
     this.onTokenSelect = options.onTokenSelect;
     this.locationPick = options.locationPick;
@@ -391,7 +403,10 @@ export class BoardMap2D implements BoardRenderer {
     const targets = this.locationPick?.getPending()?.targets ?? 'all';
     const typeId = targets === 'buildings' ? 'building' : 'hero';
     for (const loc of Object.keys(this.boardData.def.spots)) {
-      const spot = resolveSpot(this.boardData, loc, typeId);
+      const spot =
+        targets === 'buildings' && this.lastState?.tokens[loc]?.typeId === 'building'
+          ? resolveBuildingSpot(this.boardData, this.lastState, loc, 'building')
+          : resolveSpot(this.boardData, loc, typeId);
       if (!spot) continue;
       if (focus.kingdom !== 'all' && this.boardData.locationByName[loc]?.kingdom !== focus.kingdom)
         continue;
@@ -458,32 +473,23 @@ export class BoardMap2D implements BoardRenderer {
         render: () => {
           for (const loc of Object.keys(this.boardData.def.spots)) {
             const opacity = this.dim(loc, focus);
-            const skulls = skullsAt(state, loc);
-            if (skulls > 0) {
-              const px = spotPxFor(this.boardData, loc, 'skull');
-              if (px) {
-                const count = Math.min(skulls, MAX_FANNED_SKULLS);
-                const group = this.makeSelectableGroup(
-                  { kind: 'building', id: loc, location: loc },
-                  px,
-                  opacity,
-                );
-                for (let i = 0; i < count; i++) {
-                  this.appendArtOrFallback(
-                    group,
-                    { kind: 'skull', id: 'skull' },
-                    'building',
-                    this.geom.skullSize,
-                    fanOffset(i, count, this.geom.fanRadius),
-                  );
-                }
-                root.appendChild(group);
-              }
+            const skulls = skullFan(state, loc);
+            // Even with nothing on it, a building can be clicked.
+            const empty = skulls.length === 0 && this.boardData.locationByName[loc]?.building;
+            const spot = empty ? spotPxFor(this.boardData, loc, 'building') : undefined;
+            if (spot) {
+              const group = this.makeSelectableGroup(
+                { kind: 'building', id: loc, location: loc },
+                spot,
+                opacity,
+              );
+              group.appendChild(hitArea(this.geom.spaceHitR));
+              root.appendChild(group);
             }
             const building = buildingAt(state, loc);
             const monument = monumentAt(state, loc);
             if (monument || building.destroyed) {
-              const px = spotPxFor(this.boardData, loc, 'building');
+              const px = this.buildingPx(loc, 'building');
               if (px) {
                 const group = this.makeSelectableGroup(
                   { kind: 'building', id: loc, location: loc },
@@ -507,6 +513,27 @@ export class BoardMap2D implements BoardRenderer {
                 }
                 root.appendChild(group);
               }
+            }
+            // Above the building, so a Monument doesn't hide what's on it.
+            const px = skulls.length > 0 && this.buildingPx(loc, 'skull');
+            if (px) {
+              const group = this.makeSelectableGroup(
+                { kind: 'building', id: loc, location: loc },
+                px,
+                opacity,
+              );
+              skulls.forEach((id, i) => {
+                const off = fanOffset(i, skulls.length, this.geom.fanRadius);
+                if (id === 'doom-skull') group.appendChild(glow(this.geom.skullSize, off));
+                this.appendArtOrFallback(
+                  group,
+                  { kind: 'skull', id },
+                  'building',
+                  this.geom.skullSize,
+                  off,
+                );
+              });
+              root.appendChild(group);
             }
           }
         },
@@ -566,6 +593,12 @@ export class BoardMap2D implements BoardRenderer {
     for (const { render } of layers) render();
   }
 
+  private buildingPx(loc: LocationName, typeId: 'building' | 'skull'): Point | null {
+    const spot = resolveBuildingSpot(this.boardData, this.lastState, loc, typeId);
+    const { width, height } = this.boardData.def.imageInfo;
+    return spot ? { x: spot.at.x * width, y: spot.at.y * height } : null;
+  }
+
   /** Place a group of same-location entries at a resolved spot, fanning when more than one shares it. */
   private renderFannedByLocation(
     root: SVGGElement,
@@ -579,12 +612,21 @@ export class BoardMap2D implements BoardRenderer {
       const px = spotPxFor(this.boardData, loc, typeId, entries[0]?.spotId);
       if (!px) continue;
       const opacity = this.dim(loc, focus);
+      let names = 0;
       entries.forEach((entry, i) => {
         const off = fanOffset(i, entries.length, this.geom.fanRadius);
         const center = { x: px.x + off.dx, y: px.y + off.dy };
         const selection = toSelection(entry);
         const group = this.makeSelectableGroup(selection, center, opacity);
-        this.appendArtOrFallback(group, toArt(entry), selection.kind, this.geom.slotSize);
+        if (selection.kind === 'hero' || selection.kind === 'foe')
+          group.appendChild(backing(selection.kind, this.geom.slotSize));
+        const art = toArt(entry);
+        this.appendArtOrFallback(group, art, selection.kind, this.geom.slotSize);
+        const name = this.tokenLabel?.(art);
+        if (name)
+          group.appendChild(
+            label(name, this.geom.slotSize, inwardAlignDeg(this.boardData, center), names++),
+          );
         root.appendChild(group);
       });
     }
@@ -599,6 +641,7 @@ export class BoardMap2D implements BoardRenderer {
     opacity: number,
   ): SVGGElement {
     const group = this.makeSelectableGroup(selection, px, opacity);
+    group.appendChild(backing(selection.kind, size));
     this.appendArtOrFallback(group, art, selection.kind, size);
     return group;
   }
@@ -849,11 +892,12 @@ export class BoardMap2D implements BoardRenderer {
     }
     const target = event.target as Element | null;
 
-    // Armed: a click on a space target reports a location; other clicks are ignored.
+    // Armed: a click on a space target, or on any token standing on such a space, reports its
+    // location; other clicks are ignored.
     if (this.locationPick?.isArmed()) {
-      const space = target?.closest('.udt-space') as SVGElement | null;
-      if (space) {
-        const location = space.getAttribute('data-location') ?? '';
+      const location = target?.closest('[data-location]')?.getAttribute('data-location') ?? '';
+      const offered = [...(this.svg?.querySelectorAll('.udt-space') ?? [])];
+      if (offered.some((space) => space.getAttribute('data-location') === location)) {
         this.onLocationPick?.(location);
         this.locationPick.pick(location);
       }
@@ -933,6 +977,55 @@ function makeImage(url: string, size: number, off: Offset): SVGImageElement {
   image.setAttribute('height', String(size));
   image.setAttribute('preserveAspectRatio', 'xMidYMid meet'); // portrait art fits, centered
   return image;
+}
+
+/** A token's name under it, level whichever way the token is turned, and below the `above` names of others there. */
+function label(name: string, size: number, turned: number, above: number): SVGTextElement {
+  const text = document.createElementNS(SVG_NS, 'text');
+  text.setAttribute('class', 'udt-token-label');
+  text.setAttribute('transform', `rotate(${-turned})`);
+  text.setAttribute('y', String(size * (0.95 + above * 0.6)));
+  text.setAttribute('text-anchor', 'middle');
+  text.setAttribute('font-family', 'sans-serif');
+  text.setAttribute('font-weight', 'bold');
+  text.setAttribute('font-size', String(size * 0.55));
+  text.setAttribute('fill', '#fff');
+  text.setAttribute('stroke', '#0f1117');
+  text.setAttribute('stroke-width', String(size * 0.14));
+  text.setAttribute('stroke-linejoin', 'round');
+  text.setAttribute('paint-order', 'stroke');
+  text.style.pointerEvents = 'none'; // clicks go to what's under it
+  text.textContent = name;
+  return text;
+}
+
+/** A pale disc behind a black skull, which can't be seen on the dark building cards without it. */
+function glow(size: number, off: Offset): SVGCircleElement {
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('cx', String(off.dx));
+  circle.setAttribute('cy', String(off.dy));
+  circle.setAttribute('r', String(size * 0.6));
+  circle.setAttribute('fill', '#b9a4f0');
+  return circle;
+}
+
+/** A disc behind a figure, whose art alone is hard to see on the printed board. */
+function backing(kind: string, size: number): SVGCircleElement {
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('class', 'udt-token-backing');
+  circle.setAttribute('r', String(size * 0.5));
+  circle.setAttribute('fill', tintFor(kind));
+  circle.setAttribute('stroke', '#ffffff');
+  circle.setAttribute('stroke-width', String(size * 0.05));
+  return circle;
+}
+
+function hitArea(r: number): SVGCircleElement {
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('r', String(r));
+  circle.setAttribute('fill', 'transparent');
+  circle.style.pointerEvents = 'all';
+  return circle;
 }
 
 function fallbackDisc(kind: string, label: string, size: number): SVGGElement {

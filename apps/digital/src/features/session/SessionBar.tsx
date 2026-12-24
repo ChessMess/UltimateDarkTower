@@ -4,7 +4,7 @@
  * friend" path. This is a thin UI over the store's session actions.
  */
 import { useRef, useState } from 'react';
-import { useGameStore } from '@/state/gameStore';
+import { companionLink, useGameStore } from '@/state/gameStore';
 import { NewGameWizard } from './NewGameWizard';
 
 export function SessionBar() {
@@ -43,17 +43,29 @@ export function SessionBar() {
 
   return (
     <div className="session-bar">
-      <button onClick={() => setShowWizard(true)}>New</button>
+      {/* A companion app starts a linked game, and sets it up. */}
+      {!companionLink && <button onClick={() => setShowWizard(true)}>New</button>}
       <button
         onClick={guard(() => {
-          if (window.confirm('Restart this game from its setup? Tower, board, and progress reset.'))
+          if (
+            window.confirm(
+              companionLink
+                ? 'Put this table back to its setup? Foes that arrived since are taken off, and the app won’t place them again.'
+                : 'Restart this game from its setup? Tower, board, and progress reset.',
+            )
+          )
             resetSession();
         }, 'Reset.')}
       >
         Reset
       </button>
-      <button onClick={guard(saveSession, 'Saved.')}>Save</button>
-      <button onClick={guard(() => loadSession() || flashThrow(), 'Loaded.')}>Load</button>
+      {/* A companion app keeps a linked game. These are for this page's own one, and would mix the two. */}
+      {!companionLink && (
+        <>
+          <button onClick={guard(saveSession, 'Saved.')}>Save</button>
+          <button onClick={guard(() => loadSession() || flashThrow(), 'Loaded.')}>Load</button>
+        </>
+      )}
       <button onClick={guard(exportSession, 'Exported file.')}>Export</button>
       <button
         onClick={() => {

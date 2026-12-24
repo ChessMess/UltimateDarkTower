@@ -64,10 +64,19 @@ export interface BoardStateSource {
 
   // skulls on buildings: a building is destroyed at SKULLS_TO_DESTROY (skulls return to
   // supply — the stack zeroes). One-way; `restoreBuilding` is the explicit undo.
-  addSkull(location: string, n?: number): void;
-  removeSkull(location: string, n?: number): void;
+  // `doom`: Covenant's, which count like any other but only leave with the building.
+  // A foundation takes none.
+  addSkull(location: string, n?: number, doom?: boolean): void;
+  removeSkull(location: string, n?: number, doom?: boolean): void;
+  /** Destroy a building whatever its skulls, and its Monument with it. */
+  destroyBuilding(location: string): void;
   /** Un-destroy a building (its skull stack stays at 0 — this doesn't restore skulls). */
   restoreBuilding(location: string): void;
+
+  /** Put a built Monument on a building, or take it off (null). It goes with a building that is destroyed. */
+  setMonument(location: string, monument: string | null): void;
+  /** Moves the Colossus of Bjorn with the skulls on it, unless `to` has a building. */
+  moveColossus(from: string, to: string): void;
 
   /** Toggle a per-space marker (wasteland / power-skull / quest / …) on a location. */
   setSpaceMarker(location: string, marker: string, on: boolean): void;

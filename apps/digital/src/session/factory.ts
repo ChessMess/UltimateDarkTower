@@ -3,11 +3,14 @@
  * so setup (PRD-04) and tests agree on base-game starting values.
  */
 import { createDefaultTowerState } from 'ultimatedarktower';
-import { BOARD_LOCATIONS } from '@/lib/udtData';
-import { createDefaultBoardState, skullTokenId } from 'ultimatedarktowerboard';
+import { foundationId } from '@/lib/monuments';
+import { BOARD_LOCATIONS, HEROES } from '@/lib/udtData';
+import { createDefaultBoardState, markerTokenId, skullTokenId } from 'ultimatedarktowerboard';
+import { createDecks, dealStartingCards } from './decks';
 import { HERO_VIRTUE_COUNT } from './playerBoard';
 import {
   GAME_SESSION_SCHEMA_VERSION,
+  type ExpansionId,
   type GameConfig,
   type GameProgress,
   type GameSession,
@@ -69,14 +72,18 @@ export function homeCitadelFor(kingdom: Kingdom): string | undefined {
   return BOARD_LOCATIONS.find((l) => l.kingdom === kingdom && l.building === 'Citadel')?.name;
 }
 
+/** The heroes who can be chosen: the base game's, and those of the expansions in play. */
+export const heroesIn = (expansions: readonly ExpansionId[]) =>
+  HEROES.filter((h) => h.source === 'base' || expansions.some((e) => e === h.source));
+
 export function createPlayerBoard(heroId: string, homeKingdom: Kingdom): PlayerBoard {
   return {
     heroId,
     homeKingdom,
     warriors: STARTING_WARRIORS,
     spirit: STARTING_SPIRIT,
-    corruption: 0,
-    potions: 0,
+    corruptions: [],
+    potions: [],
     treasures: [],
     gear: [],
     questItems: [],
@@ -86,7 +93,8 @@ export function createPlayerBoard(heroId: string, homeKingdom: Kingdom): PlayerB
         id: `hero-${i + 1}`,
         active: false,
       })),
-      kingdom: { id: 'kingdom', active: false },
+      // The one tile that starts active, with the two printed virtues (rulebook, page 9).
+      kingdom: { id: 'kingdom', active: true },
     },
   };
 }
@@ -114,13 +122,20 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
   // all, and `resetSession` rebuilds from that same stored config — undefined should still
   // default on, matching the wizard's "checked by default" behavior for a fresh game.
   if (config.autoPlaceSkulls !== false) {
+    const { on, each } = config.startingSkulls ?? {
+      on: ['Sanctuary', 'Village'],
+      each: STARTING_SKULLS_PER_SANCTUARY_VILLAGE,
+    };
     for (const l of BOARD_LOCATIONS) {
-      if (l.building === 'Sanctuary' || l.building === 'Village') {
-        board.tokens[skullTokenId(l.name)].n = STARTING_SKULLS_PER_SANCTUARY_VILLAGE;
-      }
+      if (l.building && on.includes(l.building)) board.tokens[skullTokenId(l.name)].n = each;
     }
   }
-  return {
+  for (const { id, location } of config.monuments ?? []) {
+    const marker = markerTokenId(location, foundationId(id));
+    board.tokens[marker] = { id: marker, typeId: 'marker', location, art: foundationId(id) };
+    board.tokens[skullTokenId(location)].n = 0; // it isn't a building until it's built
+  }
+  return dealStartingCards({
     schemaVersion: GAME_SESSION_SCHEMA_VERSION,
     meta: { id: newId(), name, createdAt: now, updatedAt: now, appVersion: APP_VERSION },
     config,
@@ -128,5 +143,6 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
     tower: createDefaultTowerSlice(),
     board,
     playerBoards: config.heroes.map((h) => createPlayerBoard(h.heroId, h.homeKingdom)),
-  };
+    decks: createDecks(config.expansions),
+  });
 }

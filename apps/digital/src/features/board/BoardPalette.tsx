@@ -5,16 +5,15 @@
  *
  * All mutations route through the board source via the store — never the controller directly.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ADVERSARY_ROSTER, FOE_STATUSES } from '@/lib/udtData';
 import type { FoeStatus, TokenSelection } from 'ultimatedarktowerboard';
 import { adversaryOf, foesOf, heroesOf } from 'ultimatedarktowerboard';
-import { useBoardActions, useBoardLocationPick, useBoardState, useSession } from '@/lib/hooks';
+import { useBoardActions, useBoardState, usePickOnBoard, useSession } from '@/lib/hooks';
 import {
-  BUILDING_LOCATIONS,
+  buildingLocations,
   FOE_LEVELS,
   LOCATIONS,
-  MARKER_PRESETS,
   adversaryName,
   foeLevelOf,
   foeName,
@@ -23,6 +22,8 @@ import {
   statusForLevel,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
+import { MARKER_GROUPS, markerName } from './markers';
+import { nextFoeId } from './foeId';
 
 type PlaceKind = 'foe' | 'hero' | 'adversary' | 'skull' | 'marker';
 
@@ -36,39 +37,38 @@ const ARM_KIND: Record<PlaceKind, { kind: TokenSelection['kind']; targets: 'all'
     marker: { kind: 'marker', targets: 'all' },
   };
 
-let foeSeq = 0;
-
 export function BoardPalette() {
   const boardState = useBoardState();
   const session = useSession();
-  const locationPick = useBoardLocationPick();
   const { placeFoe, placeHero, setAdversary, addSkull, setSpaceMarker, setLevelStatus } =
     useBoardActions();
 
   const heroes = session.config.heroes;
+  const covenant = session.config.expansions.includes('covenant');
 
   const [kind, setKind] = useState<PlaceKind>('foe');
   const [foeType, setFoeType] = useState(FOE_LEVELS[0]?.foes[0]?.id ?? '');
   const [heroId, setHeroId] = useState(heroes[0]?.heroId ?? '');
   const [advId, setAdvId] = useState(session.config.adversary ?? ADVERSARY_ROSTER[0]?.id ?? '');
-  const [marker, setMarker] = useState<string>(MARKER_PRESETS[0]);
+  const [marker, setMarker] = useState(MARKER_GROUPS[0].markers[0].id);
   const [location, setLocation] = useState(LOCATIONS[0]?.name ?? '');
-  const [armed, setArmed] = useState(false);
 
   // Derive (rather than store-via-effect) the effective hero + target, so the controls stay
   // valid as the game/kind changes: fall back to a real hero, and to a building when placing skulls.
   const effectiveHeroId = heroes.some((h) => h.heroId === heroId)
     ? heroId
     : (heroes[0]?.heroId ?? '');
-  const isBuilding = (name: string) => BUILDING_LOCATIONS.some((b) => b.name === name);
+  const buildings = buildingLocations(boardState);
   const placeLocation =
-    kind === 'skull' && !isBuilding(location) ? (BUILDING_LOCATIONS[0]?.name ?? '') : location;
+    kind === 'skull' && !buildings.some((b) => b.name === location)
+      ? (buildings[0]?.name ?? '')
+      : location;
 
   const ready = Boolean(boardState);
   const canPlace =
     kind === 'hero' ? Boolean(effectiveHeroId) : kind === 'foe' ? Boolean(foeType) : true;
 
-  /** Perform the current placement at `loc` (used by both the dropdown and click-to-place). */
+  /** Perform the current placement at `loc`. */
   const placeAt = (loc: string) => {
     if (!loc) return;
     switch (kind) {
@@ -76,7 +76,7 @@ export function BoardPalette() {
         if (!foeType) break;
         const level = foeLevelOf(foeType);
         const status = level && boardState ? statusForLevel(boardState, level) : undefined;
-        placeFoe(`${foeType}-${++foeSeq}`, foeType, loc, status);
+        placeFoe(nextFoeId(boardState?.tokens ?? {}, foeType), foeType, loc, status);
         break;
       }
       case 'hero':
@@ -94,24 +94,7 @@ export function BoardPalette() {
     }
   };
 
-  // The arm subscription is registered once per stage; a ref (updated in an effect, not during
-  // render) lets its callback use the latest selections without re-subscribing each render.
-  const placeAtRef = useRef(placeAt);
-  useEffect(() => {
-    placeAtRef.current = placeAt;
-  });
-  useEffect(() => {
-    if (!locationPick) return;
-    return locationPick.subscribe((event) => {
-      if (event.type === 'picked') {
-        placeAtRef.current(event.location);
-        locationPick.disarm();
-        setArmed(false);
-      } else if (event.type === 'disarmed') {
-        setArmed(false);
-      }
-    });
-  }, [locationPick]);
+  const pick = usePickOnBoard(placeAt);
 
   const armLabel = () => {
     switch (kind) {
@@ -124,32 +107,20 @@ export function BoardPalette() {
       case 'skull':
         return 'skull (building)';
       case 'marker':
-        return `${marker} (marker)`;
+        return `${markerName(marker)} (marker)`;
     }
   };
 
-  const armOnBoard = () => {
-    if (!locationPick) return;
-    locationPick.arm({
-      kind: ARM_KIND[kind].kind,
-      label: armLabel(),
-      targets: ARM_KIND[kind].targets,
-    });
-    setArmed(true);
-  };
-  const cancelArm = () => {
-    locationPick?.disarm();
-    setArmed(false);
-  };
+  const armOnBoard = () =>
+    pick.arm({ kind: ARM_KIND[kind].kind, label: armLabel(), targets: ARM_KIND[kind].targets });
 
   const buildingsOnly = kind === 'skull';
 
   return (
     <section className="panel">
-      <h2>Board</h2>
+      <h2>Place on board</h2>
       {!ready && <p className="muted">Loading board…</p>}
 
-      <h3>Place on board</h3>
       <label>
         What
         <select value={kind} onChange={(e) => setKind(e.target.value as PlaceKind)}>
@@ -157,7 +128,7 @@ export function BoardPalette() {
           <option value="hero">Hero</option>
           <option value="adversary">Adversary (L5)</option>
           <option value="skull">Skull (on building)</option>
-          <option value="marker">Space marker</option>
+          <option value="marker">Quest, dungeon or special token</option>
         </select>
       </label>
 
@@ -211,10 +182,14 @@ export function BoardPalette() {
         <label>
           Marker
           <select value={marker} onChange={(e) => setMarker(e.target.value)}>
-            {MARKER_PRESETS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
+            {MARKER_GROUPS.filter((g) => !g.covenant || covenant).map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.markers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -233,20 +208,20 @@ export function BoardPalette() {
         <button disabled={!ready || !canPlace} onClick={() => placeAt(placeLocation)}>
           Place
         </button>
-        {armed ? (
-          <button className="board-arm-cancel" onClick={cancelArm}>
+        {pick.armed ? (
+          <button className="board-arm-cancel" onClick={pick.cancel}>
             Cancel — tap a space…
           </button>
         ) : (
-          <button disabled={!ready || !canPlace || !locationPick} onClick={armOnBoard}>
+          <button disabled={!ready || !canPlace || !pick.ready} onClick={armOnBoard}>
             Pick on board
           </button>
         )}
       </div>
 
       {boardState && (
-        <>
-          <h3>Threat status</h3>
+        <details>
+          <summary>Threat status</summary>
           <p className="muted">Applies to every foe of that level, placed or not yet placed.</p>
           {FOE_LEVELS.map((group) => (
             <label key={group.level}>
@@ -263,7 +238,7 @@ export function BoardPalette() {
               </select>
             </label>
           ))}
-        </>
+        </details>
       )}
 
       {boardState && (

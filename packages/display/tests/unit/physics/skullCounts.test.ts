@@ -400,6 +400,7 @@ describe('PhysicsManager (pre-init)', () => {
       drumNode: () => null,
       onFrame: () => () => {},
       onSealsApplied: () => () => {},
+      getBrokenSeals: () => [],
       onStateApplied: () => () => {},
       onModelLoaded: () => () => {},
       modelRadius: 1,

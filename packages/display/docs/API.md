@@ -935,6 +935,7 @@ interface ScenePluginContext {
   registerFrameCallback(cb: (dtSeconds: number) => void): () => void;
   onStateApplied(cb: (state: TowerState) => void): () => void;
   onSealsApplied(cb: (broken: SealIdentifier[]) => void): () => void;
+  getBrokenSeals(): SealIdentifier[];
   onModelLoaded(cb: (info: ScenePluginModelInfo) => void): () => void;
   registerPointerTarget(target: PointerTarget): () => void;
   getSide(): TowerSide; // 'north' before the camera is ready
@@ -1058,7 +1059,7 @@ skulls.dropSkull();
 skulls.applyPhysicsConfig({ skull: { restitution: 0.4 } }); // live tuning
 ```
 
-`SkullPhysicsHandle` — `{ dropSkull(): number | null; clearSkulls(): void; shakeSkulls(options?): void;
+`SkullPhysicsHandle` — `{ dropSkull(): number | null; clearSkulls(): void; getSkullPoses(): SkullPose[]; restoreSkulls(poses): void; shakeSkulls(options?): void;
 shakeSelectedSkull(id: number | number[], options?): void; getSkullIdForObject(obj): number | null;
 getSkullCounts(): SkullCounts; getSkullsBySeal(): SkullSealBuckets; getPhysicsConfig(): ResolvedPhysicsConfig;
 applyPhysicsConfig(partial: PhysicsConfig): void; dispose(): void }`.

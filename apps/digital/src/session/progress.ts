@@ -5,7 +5,8 @@
  * *reminds* you of the loss conditions, but never enforces them. All functions here are
  * pure transforms over `GameProgress` / `GameSession`.
  */
-import { CORRUPTION_LOSS, CORRUPTION_MAX } from './playerBoard';
+import { HERO_BY_ID } from '@/lib/udtData';
+import { corruptionLoss } from './playerBoard';
 import type { GameProgress, GameSession } from './types';
 
 /** The base game runs six months. */
@@ -63,25 +64,26 @@ export interface Reminder {
 /**
  * The active loss reminders for a session, minus any the player has dismissed
  * (`progress.dismissedReminders`). Data-driven: corruption per hero and the final month.
- * The skull-supply loss ("must drop a skull with none left") isn't tracked as a number in
- * MVP, so it's shown as a standing note rather than a triggered alert.
+ * Running out of skulls shows beside Drop skull instead (`TowerPanel`), as it can pass again.
  */
 export function activeReminders(session: GameSession): Reminder[] {
   const dismissed = new Set(session.progress.dismissedReminders ?? []);
   const reminders: Reminder[] = [];
 
   for (const pb of session.playerBoards) {
-    if (pb.corruption >= CORRUPTION_LOSS) {
+    const loss = corruptionLoss(pb.heroId);
+    const name = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
+    if (pb.corruptions.length >= loss) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
-        text: `${pb.heroId} has ${CORRUPTION_LOSS} corruption — that is a loss.`,
+        text: `${name} has ${loss} corruptions — that is a loss.`,
       });
-    } else if (pb.corruption >= CORRUPTION_MAX) {
+    } else if (pb.corruptions.length === loss - 1) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
-        text: `${pb.heroId} is at ${CORRUPTION_MAX} corruption — a 3rd ends the game.`,
+        text: `${name} is at ${loss - 1} corruptions — a ${loss === 3 ? '3rd' : '4th'} ends the game.`,
       });
     }
   }

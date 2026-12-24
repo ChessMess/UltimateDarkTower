@@ -13,6 +13,7 @@ import { useGameStore } from '@/state/gameStore';
 import {
   applySeedToConfig,
   createDefaultConfig,
+  heroesIn,
   SeedError,
   type GameConfig,
   type Kingdom,
@@ -70,6 +71,21 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
       heroes: c.heroes.map((h, idx) => (idx === i ? { ...h, ...patch } : h)),
     }));
 
+  // A hero who leaves with their expansion makes way for a base hero nobody has.
+  const setCovenant = (on: boolean) =>
+    setConfig((c) => {
+      const expansions: GameConfig['expansions'] = on ? ['covenant'] : [];
+      const known = heroesIn(expansions).map((h) => h.id);
+      const taken = c.heroes.map((h) => h.heroId);
+      const heroes = c.heroes.map((h) => {
+        if (known.includes(h.heroId)) return h;
+        const heroId = known.find((id) => !taken.includes(id))!;
+        taken.push(heroId);
+        return { ...h, heroId };
+      });
+      return { ...c, expansions, heroes };
+    });
+
   const applySeed = () => {
     try {
       setConfig((c) => {
@@ -112,9 +128,7 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
             ✕
           </button>
         </header>
-        <p className="muted">
-          Enter the setup the official app gave you. Base game only (no expansions).
-        </p>
+        <p className="muted">Enter the setup the official app gave you.</p>
 
         <div className="wizard-body">
           <label>
@@ -175,6 +189,15 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
           <label className="wizard-checkbox">
             <input
               type="checkbox"
+              checked={config.expansions.includes('covenant')}
+              onChange={(e) => setCovenant(e.target.checked)}
+            />
+            <span>Covenant expansion</span>
+          </label>
+
+          <label className="wizard-checkbox">
+            <input
+              type="checkbox"
               checked={config.autoPlaceSkulls}
               onChange={(e) => setConfig((c) => ({ ...c, autoPlaceSkulls: e.target.checked }))}
             />
@@ -187,7 +210,7 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
               <label>
                 Hero {i + 1}
                 <select value={h.heroId} onChange={(e) => setHero(i, { heroId: e.target.value })}>
-                  {BASE_HEROES.map((hero) => (
+                  {heroesIn(config.expansions).map((hero) => (
                     <option key={hero.id} value={hero.id}>
                       {hero.name}
                     </option>

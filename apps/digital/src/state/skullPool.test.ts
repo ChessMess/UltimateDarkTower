@@ -6,6 +6,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { BoardStateController, buildingAt, skullsAt } from 'ultimatedarktowerboard';
+import { skullsLeft } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 
 vi.mock('@/session', async (importOriginal) => {
@@ -27,7 +28,7 @@ function registerFreshBoard() {
 }
 
 describe('skull pool arithmetic', () => {
-  it('collect fills the pool, assign drains it, and destroy-at-4 returns skulls to supply', () => {
+  it('collect fills the pool, assign drains it, and destroy-at-4 empties the building', () => {
     registerFreshBoard();
 
     useGameStore.getState().collectSkulls(3);
@@ -43,9 +44,19 @@ describe('skull pool arithmetic', () => {
     // building at its 4th skull — the store trusts the caller's assignment map — but the
     // pool itself never goes negative.
     useGameStore.getState().placeSkulls({ Dayside: 2 });
-    expect(skullsAt(useGameStore.getState().boardState!, 'Dayside')).toBe(0); // returned to supply
+    expect(skullsAt(useGameStore.getState().boardState!, 'Dayside')).toBe(0);
     expect(buildingAt(useGameStore.getState().boardState!, 'Dayside').destroyed).toBe(true);
     expect(useGameStore.getState().boardState?.meta?.skullsPending).toBe(0);
+  });
+
+  it('remembers which kingdoms the waiting skulls came out in, until each is placed', () => {
+    registerFreshBoard();
+    const from = () => useGameStore.getState().boardState?.meta?.skullsFrom;
+    useGameStore.getState().collectSkulls(3, 0, { plain: ['east', 'north', 'east'], doom: [] });
+    useGameStore.getState().placeSkulls({ Duwani: 1 }); // in the east
+    expect(from()).toEqual(['north', 'east']);
+    useGameStore.getState().placeSkulls({ Dayside: 1, Duwani: 1 });
+    expect(from()).toEqual([]);
   });
 
   it('adjustPendingSkulls corrects the pool without touching skullsCollected, and never goes negative', () => {
@@ -58,6 +69,44 @@ describe('skull pool arithmetic', () => {
     useGameStore.getState().adjustPendingSkulls(2);
     expect(useGameStore.getState().boardState?.meta?.skullsPending).toBe(2);
     expect(useGameStore.getState().boardState?.meta?.skullsCollected ?? 0).toBe(0);
+  });
+
+  it('counts the skulls left as they move', () => {
+    registerFreshBoard();
+    const { towerSource, ...store } = useGameStore.getState();
+    const left = () =>
+      skullsLeft(useGameStore.getState().boardState!, towerSource.getSkullDropCount());
+    const dropped = towerSource.getSkullDropCount();
+    store.collectSkulls(dropped); // whatever earlier tests left in the tower
+    store.adjustPendingSkulls(-dropped);
+    store.adjustSupply(24 - left());
+    expect(left()).toBe(24);
+
+    store.dropSkull();
+    store.dropSkull();
+    expect(left()).toBe(22);
+    store.collectSkulls(1);
+    store.placeSkulls({ Dayside: 1 });
+    expect(left()).toBe(22);
+    // One picked up by hand was already out of the supply.
+    store.adjustPendingSkulls(1);
+    expect(left()).toBe(22);
+    store.adjustPendingSkulls(-5);
+    expect(left()).toBe(22);
+
+    store.addSkull('Dayside', 2);
+    expect(left()).toBe(20);
+    store.addSkull('Dayside', 1); // destroyed: 3 leave the game, and this one goes back
+    expect(left()).toBe(20);
+    store.addSkull('Bone Hills', 2);
+    store.removeSkull('Bone Hills', 2); // cleansed
+    expect(left()).toBe(20);
+    store.adjustSupply(-6);
+    expect(left()).toBe(14);
+    store.adjustSupply(-50);
+    expect(left()).toBe(0);
+    store.adjustSupply(1);
+    expect(left()).toBe(1);
   });
 
   it('collectSkulls / placeSkulls / adjustPendingSkulls no-op without a registered board', () => {

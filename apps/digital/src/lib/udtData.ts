@@ -27,11 +27,26 @@ export {
   // Box inventory (card names) — keyed by expansion name.
   EXPANSIONS,
 
+  // What the cards and virtues say.
+  COMPANION_CARDS,
+  CORRUPTIONS,
+  KINGDOM_VIRTUES,
+  MONUMENT_CARDS,
+  MONUMENT_CARDS_BY_ID,
+  POTIONS_AND_GEAR,
+  QUEST_ITEMS,
+  SPELLS,
+  TREASURES,
+  type Virtue,
+
   // Seed encode/decode.
   decodeSeed,
   createSeed,
   type Difficulty,
   type SeedConfig,
+
+  // The action each glyph names, and where it starts.
+  GLYPHS,
 
   // Firmware LED-sequence ids, as they appear in `TowerState.led_sequence`.
   TOWER_LIGHT_SEQUENCES,

@@ -21,6 +21,26 @@ export function cloneSkullMesh(template: THREE.Object3D, radius: number): THREE.
 }
 
 /**
+ * Give a skull materials of its own in `color`, so others sharing the originals keep theirs.
+ * Returns the new ones, for the caller to dispose.
+ */
+export function paintSkull(skull: THREE.Object3D, color: number): THREE.Material[] {
+  const made: THREE.Material[] = [];
+  const paint = (material: THREE.Material): THREE.Material => {
+    const own = material.clone();
+    (own as THREE.MeshStandardMaterial).color?.setHex(color);
+    made.push(own);
+    return own;
+  };
+  skull.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(paint) : paint(mesh.material);
+  });
+  return made;
+}
+
+/**
  * Build a convex-hull `ColliderDesc` sized to `radius` from the loaded
  * template's unit-scale point cloud. Returns `null` if Rapier refused to
  * build a hull (degenerate input — fewer than 4 non-coplanar points). The

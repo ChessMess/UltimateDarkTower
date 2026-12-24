@@ -449,7 +449,7 @@ export const TREASURES: readonly Treasure[] = [
     id: 'azkols-chakram',
     name: "Azkol's Chakram",
     source: 'covenant',
-    text: 'When you defeat a level 3 or level 3 foe, you may remove one of your corruptions or give another hero a blessing.',
+    text: 'When you defeat a level 3 or level 4 foe, you may remove one of your corruptions or give another hero a blessing.',
     advantage: { count: 1, type: 'Beast' },
     group: "Azkol's",
   },

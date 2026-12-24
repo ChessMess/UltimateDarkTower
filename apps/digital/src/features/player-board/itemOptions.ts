@@ -1,12 +1,10 @@
 /**
  * The card names a player board can hold, derived from the box inventory (PRD-03 §9).
- * Only card *names* are bundled — the rules text on those cards is © Restoration Games
- * and stays out of the app.
+ * These are the names a save holds; `cardText.ts` has what each card says.
  *
- * Base game only: `GameConfig.expansions` is always `[]` in the MVP, so offering
- * Alliances/Covenant/Dark Horde cards would list things the setup flow can't configure.
+ * Covenant adds nothing to these lists but its Astromancer's spells. Alliances and Expeditions aren't here yet.
  */
-import { EXPANSIONS } from '@/lib/udtData';
+import { EXPANSIONS, SPELLS } from '@/lib/udtData';
 import type { ListKey } from '@/session';
 
 export interface ItemOption {
@@ -17,9 +15,8 @@ export interface ItemOption {
 }
 
 /** Which box-inventory category backs each list. Note the singular `Companion`. */
-const CATEGORY: Record<ListKey, string> = {
+const CATEGORY: Record<Exclude<ListKey, 'spells'>, string> = {
   gear: 'Gear',
-  treasures: 'Treasures',
   questItems: 'Quest Items',
   companions: 'Companion',
 };
@@ -34,10 +31,13 @@ function optionsFor(category: string): ItemOption[] {
   );
 }
 
-/** Base-game card names per list, in box-inventory (alphabetical) order. */
+/** Card names per list, in box-inventory (alphabetical) order. */
 export const ITEM_OPTIONS: Record<ListKey, ItemOption[]> = {
   gear: optionsFor(CATEGORY.gear),
-  treasures: optionsFor(CATEGORY.treasures),
   questItems: optionsFor(CATEGORY.questItems),
   companions: optionsFor(CATEGORY.companions),
+  spells: SPELLS.map((s) => ({
+    value: s.name,
+    label: s.kind === 'invocation' ? `${s.name} (invocation)` : s.name,
+  })),
 };

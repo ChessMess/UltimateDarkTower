@@ -257,6 +257,25 @@ label {
   font-size: 0.72rem;
 }
 
+/* Companion app link: the click that lets the browser play sound. */
+.companion-start {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: rgba(0, 0, 0, 0.75);
+  text-align: center;
+  padding: 1rem;
+}
+.companion-start button {
+  font-size: 1.2rem;
+  padding: 0.6rem 2.5rem;
+}
+
 /* Board palette + inspector (PRD-02) */
 .board-place-actions,
 .board-detail-actions,
@@ -344,6 +363,22 @@ label {
   font-weight: 700;
 }
 
+.panel summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.3rem 0;
+}
+.board-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+}
+.board-neighbors button {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.8rem;
@@ -403,11 +438,12 @@ label {
   gap: 0.3rem 0.6rem;
   margin: 0.5rem 0;
 }
+/* Label over stepper: side by side, two to a row, they don't fit the 300px pane. */
 .pb-stat {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.15rem;
 }
 .pb-stat-label {
   font-size: 0.78rem;
@@ -432,16 +468,25 @@ label {
   cursor: default;
 }
 .pb-stat-value {
-  min-width: 2.2rem;
+  width: 2.6rem;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  appearance: textfield;
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
-.pb-stat-warn .pb-stat-value {
-  color: goldenrod;
+
+.pb-stat-value:hover,
+.pb-stat-value:focus {
+  border-color: var(--border);
 }
-.pb-stat-danger .pb-stat-value {
-  color: crimson;
+.pb-stat-value::-webkit-inner-spin-button {
+  display: none;
 }
 
 .pb-banner {
@@ -490,6 +535,35 @@ label {
   color: var(--muted);
   font-size: 0.66rem;
 }
+.pb-help {
+  margin-bottom: 0.5rem;
+  font-size: 0.76rem;
+  text-align: left;
+}
+.pb-help th,
+.pb-help td {
+  padding: 0.1rem 0.5rem 0.1rem 0;
+  vertical-align: top;
+}
+.pb-virtue-text,
+.pb-said,
+.pb-chip small,
+.pb-add small {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.pb-said {
+  margin: 0 0 0.35rem;
+}
+.pb-chip small,
+.pb-add small {
+  display: block;
+  color: var(--muted);
+}
+.pb-add small {
+  flex-basis: 100%;
+}
 .pb-virtue.is-active {
   border-color: mediumseagreen;
   background: color-mix(in srgb, mediumseagreen 18%, transparent);
@@ -524,8 +598,8 @@ label {
   padding: 0.1rem 0.2rem 0.1rem 0.45rem;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.74rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
 }
 .pb-chip button {
   background: none;
@@ -534,11 +608,46 @@ label {
   font-size: 0.7rem;
   padding: 0;
 }
+.pb-market-head {
+  margin: 0.35rem 0 0.2rem;
+  font-size: 0.74rem;
+}
+.pb-market .pb-chip {
+  width: 100%;
+  justify-content: space-between;
+}
+.pb-chip .pb-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.pb-chip .pb-charges {
+  flex-direction: row;
+  align-items: center;
+}
+.pb-chip .pb-card-actions button {
+  padding: 0.15rem 0.4rem;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.pb-chip .pb-card-actions button:disabled {
+  opacity: 0.4;
+}
+.pb-deck {
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+}
+.pb-deck .pb-add {
+  margin-top: 0.3rem;
+  align-items: center;
+}
 .pb-list-full {
   margin: 0;
 }
 .pb-add {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.3rem;
 }
 .pb-add select {
@@ -686,4 +795,13 @@ label {
 .wizard-start:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* The supply's − and + sit against its number. */
+.stat:has(button) {
+  align-items: center;
+  gap: 0.4rem;
+}
+.stat:has(button) .stat-label {
+  margin-right: auto;
 }

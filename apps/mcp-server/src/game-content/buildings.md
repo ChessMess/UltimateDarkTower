@@ -16,31 +16,31 @@ Before Reinforcing, you may optionally roll the **haggle die** (see below).
 
 ### Citadel
 
-| Effect       | Description                                                                             |
-| ------------ | --------------------------------------------------------------------------------------- |
-| **Free**     | Gain 1 potion. Draw the top card of the potion deck.                                    |
-| **Enhanced** | Spend spirit to gain one virtue. Choose 1 of your inactive virtues and flip it face up. |
+| Effect       | Description                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| **Free**     | Gain 1 potion. Draw the top card of the potion deck.                                      |
+| **Enhanced** | Spend 5 spirit to gain one virtue. Choose 1 of your inactive virtues and flip it face up. |
 
 ### Sanctuary
 
-| Effect       | Description                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------- |
-| **Free**     | Gain 1 spirit. Take from the supply.                                                               |
-| **Enhanced** | Spend spirit to remove **all** your corruptions. Return them to the bottom of the corruption deck. |
+| Effect       | Description                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| **Free**     | Gain 1 spirit. Take from the supply.                                                                 |
+| **Enhanced** | Spend 5 spirit to remove **all** your corruptions. Return them to the bottom of the corruption deck. |
 
 ### Village
 
-| Effect       | Description                                                     |
-| ------------ | --------------------------------------------------------------- |
-| **Free**     | Gain 2 warriors. Take from the supply.                          |
-| **Enhanced** | Spend spirit to gain additional warriors. Take from the supply. |
+| Effect       | Description                                               |
+| ------------ | --------------------------------------------------------- |
+| **Free**     | Gain 6 warriors. Take from the supply.                    |
+| **Enhanced** | Spend 1 spirit to gain 12 warriors. Take from the supply. |
 
 ### Bazaar
 
-| Effect       | Description                                                              |
-| ------------ | ------------------------------------------------------------------------ |
-| **Free**     | Gain 1 gear. Choose 1 card from the gear stacks.                         |
-| **Enhanced** | Spend spirit to gain 1 treasure. Choose 1 card from the treasure market. |
+| Effect       | Description                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| **Free**     | Gain 1 gear. Choose 1 card from the gear stacks.                           |
+| **Enhanced** | Spend 2 spirit to gain 1 treasure. Choose 1 card from the treasure market. |
 
 ---
 

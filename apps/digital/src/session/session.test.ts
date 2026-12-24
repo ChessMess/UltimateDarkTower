@@ -40,7 +40,7 @@ describe('createNewGameSession', () => {
       homeKingdom: 'north',
       warriors: STARTING_WARRIORS,
       spirit: STARTING_SPIRIT,
-      corruption: 0,
+      corruptions: [],
     });
     expect(session.tower.state.drum.every((d) => d.calibrated)).toBe(true);
   });
@@ -139,5 +139,26 @@ describe('capture / apply round-trip through live sources', () => {
     const recaptured = captureSession(restored, tower2, board2);
     expect(recaptured.tower).toEqual(captured.tower);
     expect(recaptured.board).toEqual(captured.board);
+  });
+});
+
+describe('skulls in the tower', () => {
+  const session = () => {
+    const s = createNewGameSession(sampleConfig());
+    s.tower.skulls = [{ id: 1, position: [0, 0.5, 0], rotation: [0, 0, 0, 1] }];
+    return s;
+  };
+
+  it('keeps where they lie through a save', () => {
+    const s = session();
+    expect(deserializeSession(serializeSession(s)).tower.skulls).toEqual(s.tower.skulls);
+  });
+
+  it('forgets places that are not numbers, and keeps the game', () => {
+    const s = session();
+    s.tower.skulls![0].position[1] = NaN; // null in JSON
+    const back = deserializeSession(serializeSession(s));
+    expect(back.tower.skulls).toBeUndefined();
+    expect(back.playerBoards).toHaveLength(2);
   });
 });

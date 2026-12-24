@@ -5,6 +5,7 @@
 // Part of the `.` entry — MUST stay `three`-free and Display-free (the CI grep enforces it).
 import type { BoardState, LocationName } from '../state/boardState';
 import { RESERVED_TOKEN_TYPES } from '../state/boardState';
+import { doomSkullsAt, skullsAt } from '../state/selectors';
 
 /** Max skulls drawn in a fan before the stack is capped (extra skulls are implied, not drawn). */
 export const MAX_FANNED_SKULLS = 3;
@@ -51,6 +52,14 @@ export function selectionKey(selection: {
   location: LocationName;
 }): string {
   return `${selection.kind} ${selection.id} ${selection.location}`;
+}
+
+/** The art ids of the skulls drawn at `location`, at most {@link MAX_FANNED_SKULLS}: doom skulls first. */
+export function skullFan(state: BoardState, location: LocationName): string[] {
+  const doom = doomSkullsAt(state, location);
+  return Array.from({ length: Math.min(skullsAt(state, location), MAX_FANNED_SKULLS) }, (_, i) =>
+    i < doom ? 'doom-skull' : 'skull',
+  );
 }
 
 /** Every placed token of `typeId`, as located entries ready for `groupByLocation`. */

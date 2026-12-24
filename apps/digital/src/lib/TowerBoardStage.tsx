@@ -14,17 +14,25 @@ import { useEffect, useRef } from 'react';
 import { BoardStageView } from 'ultimatedarktowerboard/stage';
 import type { TowerState } from 'ultimatedarktower';
 import type { Tower3DView } from 'ultimatedarktowerdisplay';
-import type { PhysicsConfig, SkullPhysicsHandle } from 'ultimatedarktowerdisplay/physics';
+import type {
+  PhysicsConfig,
+  SkullPhysicsHandle,
+  SkullPose,
+} from 'ultimatedarktowerdisplay/physics';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
 import { tokenUrls, tokenArt, skullGlb } from '@udtc/assets/tokens';
+import { markerImage, markerLabel } from '@/features/board/markers';
 import { boardFullPng } from '@udtc/assets/board';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
-import { useGameStore } from '@/state/gameStore';
-import { syncSkulls } from './skullSync';
+import { companionLink, useGameStore } from '@/state/gameStore';
+import { doomInTower, type Kingdom } from '@/session';
+import { isDoom, placeSkulls, samePoses, sideOf, syncSkulls } from './skullSync';
 
 // Art comes from @udtc/assets, emitted by this app's own Vite build (no public/ copies).
-const resolveTokenImage = makeTokenImageResolver(tokenUrls);
+const sharedImage = makeTokenImageResolver(tokenUrls);
+const resolveTokenImage: typeof sharedImage = (ref, view) =>
+  (ref.kind === 'marker' && markerImage(ref.id)) || sharedImage(ref, view);
 
 /** How often auto-sweep checks the floor for skulls to collect. */
 const AUTO_SWEEP_INTERVAL_MS = 500;
@@ -53,12 +61,49 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     let physics: SkullPhysicsHandle | null = null;
     let physicsView: Tower3DView | null = null;
     let prevSkulls = 0;
+    let prevDoom = 0;
     let attaching = false;
+    let disposed = false;
 
     /** Cumulative skulls already collected off the floor (`BoardState.meta.skullsCollected`). */
     const skullsCollected = (): number => {
       const board = useGameStore.getState().boardSource?.getState();
       return (board?.meta?.skullsCollected as number | undefined) ?? 0;
+    };
+
+    const board = () => useGameStore.getState().boardSource?.getState();
+    const doomDropped = (): number => (board()?.meta?.doomDropped as number | undefined) ?? 0;
+
+    /** Fill a fresh scene, or one whose game was just replaced, with the game's skulls. */
+    const fillTower = (handle: SkullPhysicsHandle): void => {
+      // Spawn only what's still uncollected, but keep the counter on raw drops so a later
+      // paint tick's diff never sees `next < prev` and clears.
+      prevSkulls = towerSource.getSkullDropCount();
+      const { skullPoses } = useGameStore.getState();
+      prevDoom = doomDropped();
+      const now = board();
+      const count = Math.max(0, prevSkulls - skullsCollected());
+      placeSkulls(handle, skullPoses, count, now ? doomInTower(now) : 0);
+      useGameStore.setState({ skullsPlaced: true });
+    };
+
+    /** The side each skull came out on: its kingdom is where it goes, even if it rolls on to another. */
+    const cameOut = new Map<number, Kingdom>();
+
+    /** Take skulls off the board floor and into the pending pool. */
+    const collect = (ids: number[]): void => {
+      const taken = physics?.getSkullPoses().filter((p) => ids.includes(p.id)) ?? [];
+      const doom = taken.filter(isDoom);
+      const from = (poses: SkullPose[]) =>
+        poses.map((p) => cameOut.get(p.id) ?? sideOf(p.position));
+      const removed = physics?.removeSkulls(ids) ?? 0;
+      if (removed === 0) return;
+      const s = useGameStore.getState();
+      useGameStore.setState({ skullPoses: s.skullPoses.filter((p) => !ids.includes(p.id)) });
+      s.collectSkulls(removed, doom.length, {
+        plain: from(taken.filter((p) => !isDoom(p))),
+        doom: from(doom),
+      });
     };
 
     const physicsConfig: PhysicsConfig = {
@@ -68,8 +113,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
         onSkullClick: (id, zone) => {
           const s = useGameStore.getState();
           if (s.collectMode !== 'click' || zone !== 'onBoard') return false;
-          physics?.removeSkulls([id]);
-          s.collectSkulls(1);
+          collect([id]);
           return true;
         },
       },
@@ -92,35 +136,43 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
         // preserve. (Rapier itself is dynamic-imported inside PhysicsManager
         // .init() either way.)
         const { attachSkullPhysics } = await import('ultimatedarktowerdisplay/physics');
+        // Unmounted mid-await: `stageRef` is the next mount's stage, which gets its own physics.
+        if (disposed) return;
         const live = stageRef.current?.tower3D?.view3D ?? null; // may have changed mid-await
         if (!live) return;
         physics?.dispose();
         physics = attachSkullPhysics(live, physicsConfig);
         physicsView = live;
         stage.setSkullPhysicsHandle(physics);
-        // Fresh scene: spawn only what's still uncollected, but keep the counter on
-        // raw drops so a later paint tick's diff never sees `next < prev` and clears.
-        const dropped = towerSource.getSkullDropCount();
-        syncSkulls(physics, 0, Math.max(0, dropped - skullsCollected()));
-        prevSkulls = dropped;
+        fillTower(physics);
       } finally {
         attaching = false;
       }
     };
 
     // ponytail: 500ms poll — no frame hook is exposed to hosts; switch to one if it feels laggy.
+    let lastPoses: SkullPose[] = [];
     const sweepInterval = setInterval(() => {
-      if (!physics || useGameStore.getState().collectMode !== 'auto') return;
-      const ids = physics.getSkullIds('onBoard');
-      if (ids.length === 0) return;
-      const removed = physics.removeSkulls(ids);
-      if (removed > 0) useGameStore.getState().collectSkulls(removed);
+      if (!physics) return;
+      const out = [...physics.getSkullIds('inTransit'), ...physics.getSkullIds('onBoard')];
+      for (const { id, position } of physics.getSkullPoses())
+        // One falling in from the top is outside too, until it's in the tower.
+        if (!out.includes(id)) cameOut.delete(id);
+        else if (!cameOut.has(id)) cameOut.set(id, sideOf(position));
+      if (useGameStore.getState().collectMode === 'auto') collect(physics.getSkullIds('onBoard'));
+      // Remember where the skulls lie once two looks agree, so the game saves them at rest.
+      const poses = physics.getSkullPoses();
+      const settled = samePoses(poses, lastPoses);
+      lastPoses = poses;
+      if (settled && !samePoses(poses, useGameStore.getState().skullPoses))
+        useGameStore.setState({ skullPoses: poses });
     }, AUTO_SWEEP_INTERVAL_MS);
 
     const stage = new BoardStageView({
       container,
       // `tokenArt` carries the skull's 3D model, which `resolveTokenImage` does not cover.
       resolveTokenImage,
+      tokenLabel: (ref) => (ref.kind === 'marker' ? markerLabel(ref.id) : null),
       tokenArt,
       boardImageUrl: boardFullPng,
       modelUrl: towerGlb,
@@ -133,6 +185,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
           view?.applyState(towerSource.getState(), true);
           view?.applySeals(towerSource.getBrokenSeals());
         }
+        companionLink?.paint(stageRef.current?.tower3D ?? null);
         void ensurePhysics();
       },
     });
@@ -144,10 +197,15 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
       if (!view) return;
       view.applyState(state);
       view.applySeals(towerSource.getBrokenSeals());
+      companionLink?.paint(view);
 
       void ensurePhysics(); // no-op once bound to this view; self-heals after a pop-out
       if (physics && physicsView === view.view3D) {
-        prevSkulls = syncSkulls(physics, prevSkulls, towerSource.getSkullDropCount());
+        if (useGameStore.getState().skullsPlaced) {
+          const [next, doom] = [towerSource.getSkullDropCount(), doomDropped()];
+          prevSkulls = syncSkulls(physics, prevSkulls, next, Math.max(0, doom - prevDoom));
+          prevDoom = doom;
+        } else fillTower(physics);
       }
     };
 
@@ -160,6 +218,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     onReady?.(stage);
 
     return () => {
+      disposed = true;
       clearInterval(sweepInterval);
       towerUnsub();
       useGameStore.getState().unregisterBoard();
