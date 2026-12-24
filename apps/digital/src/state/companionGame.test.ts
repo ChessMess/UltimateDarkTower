@@ -200,6 +200,16 @@ describe('a companion’s game', () => {
     expect(foesOf(board()).map((f) => f.data?.status)).toEqual(['savage', 'savage']);
   });
 
+  it('drops a skull for a battle card without ending the turn', () => {
+    const count = () => store().towerSource.getSkullDropCount();
+    useGameStore.setState({ dropsAllowed: true });
+    const before = count();
+    store().dropExtraSkull();
+    expect([count() - before, store().dropsAllowed]).toEqual([1, true]);
+    store().dropSkull();
+    expect([count() - before, store().dropsAllowed]).toEqual([2, false]);
+  });
+
   it('keeps doom skulls apart: their own supply, never cleansed, gone with the building', () => {
     store().setupFromCompanion({ ...SETUP, skulls: { on: [], each: 0 }, monuments: MONUMENTS });
     const left = () => skullsLeft(board(), store().towerSource.getSkullDropCount());

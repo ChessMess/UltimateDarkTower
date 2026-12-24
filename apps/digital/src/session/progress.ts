@@ -5,6 +5,7 @@
  * *reminds* you of the loss conditions, but never enforces them. All functions here are
  * pure transforms over `GameProgress` / `GameSession`.
  */
+import { HERO_BY_ID } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { GameProgress, GameSession } from './types';
 
@@ -71,17 +72,18 @@ export function activeReminders(session: GameSession): Reminder[] {
 
   for (const pb of session.playerBoards) {
     const loss = corruptionLoss(pb.heroId);
+    const name = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
     if (pb.corruptions.length >= loss) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
-        text: `${pb.heroId} has ${loss} corruption — that is a loss.`,
+        text: `${name} has ${loss} corruptions — that is a loss.`,
       });
     } else if (pb.corruptions.length === loss - 1) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
-        text: `${pb.heroId} is at ${loss - 1} corruption — a ${loss === 3 ? '3rd' : '4th'} ends the game.`,
+        text: `${name} is at ${loss - 1} corruptions — a ${loss === 3 ? '3rd' : '4th'} ends the game.`,
       });
     }
   }

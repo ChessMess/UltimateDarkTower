@@ -147,6 +147,8 @@ interface GameStore {
 
   // --- tower actions ---
   dropSkull(): void;
+  /** For a battle card or event that asks for one: a companion app isn't told, as it would end the turn. */
+  dropExtraSkull(): void;
   /** Covenant's: it ends no turn, and comes from its own supply. */
   dropDoomSkull(): void;
   breakSeal(seal: SealRef): void;
@@ -467,6 +469,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       set({ dropsAllowed: false, arrival: null });
       companionLink?.skull();
     },
+    dropExtraSkull: () => towerSource.dropSkull(),
     dropDoomSkull() {
       const source = get().boardSource;
       if (!source) return;

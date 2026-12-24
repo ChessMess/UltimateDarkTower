@@ -36,7 +36,7 @@ export function TowerPanel() {
     glyphsFacing(side, drumPositions, brokenSeals).map((g) => `${g} ${side}`),
   );
   const covenant = useSession().config.expansions?.includes('covenant');
-  const { dropSkull, dropDoomSkull, breakSeal, restoreSeal } = useTowerActions();
+  const { dropSkull, dropExtraSkull, dropDoomSkull, breakSeal, restoreSeal } = useTowerActions();
   const { mode, setMode } = useCollectMode();
   const supply = useSkullSupply();
   // A skull the app ignored would lie in the tower without having ended a turn.
@@ -92,6 +92,11 @@ export function TowerPanel() {
       </button>
       {waiting && <p className="muted">Your app isn’t taking a skull now. Look there first.</p>}
 
+      {companionLink && (
+        <button onClick={dropExtraSkull} disabled={supply.left === 0}>
+          Drop a skull for a card or event (your turn goes on)
+        </button>
+      )}
       {covenant && (
         <button onClick={dropDoomSkull}>Drop doom skull (only when an event says so)</button>
       )}

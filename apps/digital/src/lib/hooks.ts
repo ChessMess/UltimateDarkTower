@@ -34,6 +34,7 @@ export function useTowerActions() {
   return useGameStore(
     useShallow((s) => ({
       dropSkull: s.dropSkull,
+      dropExtraSkull: s.dropExtraSkull,
       dropDoomSkull: s.dropDoomSkull,
       breakSeal: s.breakSeal,
       restoreSeal: s.restoreSeal,

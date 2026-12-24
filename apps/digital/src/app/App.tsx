@@ -30,7 +30,7 @@ export function App() {
       <header className="app-header">
         <div className="app-title">
           <h1>UltimateDarkTowerDigital</h1>
-          <span className="tagline">solo base game · tower + board + player boards</span>
+          <span className="tagline">tower + board + player boards</span>
         </div>
         <TurnTracker />
         <SessionBar />
