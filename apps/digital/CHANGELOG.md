@@ -1,5 +1,82 @@
 # ultimatedarktowerdigital
 
+## 0.2.0
+
+### Minor Changes
+
+- c761017: The digital table keeps the treasure deck and its market, the potion deck and the corruption deck. Take a card from the
+  market or the top of a deck, find one by name, put market cards on the bottom, shrink the market, or remove cards from
+  the game. Spent and lost cards go to the bottom of their deck. Potions and corruptions are now cards with their text
+  rather than counts; older saves get that many cards from the top.
+
+  There are also tokens for quests, dungeons, caravans, siege trees, rivers of fire and ambushes. They can be moved like
+  any other piece. Heroes facing the Lingering Rot have a count of spores.
+
+- c761017: The table can act as the tower for a companion app that opens it: lights, sounds, drum turns, seals and
+  skull drops, over window messages.
+- c761017: The digital table's new game can include the Covenant expansion's cards and heroes: its 20 treasures and 12 corruptions
+  join the decks, and its four heroes can be chosen, with their virtues. The Reverent Astromancer has a list of prepared
+  spells, the Undaunted Aegis starts with a corruption and can carry one more, and there are quarry and protection tokens
+  and a count of blessings.
+- c761017: The Colossus of Bjorn can be moved, with the skulls on it and the hero who moves it. Doom skulls on buildings stand out from the others,
+  and the names of quests, dungeons, foundations and special tokens can be read without zooming in. The count of
+  skulls left is right after a building holding doom skulls is destroyed by an ordinary one.
+- c761017: The digital table can play a Covenant game with a companion app: the foundations and wastelands are placed for you, and
+  Monuments are built and destroyed as you mark them in the app. Doom skulls drop into the tower in black, have their own
+  supply, can't be cleansed and go only with their building. Foundations hold up to three offerings and no skulls, all of a
+  destroyed Monument's skulls leave the game, and the treasure market has four cards.
+- c761017: Covenant games on the digital table have Monuments. Place a foundation from the token list, click it to read its card,
+  and build it there. A Monument goes with a building that is destroyed, and the Endless Necropolis holds any number of
+  skulls. Quarry and protection tokens are only offered in Covenant games.
+- c761017: When a companion app runs the game, the table has a second button that drops a skull without ending the turn, for battle
+  cards and events that ask for one. Loss reminders use the hero's name.
+- c761017: Fixes from playing a full game: heroes start with their kingdom's virtue active, hero boards list what a turn and each
+  building give, the table says which kingdom fallen skulls came out in and which glyphs face your home kingdom, a hero's
+  panel shows the kingdom they're in, warriors and spirit can be typed in, all glyphs showing are listed, and markers of
+  one kind can be removed together.
+
+  Linked to a companion app, the table also places Siege Trees, quest and dungeon tokens, and shows each foe's status. It
+  warns when only two skulls are left.
+
+- c761017: Moving is quicker on the digital table: click a piece, then one of the spaces next door, or **Move** and any space on
+  the board. While a space is being picked, clicking a piece or building there now counts too, not only the ring beside
+  it. Hero boards show what every card and virtue says. The left column is shorter, and starts with the piece you
+  selected. Fixed: placing a skull or a foe by clicking the board could also place the other.
+- c761017: A saved game remembers where each skull lies inside the tower, and loading it puts them back there. A
+  companion app that opened the table now keeps the whole table with its own game and brings it back later;
+  your own saved game here is left alone meanwhile.
+- c761017: A companion app that opened the table can now set up a new game here: the adversary, foes and starting skulls
+  arrive by themselves, and only the heroes and their home kingdoms are left to choose. It also places each foe that
+  arrives later, with a note to find it and an Undo. **Drop skull** is off while the app isn't ready for a skull.
+- c761017: The table counts the skulls left in the supply beside **Drop skull**, and warns when there are none. Its − and + correct
+  the count, for quests that take skulls out of the game. When a companion app opened the table, the month and turn follow
+  that app.
+- c761017: Covenant's wands keep a count of their charges on the hero board, starting with the number on the card. A hero can swap a virtue at the Cenotaph of the First Prophet for one of a hero who isn't in the game.
+
+### Patch Changes
+
+- c761017: Placing a foe after a reload no longer moves one already on the board, and the hero board's spirit and
+  corruption buttons are no longer cut off.
+- 9013020: The 3D tower's east and west stand over their own kingdoms. They were swapped, so with a drum a quarter turn round, the
+  glyph on a named side was the wrong one. This moves the east and west seals, lights and camera views, and
+  `setGameBoardKingdom('east' | 'west')` now turns the board the way it says.
+
+  `tower.glb` changed with the code (its east and west seal names are swapped), so if you host your own copy, update both
+  together. In a custom model, `seal_east_*` and `pocket_east_*` now belong at −X and the west ones at +X, with north at +Z.
+
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [9013020]
+  - @udtc/assets@0.3.0
+  - ultimatedarktowerboard@3.1.0
+  - ultimatedarktowerdata@3.1.2
+  - ultimatedarktowerdisplay@2.1.0
+
 ## 0.1.0
 
 ### Minor Changes

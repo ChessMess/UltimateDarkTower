@@ -1,5 +1,11 @@
 # ultimatedarktowerdata
 
+## 3.1.2
+
+### Patch Changes
+
+- c761017: Azkol's Chakram works on level 3 or level 4 foes, as its card says.
+
 ## 3.1.1
 
 ### Patch Changes
