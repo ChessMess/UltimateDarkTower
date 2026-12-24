@@ -48,6 +48,8 @@ export interface GameConfig {
   autoPlaceSkulls: boolean;
   /** The buildings that start with skulls, and how many on each, where a companion app said. */
   startingSkulls?: { on: string[]; each: number };
+  /** Covenant: the foundations it starts with, where a companion app said. */
+  monuments?: { id: string; location: string }[];
 }
 
 /** Where the game is in the 6-month cadence + UI progress markers. */
@@ -56,6 +58,8 @@ export interface GameProgress {
   turn: number;
   activeHeroId?: string;
   dismissedReminders?: string[];
+  /** What the companion app last said of each Monument: 0 not built, 1 built, 2 destroyed. */
+  monuments?: Record<string, number>;
   notes?: string;
 }
 
@@ -109,7 +113,7 @@ export interface PlayerBoard {
   potions: string[];
   /** Spore tokens, in games against the Lingering Rot. */
   spores?: number;
-  /** Covenant's blessings, a count: the data has no text for them. */
+  /** Covenant's blessings, a count: they are all alike. */
   blessings?: number;
   /** The Reverent Astromancer's prepared spells and invocations. */
   spells?: string[];

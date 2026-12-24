@@ -161,7 +161,11 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
           <Stepper label="Spores" value={pb.spores ?? 0} onDelta={resource('spores')} />
         )}
         {config.expansions.includes('covenant') && (
-          <Stepper label="Blessings" value={pb.blessings ?? 0} onDelta={resource('blessings')} />
+          <Stepper
+            label="Blessings (+1 Wild each, lost at end of turn)"
+            value={pb.blessings ?? 0}
+            onDelta={resource('blessings')}
+          />
         )}
       </div>
 

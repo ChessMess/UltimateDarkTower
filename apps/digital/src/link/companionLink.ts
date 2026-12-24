@@ -8,10 +8,11 @@
  *
  * | Direction         | type     | Data                                          |
  * | ----------------- | -------- | --------------------------------------------- |
- * | table → companion | `ready`  | repeats each second until answered; `game`: the one it has, or null |
+ * | table → companion | `ready`  | repeats each second until answered; `game`: the one it has, or null; `plays`: the expansions it can |
  * | companion → table | `load`   | `game`: its name, `state`: a kept `GameSession`, or null for a new one |
  * | companion → table | `setup`  | a new game's `CompanionSetup`. Ignored by a game that has one |
- * | companion → table | `foe`    | a foe or the adversary arrives: `CompanionFoe`. Its `id` tells a repeat |
+ * | companion → table | `foe`    | a foe, the adversary or a wasteland arrives: `CompanionFoe`. Its `id` tells a repeat |
+ * | companion → table | `monuments` | `states`: 0 not built, 1 built or 2 destroyed, by Monument id |
  * | companion → table | `drops`  | `allowed`: whether the game would take a skull now |
  * | companion → table | `turn`   | `month`, `turn`: where the game is |
  * | table → companion | `state`  | `game`, `state`: the whole `GameSession`, on every change, and `foe`: the last one's `id` |
@@ -25,7 +26,7 @@
  */
 import { TOWER_COMMANDS, rtdt_unpack_state, type TowerState } from 'ultimatedarktower';
 import type { TowerRenderView } from 'ultimatedarktowerdisplay';
-import type { GameSession } from '@/session';
+import type { ExpansionId, GameSession } from '@/session';
 import type { SealRef, TowerStateSource } from '@/sources/types';
 
 const LEVELS = ['top', 'middle', 'bottom'] as const;
@@ -62,7 +63,11 @@ export interface CompanionSetup {
   /** Of levels 2, 3 and 4. */
   foes: string[];
   skulls: { on: string[]; each: number };
+  /** Covenant games only: the foundations, which replace the buildings there. */
+  monuments?: { id: string; location: string }[];
 }
+
+const PLAYS: ExpansionId[] = ['covenant'];
 
 export interface CompanionFoe {
   id: string;
@@ -85,6 +90,7 @@ export interface LinkHost {
   setup(setup: Partial<CompanionSetup>): void;
   foe(foe: CompanionFoe): void;
   turn(month: number, turn: number): void;
+  monuments(states: Record<string, unknown>): void;
   onDrops(allowed: boolean): void;
 }
 
@@ -117,8 +123,9 @@ export class CompanionLink {
     if (!this.sound) return;
     this.setStatus('waiting');
     clearInterval(this.pinging);
-    this.post({ type: 'ready', game: this.game });
-    this.pinging = setInterval(() => this.post({ type: 'ready', game: this.game }), 1000);
+    const ask = () => this.post({ type: 'ready', game: this.game, plays: PLAYS });
+    ask();
+    this.pinging = setInterval(ask, 1000);
   }
 
   /** Something changed here: share it once things are quiet. */
@@ -168,6 +175,7 @@ export class CompanionLink {
       allowed?: unknown;
       month?: unknown;
       turn?: unknown;
+      states?: unknown;
     };
     if (message?.rtdt !== 1) return;
     // A page's last message, sent as it reloads, can arrive with no sender.
@@ -187,6 +195,8 @@ export class CompanionLink {
         this.host.turn(month as number, turn as number);
       return;
     }
+    if (message.type === 'monuments' && message.states && typeof message.states === 'object')
+      return this.host.monuments(message.states as Record<string, unknown>);
     if (message.type === 'drops') return this.host.onDrops(message.allowed === true);
     if (message.type === 'packet' && Array.isArray(message.data)) this.packet(message.data);
     else if (message.type === 'seals' && Array.isArray(message.open)) this.seals(message.open);

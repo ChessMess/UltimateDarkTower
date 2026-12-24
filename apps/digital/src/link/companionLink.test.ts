@@ -13,7 +13,13 @@ function setup() {
   const loadSounds = vi.fn(async () => ({ audioConfig: {}, playCalibration: vi.fn() }));
   const onStatus = vi.fn();
   const load = vi.fn();
-  const host = { setup: vi.fn(), foe: vi.fn(), turn: vi.fn(), onDrops: vi.fn() };
+  const host = {
+    setup: vi.fn(),
+    foe: vi.fn(),
+    turn: vi.fn(),
+    monuments: vi.fn(),
+    onDrops: vi.fn(),
+  };
   const board = { turn: 1 };
   const link = new CompanionLink({
     ...host,
@@ -53,7 +59,8 @@ describe('companion link', () => {
   });
 
   it('passes on the setup, foes and drops, and says which foe it placed', () => {
-    const { link, send, host, last } = setup();
+    const { link, send, host, last, opener } = setup();
+    const sentReady = () => opener.postMessage.mock.calls[0][0];
     link.start();
     send({ type: 'load', game: 'g', state: null });
     send({ type: 'setup', seed: 'S', players: 2 });
@@ -67,6 +74,10 @@ describe('companion link', () => {
     send({ type: 'turn', month: '2', turn: 1 });
     send({ type: 'turn', month: 2, turn: 1 });
     expect(host.turn.mock.calls).toEqual([[2, 1]]);
+    expect(sentReady()).toMatchObject({ plays: ['covenant'] });
+    send({ type: 'monuments', states: null });
+    send({ type: 'monuments', states: { 'argent-oak': 1 } });
+    expect(host.monuments.mock.calls).toEqual([[{ 'argent-oak': 1 }]]);
     send({ type: 'drops', allowed: 'yes' });
     expect(host.onDrops).toHaveBeenLastCalledWith(false);
     send({ type: 'drops', allowed: true });

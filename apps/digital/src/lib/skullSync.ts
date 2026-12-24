@@ -1,5 +1,11 @@
 import type { SkullPhysicsHandle, SkullPose } from 'ultimatedarktowerdisplay/physics';
 
+/** Covenant's doom skulls are black, and known by it. */
+const DOOM_COLOR = 0x15151a;
+export const isDoom = (p: SkullPose): boolean => p.color === DOOM_COLOR;
+const drop = (handle: Pick<SkullPhysicsHandle, 'dropSkull'>, doom: boolean): void =>
+  void (doom ? handle.dropSkull({ color: DOOM_COLOR }) : handle.dropSkull());
+
 /**
  * Reconcile the 3D scene's skulls to `next` drops. Returns the new "previous"
  * count. A decrease (new game / session reset) clears and replays from zero.
@@ -13,27 +19,31 @@ export function syncSkulls(
   handle: Pick<SkullPhysicsHandle, 'dropSkull' | 'clearSkulls'>,
   prev: number,
   next: number,
+  /** How many of the new ones are doom skulls. */
+  doom = 0,
 ): number {
   if (next === 0 || next < prev) {
     handle.clearSkulls();
     prev = 0;
   }
-  for (let i = prev; i < next; i++) handle.dropSkull();
+  for (let i = prev; i < next; i++) drop(handle, i < prev + doom);
   return next;
 }
 
 /**
  * Puts `count` skulls in a fresh or reloaded tower: the ones whose resting places are known go back
- * there, and the rest drop in from the top.
+ * there, and the rest drop in from the top. `doom`: how many of the `count` are doom skulls.
  */
 export function placeSkulls(
   handle: Pick<SkullPhysicsHandle, 'dropSkull' | 'restoreSkulls'>,
   poses: readonly SkullPose[],
   count: number,
+  doom = 0,
 ): void {
   const known = poses.slice(0, count);
+  const missing = doom - known.filter(isDoom).length;
   handle.restoreSkulls(known);
-  for (let i = known.length; i < count; i++) handle.dropSkull();
+  for (let i = known.length; i < count; i++) drop(handle, i < known.length + missing);
 }
 
 /** How far, in model radii, a skull at rest may tremble between two looks: a twelfth of its own radius. */

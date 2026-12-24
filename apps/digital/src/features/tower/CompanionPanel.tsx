@@ -1,7 +1,9 @@
 /** Shown only when a companion app opened the table (see `link/companionLink`). */
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { adversaryName } from '@/features/board/boardData';
-import { FOE_BY_ID } from '@/lib/udtData';
+import { builtAt } from '@/lib/monuments';
+import { FOE_BY_ID, MONUMENT_CARDS } from '@/lib/udtData';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
 export function CompanionStart() {
@@ -30,7 +32,10 @@ export function ArrivalNote() {
   const undo = useGameStore((s) => s.undoArrival);
   const dismiss = useGameStore((s) => s.dismissArrival);
   if (!arrival) return null;
-  const name = FOE_BY_ID[arrival.foe]?.name ?? adversaryName(arrival.foe);
+  const name =
+    arrival.foe === 'wasteland'
+      ? 'Wasteland'
+      : (FOE_BY_ID[arrival.foe]?.name ?? adversaryName(arrival.foe));
   return (
     <section className="panel" role="status">
       <h2>{name}</h2>
@@ -39,6 +44,26 @@ export function ArrivalNote() {
         <button onClick={dismiss}>OK</button>
         <button onClick={undo}>Undo</button>
       </div>
+    </section>
+  );
+}
+
+/** Monuments lost here that the app still has as built. It has to be told by hand, like the original. */
+export function LostMonumentNote() {
+  const lost = useGameStore(
+    useShallow((s) =>
+      Object.entries(s.session.progress.monuments ?? {}).flatMap(([id, state]) =>
+        s.boardState && state === 1 && !builtAt(s.boardState, id)
+          ? [MONUMENT_CARDS.find((m) => m.id === id)?.name ?? id]
+          : [],
+      ),
+    ),
+  );
+  if (!companionLink || lost.length === 0) return null;
+  return (
+    <section className="panel" role="status">
+      <h2>{lost.join(', ')}</h2>
+      <p>Destroyed here. Hold its button on your app’s Monument screen to mark it there too.</p>
     </section>
   );
 }

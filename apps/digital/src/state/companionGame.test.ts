@@ -2,13 +2,18 @@
 import {
   BoardStateController,
   adversaryOf,
+  buildingAt,
+  markersAt,
+  monumentAt,
+  skullsAt,
   foesOf,
   heroesOf,
   skullTokenId,
 } from 'ultimatedarktowerboard';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_LOCATIONS } from '@/lib/udtData';
-import { deserializeSession, skullsLeft } from '@/session';
+import { foundationAt } from '@/lib/monuments';
+import { deserializeSession, doomAt, skullsLeft } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { useGameStore } from './gameStore';
 
@@ -91,6 +96,121 @@ describe('a companion’s game', () => {
     store().openFromCompanion(JSON.parse(saved));
     expect(foesOf(board())).toHaveLength(1);
     expect(deserializeSession(saved).config.startingSkulls).toEqual(SETUP.skulls);
+  });
+
+  const MONUMENTS = [
+    { id: 'moonstone-temple', location: "Egan's End" },
+    { id: 'endless-necropolis', location: 'Dayside' },
+  ];
+  const reopen = () => {
+    const saved = JSON.stringify(store().captureSession());
+    store().openFromCompanion(null);
+    store().openFromCompanion(JSON.parse(saved));
+  };
+  const at = (l: string) => [
+    monumentAt(board(), l),
+    skullsAt(board(), l),
+    buildingAt(board(), l).destroyed,
+  ];
+
+  it('starts a Covenant game with foundations, which hold no skulls, and does so again on a reset', () => {
+    store().setupFromCompanion({
+      ...SETUP,
+      skulls: { on: ['Bazaar', 'Citadel', 'Sanctuary', 'Village'], each: 1 },
+      monuments: [...MONUMENTS, { id: 'moonstone-temple', location: 'Nowhere' }],
+    });
+    for (let i = 0; i < 2; i++) {
+      expect(store().session.config.expansions).toEqual(['covenant']);
+      expect(store().session.decks.treasures.market).toHaveLength(4);
+      for (const { id, location } of MONUMENTS) {
+        expect(foundationAt(board(), location)).toBe(id);
+        store().addSkull(location, 1);
+        store().placeSkulls({ [location]: 1 });
+        expect(skullsAt(board(), location)).toBe(0);
+      }
+      expect(skullsLeft(board(), 0)).toBe(24 - 14);
+      store().addSkull('Bone Hills', 1);
+      store().resetSession();
+    }
+  });
+
+  it('builds and destroys Monuments as told, once each, whatever the table has lost since', () => {
+    store().setupFromCompanion({ ...SETUP, skulls: { on: [], each: 0 }, monuments: MONUMENTS });
+    store().setOfferings('moonstone-temple', 5);
+    const states = { 'moonstone-temple': 1, 'endless-necropolis': 0, junk: 1 };
+    store().monumentsFromCompanion(states);
+    expect(at("Egan's End")).toEqual(['moonstone-temple', 0, false]);
+    expect(at('Dayside')).toEqual([undefined, 0, false]);
+
+    store().addSkull("Egan's End", 4);
+    expect(at("Egan's End")).toEqual([undefined, 0, true]);
+    expect(skullsLeft(board(), 0)).toBe(20); // all four leave the game
+    reopen();
+    store().monumentsFromCompanion(states);
+    expect(at("Egan's End")).toEqual([undefined, 0, true]);
+    store().monumentsFromCompanion({ ...states, 'moonstone-temple': 2 });
+    expect(skullsLeft(board(), 0)).toBe(20);
+
+    // Built and destroyed in the app while this window was closed.
+    store().monumentsFromCompanion({ 'endless-necropolis': 2 });
+    expect([...at('Dayside'), foundationAt(board(), 'Dayside')]).toEqual([
+      undefined,
+      0,
+      true,
+      undefined,
+    ]);
+    expect(skullsLeft(board(), 0)).toBe(20);
+  });
+
+  it('builds a Monument whose foundation was taken off by mistake', () => {
+    store().setupFromCompanion({ ...SETUP, monuments: MONUMENTS });
+    store().setSpaceMarker('Dayside', 'foundation-endless-necropolis', false);
+    store().monumentsFromCompanion({ 'endless-necropolis': 1 });
+    expect(at('Dayside')[0]).toBe('endless-necropolis');
+  });
+
+  it('places a wasteland, and takes it back for good', () => {
+    store().setupFromCompanion({ ...SETUP, monuments: MONUMENTS });
+    store().foeFromCompanion({ id: '9', foe: 'wasteland', location: 'Bone Hills' });
+    expect(markersAt(board(), 'Bone Hills')).toEqual(['wasteland']);
+    store().undoArrival();
+    reopen();
+    expect(markersAt(board(), 'Bone Hills')).toEqual([]);
+  });
+
+  it('keeps doom skulls apart: their own supply, never cleansed, gone with the building', () => {
+    store().setupFromCompanion({ ...SETUP, skulls: { on: [], each: 0 }, monuments: MONUMENTS });
+    const left = () => skullsLeft(board(), store().towerSource.getSkullDropCount());
+    store().collectSkulls(store().towerSource.getSkullDropCount()); // left by other tests
+    store().adjustPendingSkulls(-99);
+    store().adjustSupply(24 - left());
+    store().dropSkull();
+    store().dropDoomSkull();
+    store().dropDoomSkull();
+    expect(left()).toBe(23);
+    store().collectSkulls(3, 2);
+    expect(board().meta).toMatchObject({ skullsPending: 1, doomPending: 2 });
+    expect(left()).toBe(23);
+    store().placeSkulls({ 'Upper Ice Fangs': 1 }, true);
+    store().placeSkulls({ 'Upper Ice Fangs': 1 }, true);
+    store().placeSkulls({ 'Upper Ice Fangs': 1 });
+    store().removeSkull('Upper Ice Fangs', 9);
+    reopen();
+    expect(at('Upper Ice Fangs').concat(doomAt(board(), 'Upper Ice Fangs'))).toEqual([
+      undefined,
+      2,
+      false,
+      2,
+    ]);
+    expect(left()).toBe(24);
+    store().addSkull('Upper Ice Fangs', 2);
+    expect(at('Upper Ice Fangs').concat(doomAt(board(), 'Upper Ice Fangs'))).toEqual([
+      undefined,
+      0,
+      true,
+      0,
+    ]);
+    expect(left()).toBe(22);
   });
 
   it('places a repeated foe once, and takes the last arrival back', () => {

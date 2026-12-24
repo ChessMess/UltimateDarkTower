@@ -12,7 +12,7 @@ import type {
   LocationPickStore,
   SelectionStore,
 } from 'ultimatedarktowerboard';
-import { adversaryOf } from 'ultimatedarktowerboard';
+import { adversaryOf, markersAt } from 'ultimatedarktowerboard';
 import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
 import { ManualTowerSource } from '@/sources/ManualTowerSource';
 import { BridgeTowerSource, type RelayStatus } from '@/sources/BridgeTowerSource';
@@ -24,7 +24,8 @@ import {
   type CompanionSetup,
   type CompanionStatus,
 } from '@/link/companionLink';
-import { ADVERSARY_ROSTER, BOARD_LOCATIONS, FOE_BY_ID } from '@/lib/udtData';
+import { builtAt, foundationAt, foundationId, OFFERINGS } from '@/lib/monuments';
+import { ADVERSARY_ROSTER, BOARD_LOCATIONS, FOE_BY_ID, MONUMENT_CARDS } from '@/lib/udtData';
 import {
   applyGameSession,
   captureSession,
@@ -137,6 +138,8 @@ interface GameStore {
 
   // --- tower actions ---
   dropSkull(): void;
+  /** Covenant's: it ends no turn, and comes from its own supply. */
+  dropDoomSkull(): void;
   breakSeal(seal: SealRef): void;
   restoreSeal(seal: SealRef): void;
   rotateDrum(drumIndex: 0 | 1 | 2, position: 0 | 1 | 2 | 3): void;
@@ -154,12 +157,12 @@ interface GameStore {
    * Reads the board source directly rather than the store's `boardState` mirror so a rapid
    * collect can't race a just-applied `addSkull`.
    */
-  collectSkulls(n: number): void;
+  collectSkulls(n: number, doom?: number): void;
   /**
    * Assign pending skulls to buildings: `{location: count}`. Runs the destroy rule per
    * building (via `addSkull`) and removes the total from the pending pool in one meta write.
    */
-  placeSkulls(assignments: Record<string, number>): void;
+  placeSkulls(assignments: Record<string, number>, doom?: boolean): void;
   /**
    * Manually correct the pending pool by `delta` (clamped at 0) without touching the
    * cumulative `skullsCollected` counter. The escape hatch for skulls the physics sim lost
@@ -190,6 +193,8 @@ interface GameStore {
   foeFromCompanion(foe: CompanionFoe): void;
   /** The last of those, until dismissed. The adversary has no `tokenId`, but maybe `from`: where it stood before. */
   arrival: { tokenId?: string; foe: string; location: string; from?: string } | null;
+  /** Which Monuments the companion says are built (1) or destroyed (2). Each change is applied once. */
+  monumentsFromCompanion(states: Record<string, unknown>): void;
   dismissArrival(): void;
   undoArrival(): void;
   /** The month and turn are the companion's. */
@@ -214,10 +219,12 @@ interface GameStore {
   setAdversary(id: string, location?: string): void;
   clearAdversary(): void;
   moveToken(id: string, location: string): void;
-  addSkull(location: string, n?: number): void;
-  removeSkull(location: string, n?: number): void;
+  addSkull(location: string, n?: number, doom?: boolean): void;
+  removeSkull(location: string, n?: number, doom?: boolean): void;
   restoreBuilding(location: string): void;
   setMonument(location: string, monument: string | null): void;
+  /** The offerings on a Monument's foundation. */
+  setOfferings(monument: string, n: number): void;
   setSpaceMarker(location: string, marker: string, on: boolean): void;
 }
 
@@ -248,6 +255,7 @@ export const companionLink =
         setup: (setup) => useGameStore.getState().setupFromCompanion(setup),
         foe: (foe) => useGameStore.getState().foeFromCompanion(foe),
         turn: (month, turn) => useGameStore.getState().turnFromCompanion(month, turn),
+        monuments: (states) => useGameStore.getState().monumentsFromCompanion(states),
         onDrops: (dropsAllowed) => useGameStore.setState({ dropsAllowed }),
       });
 
@@ -260,6 +268,9 @@ function loadCollectMode(): CollectMode {
   const raw = localStorage.getItem(COLLECT_MODE_STORAGE_KEY);
   return raw === 'auto' || raw === 'click' || raw === 'off' ? raw : 'auto';
 }
+
+const metaCount = (board: BoardState, key: string): number =>
+  (board.meta?.[key] as number | undefined) ?? 0;
 
 /** Replace a session's progress, stamping `updatedAt`. Keeps progress edits immutable. */
 function withProgress(session: GameSession, progress: GameSession['progress']): GameSession {
@@ -311,7 +322,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       localStorage.setItem(COLLECT_MODE_STORAGE_KEY, mode);
       set({ collectMode: mode });
     },
-    collectSkulls(n) {
+    collectSkulls(n, doom = 0) {
       const source = get().boardSource;
       if (!source || n <= 0) return;
       const board = source.getState();
@@ -319,22 +330,33 @@ export const useGameStore = create<GameStore>((set, get) => {
       const collected = (board.meta?.skullsCollected as number | undefined) ?? 0;
       source.load({
         ...board,
-        meta: { ...board.meta, skullsPending: pending + n, skullsCollected: collected + n },
+        meta: {
+          ...board.meta,
+          skullsPending: pending + n - doom,
+          skullsCollected: collected + n,
+          ...(doom > 0 && {
+            doomPending: metaCount(board, 'doomPending') + doom,
+            doomCollected: metaCount(board, 'doomCollected') + doom,
+          }),
+        },
       });
     },
-    placeSkulls(assignments) {
+    placeSkulls(assignments, doom = false) {
       const source = get().boardSource;
       if (!source) return;
-      const total = Object.values(assignments).reduce((sum, n) => sum + n, 0);
-      if (total <= 0) return;
+      const before = source.getState();
+      let total = 0;
       for (const [location, n] of Object.entries(assignments)) {
-        if (n > 0) source.addSkull(location, n);
+        if (n <= 0 || foundationAt(before, location)) continue;
+        source.addSkull(location, n, doom);
+        total += n;
       }
+      if (total <= 0) return;
       const board = source.getState();
-      const pending = (board.meta?.skullsPending as number | undefined) ?? 0;
+      const pool = doom ? 'doomPending' : 'skullsPending';
       source.load({
         ...board,
-        meta: { ...board.meta, skullsPending: Math.max(0, pending - total) },
+        meta: { ...board.meta, [pool]: Math.max(0, metaCount(board, pool) - total) },
       });
     },
     adjustPendingSkulls(delta) {
@@ -409,6 +431,15 @@ export const useGameStore = create<GameStore>((set, get) => {
       set({ dropsAllowed: false });
       companionLink?.skull();
     },
+    dropDoomSkull() {
+      const source = get().boardSource;
+      if (!source) return;
+      const board = source.getState();
+      // Counted first: the 3D tower asks which kind it is as the skull appears.
+      const doomDropped = metaCount(board, 'doomDropped') + 1;
+      source.load({ ...board, meta: { ...board.meta, doomDropped } });
+      towerSource.dropSkull();
+    },
     breakSeal: (seal) => towerSource.breakSeal(seal),
     restoreSeal: (seal) => towerSource.restoreSeal(seal),
     rotateDrum: (drumIndex, position) => towerSource.rotateDrum(drumIndex, position),
@@ -428,7 +459,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       );
       set({ arrival: null });
     },
-    setupFromCompanion({ seed, difficulty, players, adversary, foes, skulls }) {
+    setupFromCompanion({ seed, difficulty, players, adversary, foes, skulls, monuments }) {
       if (typeof seed !== 'string' || !seed || get().session.config.seed) return;
       const foe = (i: number) => (Array.isArray(foes) && FOE_BY_ID[foes[i]] ? foes[i] : null);
       const each = Number(skulls?.each);
@@ -443,6 +474,15 @@ export const useGameStore = create<GameStore>((set, get) => {
           on: Array.isArray(skulls?.on) ? skulls.on : [],
           each: Number.isInteger(each) && each > 0 && each < 4 ? each : 0,
         },
+        ...(Array.isArray(monuments) && {
+          expansions: ['covenant'],
+          monuments: monuments.flatMap(({ id, location }) =>
+            MONUMENT_CARDS.some((m) => m.id === id) &&
+            BOARD_LOCATIONS.some((l) => l.name === location && l.building)
+              ? [{ id, location }]
+              : [],
+          ),
+        }),
       });
       // The tower is the companion's, and may already be lit.
       session.tower = {
@@ -477,6 +517,12 @@ export const useGameStore = create<GameStore>((set, get) => {
         set({ arrival: { foe, location, from } });
         return boardSelection?.set({ kind: 'adversary', id: foe, location });
       }
+      if (foe === 'wasteland') {
+        if (markersAt(boardState, location).includes(foe)) return;
+        boardSource.setSpaceMarker(location, foe, true);
+        set({ arrival: { foe, location } });
+        return boardSelection?.set({ kind: 'marker', id: foe, location });
+      }
       const tokenId = `${foe}-c${id}`;
       const level = FOE_BY_ID[foe]?.level;
       if (!level || tokenId in boardState.tokens) return;
@@ -489,7 +535,9 @@ export const useGameStore = create<GameStore>((set, get) => {
     undoArrival() {
       const { arrival, boardSource, boardSelection } = get();
       if (!arrival || !boardSource) return;
-      if (arrival.tokenId) boardSource.removeFoe(arrival.tokenId);
+      if (arrival.foe === 'wasteland')
+        boardSource.setSpaceMarker(arrival.location, arrival.foe, false);
+      else if (arrival.tokenId) boardSource.removeFoe(arrival.tokenId);
       else if (arrival.from) boardSource.setAdversary(arrival.foe, arrival.from);
       else boardSource.clearAdversary();
       boardSelection?.set(null);
@@ -500,6 +548,29 @@ export const useGameStore = create<GameStore>((set, get) => {
       const { progress } = session;
       if (month > MONTHS || (progress.month === month && progress.turn === turn)) return;
       set({ session: withProgress(session, { ...progress, month, turn }) });
+    },
+    monumentsFromCompanion(states) {
+      const { boardSource, session } = get();
+      if (!boardSource || !session.config.monuments) return;
+      const told = { ...session.progress.monuments };
+      for (const { id, location } of session.config.monuments) {
+        const state = states[id];
+        // Only what changed: one the players since lost here isn't put back by hearing "built" again.
+        if (state === (told[id] ?? 0) || (state !== 1 && state !== 2)) continue;
+        if (foundationAt(boardSource.getState(), location) === id) {
+          boardSource.setSpaceMarker(location, foundationId(id), false);
+          get().setOfferings(id, 0);
+        }
+        // Even if its foundation was taken off here by mistake.
+        if (state === 1 || !told[id]) boardSource.setMonument(location, id);
+        const at = builtAt(boardSource.getState(), id);
+        if (state === 2 && at) boardSource.destroyBuilding(at);
+        told[id] = state;
+      }
+      if (session.config.monuments.some(({ id }) => told[id] !== session.progress.monuments?.[id]))
+        set({
+          session: withProgress(get().session, { ...get().session.progress, monuments: told }),
+        });
     },
     dropsAllowed: false,
 
@@ -531,10 +602,20 @@ export const useGameStore = create<GameStore>((set, get) => {
     setAdversary: (id, location) => get().boardSource?.setAdversary(id, location),
     clearAdversary: () => get().boardSource?.clearAdversary(),
     moveToken: (id, location) => get().boardSource?.moveToken(id, location),
-    addSkull: (location, n) => get().boardSource?.addSkull(location, n),
-    removeSkull: (location, n) => get().boardSource?.removeSkull(location, n),
+    addSkull: (location, n, doom) => get().boardSource?.addSkull(location, n, doom),
+    removeSkull: (location, n, doom) => get().boardSource?.removeSkull(location, n, doom),
     restoreBuilding: (location) => get().boardSource?.restoreBuilding(location),
     setMonument: (location, monument) => get().boardSource?.setMonument(location, monument),
+    setOfferings(monument, n) {
+      const source = get().boardSource;
+      if (!source) return;
+      const board = source.getState();
+      const offerings = {
+        ...(board.meta?.offerings as Record<string, number> | undefined),
+        [monument]: Math.min(OFFERINGS, Math.max(0, n)),
+      };
+      source.load({ ...board, meta: { ...board.meta, offerings } });
+    },
     setSpaceMarker: (location, marker, on) =>
       get().boardSource?.setSpaceMarker(location, marker, on),
 

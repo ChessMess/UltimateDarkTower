@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BoardStateController, buildingAt, monumentAt, skullsAt } from 'ultimatedarktowerboard';
 import { cardText, heroSheet, monumentText } from '@/features/player-board/cardText';
 import { ITEM_OPTIONS } from '@/features/player-board/itemOptions';
-import { foundationOf, MARKER_GROUPS } from '@/features/board/markers';
+import { MARKER_GROUPS } from '@/features/board/markers';
+import { foundationOf } from '@/lib/monuments';
 import { EXPANSIONS } from '@/lib/udtData';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { fullDeck, gainCard, withDecks } from './decks';
@@ -77,6 +78,12 @@ describe('a Covenant game', () => {
     expect(all(withDecks(rest as GameSession), 'corruptions')).toEqual(
       fullDeck('corruptions', ['covenant']).sort(),
     );
+  });
+
+  it('opens a save from before expansions as a base game', () => {
+    const old = JSON.parse(serializeSession(createNewGameSession(createDefaultConfig())));
+    delete old.config.expansions;
+    expect(deserializeSession(JSON.stringify(old)).config.expansions).toEqual([]);
   });
 
   it('has a foundation and a card for every Monument', () => {

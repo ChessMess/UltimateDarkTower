@@ -9,7 +9,13 @@
  * are intentionally absent here; the bridge (PRD-05, see `BridgePanel`) drives them through
  * the same `TowerStateSource`. Every action flows through the store → source → shared 3D scene.
  */
-import { useCollectMode, useSkullSupply, useTowerActions, useTowerState } from '@/lib/hooks';
+import {
+  useCollectMode,
+  useSession,
+  useSkullSupply,
+  useTowerActions,
+  useTowerState,
+} from '@/lib/hooks';
 import type { SealRef } from '@/sources/types';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
@@ -25,7 +31,8 @@ const sealKey = (level: string, side: string) => `${level}:${side}`;
 
 export function TowerPanel() {
   const { skullDropCount, brokenSeals } = useTowerState();
-  const { dropSkull, breakSeal, restoreSeal } = useTowerActions();
+  const covenant = useSession().config.expansions?.includes('covenant');
+  const { dropSkull, dropDoomSkull, breakSeal, restoreSeal } = useTowerActions();
   const { mode, setMode } = useCollectMode();
   const supply = useSkullSupply();
   // A skull the app ignored would lie in the tower without having ended a turn.
@@ -71,6 +78,10 @@ export function TowerPanel() {
       </button>
       {waiting && (
         <p className="muted">Your app isn’t ready for a skull. Finish its messages first.</p>
+      )}
+
+      {covenant && (
+        <button onClick={dropDoomSkull}>Drop doom skull (only when an event says so)</button>
       )}
 
       <details>

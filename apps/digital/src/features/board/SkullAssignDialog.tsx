@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { buildingAt, destroyedInKingdom, skullsAt, skullsInKingdom } from 'ultimatedarktowerboard';
 import { useBoardState, useSkullPool } from '@/lib/hooks';
+import { foundationAt } from '@/lib/monuments';
 import { skullLimit } from '@/sources/ManualBoardSource';
 import { BUILDING_LOCATIONS, KINGDOMS } from './boardData';
 
@@ -59,7 +60,9 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
 
         <div className="wizard-body">
           {KINGDOMS.map((kingdom) => {
-            const locs = BUILDING_LOCATIONS.filter((l) => l.kingdom === kingdom);
+            const locs = BUILDING_LOCATIONS.filter(
+              (l) => l.kingdom === kingdom && !foundationAt(boardState, l.name),
+            );
             if (locs.length === 0) return null;
             return (
               <div key={kingdom}>

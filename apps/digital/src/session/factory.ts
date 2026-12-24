@@ -3,8 +3,9 @@
  * so setup (PRD-04) and tests agree on base-game starting values.
  */
 import { createDefaultTowerState } from 'ultimatedarktower';
+import { foundationId } from '@/lib/monuments';
 import { BOARD_LOCATIONS, HEROES } from '@/lib/udtData';
-import { createDefaultBoardState, skullTokenId } from 'ultimatedarktowerboard';
+import { createDefaultBoardState, markerTokenId, skullTokenId } from 'ultimatedarktowerboard';
 import { createDecks, dealStartingCards } from './decks';
 import { HERO_VIRTUE_COUNT } from './playerBoard';
 import {
@@ -127,6 +128,11 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
     for (const l of BOARD_LOCATIONS) {
       if (l.building && on.includes(l.building)) board.tokens[skullTokenId(l.name)].n = each;
     }
+  }
+  for (const { id, location } of config.monuments ?? []) {
+    const marker = markerTokenId(location, foundationId(id));
+    board.tokens[marker] = { id: marker, typeId: 'marker', location, art: foundationId(id) };
+    board.tokens[skullTokenId(location)].n = 0; // it isn't a building until it's built
   }
   return dealStartingCards({
     schemaVersion: GAME_SESSION_SCHEMA_VERSION,

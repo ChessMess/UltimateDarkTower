@@ -65,6 +65,14 @@ describe('placeSkulls', () => {
     expect(handle.dropSkull).toHaveBeenCalledTimes(1);
   });
 
+  it('drops in the doom skulls whose places are not known, in black', () => {
+    const handle = { dropSkull: vi.fn(), restoreSkulls: vi.fn(), clearSkulls: vi.fn() };
+    syncSkulls(handle, 0, 1, 1);
+    const color = handle.dropSkull.mock.calls[0][0].color;
+    placeSkulls(handle, [pose(1), { ...pose(2), color }], 4, 2);
+    expect(handle.dropSkull.mock.calls.slice(1)).toEqual([[{ color }], []]);
+  });
+
   it('never makes more skulls than the game has', () => {
     const handle = { dropSkull: vi.fn(), restoreSkulls: vi.fn() };
     placeSkulls(handle, [pose(1), pose(2)], 1);

@@ -7,7 +7,8 @@ import { CORRUPTIONS, POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { Deck, DeckKey, Decks, ExpansionId, GameSession, PlayerBoard } from './types';
 
-const MARKET_SIZE = 3;
+/** One more where an expansion's treasures join the base game's. */
+const marketSize = (expansions: readonly ExpansionId[]) => (expansions.length ? 4 : 3);
 /**
  * The most a hero can take. The corruption that ends the game is the last. A 5th treasure may be taken, and then one
  * must be lost.
@@ -54,7 +55,7 @@ function createDeck(
     const i = draw.indexOf(card);
     if (i >= 0) draw.splice(i, 1);
   }
-  return refilled({ draw, market: [], size: key === 'treasures' ? MARKET_SIZE : 0 });
+  return refilled({ draw, market: [], size: key === 'treasures' ? marketSize(expansions) : 0 });
 }
 
 export const createDecks = (expansions: readonly ExpansionId[]): Decks => ({
@@ -80,6 +81,8 @@ export function withDecks(session: GameSession): GameSession {
   type Old = Omit<PlayerBoard, 'potions'> & { potions?: unknown; corruption?: unknown };
   let out: GameSession = {
     ...session,
+    // Saves from before there were any have no list.
+    config: { ...session.config, expansions: session.config.expansions ?? [] },
     playerBoards: session.playerBoards.map((pb) => {
       const { corruption: _, ...rest } = pb as Old;
       const cards = (v: unknown) => (areCards(v) ? v : []);
@@ -97,7 +100,7 @@ export function withDecks(session: GameSession): GameSession {
       return d as Deck;
     return createDeck(
       key,
-      session.config.expansions ?? [],
+      out.config.expansions,
       out.playerBoards.flatMap((pb) => pb[key]),
     );
   };

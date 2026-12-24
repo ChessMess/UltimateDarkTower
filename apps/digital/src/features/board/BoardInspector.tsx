@@ -24,6 +24,9 @@ import {
   useSession,
 } from '@/lib/hooks';
 import { monumentText } from '@/features/player-board/cardText';
+import { companionLink } from '@/state/gameStore';
+import { foundationAt, foundationId, foundationOf, OFFERINGS, offeringsFor } from '@/lib/monuments';
+import { doomAt } from '@/session';
 import { skullLimit } from '@/sources/ManualBoardSource';
 import {
   adversaryName,
@@ -34,7 +37,7 @@ import {
   statusForLevel,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
-import { foundationOf, markerName } from './markers';
+import { markerName } from './markers';
 
 type BoardActions = ReturnType<typeof useBoardActions>;
 
@@ -250,14 +253,19 @@ function TokenDetail({
   const limit = skullLimit(boardState, location);
   const markers = markersAt(boardState, location);
   const monument = monumentAt(boardState, location);
-  const foundation = markers.find(foundationOf);
-  const card = monumentText(monument ?? foundationOf(foundation ?? '') ?? '');
+  const foundation = foundationAt(boardState, location);
+  /** The companion app says where the foundations are, and when they're built on. */
+  const fixed = (m: string) => !!session.config.monuments && foundationOf(m) !== undefined;
+  const offerings = foundation ? offeringsFor(boardState, foundation) : 0;
+  const card = monumentText(monument ?? foundation ?? '');
+  const covenant = session.config.expansions?.includes('covenant');
+  const doom = doomAt(boardState, location);
   return (
     <>
       <h3 className="board-detail-title">
         {location} <span className="muted">· space</span>
       </h3>
-      {building && (
+      {building && !foundation && (
         <>
           <ul className="rows">
             <li>
@@ -265,6 +273,7 @@ function TokenDetail({
               <span>
                 {skulls}
                 {limit < Infinity && ` / ${limit}`}
+                {doom > 0 && ` (${doom} doom)`}
               </span>
             </li>
             <li>
@@ -276,10 +285,18 @@ function TokenDetail({
           </ul>
           <div className="board-detail-actions">
             <button onClick={() => actions.addSkull(location, 1)}>+ skull</button>
-            <button disabled={skulls <= 0} onClick={() => actions.removeSkull(location, 1)}>
+            <button disabled={skulls <= doom} onClick={() => actions.removeSkull(location, 1)}>
               − skull
             </button>
           </div>
+          {covenant && (
+            <div className="board-detail-actions">
+              <button onClick={() => actions.addSkull(location, 1, true)}>+ doom skull</button>
+              <button disabled={doom <= 0} onClick={() => actions.removeSkull(location, 1, true)}>
+                − doom skull
+              </button>
+            </div>
+          )}
           {building.destroyed && (
             <button className="board-remove" onClick={() => actions.restoreBuilding(location)}>
               Rebuild
@@ -296,7 +313,34 @@ function TokenDetail({
               <strong>{label}</strong> {text}
             </p>
           ))}
-          {monument ? (
+          {foundation && (
+            <div className="board-detail-actions">
+              <span>
+                Offerings: {offerings} / {OFFERINGS}
+              </span>
+              <button
+                disabled={offerings <= 0}
+                onClick={() => actions.setOfferings(foundation, offerings - 1)}
+                aria-label="Remove an offering"
+              >
+                −
+              </button>
+              <button
+                disabled={offerings >= OFFERINGS}
+                onClick={() => actions.setOfferings(foundation, offerings + 1)}
+                aria-label="Add an offering"
+              >
+                +
+              </button>
+            </div>
+          )}
+          {session.config.monuments && companionLink ? (
+            <p className="muted">
+              {monument
+                ? 'If it’s destroyed, hold its button on your app’s Monument screen.'
+                : 'With 3 offerings, a hero here can build it: hold its button on your app’s Monument screen.'}
+            </p>
+          ) : monument ? (
             <button className="board-remove" onClick={() => actions.setMonument(location, null)}>
               Remove the Monument
             </button>
@@ -306,8 +350,9 @@ function TokenDetail({
               <button
                 className="tower-drop"
                 onClick={() => {
-                  actions.setSpaceMarker(location, foundation!, false);
-                  actions.setMonument(location, foundationOf(foundation!)!);
+                  actions.setSpaceMarker(location, foundationId(foundation!), false);
+                  actions.setOfferings(foundation!, 0);
+                  actions.setMonument(location, foundation!);
                   select({ kind: 'building', id: location, location });
                 }}
               >
@@ -324,18 +369,20 @@ function TokenDetail({
             {markers.map((m) => (
               <li className="pb-chip" key={m}>
                 <span>{markerName(m)}</span>
-                <button
-                  onClick={() => actions.setSpaceMarker(location, m, false)}
-                  aria-label={`Remove ${markerName(m)}`}
-                >
-                  ✕
-                </button>
+                {!fixed(m) && (
+                  <button
+                    onClick={() => actions.setSpaceMarker(location, m, false)}
+                    aria-label={`Remove ${markerName(m)}`}
+                  >
+                    ✕
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         </>
       )}
-      {kind === 'marker' && markers.includes(id) && (
+      {kind === 'marker' && markers.includes(id) && !fixed(id) && (
         <MoveRow
           key={id}
           kind={kind}

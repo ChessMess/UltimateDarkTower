@@ -34,6 +34,7 @@ export function useTowerActions() {
   return useGameStore(
     useShallow((s) => ({
       dropSkull: s.dropSkull,
+      dropDoomSkull: s.dropDoomSkull,
       breakSeal: s.breakSeal,
       restoreSeal: s.restoreSeal,
     })),
@@ -76,6 +77,7 @@ export function useSkullPool() {
   return useGameStore(
     useShallow((s) => ({
       pending: (s.boardState?.meta?.skullsPending as number | undefined) ?? 0,
+      doomPending: (s.boardState?.meta?.doomPending as number | undefined) ?? 0,
       placeSkulls: s.placeSkulls,
       adjustPendingSkulls: s.adjustPendingSkulls,
     })),
@@ -109,6 +111,7 @@ export function useBoardActions() {
       removeSkull: s.removeSkull,
       restoreBuilding: s.restoreBuilding,
       setMonument: s.setMonument,
+      setOfferings: s.setOfferings,
       setSpaceMarker: s.setSpaceMarker,
     })),
   );

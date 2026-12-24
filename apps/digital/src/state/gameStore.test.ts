@@ -84,6 +84,9 @@ class FakeBoardSource implements BoardStateSource {
   removeSkull(location: string, n?: number): void {
     this.record('removeSkull', [location, n]);
   }
+  destroyBuilding(location: string): void {
+    this.record('destroyBuilding', [location]);
+  }
   restoreBuilding(location: string): void {
     this.record('restoreBuilding', [location]);
   }

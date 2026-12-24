@@ -3,6 +3,7 @@
  * they are drawn here as a coloured disc with a word on it, which the 2D and 3D boards both show.
  */
 import { tokenUrls } from '@udtc/assets/tokens';
+import { foundationId } from '@/lib/monuments';
 import { MONUMENT_CARDS } from '@/lib/udtData';
 
 interface Marker {
@@ -20,11 +21,6 @@ const drawn = (id: string, name: string, word: string, color: string): Marker =>
 const pictured = (id: string, name: string, file: string): Marker => ({ id, name, art: { file } });
 const dungeon = (id: string, name: string) => drawn(`dungeon-${id}`, name, name, '#475569');
 
-/** A Monument's foundation is a marker until it's built. */
-const FOUNDATION = 'foundation-';
-/** Which Monument a marker is the foundation of. */
-export const foundationOf = (id: string): string | undefined =>
-  id.startsWith(FOUNDATION) ? id.slice(FOUNDATION.length) : undefined;
 /** What fits on the token of each name. */
 const SHORT: Record<string, string> = {
   'arch-of-the-golden-sun': 'Golden Sun',
@@ -82,7 +78,7 @@ export const MARKER_GROUPS: { label: string; covenant?: true; markers: Marker[] 
     label: 'Monument foundations',
     covenant: true,
     markers: MONUMENT_CARDS.map((m) =>
-      drawn(FOUNDATION + m.id, `${m.name} (${m.building})`, SHORT[m.id] ?? m.name, '#57534e'),
+      drawn(foundationId(m.id), `${m.name} (${m.building})`, SHORT[m.id] ?? m.name, '#57534e'),
     ),
   },
 ];

@@ -64,8 +64,12 @@ export interface BoardStateSource {
 
   // skulls on buildings: a building is destroyed at SKULLS_TO_DESTROY (skulls return to
   // supply — the stack zeroes). One-way; `restoreBuilding` is the explicit undo.
-  addSkull(location: string, n?: number): void;
-  removeSkull(location: string, n?: number): void;
+  // `doom`: Covenant's, which count like any other but only leave with the building.
+  // A foundation takes none.
+  addSkull(location: string, n?: number, doom?: boolean): void;
+  removeSkull(location: string, n?: number, doom?: boolean): void;
+  /** Destroy a building whatever its skulls, and its Monument with it. */
+  destroyBuilding(location: string): void;
   /** Un-destroy a building (its skull stack stays at 0 — this doesn't restore skulls). */
   restoreBuilding(location: string): void;
 

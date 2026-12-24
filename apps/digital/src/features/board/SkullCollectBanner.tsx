@@ -8,19 +8,28 @@ import { usePickOnBoard, useSkullPool } from '@/lib/hooks';
 import { SkullAssignDialog } from './SkullAssignDialog';
 
 export function SkullCollectBanner() {
-  const { pending, placeSkulls } = useSkullPool();
+  const { pending, doomPending } = useSkullPool();
+  return (
+    <>
+      {pending > 0 && <Pool pending={pending} />}
+      {doomPending > 0 && <Pool pending={doomPending} doom />}
+    </>
+  );
+}
+
+function Pool({ pending, doom = false }: { pending: number; doom?: boolean }) {
+  const { placeSkulls } = useSkullPool();
   const [dialogOpen, setDialogOpen] = useState(false);
   // Stays armed until the pool is empty, so one click on the button covers them all.
   const pick = usePickOnBoard((location) => {
-    placeSkulls({ [location]: 1 });
+    placeSkulls({ [location]: 1 }, doom);
     return pending > 1;
   });
-
-  if (pending <= 0) return null;
+  const kind = doom ? 'doom skull' : 'skull';
 
   return (
     <section className="panel">
-      <h2>Skulls to place</h2>
+      <h2>{doom ? 'Doom skulls' : 'Skulls'} to place</h2>
       {pick.armed ? (
         <>
           <p className="muted">Click a building — {pending} left to place</p>
@@ -31,18 +40,18 @@ export function SkullCollectBanner() {
       ) : (
         <>
           <p className="muted">
-            {pending === 1 ? '1 skull to place' : `${pending} skulls to place`}
+            {pending === 1 ? `1 ${kind} to place` : `${pending} ${kind}s to place`}
           </p>
           <div className="board-place-actions">
             <button
               disabled={!pick.ready}
               onClick={() =>
-                pick.arm({ kind: 'building', label: 'skull (building)', targets: 'buildings' })
+                pick.arm({ kind: 'building', label: `${kind} (building)`, targets: 'buildings' })
               }
             >
               Place on board
             </button>
-            <button onClick={() => setDialogOpen(true)}>Place all…</button>
+            {!doom && <button onClick={() => setDialogOpen(true)}>Place all…</button>}
           </div>
         </>
       )}

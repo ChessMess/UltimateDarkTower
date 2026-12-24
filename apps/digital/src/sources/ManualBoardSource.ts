@@ -10,7 +10,15 @@ import type {
   BoardStateController,
   FoeStatus,
 } from 'ultimatedarktowerboard';
-import { buildingAt, buildingTokenId, monumentAt, skullTokenId } from 'ultimatedarktowerboard';
+import {
+  buildingAt,
+  buildingTokenId,
+  monumentAt,
+  skullsAt,
+  skullTokenId,
+} from 'ultimatedarktowerboard';
+import { foundationAt, foundationOf } from '@/lib/monuments';
+import { doomAt, offsetOnLoss } from '@/session/supply';
 import type { BoardStateSource, Unsubscribe } from './types';
 
 /** A building is destroyed when its skull stack reaches this (base game: the 4th skull). */
@@ -72,13 +80,30 @@ export class ManualBoardSource implements BoardStateSource {
     this.controller.moveToken(id, location);
   }
 
-  addSkull(location: string, n = 1): void {
+  addSkull(location: string, n = 1, doom = false): void {
+    const state = this.controller.getState();
+    if (foundationAt(state, location)) return;
     this.controller.addSkull(location, n);
+    if (doom) this.setDoom(location, doomAt(state, location) + n);
     this.destroyIfFull(location);
   }
 
-  removeSkull(location: string, n = 1): void {
-    this.controller.removeSkull(location, n);
+  removeSkull(location: string, n = 1, doom = false): void {
+    const state = this.controller.getState();
+    const dooms = doomAt(state, location);
+    const most = doom ? dooms : skullsAt(state, location) - dooms;
+    const taken = Math.min(n, most);
+    if (taken <= 0) return;
+    if (doom) this.setDoom(location, dooms - taken);
+    this.controller.removeSkull(location, taken);
+  }
+
+  private setDoom(location: string, doom: number): void {
+    this.controller.dispatch({
+      type: 'updateToken',
+      id: skullTokenId(location),
+      patch: { data: { doom } },
+    });
   }
 
   restoreBuilding(location: string): void {
@@ -92,6 +117,11 @@ export class ManualBoardSource implements BoardStateSource {
 
   setSpaceMarker(location: string, marker: string, on: boolean): void {
     this.controller.setSpaceMarker(location, marker, on);
+    if (on && foundationOf(marker)) {
+      // The building it replaces is gone, and its skulls go back to the supply.
+      this.controller.setSkulls(location, 0);
+      this.setDoom(location, 0);
+    }
   }
 
   /**
@@ -106,9 +136,22 @@ export class ManualBoardSource implements BoardStateSource {
     const building = buildingAt(state, location);
     const skulls = state.tokens[skullTokenId(location)]?.n ?? 0;
     if (building.destroyed || skulls < skullLimit(state, location)) return;
+    this.destroyBuilding(location);
+  }
+
+  destroyBuilding(location: string): void {
+    const state = this.controller.getState();
+    if (!state.tokens[buildingTokenId(location)] || buildingAt(state, location).destroyed) return;
+    const monument = monumentAt(state, location);
+    const change = offsetOnLoss(skullsAt(state, location), doomAt(state, location), !!monument);
     this.controller.destroyBuilding(location);
-    if (monumentAt(state, location)) this.controller.setMonument(location, null);
+    if (monument) this.controller.setMonument(location, null);
     this.controller.setSkulls(location, 0);
+    if (doomAt(state, location)) this.setDoom(location, 0);
+    if (!change) return;
+    const now = this.controller.getState();
+    const offset = ((now.meta?.supplyOffset as number | undefined) ?? 0) + change;
+    this.controller.applyState({ ...now, meta: { ...now.meta, supplyOffset: offset } });
   }
 
   load(state: BoardState): void {
