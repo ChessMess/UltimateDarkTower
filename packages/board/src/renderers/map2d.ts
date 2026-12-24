@@ -480,6 +480,18 @@ export class BoardMap2D implements BoardRenderer {
                 root.appendChild(group);
               }
             }
+            // Even with nothing on it, a building can be clicked.
+            const empty = skulls === 0 && this.boardData.locationByName[loc]?.building;
+            const spot = empty ? spotPxFor(this.boardData, loc, 'building') : undefined;
+            if (spot) {
+              const group = this.makeSelectableGroup(
+                { kind: 'building', id: loc, location: loc },
+                spot,
+                opacity,
+              );
+              group.appendChild(hitArea(this.geom.spaceHitR));
+              root.appendChild(group);
+            }
             const building = buildingAt(state, loc);
             const monument = monumentAt(state, loc);
             if (monument || building.destroyed) {
@@ -584,6 +596,8 @@ export class BoardMap2D implements BoardRenderer {
         const center = { x: px.x + off.dx, y: px.y + off.dy };
         const selection = toSelection(entry);
         const group = this.makeSelectableGroup(selection, center, opacity);
+        if (selection.kind === 'hero' || selection.kind === 'foe')
+          group.appendChild(backing(selection.kind, this.geom.slotSize));
         this.appendArtOrFallback(group, toArt(entry), selection.kind, this.geom.slotSize);
         root.appendChild(group);
       });
@@ -599,6 +613,7 @@ export class BoardMap2D implements BoardRenderer {
     opacity: number,
   ): SVGGElement {
     const group = this.makeSelectableGroup(selection, px, opacity);
+    group.appendChild(backing(selection.kind, size));
     this.appendArtOrFallback(group, art, selection.kind, size);
     return group;
   }
@@ -934,6 +949,25 @@ function makeImage(url: string, size: number, off: Offset): SVGImageElement {
   image.setAttribute('height', String(size));
   image.setAttribute('preserveAspectRatio', 'xMidYMid meet'); // portrait art fits, centered
   return image;
+}
+
+/** A disc behind a figure, whose art alone is hard to see on the printed board. */
+function backing(kind: string, size: number): SVGCircleElement {
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('class', 'udt-token-backing');
+  circle.setAttribute('r', String(size * 0.5));
+  circle.setAttribute('fill', tintFor(kind));
+  circle.setAttribute('stroke', '#ffffff');
+  circle.setAttribute('stroke-width', String(size * 0.05));
+  return circle;
+}
+
+function hitArea(r: number): SVGCircleElement {
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('r', String(r));
+  circle.setAttribute('fill', 'transparent');
+  circle.style.pointerEvents = 'all';
+  return circle;
 }
 
 function fallbackDisc(kind: string, label: string, size: number): SVGGElement {

@@ -11,8 +11,9 @@
  * | table → companion | `ready`  | repeats each second until answered; `game`: the one it has, or null; `plays`: the expansions it can |
  * | companion → table | `load`   | `game`: its name, `state`: a kept `GameSession`, or null for a new one |
  * | companion → table | `setup`  | a new game's `CompanionSetup`. Ignored by a game that has one |
- * | companion → table | `foe`    | a foe, the adversary or a wasteland arrives: `CompanionFoe`. Its `id` tells a repeat |
+ * | companion → table | `foe`    | a foe, the adversary or a token arrives: `CompanionFoe`. Its `id` tells a repeat |
  * | companion → table | `monuments` | `states`: 0 not built, 1 built or 2 destroyed, by Monument id |
+ * | companion → table | `status` | `levels`: 0 panicked to 4 lethal, by foe id |
  * | companion → table | `drops`  | `allowed`: whether the game would take a skull now |
  * | companion → table | `turn`   | `month`, `turn`: where the game is |
  * | table → companion | `state`  | `game`, `state`: the whole `GameSession`, on every change, and `foe`: the last one's `id` |
@@ -90,6 +91,7 @@ export interface LinkHost {
   setup(setup: Partial<CompanionSetup>): void;
   foe(foe: CompanionFoe): void;
   turn(month: number, turn: number): void;
+  status(levels: Record<string, unknown>): void;
   monuments(states: Record<string, unknown>): void;
   onDrops(allowed: boolean): void;
 }
@@ -176,6 +178,7 @@ export class CompanionLink {
       month?: unknown;
       turn?: unknown;
       states?: unknown;
+      levels?: unknown;
     };
     if (message?.rtdt !== 1) return;
     // A page's last message, sent as it reloads, can arrive with no sender.
@@ -195,6 +198,8 @@ export class CompanionLink {
         this.host.turn(month as number, turn as number);
       return;
     }
+    if (message.type === 'status' && message.levels && typeof message.levels === 'object')
+      return this.host.status(message.levels as Record<string, unknown>);
     if (message.type === 'monuments' && message.states && typeof message.states === 'object')
       return this.host.monuments(message.states as Record<string, unknown>);
     if (message.type === 'drops') return this.host.onDrops(message.allowed === true);

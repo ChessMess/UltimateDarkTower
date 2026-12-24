@@ -16,6 +16,7 @@ import {
   useTowerActions,
   useTowerState,
 } from '@/lib/hooks';
+import { glyphsFacing } from '@/lib/glyphs';
 import type { SealRef } from '@/sources/types';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
@@ -30,7 +31,10 @@ const COLLECT_MODES = [
 const sealKey = (level: string, side: string) => `${level}:${side}`;
 
 export function TowerPanel() {
-  const { skullDropCount, brokenSeals } = useTowerState();
+  const { skullDropCount, brokenSeals, drumPositions } = useTowerState();
+  const glyphs = SIDES.flatMap((side) =>
+    glyphsFacing(side, drumPositions, brokenSeals).map((g) => `${g} ${side}`),
+  );
   const covenant = useSession().config.expansions?.includes('covenant');
   const { dropSkull, dropDoomSkull, breakSeal, restoreSeal } = useTowerActions();
   const { mode, setMode } = useCollectMode();
@@ -52,6 +56,11 @@ export function TowerPanel() {
         <span className="stat-label">Skulls dropped</span>
         <span className="stat-value">{skullDropCount}</span>
       </div>
+      {glyphs.length > 0 && (
+        <p className="tower-glyphs">
+          <span className="stat-label">Glyphs showing:</span> {glyphs.join(', ')}
+        </p>
+      )}
       {supply.left !== null && (
         <div className="stat">
           <span className="stat-label">Skulls left</span>
@@ -73,12 +82,15 @@ export function TowerPanel() {
           No skulls are left. If you must take one now, you lose the game.
         </p>
       )}
+      {supply.left !== null && supply.left > 0 && supply.left <= 2 && (
+        <p className="reminder reminder-info" role="status">
+          Nearly out of skulls. Cleanse a building soon: you lose if you must take one and can’t.
+        </p>
+      )}
       <button className="tower-drop" onClick={dropSkull} disabled={waiting}>
         Drop skull
       </button>
-      {waiting && (
-        <p className="muted">Your app isn’t ready for a skull. Finish its messages first.</p>
-      )}
+      {waiting && <p className="muted">Your app isn’t taking a skull now. Look there first.</p>}
 
       {covenant && (
         <button onClick={dropDoomSkull}>Drop doom skull (only when an event says so)</button>

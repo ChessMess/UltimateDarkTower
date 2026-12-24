@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
-import { placeSkulls, syncSkulls } from './skullSync';
+import { placeSkulls, sideOf, syncSkulls } from './skullSync';
 
 function fakeHandle() {
   return { dropSkull: vi.fn(), clearSkulls: vi.fn() };
@@ -79,4 +79,11 @@ describe('placeSkulls', () => {
     expect(handle.restoreSkulls).toHaveBeenCalledWith([pose(1)]);
     expect(handle.dropSkull).not.toHaveBeenCalled();
   });
+});
+
+it('knows which side of the tower a skull is on', () => {
+  expect(sideOf([0.1, 0, 0.9])).toBe('north');
+  expect(sideOf([0.9, 0, -0.1])).toBe('east');
+  expect(sideOf([-0.1, 0, -0.9])).toBe('south');
+  expect(sideOf([-0.9, 0, 0.1])).toBe('west');
 });

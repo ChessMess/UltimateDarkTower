@@ -113,7 +113,21 @@ describe('BoardMap2D', () => {
     map.render(populated());
     const hero = host.querySelector('.udt-token[data-kind="hero"]') as SVGGElement;
     expect(hero.querySelector('image')?.getAttribute('href')).toBe('/heroes/hero-1.png');
-    expect(hero.querySelector('circle')).toBeNull();
+    expect(hero.querySelector('.udt-token-fallback')).toBeNull();
+    expect(hero.querySelector('.udt-token-backing')).not.toBeNull();
+  });
+
+  it('selects a building with nothing on it', () => {
+    const picked: TokenSelection[] = [];
+    const { map, host } = makeMap((s) => picked.push(s));
+    map.render(createDefaultBoardState());
+    host
+      .querySelector('.udt-token[data-kind="building"][data-location="Dayside"] > circle')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(picked).toEqual([{ kind: 'building', id: 'Dayside', location: 'Dayside' }]);
+    expect(
+      host.querySelector('.udt-token[data-kind="building"][data-location="Bone Hills"]'),
+    ).toBeNull();
   });
 
   it('renders a quest marker as its own kind with the official art; unknown quests fall back to a disc', () => {

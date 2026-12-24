@@ -5,7 +5,8 @@
  * lists (`itemOptions.ts`); virtues are toggle tiles. What each says comes from `cardText.ts`.
  */
 import { useState } from 'react';
-import { useSession } from '@/lib/hooks';
+import { glyphsFacing } from '@/lib/glyphs';
+import { useSession, useTowerState } from '@/lib/hooks';
 import { HERO_BY_ID } from '@/lib/udtData';
 import {
   corruptionLoss,
@@ -42,7 +43,18 @@ function Stepper({
         <button onClick={() => onDelta(-1)} disabled={value <= 0} aria-label={`Decrease ${label}`}>
           −
         </button>
-        <span className="pb-stat-value">{value}</span>
+        <input
+          className="pb-stat-value"
+          type="number"
+          min={0}
+          aria-label={label}
+          value={value}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const to = e.target.valueAsNumber;
+            if (to >= 0) onDelta(Math.floor(to) - value);
+          }}
+        />
         <button onClick={() => onDelta(1)} aria-label={`Increase ${label}`}>
           +
         </button>
@@ -134,9 +146,50 @@ function ListSection({
   );
 }
 
+/** What's printed on every hero board. */
+const REINFORCE = [
+  ['Citadel', '1 potion', '5 spirit: 1 virtue'],
+  ['Sanctuary', '1 spirit', '5 spirit: remove all your corruptions'],
+  ['Village', '6 warriors', '1 spirit: 12 warriors'],
+  ['Bazaar', '1 gear', '2 spirit: 1 treasure from the market'],
+];
+
+function TurnHelp() {
+  return (
+    <details>
+      <summary>Your turn, and what buildings give</summary>
+      <p className="pb-said">
+        Start with your banner action. Then, in any order: move 3 (1 spirit doubles it), take one
+        heroic action (cleanse, battle or quest; gain 2 spirit after it), and Reinforce once. End by
+        dropping a skull.
+      </p>
+      <table className="pb-help">
+        <thead>
+          <tr>
+            <th>Reinforce at</th>
+            <th>Free</th>
+            <th>Or spend</th>
+          </tr>
+        </thead>
+        <tbody>
+          {REINFORCE.map(([at, free, spend]) => (
+            <tr key={at}>
+              <th>{at}</th>
+              <td>{free}</td>
+              <td>{spend}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
   const { config } = useSession();
+  const { drumPositions, brokenSeals } = useTowerState();
+  const glyphs = glyphsFacing(pb.homeKingdom, drumPositions, brokenSeals);
   const sporesInPlay = config.adversary === 'lingering-rot';
   const loss = corruptionLoss(pb.heroId);
   const last = loss === 3 ? '3rd' : '4th';
@@ -179,7 +232,15 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         </p>
       ) : null}
 
+      {glyphs.length > 0 && (
+        <p className="pb-banner pb-banner-warn">
+          The tower shows {glyphs.join(' and ')} to your home kingdom: spend 1 spirit each time you
+          take {glyphs.length > 1 ? 'either action' : 'that action'}.
+        </p>
+      )}
+
       <div className="pb-section">
+        <TurnHelp />
         {sheet.bannerAction && (
           <p className="pb-said">
             <strong>Banner action</strong> {sheet.bannerAction}

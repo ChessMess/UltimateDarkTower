@@ -45,6 +45,9 @@ export {
   type Difficulty,
   type SeedConfig,
 
+  // The action each glyph names, and where it starts.
+  GLYPHS,
+
   // Firmware LED-sequence ids, as they appear in `TowerState.led_sequence`.
   TOWER_LIGHT_SEQUENCES,
 } from 'ultimatedarktowerdata';

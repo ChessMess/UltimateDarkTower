@@ -85,6 +85,8 @@ export const MARKER_GROUPS: { label: string; covenant?: true; markers: Marker[] 
 
 const BY_ID = new Map(MARKER_GROUPS.flatMap((g) => g.markers).map((m) => [m.id, m]));
 
+export const isMarker = (id: string): boolean => BY_ID.has(id);
+
 export const markerName = (id: string): string => BY_ID.get(id)?.name ?? id;
 
 /** The picture for a marker, or null for one this table doesn't know. */

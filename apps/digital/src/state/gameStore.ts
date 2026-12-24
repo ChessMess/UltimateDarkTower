@@ -25,7 +25,15 @@ import {
   type CompanionStatus,
 } from '@/link/companionLink';
 import { builtAt, foundationAt, foundationId, OFFERINGS } from '@/lib/monuments';
-import { ADVERSARY_ROSTER, BOARD_LOCATIONS, FOE_BY_ID, MONUMENT_CARDS } from '@/lib/udtData';
+import {
+  ADVERSARY_ROSTER,
+  BOARD_LOCATIONS,
+  FOE_BY_ID,
+  FOE_STATUSES,
+  MONUMENT_CARDS,
+} from '@/lib/udtData';
+import { statusForLevel } from '@/features/board/boardData';
+import { isMarker } from '@/features/board/markers';
 import {
   applyGameSession,
   captureSession,
@@ -50,6 +58,7 @@ import {
   type GameConfig,
   type GameSession,
   type PlayerBoard,
+  type Kingdom,
 } from '@/session';
 
 interface GameStore {
@@ -157,7 +166,12 @@ interface GameStore {
    * Reads the board source directly rather than the store's `boardState` mirror so a rapid
    * collect can't race a just-applied `addSkull`.
    */
-  collectSkulls(n: number, doom?: number): void;
+  collectSkulls(
+    n: number,
+    doom?: number,
+    /** The sides they came out on, which say whose kingdom they go in. */
+    from?: { plain: Kingdom[]; doom: Kingdom[] },
+  ): void;
   /**
    * Assign pending skulls to buildings: `{location: count}`. Runs the destroy rule per
    * building (via `addSkull`) and removes the total from the pending pool in one meta write.
@@ -189,7 +203,7 @@ interface GameStore {
   setupFromCompanion(setup: Partial<CompanionSetup>): void;
   /** Put the heroes in a game under way, without disturbing the rest of the board. */
   chooseHeroes(heroes: GameConfig['heroes']): void;
-  /** Place a foe, or the adversary, that the companion says arrives. */
+  /** Place a foe, the adversary or a token that the companion says arrives. */
   foeFromCompanion(foe: CompanionFoe): void;
   /** The last of those, until dismissed. The adversary has no `tokenId`, but maybe `from`: where it stood before. */
   arrival: { tokenId?: string; foe: string; location: string; from?: string } | null;
@@ -199,6 +213,8 @@ interface GameStore {
   undoArrival(): void;
   /** The month and turn are the companion's. */
   turnFromCompanion(month: number, turn: number): void;
+  /** Each foe type's status, as an index into `FOE_STATUSES`. */
+  statusFromCompanion(levels: Record<string, unknown>): void;
   /** Whether the companion's game would take a skull now. */
   dropsAllowed: boolean;
 
@@ -255,6 +271,7 @@ export const companionLink =
         setup: (setup) => useGameStore.getState().setupFromCompanion(setup),
         foe: (foe) => useGameStore.getState().foeFromCompanion(foe),
         turn: (month, turn) => useGameStore.getState().turnFromCompanion(month, turn),
+        status: (levels) => useGameStore.getState().statusFromCompanion(levels),
         monuments: (states) => useGameStore.getState().monumentsFromCompanion(states),
         onDrops: (dropsAllowed) => useGameStore.setState({ dropsAllowed }),
       });
@@ -268,6 +285,12 @@ function loadCollectMode(): CollectMode {
   const raw = localStorage.getItem(COLLECT_MODE_STORAGE_KEY);
   return raw === 'auto' || raw === 'click' || raw === 'off' ? raw : 'auto';
 }
+
+const sidesOf = (board: BoardState, key: 'skullsFrom' | 'doomFrom'): Kingdom[] => [
+  ...((board.meta?.[key] as Kingdom[] | undefined) ?? []),
+];
+/** One of each on the board. */
+const QUEST_TOKENS = ['main-goal', 'adversary-quest', 'companion-quest'];
 
 const metaCount = (board: BoardState, key: string): number =>
   (board.meta?.[key] as number | undefined) ?? 0;
@@ -322,7 +345,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       localStorage.setItem(COLLECT_MODE_STORAGE_KEY, mode);
       set({ collectMode: mode });
     },
-    collectSkulls(n, doom = 0) {
+    collectSkulls(n, doom = 0, from) {
       const source = get().boardSource;
       if (!source || n <= 0) return;
       const board = source.getState();
@@ -333,9 +356,11 @@ export const useGameStore = create<GameStore>((set, get) => {
         meta: {
           ...board.meta,
           skullsPending: pending + n - doom,
+          skullsFrom: [...sidesOf(board, 'skullsFrom'), ...(from?.plain ?? [])],
           skullsCollected: collected + n,
           ...(doom > 0 && {
             doomPending: metaCount(board, 'doomPending') + doom,
+            doomFrom: [...sidesOf(board, 'doomFrom'), ...(from?.doom ?? [])],
             doomCollected: metaCount(board, 'doomCollected') + doom,
           }),
         },
@@ -354,9 +379,20 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (total <= 0) return;
       const board = source.getState();
       const pool = doom ? 'doomPending' : 'skullsPending';
+      const sides = doom ? 'doomFrom' : 'skullsFrom';
+      const left = Math.max(0, metaCount(board, pool) - total);
+      // Each skull placed settles one that came out on its building's side.
+      const from = sidesOf(board, sides);
+      for (const [location, n] of Object.entries(assignments)) {
+        const side = BOARD_LOCATIONS.find((l) => l.name === location)?.kingdom;
+        for (let i = 0; i < n; i++) {
+          const at = from.findIndex((s) => s === side);
+          if (at >= 0) from.splice(at, 1);
+        }
+      }
       source.load({
         ...board,
-        meta: { ...board.meta, [pool]: Math.max(0, metaCount(board, pool) - total) },
+        meta: { ...board.meta, [pool]: left, [sides]: left ? from : [] },
       });
     },
     adjustPendingSkulls(delta) {
@@ -427,8 +463,8 @@ export const useGameStore = create<GameStore>((set, get) => {
     dropSkull: () => {
       companionLink?.share(); // as it stands before the drop
       towerSource.dropSkull();
-      // Off until the companion has seen to this one, and says so.
-      set({ dropsAllowed: false });
+      // Off until the companion has seen to this one, and says so. What arrived last turn is old news.
+      set({ dropsAllowed: false, arrival: null });
       companionLink?.skull();
     },
     dropDoomSkull() {
@@ -517,10 +553,15 @@ export const useGameStore = create<GameStore>((set, get) => {
         set({ arrival: { foe, location, from } });
         return boardSelection?.set({ kind: 'adversary', id: foe, location });
       }
-      if (foe === 'wasteland') {
+      if (isMarker(foe)) {
         if (markersAt(boardState, location).includes(foe)) return;
+        // A quest's token moves on to the new quest.
+        const from = QUEST_TOKENS.includes(foe)
+          ? BOARD_LOCATIONS.find((l) => markersAt(boardState, l.name).includes(foe))?.name
+          : undefined;
+        if (from) boardSource.setSpaceMarker(from, foe, false);
         boardSource.setSpaceMarker(location, foe, true);
-        set({ arrival: { foe, location } });
+        set({ arrival: { foe, location, from } });
         return boardSelection?.set({ kind: 'marker', id: foe, location });
       }
       const tokenId = `${foe}-c${id}`;
@@ -535,9 +576,10 @@ export const useGameStore = create<GameStore>((set, get) => {
     undoArrival() {
       const { arrival, boardSource, boardSelection } = get();
       if (!arrival || !boardSource) return;
-      if (arrival.foe === 'wasteland')
+      if (isMarker(arrival.foe)) {
         boardSource.setSpaceMarker(arrival.location, arrival.foe, false);
-      else if (arrival.tokenId) boardSource.removeFoe(arrival.tokenId);
+        if (arrival.from) boardSource.setSpaceMarker(arrival.from, arrival.foe, true);
+      } else if (arrival.tokenId) boardSource.removeFoe(arrival.tokenId);
       else if (arrival.from) boardSource.setAdversary(arrival.foe, arrival.from);
       else boardSource.clearAdversary();
       boardSelection?.set(null);
@@ -548,6 +590,20 @@ export const useGameStore = create<GameStore>((set, get) => {
       const { progress } = session;
       if (month > MONTHS || (progress.month === month && progress.turn === turn)) return;
       set({ session: withProgress(session, { ...progress, month, turn }) });
+    },
+    statusFromCompanion(levels) {
+      for (const [foe, n] of Object.entries(levels)) {
+        const level = FOE_BY_ID[foe]?.level;
+        const status = FOE_STATUSES[n as number];
+        const { boardState } = get();
+        if (
+          level &&
+          status &&
+          boardState &&
+          statusForLevel(boardState, level as FoeLevel) !== status
+        )
+          get().setLevelStatus(level as FoeLevel, status);
+      }
     },
     monumentsFromCompanion(states) {
       const { boardSource, session } = get();

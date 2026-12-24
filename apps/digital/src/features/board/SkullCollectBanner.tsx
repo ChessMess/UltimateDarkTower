@@ -4,7 +4,7 @@
  * open the bulk assign dialog. Self-gates — renders nothing while the pool is empty.
  */
 import { useState } from 'react';
-import { usePickOnBoard, useSkullPool } from '@/lib/hooks';
+import { usePickOnBoard, useSkullPool, useSkullSides } from '@/lib/hooks';
 import { SkullAssignDialog } from './SkullAssignDialog';
 
 export function SkullCollectBanner() {
@@ -25,11 +25,19 @@ function Pool({ pending, doom = false }: { pending: number; doom?: boolean }) {
     placeSkulls({ [location]: 1 }, doom);
     return pending > 1;
   });
+  const sides = useSkullSides(doom);
   const kind = doom ? 'doom skull' : 'skull';
 
   return (
     <section className="panel">
       <h2>{doom ? 'Doom skulls' : 'Skulls'} to place</h2>
+      {sides.length > 0 && (
+        <p>
+          Came out in the{' '}
+          <strong>{sides.map(([side, n]) => (n > 1 ? `${side} (${n})` : side)).join(', ')}</strong>.
+          Place each in its own kingdom.
+        </p>
+      )}
       {pick.armed ? (
         <>
           <p className="muted">Click a building — {pending} left to place</p>

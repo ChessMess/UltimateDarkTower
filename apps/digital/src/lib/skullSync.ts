@@ -1,4 +1,5 @@
 import type { SkullPhysicsHandle, SkullPose } from 'ultimatedarktowerdisplay/physics';
+import type { Kingdom } from '@/session';
 
 /** Covenant's doom skulls are black, and known by it. */
 const DOOM_COLOR = 0x15151a;
@@ -44,6 +45,12 @@ export function placeSkulls(
   const missing = doom - known.filter(isDoom).length;
   handle.restoreSkulls(known);
   for (let i = known.length; i < count; i++) drop(handle, i < known.length + missing);
+}
+
+/** The side of the tower a skull is on: north is +z and east +x, as the 3D tower stands. */
+export function sideOf([x, , z]: SkullPose['position']): Kingdom {
+  if (Math.abs(x) > Math.abs(z)) return x > 0 ? 'east' : 'west';
+  return z > 0 ? 'north' : 'south';
 }
 
 /** How far, in model radii, a skull at rest may tremble between two looks: a twelfth of its own radius. */

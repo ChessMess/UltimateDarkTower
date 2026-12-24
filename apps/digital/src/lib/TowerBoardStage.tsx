@@ -26,8 +26,8 @@ import { boardFullPng } from '@udtc/assets/board';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { companionLink, useGameStore } from '@/state/gameStore';
-import { doomInTower } from '@/session';
-import { isDoom, placeSkulls, samePoses, syncSkulls } from './skullSync';
+import { doomInTower, type Kingdom } from '@/session';
+import { isDoom, placeSkulls, samePoses, sideOf, syncSkulls } from './skullSync';
 
 // Art comes from @udtc/assets, emitted by this app's own Vite build (no public/ copies).
 const sharedImage = makeTokenImageResolver(tokenUrls);
@@ -87,14 +87,23 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
       useGameStore.setState({ skullsPlaced: true });
     };
 
+    /** The side each skull came out on: its kingdom is where it goes, even if it rolls on to another. */
+    const cameOut = new Map<number, Kingdom>();
+
     /** Take skulls off the board floor and into the pending pool. */
     const collect = (ids: number[]): void => {
-      const doom = physics?.getSkullPoses().filter((p) => ids.includes(p.id) && isDoom(p)).length;
+      const taken = physics?.getSkullPoses().filter((p) => ids.includes(p.id)) ?? [];
+      const doom = taken.filter(isDoom);
+      const from = (poses: SkullPose[]) =>
+        poses.map((p) => cameOut.get(p.id) ?? sideOf(p.position));
       const removed = physics?.removeSkulls(ids) ?? 0;
       if (removed === 0) return;
       const s = useGameStore.getState();
       useGameStore.setState({ skullPoses: s.skullPoses.filter((p) => !ids.includes(p.id)) });
-      s.collectSkulls(removed, doom);
+      s.collectSkulls(removed, doom.length, {
+        plain: from(taken.filter((p) => !isDoom(p))),
+        doom: from(doom),
+      });
     };
 
     const physicsConfig: PhysicsConfig = {
@@ -145,6 +154,11 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     let lastPoses: SkullPose[] = [];
     const sweepInterval = setInterval(() => {
       if (!physics) return;
+      const out = [...physics.getSkullIds('inTransit'), ...physics.getSkullIds('onBoard')];
+      for (const { id, position } of physics.getSkullPoses())
+        // One falling in from the top is outside too, until it's in the tower.
+        if (!out.includes(id)) cameOut.delete(id);
+        else if (!cameOut.has(id)) cameOut.set(id, sideOf(position));
       if (useGameStore.getState().collectMode === 'auto') collect(physics.getSkullIds('onBoard'));
       // Remember where the skulls lie once two looks agree, so the game saves them at rest.
       const poses = physics.getSkullPoses();

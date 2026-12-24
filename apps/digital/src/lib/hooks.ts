@@ -73,6 +73,16 @@ export function useCollectMode() {
 }
 
 /** The pending-skull pool: how many await placement, plus the ways to drain/correct it. */
+/** Where the skulls waiting to be placed came out, as `["east", 2]`, or none if it isn't known. */
+export function useSkullSides(doom: boolean): [string, number][] {
+  const from = useGameStore(
+    (s) => s.boardState?.meta?.[doom ? 'doomFrom' : 'skullsFrom'] as string[] | undefined,
+  );
+  const count = new Map<string, number>();
+  for (const side of from ?? []) count.set(side, (count.get(side) ?? 0) + 1);
+  return [...count];
+}
+
 export function useSkullPool() {
   return useGameStore(
     useShallow((s) => ({

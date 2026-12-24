@@ -1,4 +1,5 @@
 /** Shown only when a companion app opened the table (see `link/companionLink`). */
+import { isMarker, markerName } from '@/features/board/markers';
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { adversaryName } from '@/features/board/boardData';
@@ -32,10 +33,9 @@ export function ArrivalNote() {
   const undo = useGameStore((s) => s.undoArrival);
   const dismiss = useGameStore((s) => s.dismissArrival);
   if (!arrival) return null;
-  const name =
-    arrival.foe === 'wasteland'
-      ? 'Wasteland'
-      : (FOE_BY_ID[arrival.foe]?.name ?? adversaryName(arrival.foe));
+  const name = isMarker(arrival.foe)
+    ? markerName(arrival.foe)
+    : (FOE_BY_ID[arrival.foe]?.name ?? adversaryName(arrival.foe));
   return (
     <section className="panel" role="status">
       <h2>{name}</h2>

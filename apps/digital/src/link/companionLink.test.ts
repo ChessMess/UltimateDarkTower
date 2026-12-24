@@ -17,6 +17,7 @@ function setup() {
     setup: vi.fn(),
     foe: vi.fn(),
     turn: vi.fn(),
+    status: vi.fn(),
     monuments: vi.fn(),
     onDrops: vi.fn(),
   };

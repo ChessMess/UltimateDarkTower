@@ -35,6 +35,7 @@ import {
   heroName,
   levelLabel,
   statusForLevel,
+  LOCATIONS,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
 import { markerName } from './markers';
@@ -200,7 +201,9 @@ function TokenDetail({
           {owner && (
             <li>
               <span>Kingdom</span>
-              <span>{owner}</span>
+              <span>
+                {LOCATIONS.find((l) => l.name === location)?.kingdom} (home: {owner})
+              </span>
             </li>
           )}
         </ul>
@@ -252,6 +255,8 @@ function TokenDetail({
   const skulls = skullsAt(boardState, location);
   const limit = skullLimit(boardState, location);
   const markers = markersAt(boardState, location);
+  /** Every space with a marker of this kind: a goal's Siege Trees all leave at once. */
+  const alike = LOCATIONS.map((l) => l.name).filter((l) => markersAt(boardState, l).includes(id));
   const monument = monumentAt(boardState, location);
   const foundation = foundationAt(boardState, location);
   /** The companion app says where the foundations are, and when they're built on. */
@@ -397,6 +402,14 @@ function TokenDetail({
             select({ kind, id, location: to });
           }}
         />
+      )}
+      {kind === 'marker' && !fixed(id) && alike.length > 1 && (
+        <button
+          className="board-remove"
+          onClick={() => alike.forEach((l) => actions.setSpaceMarker(l, id, false))}
+        >
+          Remove all {alike.length}: {markerName(id)}
+        </button>
       )}
       {kind === 'marker' && blocked && markersAt(boardState, blocked).includes(id) && (
         <p className="muted" role="status">

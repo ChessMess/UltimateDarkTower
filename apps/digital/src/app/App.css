@@ -468,10 +468,25 @@ label {
   cursor: default;
 }
 .pb-stat-value {
-  min-width: 2.2rem;
+  width: 2.6rem;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  appearance: textfield;
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+.pb-stat-value:hover,
+.pb-stat-value:focus {
+  border-color: var(--border);
+}
+.pb-stat-value::-webkit-inner-spin-button {
+  display: none;
 }
 
 .pb-banner {
@@ -519,6 +534,16 @@ label {
 .pb-virtue small {
   color: var(--muted);
   font-size: 0.66rem;
+}
+.pb-help {
+  margin-bottom: 0.5rem;
+  font-size: 0.76rem;
+  text-align: left;
+}
+.pb-help th,
+.pb-help td {
+  padding: 0.1rem 0.5rem 0.1rem 0;
+  vertical-align: top;
 }
 .pb-virtue-text,
 .pb-said,

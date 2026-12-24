@@ -93,7 +93,8 @@ export function createPlayerBoard(heroId: string, homeKingdom: Kingdom): PlayerB
         id: `hero-${i + 1}`,
         active: false,
       })),
-      kingdom: { id: 'kingdom', active: false },
+      // The one tile that starts active, with the two printed virtues (rulebook, page 9).
+      kingdom: { id: 'kingdom', active: true },
     },
   };
 }

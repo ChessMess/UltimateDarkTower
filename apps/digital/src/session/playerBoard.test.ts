@@ -23,7 +23,7 @@ describe('createPlayerBoard', () => {
     expect(pb.companions).toEqual([]);
     expect(pb.virtues.hero).toHaveLength(3);
     expect(pb.virtues.hero.every((v) => !v.active)).toBe(true);
-    expect(pb.virtues.kingdom).toEqual({ id: 'kingdom', active: false });
+    expect(pb.virtues.kingdom).toEqual({ id: 'kingdom', active: true });
   });
 });
 
@@ -65,17 +65,17 @@ describe('labeled lists', () => {
 });
 
 describe('withVirtueToggled', () => {
-  it('flips a hero tile by index and the kingdom tile', () => {
+  it('flips a hero tile by index and the kingdom tile, which starts active', () => {
     let pb = withVirtueToggled(board(), 1);
     expect(pb.virtues.hero[1].active).toBe(true);
-    expect(activeVirtueCount(pb)).toBe(1);
+    expect(activeVirtueCount(pb)).toBe(2);
 
     pb = withVirtueToggled(pb, 'kingdom');
-    expect(pb.virtues.kingdom.active).toBe(true);
-    expect(activeVirtueCount(pb)).toBe(2);
+    expect(pb.virtues.kingdom.active).toBe(false);
+    expect(activeVirtueCount(pb)).toBe(1);
 
     pb = withVirtueToggled(pb, 1);
     expect(pb.virtues.hero[1].active).toBe(false);
-    expect(activeVirtueCount(pb)).toBe(1);
+    expect(activeVirtueCount(pb)).toBe(0);
   });
 });

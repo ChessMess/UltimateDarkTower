@@ -178,6 +178,28 @@ describe('a companion’s game', () => {
     expect(markersAt(board(), 'Bone Hills')).toEqual([]);
   });
 
+  it('places tokens, and moves a quest’s on to the next quest', () => {
+    store().setupFromCompanion(SETUP);
+    store().foeFromCompanion({ id: '1', foe: 'siege-tree', location: 'Rimeweald' });
+    store().foeFromCompanion({ id: '2', foe: 'siege-tree', location: 'Copper Grove' });
+    store().foeFromCompanion({ id: '3', foe: 'adversary-quest', location: 'Bone Hills' });
+    store().foeFromCompanion({ id: '4', foe: 'adversary-quest', location: 'Rimeweald' });
+    expect(markersAt(board(), 'Copper Grove')).toEqual(['siege-tree']);
+    expect(markersAt(board(), 'Rimeweald').sort()).toEqual(['adversary-quest', 'siege-tree']);
+    expect(markersAt(board(), 'Bone Hills')).toEqual([]);
+    store().undoArrival();
+    expect(markersAt(board(), 'Bone Hills')).toEqual(['adversary-quest']);
+    expect(markersAt(board(), 'Rimeweald')).toEqual(['siege-tree']);
+  });
+
+  it('gives each level of foes the status it is told', () => {
+    store().setupFromCompanion(SETUP);
+    store().foeFromCompanion({ id: '1', foe: 'oreks', location: 'Bone Hills' });
+    store().statusFromCompanion({ oreks: 3, dragons: 9, nobody: 1 });
+    store().foeFromCompanion({ id: '2', foe: 'oreks', location: 'Rimeweald' });
+    expect(foesOf(board()).map((f) => f.data?.status)).toEqual(['savage', 'savage']);
+  });
+
   it('keeps doom skulls apart: their own supply, never cleansed, gone with the building', () => {
     store().setupFromCompanion({ ...SETUP, skulls: { on: [], each: 0 }, monuments: MONUMENTS });
     const left = () => skullsLeft(board(), store().towerSource.getSkullDropCount());
