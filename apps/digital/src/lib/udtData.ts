@@ -29,6 +29,7 @@ export {
 
   // What the cards and virtues say.
   COMPANION_CARDS,
+  CORRUPTIONS,
   KINGDOM_VIRTUES,
   POTIONS_AND_GEAR,
   QUEST_ITEMS,

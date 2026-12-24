@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HEROES } from '@/lib/udtData';
-import type { ListKey } from '@/session';
+import { FULL_DECKS } from '@/session';
 import { cardText, heroSheet, spellOut } from './cardText';
 import { ITEM_OPTIONS } from './itemOptions';
 
@@ -12,9 +12,10 @@ describe('card text', () => {
   });
 
   it('exists, without codes, for every card and virtue a base game board can hold', () => {
-    for (const [list, options] of Object.entries(ITEM_OPTIONS)) {
-      for (const { value } of options) {
-        const text = cardText(list as ListKey, value);
+    const picked = Object.entries(ITEM_OPTIONS).map(([list, o]) => [list, o.map((c) => c.value)]);
+    for (const [list, names] of [...picked, ...Object.entries(FULL_DECKS)]) {
+      for (const value of names) {
+        const text = cardText(list as Parameters<typeof cardText>[0], value);
         expect(text, `${list}: ${value}`).toBeTruthy();
         expect(text).not.toMatch(/\[[SWIC]\]/);
       }

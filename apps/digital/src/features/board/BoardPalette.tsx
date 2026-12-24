@@ -14,7 +14,6 @@ import {
   BUILDING_LOCATIONS,
   FOE_LEVELS,
   LOCATIONS,
-  MARKER_PRESETS,
   adversaryName,
   foeLevelOf,
   foeName,
@@ -23,6 +22,7 @@ import {
   statusForLevel,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
+import { MARKER_GROUPS, markerName } from './markers';
 import { nextFoeId } from './foeId';
 
 type PlaceKind = 'foe' | 'hero' | 'adversary' | 'skull' | 'marker';
@@ -49,7 +49,7 @@ export function BoardPalette() {
   const [foeType, setFoeType] = useState(FOE_LEVELS[0]?.foes[0]?.id ?? '');
   const [heroId, setHeroId] = useState(heroes[0]?.heroId ?? '');
   const [advId, setAdvId] = useState(session.config.adversary ?? ADVERSARY_ROSTER[0]?.id ?? '');
-  const [marker, setMarker] = useState<string>(MARKER_PRESETS[0]);
+  const [marker, setMarker] = useState(MARKER_GROUPS[0].markers[0].id);
   const [location, setLocation] = useState(LOCATIONS[0]?.name ?? '');
 
   // Derive (rather than store-via-effect) the effective hero + target, so the controls stay
@@ -104,7 +104,7 @@ export function BoardPalette() {
       case 'skull':
         return 'skull (building)';
       case 'marker':
-        return `${marker} (marker)`;
+        return `${markerName(marker)} (marker)`;
     }
   };
 
@@ -125,7 +125,7 @@ export function BoardPalette() {
           <option value="hero">Hero</option>
           <option value="adversary">Adversary (L5)</option>
           <option value="skull">Skull (on building)</option>
-          <option value="marker">Space marker</option>
+          <option value="marker">Quest, dungeon or special token</option>
         </select>
       </label>
 
@@ -179,10 +179,14 @@ export function BoardPalette() {
         <label>
           Marker
           <select value={marker} onChange={(e) => setMarker(e.target.value)}>
-            {MARKER_PRESETS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
+            {MARKER_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.markers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>

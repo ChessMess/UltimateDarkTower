@@ -4,6 +4,7 @@
  */
 import {
   COMPANION_CARDS,
+  CORRUPTIONS,
   HERO_BY_ID,
   KINGDOM_VIRTUES,
   POTIONS_AND_GEAR,
@@ -11,7 +12,7 @@ import {
   TREASURES,
   type Virtue,
 } from '@/lib/udtData';
-import type { Kingdom, ListKey } from '@/session';
+import type { DeckKey, Kingdom, ListKey } from '@/session';
 
 const ICONS: Record<string, string> = { S: 'spirit', W: 'warriors', I: 'influence', C: 'charges' };
 /** The data writes the cards' icons as codes: `2[S]` is two spirit. */
@@ -23,8 +24,12 @@ export const spellOut = (text: string): string =>
 
 const lines = (...parts: (string | undefined)[]) => spellOut(parts.filter(Boolean).join(' '));
 
-const TEXT: Record<ListKey, Map<string, string>> = {
-  gear: new Map(POTIONS_AND_GEAR.map((g) => [g.name, lines(g.effect)])),
+type CardList = ListKey | DeckKey;
+const potionsAndGear = new Map(POTIONS_AND_GEAR.map((g) => [g.name, lines(g.effect)]));
+const TEXT: Record<CardList, Map<string, string>> = {
+  gear: potionsAndGear,
+  potions: potionsAndGear,
+  corruptions: new Map(CORRUPTIONS.map((c) => [c.name, lines(c.description)])),
   treasures: new Map(
     TREASURES.map((t) => {
       const a = t.advantage;
@@ -38,7 +43,7 @@ const TEXT: Record<ListKey, Map<string, string>> = {
   companions: new Map(COMPANION_CARDS.map((c) => [c.name, lines(c.ability, c.advantage)])),
 };
 
-export const cardText = (list: ListKey, name: string): string | undefined =>
+export const cardText = (list: CardList, name: string): string | undefined =>
   TEXT[list].get(name) || undefined;
 
 export interface HeroSheet {

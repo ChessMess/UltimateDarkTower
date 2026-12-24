@@ -71,13 +71,13 @@ export function activeReminders(session: GameSession): Reminder[] {
   const reminders: Reminder[] = [];
 
   for (const pb of session.playerBoards) {
-    if (pb.corruption >= CORRUPTION_LOSS) {
+    if (pb.corruptions.length >= CORRUPTION_LOSS) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',
         text: `${pb.heroId} has ${CORRUPTION_LOSS} corruption — that is a loss.`,
       });
-    } else if (pb.corruption >= CORRUPTION_MAX) {
+    } else if (pb.corruptions.length >= CORRUPTION_MAX) {
       reminders.push({
         id: `corruption-${pb.heroId}`,
         tone: 'danger',

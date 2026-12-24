@@ -26,6 +26,7 @@ import {
   statusForLevel,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
+import { markerName } from './markers';
 
 type BoardActions = ReturnType<typeof useBoardActions>;
 
@@ -126,6 +127,7 @@ function TokenDetail({
 }) {
   const { kind, id, location } = selection;
   const session = useSession();
+  const [blocked, setBlocked] = useState('');
   // Still selected where it lands, for a move of several spaces.
   const select = useSelectOnBoard();
   const move = (token: string, to: string) => {
@@ -278,10 +280,10 @@ function TokenDetail({
           <ul className="pb-chips">
             {markers.map((m) => (
               <li className="pb-chip" key={m}>
-                <span>{m}</span>
+                <span>{markerName(m)}</span>
                 <button
                   onClick={() => actions.setSpaceMarker(location, m, false)}
-                  aria-label={`Remove ${m}`}
+                  aria-label={`Remove ${markerName(m)}`}
                 >
                   ✕
                 </button>
@@ -289,6 +291,27 @@ function TokenDetail({
             ))}
           </ul>
         </>
+      )}
+      {kind === 'marker' && markers.includes(id) && (
+        <MoveRow
+          key={id}
+          kind={kind}
+          name={markerName(id)}
+          from={location}
+          onMove={(to) => {
+            // A space shows one of each kind, so a second would vanish into the first.
+            if (markersAt(boardState, to).includes(id)) return setBlocked(to);
+            setBlocked('');
+            actions.setSpaceMarker(location, id, false);
+            actions.setSpaceMarker(to, id, true);
+            select({ kind, id, location: to });
+          }}
+        />
+      )}
+      {kind === 'marker' && blocked && markersAt(boardState, blocked).includes(id) && (
+        <p className="muted" role="status">
+          {blocked} already has one of these, and shows only one. It stays here.
+        </p>
       )}
       {!building && markers.length === 0 && <p className="muted">Nothing here.</p>}
     </>

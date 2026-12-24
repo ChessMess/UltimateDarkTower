@@ -18,7 +18,6 @@ export interface ItemOption {
 /** Which box-inventory category backs each list. Note the singular `Companion`. */
 const CATEGORY: Record<ListKey, string> = {
   gear: 'Gear',
-  treasures: 'Treasures',
   questItems: 'Quest Items',
   companions: 'Companion',
 };
@@ -36,7 +35,6 @@ function optionsFor(category: string): ItemOption[] {
 /** Base-game card names per list, in box-inventory (alphabetical) order. */
 export const ITEM_OPTIONS: Record<ListKey, ItemOption[]> = {
   gear: optionsFor(CATEGORY.gear),
-  treasures: optionsFor(CATEGORY.treasures),
   questItems: optionsFor(CATEGORY.questItems),
   companions: optionsFor(CATEGORY.companions),
 };

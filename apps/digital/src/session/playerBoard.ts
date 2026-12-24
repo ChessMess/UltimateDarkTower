@@ -20,30 +20,21 @@ export const CORRUPTION_LOSS = 3;
 export const HERO_VIRTUE_COUNT = 3;
 
 /** Fungible pools tracked as plain counts. */
-export type ResourceKey = 'warriors' | 'spirit' | 'corruption' | 'potions';
+export type ResourceKey = 'warriors' | 'spirit' | 'spores';
 
 /** Distinct-card collections tracked as labeled lists (some capacity-limited). */
-export type ListKey = 'treasures' | 'gear' | 'questItems' | 'companions';
-
-/** Upper bounds per pool (lower bound is always 0). */
-const RESOURCE_MAX: Partial<Record<ResourceKey, number>> = {
-  // Allow reaching 3 so the loss can be shown; you can't meaningfully hold a 4th.
-  corruption: CORRUPTION_LOSS,
-};
+export type ListKey = 'gear' | 'questItems' | 'companions';
 
 /** Item caps; `undefined` = unlimited. */
 export const LIST_CAPS: Record<ListKey, number | undefined> = {
-  treasures: TREASURE_CAP,
   gear: GEAR_CAP,
   questItems: undefined,
   companions: undefined,
 };
 
-/** Bump a pool by `delta`, clamped to [0, max]. */
+/** Bump a pool by `delta`, never below 0. */
 export function withResource(pb: PlayerBoard, key: ResourceKey, delta: number): PlayerBoard {
-  const max = RESOURCE_MAX[key] ?? Infinity;
-  const next = Math.min(max, Math.max(0, pb[key] + delta));
-  return { ...pb, [key]: next };
+  return { ...pb, [key]: Math.max(0, (pb[key] ?? 0) + delta) };
 }
 
 /** True once a labeled list is at its capacity (so the UI can hide "add"). */
@@ -84,7 +75,7 @@ export function withVirtueToggled(pb: PlayerBoard, which: 'kingdom' | number): P
 
 /** The 3rd corruption is the loss condition (display only). */
 export function isCorruptionLoss(pb: PlayerBoard): boolean {
-  return pb.corruption >= CORRUPTION_LOSS;
+  return pb.corruptions.length >= CORRUPTION_LOSS;
 }
 
 /** How many virtue tiles (hero + kingdom) are on their active side. */

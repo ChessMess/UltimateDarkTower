@@ -60,13 +60,13 @@ describe('activeReminders', () => {
       heroes: [{ heroId: 'relic-hunter', homeKingdom: 'east' }],
     });
     session.progress.month = MONTHS;
-    session.playerBoards[0].corruption = 2;
+    session.playerBoards[0].corruptions = ['Lost', 'Weak'];
 
     const ids = activeReminders(session).map((r) => r.id);
     expect(ids).toContain('corruption-relic-hunter');
     expect(ids).toContain('final-month');
 
-    session.playerBoards[0].corruption = 3;
+    session.playerBoards[0].corruptions = ['Lost', 'Weak', 'Cruel'];
     const danger = activeReminders(session).find((r) => r.id === 'corruption-relic-hunter');
     expect(danger?.text).toMatch(/loss/);
   });

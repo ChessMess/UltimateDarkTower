@@ -93,7 +93,7 @@ export interface VirtueTile {
  * saved when these were free-text still load. What each
  * card and virtue says is in `cardText.ts`, not in the save.
  *
- * Pools (`warriors`/`spirit`/`corruption`/`potions`) are simple counts; `treasures` (≤4)
+ * Pools (`warriors`/`spirit`) are simple counts; `treasures` (≤4)
  * and `gear` (≤6, "one of each of the 6 types") are capacity-limited labeled lists;
  * `virtues` are toggle tiles. See `playerBoard.ts` for the constants and transforms.
  */
@@ -102,10 +102,11 @@ export interface PlayerBoard {
   homeKingdom: Kingdom;
   warriors: number;
   spirit: number;
-  /** 0..2 in play; a 3rd ends the game (flagged, never enforced). */
-  corruption: number;
-  potions: number;
-  /** Distinct treasure cards, capped at 4 (`TREASURE_CAP`). */
+  /** Cards from the shuffled decks (`decks.ts`). At most 4 treasures; a 3rd corruption ends the game. */
+  corruptions: string[];
+  potions: string[];
+  /** Spore tokens, in games against the Lingering Rot. */
+  spores?: number;
   treasures: string[];
   /** Carried gear, capped at 6 (`GEAR_CAP`) — one of each of the six gear types. */
   gear: string[];
@@ -114,6 +115,17 @@ export interface PlayerBoard {
   /** 3 hero virtue tiles + 1 kingdom virtue tile, each toggling active/inactive. */
   virtues: { hero: VirtueTile[]; kingdom: VirtueTile };
 }
+
+/** One shuffled deck. Only treasures have a face-up market, so `size` is 0 for the others. */
+export interface Deck {
+  /** Face down, top first. */
+  draw: string[];
+  market: string[];
+  /** How many cards the market should hold. */
+  size: number;
+}
+export type DeckKey = 'treasures' | 'potions' | 'corruptions';
+export type Decks = Record<DeckKey, Deck>;
 
 export interface GameSessionMeta {
   id: string;
@@ -132,4 +144,6 @@ export interface GameSession {
   tower: TowerSlice;
   board: BoardState;
   playerBoards: PlayerBoard[];
+  /** Every loaded game has them: `withDecks` adds them to saves from before December 2026. */
+  decks: Decks;
 }

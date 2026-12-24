@@ -31,9 +31,6 @@ export const FOE_LEVELS = [...new Set(FOES.map((f) => f.level))]
   .sort((a, b) => a - b)
   .map((level) => ({ level, foes: FOES.filter((f) => f.level === level) }));
 
-/** Common per-space markers; the field is an open string union, so others are allowed too. */
-export const MARKER_PRESETS = ['wasteland', 'power-skull', 'quest'] as const;
-
 export const foeName = (id: string): string => FOE_BY_ID[id]?.name ?? id;
 export const adversaryName = (id: string): string =>
   ADVERSARY_ROSTER.find((a) => a.id === id)?.name ?? id;

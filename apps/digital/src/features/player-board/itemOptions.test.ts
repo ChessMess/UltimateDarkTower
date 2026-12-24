@@ -5,7 +5,6 @@ describe('ITEM_OPTIONS', () => {
   it('has base-game cards for every list', () => {
     // Counts as shipped by ultimatedarktowerdata's box inventory (Base Game).
     expect(ITEM_OPTIONS.gear).toHaveLength(6);
-    expect(ITEM_OPTIONS.treasures).toHaveLength(22);
     expect(ITEM_OPTIONS.questItems).toHaveLength(17);
     expect(ITEM_OPTIONS.companions).toHaveLength(10);
   });
@@ -24,9 +23,9 @@ describe('ITEM_OPTIONS', () => {
       value: 'Gleb',
       label: 'Gleb — The Outlaw King',
     });
-    expect(ITEM_OPTIONS.treasures).toContainEqual({
-      value: 'Crown of Azkol',
-      label: 'Crown of Azkol',
+    expect(ITEM_OPTIONS.gear).toContainEqual({
+      value: 'Longswords',
+      label: 'Longswords',
     });
   });
 
@@ -37,7 +36,6 @@ describe('ITEM_OPTIONS', () => {
     // they do on the cards ("Crown of Azkol", not the old mechanical "Crown Of Azkol").
     // Options only feed the add-dropdown; already-saved picks are plain strings and still
     // render, so no save migration is needed.
-    expect(ITEM_OPTIONS.treasures.map((o) => o.value)).toContain('Scroll of the Great Serpent');
     expect(ITEM_OPTIONS.questItems.map((o) => o.value)).toContain('Amulet of Hope');
   });
 });

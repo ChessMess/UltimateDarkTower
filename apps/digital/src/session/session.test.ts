@@ -40,7 +40,7 @@ describe('createNewGameSession', () => {
       homeKingdom: 'north',
       warriors: STARTING_WARRIORS,
       spirit: STARTING_SPIRIT,
-      corruption: 0,
+      corruptions: [],
     });
     expect(session.tower.state.drum.every((d) => d.calibrated)).toBe(true);
   });

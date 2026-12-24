@@ -129,6 +129,8 @@ interface GameStore {
   // --- player boards (PRD-03) ---
   /** Replace one hero's player board via a pure transform (see `session/playerBoard`). */
   updatePlayerBoard(heroId: string, fn: (pb: PlayerBoard) => PlayerBoard): void;
+  /** Move cards between the decks and the heroes (see `session/decks`). */
+  updateCards(fn: (session: GameSession) => GameSession): void;
 
   // --- tower actions ---
   dropSkull(): void;
@@ -562,6 +564,13 @@ export const useGameStore = create<GameStore>((set, get) => {
           playerBoards,
           meta: { ...session.meta, updatedAt: new Date().toISOString() },
         },
+      });
+    },
+
+    updateCards(fn) {
+      const session = fn(get().session);
+      set({
+        session: { ...session, meta: { ...session.meta, updatedAt: new Date().toISOString() } },
       });
     },
 

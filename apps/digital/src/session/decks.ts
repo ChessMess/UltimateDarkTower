@@ -1,0 +1,194 @@
+/**
+ * The shuffled decks: treasures with their face-up market, potions and corruptions. A card is in a deck, in the
+ * market or with a hero, so these work on the whole session. Each returns a new one, or the same one where a move
+ * can't be made. Like the rest of the table they keep no rules but the piles': who may take what is up to the players.
+ */
+import { CORRUPTIONS, POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
+import { CORRUPTION_LOSS } from './playerBoard';
+import type { Deck, DeckKey, Decks, GameSession, PlayerBoard } from './types';
+
+const MARKET_SIZE = 3;
+/**
+ * The most a hero can take. A 3rd corruption ends the game, so there is never a 4th. A 5th treasure may be taken, and
+ * then one must be lost.
+ */
+export const HAND_CAPS: Record<DeckKey, number> = {
+  treasures: Infinity,
+  potions: Infinity,
+  corruptions: CORRUPTION_LOSS,
+};
+
+/** Every base game card of a deck, once per copy. */
+export const FULL_DECKS: Record<DeckKey, readonly string[]> = {
+  treasures: TREASURES.filter((t) => t.source === 'base').map((t) => t.name),
+  potions: POTIONS_AND_GEAR.filter((p) => p.kind === 'potion').flatMap((p) =>
+    Array<string>(p.count).fill(p.name),
+  ),
+  corruptions: CORRUPTIONS.filter((c) => c.source === 'base').map((c) => c.name),
+};
+
+function shuffled(cards: readonly string[]): string[] {
+  const out = [...cards];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const without = (cards: readonly string[], i: number) => cards.filter((_, at) => at !== i);
+
+/** Fill the market's empty places from the top of the deck. */
+function refilled({ draw, market, size }: Deck): Deck {
+  const n = Math.max(0, size - market.length);
+  return { draw: draw.slice(n), market: [...market, ...draw.slice(0, n)], size };
+}
+
+/** A shuffled deck of the cards nobody holds. */
+function createDeck(key: DeckKey, held: readonly string[] = []): Deck {
+  const draw = shuffled(FULL_DECKS[key]);
+  for (const card of held) {
+    const i = draw.indexOf(card);
+    if (i >= 0) draw.splice(i, 1);
+  }
+  return refilled({ draw, market: [], size: key === 'treasures' ? MARKET_SIZE : 0 });
+}
+
+export const createDecks = (): Decks => ({
+  treasures: createDeck('treasures'),
+  potions: createDeck('potions'),
+  corruptions: createDeck('corruptions'),
+});
+
+const areCards = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((c) => typeof c === 'string');
+
+/**
+ * Give a loaded game the decks it lacks. Saves from before them have only counts of potions and corruptions, which
+ * become that many cards from the top.
+ */
+export function withDecks(session: GameSession): GameSession {
+  type Old = Omit<PlayerBoard, 'potions'> & { potions?: unknown; corruption?: unknown };
+  let out: GameSession = {
+    ...session,
+    playerBoards: session.playerBoards.map((pb) => {
+      const { corruption: _, ...rest } = pb as Old;
+      const cards = (v: unknown) => (areCards(v) ? v : []);
+      return {
+        ...rest,
+        treasures: cards(pb.treasures),
+        potions: cards(pb.potions),
+        corruptions: cards(pb.corruptions),
+      };
+    }),
+  };
+  const deck = (key: DeckKey): Deck => {
+    const d = session.decks?.[key] as Partial<Deck> | undefined;
+    if (d && areCards(d.draw) && areCards(d.market) && Number.isInteger(d.size) && d.size! >= 0)
+      return d as Deck;
+    return createDeck(
+      key,
+      out.playerBoards.flatMap((pb) => pb[key]),
+    );
+  };
+  out = {
+    ...out,
+    decks: {
+      treasures: deck('treasures'),
+      potions: deck('potions'),
+      corruptions: deck('corruptions'),
+    },
+  };
+  for (const pb of session.playerBoards as unknown as Old[]) {
+    for (const [key, n] of [
+      ['potions', pb.potions],
+      ['corruptions', pb.corruption],
+    ] as const)
+      if (typeof n === 'number')
+        for (let i = 0; i < Math.min(n, 99); i++) out = gainCard(out, key, pb.heroId);
+  }
+  return out;
+}
+
+const withDeck = (session: GameSession, key: DeckKey, deck: Deck): GameSession => ({
+  ...session,
+  decks: { ...session.decks, [key]: refilled(deck) },
+});
+
+const withHand = (session: GameSession, key: DeckKey, heroId: string, hand: string[]) => ({
+  ...session,
+  playerBoards: session.playerBoards.map((pb) =>
+    pb.heroId === heroId ? { ...pb, [key]: hand } : pb,
+  ),
+});
+
+/** The deck less one card, from the market if it's there; null if it's in neither. */
+function pulled(deck: Deck, card: string): Deck | null {
+  for (const pile of ['market', 'draw'] as const) {
+    const i = deck[pile].indexOf(card);
+    if (i >= 0) return { ...deck, [pile]: without(deck[pile], i) };
+  }
+  return null;
+}
+
+/** A hero gains the named card from the market or the deck, or the deck's top card. */
+export function gainCard(
+  session: GameSession,
+  key: DeckKey,
+  heroId: string,
+  card?: string,
+): GameSession {
+  const deck = session.decks[key];
+  const hand = session.playerBoards.find((pb) => pb.heroId === heroId)?.[key];
+  const name = card ?? deck.draw[0];
+  if (!hand || hand.length >= HAND_CAPS[key] || !name) return session;
+  const rest = card === undefined ? { ...deck, draw: deck.draw.slice(1) } : pulled(deck, card);
+  return rest ? withHand(withDeck(session, key, rest), key, heroId, [...hand, name]) : session;
+}
+
+/** A hero spends or loses a card: it goes to the bottom of its deck. */
+export function loseCard(
+  session: GameSession,
+  key: DeckKey,
+  heroId: string,
+  index: number,
+): GameSession {
+  const hand = session.playerBoards.find((pb) => pb.heroId === heroId)?.[key];
+  if (!hand || !(index in hand)) return session;
+  const deck = session.decks[key];
+  return withHand(
+    withDeck(session, key, { ...deck, draw: [...deck.draw, hand[index]] }),
+    key,
+    heroId,
+    without(hand, index),
+  );
+}
+
+/** Put a market card on the bottom of the deck; the next one takes its place, if it has one. */
+export function returnCard(session: GameSession, key: DeckKey, card: string): GameSession {
+  const deck = session.decks[key];
+  const i = deck.market.indexOf(card);
+  if (i < 0) return session;
+  return withDeck(session, key, {
+    ...deck,
+    market: without(deck.market, i),
+    draw: [...deck.draw, card],
+  });
+}
+
+/** Take a card in the market or deck, or the deck's top card, out of the game. */
+export function removeCard(session: GameSession, key: DeckKey, card?: string): GameSession {
+  const deck = session.decks[key];
+  if (card === undefined)
+    return deck.draw.length
+      ? withDeck(session, key, { ...deck, draw: deck.draw.slice(1) })
+      : session;
+  const rest = pulled(deck, card);
+  return rest ? withDeck(session, key, rest) : session;
+}
+
+/** Change how many cards the market holds. Made smaller, it keeps its cards until the players choose which go. */
+export function resizeMarket(session: GameSession, delta: number): GameSession {
+  const deck = session.decks.treasures;
+  return withDeck(session, 'treasures', { ...deck, size: Math.max(0, deck.size + delta) });
+}

@@ -473,12 +473,6 @@ label {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
-.pb-stat-warn .pb-stat-value {
-  color: goldenrod;
-}
-.pb-stat-danger .pb-stat-value {
-  color: crimson;
-}
 
 .pb-banner {
   margin: 0.3rem 0 0.5rem;
@@ -588,6 +582,36 @@ label {
   color: var(--muted);
   font-size: 0.7rem;
   padding: 0;
+}
+.pb-market-head {
+  margin: 0.35rem 0 0.2rem;
+  font-size: 0.74rem;
+}
+.pb-market .pb-chip {
+  width: 100%;
+  justify-content: space-between;
+}
+.pb-chip .pb-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.pb-chip .pb-card-actions button {
+  padding: 0.15rem 0.4rem;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.pb-chip .pb-card-actions button:disabled {
+  opacity: 0.4;
+}
+.pb-deck {
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+}
+.pb-deck .pb-add {
+  margin-top: 0.3rem;
+  align-items: center;
 }
 .pb-list-full {
   margin: 0;

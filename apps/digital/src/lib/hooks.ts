@@ -197,3 +197,8 @@ export function useProgressActions() {
 export function usePlayerBoardAction() {
   return useGameStore((s) => s.updatePlayerBoard);
 }
+
+/** The same for moves that touch a deck too; callers pass a transform from `session/decks`. */
+export function useCardsAction() {
+  return useGameStore((s) => s.updateCards);
+}

@@ -1,15 +1,17 @@
 /**
  * The full per-hero tracker (PRD-03 FR-03.2–FR-03.6). A player-owned tracker: it stores
- * and displays values but enforces no rules. Pools are steppers; treasures (≤4) and gear
- * (≤6) and the open-ended quest items / companions are picked from the base-game card
+ * and displays values but enforces no rules. Pools are steppers; treasures, potions and corruptions
+ * come from their decks (`DeckSection.tsx`); gear (≤6) and the open-ended quest items / companions are picked from the base-game card
  * lists (`itemOptions.ts`); virtues are toggle tiles. What each says comes from `cardText.ts`.
  */
 import { useState } from 'react';
+import { useSession } from '@/lib/hooks';
 import { HERO_BY_ID } from '@/lib/udtData';
 import {
   CORRUPTION_LOSS,
   CORRUPTION_MAX,
   LIST_CAPS,
+  TREASURE_CAP,
   isCorruptionLoss,
   withListAdded,
   withListRemoved,
@@ -20,6 +22,7 @@ import {
   type ResourceKey,
 } from '@/session';
 import { cardText, heroSheet } from './cardText';
+import { DeckSection } from './DeckSection';
 import { ITEM_OPTIONS, type ItemOption } from './itemOptions';
 
 type Update = (fn: (pb: PlayerBoard) => PlayerBoard) => void;
@@ -28,35 +31,20 @@ function Stepper({
   label,
   value,
   onDelta,
-  max,
-  suffix,
-  danger,
-  warn,
 }: {
   label: string;
   value: number;
   onDelta: (delta: number) => void;
-  max?: number;
-  suffix?: string;
-  danger?: boolean;
-  warn?: boolean;
 }) {
   return (
-    <div className={`pb-stat${danger ? ' pb-stat-danger' : warn ? ' pb-stat-warn' : ''}`}>
+    <div className="pb-stat">
       <span className="pb-stat-label">{label}</span>
       <div className="pb-stepper">
         <button onClick={() => onDelta(-1)} disabled={value <= 0} aria-label={`Decrease ${label}`}>
           −
         </button>
-        <span className="pb-stat-value">
-          {value}
-          {suffix ? <span className="muted">{suffix}</span> : null}
-        </span>
-        <button
-          onClick={() => onDelta(1)}
-          disabled={max !== undefined && value >= max}
-          aria-label={`Increase ${label}`}
-        >
+        <span className="pb-stat-value">{value}</span>
+        <button onClick={() => onDelta(1)} aria-label={`Increase ${label}`}>
           +
         </button>
       </div>
@@ -149,6 +137,7 @@ function ListSection({
 
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
+  const sporesInPlay = useSession().config.adversary === 'lingering-rot';
   const sheet = heroSheet(pb.heroId, pb.homeKingdom);
   const resource = (key: ResourceKey) => (delta: number) =>
     update((b) => withResource(b, key, delta));
@@ -166,23 +155,16 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       <div className="pb-stats">
         <Stepper label="Warriors" value={pb.warriors} onDelta={resource('warriors')} />
         <Stepper label="Spirit" value={pb.spirit} onDelta={resource('spirit')} />
-        <Stepper label="Potions" value={pb.potions} onDelta={resource('potions')} />
-        <Stepper
-          label="Corruption"
-          value={pb.corruption}
-          onDelta={resource('corruption')}
-          max={CORRUPTION_LOSS}
-          suffix={` / ${CORRUPTION_MAX}`}
-          danger={isCorruptionLoss(pb)}
-          warn={pb.corruption === CORRUPTION_MAX}
-        />
+        {(sporesInPlay || Boolean(pb.spores)) && (
+          <Stepper label="Spores" value={pb.spores ?? 0} onDelta={resource('spores')} />
+        )}
       </div>
 
       {isCorruptionLoss(pb) ? (
         <p className="pb-banner pb-banner-danger">
           {CORRUPTION_LOSS}rd corruption — this is a game loss (per the rules).
         </p>
-      ) : pb.corruption === CORRUPTION_MAX ? (
+      ) : pb.corruptions.length === CORRUPTION_MAX ? (
         <p className="pb-banner pb-banner-warn">
           At {CORRUPTION_MAX} corruption — a 3rd ends the game.
         </p>
@@ -235,16 +217,9 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onAdd={listAdd('gear')}
         onRemove={listRemove('gear')}
       />
-      <ListSection
-        list="treasures"
-        label="Treasures"
-        items={pb.treasures}
-        cap={LIST_CAPS.treasures}
-        placeholder="Choose a treasure…"
-        options={ITEM_OPTIONS.treasures}
-        onAdd={listAdd('treasures')}
-        onRemove={listRemove('treasures')}
-      />
+      <DeckSection list="treasures" label="Treasures" cap={TREASURE_CAP} pb={pb} />
+      <DeckSection list="potions" label="Potions" pb={pb} />
+      <DeckSection list="corruptions" label="Corruptions" cap={CORRUPTION_MAX} pb={pb} />
       <ListSection
         list="questItems"
         label="Quest items"

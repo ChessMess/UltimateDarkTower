@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createPlayerBoard } from './factory';
 import {
-  CORRUPTION_LOSS,
   GEAR_CAP,
-  TREASURE_CAP,
   activeVirtueCount,
   isCorruptionLoss,
   listIsFull,
@@ -18,7 +16,7 @@ const board = () => createPlayerBoard('relic-hunter', 'east');
 describe('createPlayerBoard', () => {
   it('starts with base-game resources and empty collections', () => {
     const pb = board();
-    expect(pb).toMatchObject({ warriors: 7, spirit: 1, corruption: 0, potions: 0 });
+    expect(pb).toMatchObject({ warriors: 7, spirit: 1, corruptions: [], potions: [] });
     expect(pb.treasures).toEqual([]);
     expect(pb.gear).toEqual([]);
     expect(pb.questItems).toEqual([]);
@@ -33,18 +31,11 @@ describe('withResource', () => {
   it('adjusts a pool and never goes below zero', () => {
     expect(withResource(board(), 'warriors', 2).warriors).toBe(9);
     expect(withResource(board(), 'spirit', -5).spirit).toBe(0);
+    expect(withResource(board(), 'spores', 1).spores).toBe(1);
   });
-  it('caps corruption at the loss threshold', () => {
-    const pb = withResource(
-      withResource(withResource(board(), 'corruption', 2), 'corruption', 2),
-      'corruption',
-      2,
-    );
-    expect(pb.corruption).toBe(CORRUPTION_LOSS);
-    expect(isCorruptionLoss(pb)).toBe(true);
-  });
-  it('does not treat 2 corruption as a loss', () => {
-    expect(isCorruptionLoss(withResource(board(), 'corruption', 2))).toBe(false);
+  it('counts a 3rd corruption as the loss', () => {
+    expect(isCorruptionLoss({ ...board(), corruptions: ['Lost', 'Weak'] })).toBe(false);
+    expect(isCorruptionLoss({ ...board(), corruptions: ['Lost', 'Weak', 'Cruel'] })).toBe(true);
   });
 });
 
@@ -54,15 +45,11 @@ describe('labeled lists', () => {
     pb = withListAdded(pb, 'gear', '   ');
     expect(pb.gear).toEqual(['Sword']);
   });
-  it('enforces the treasure and gear caps', () => {
-    let pb = board();
-    for (let i = 0; i < TREASURE_CAP + 2; i++) pb = withListAdded(pb, 'treasures', `T${i}`);
-    expect(pb.treasures).toHaveLength(TREASURE_CAP);
-    expect(listIsFull(pb, 'treasures')).toBe(true);
-
+  it('enforces the gear cap', () => {
     let g = board();
     for (let i = 0; i < GEAR_CAP + 2; i++) g = withListAdded(g, 'gear', `G${i}`);
     expect(g.gear).toHaveLength(GEAR_CAP);
+    expect(listIsFull(g, 'gear')).toBe(true);
   });
   it('leaves quest items and companions uncapped', () => {
     let pb = board();

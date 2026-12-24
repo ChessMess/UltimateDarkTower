@@ -5,6 +5,7 @@
 import { createDefaultTowerState } from 'ultimatedarktower';
 import { BOARD_LOCATIONS } from '@/lib/udtData';
 import { createDefaultBoardState, skullTokenId } from 'ultimatedarktowerboard';
+import { createDecks } from './decks';
 import { HERO_VIRTUE_COUNT } from './playerBoard';
 import {
   GAME_SESSION_SCHEMA_VERSION,
@@ -75,8 +76,8 @@ export function createPlayerBoard(heroId: string, homeKingdom: Kingdom): PlayerB
     homeKingdom,
     warriors: STARTING_WARRIORS,
     spirit: STARTING_SPIRIT,
-    corruption: 0,
-    potions: 0,
+    corruptions: [],
+    potions: [],
     treasures: [],
     gear: [],
     questItems: [],
@@ -130,5 +131,6 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
     tower: createDefaultTowerSlice(),
     board,
     playerBoards: config.heroes.map((h) => createPlayerBoard(h.heroId, h.homeKingdom)),
+    decks: createDecks(),
   };
 }

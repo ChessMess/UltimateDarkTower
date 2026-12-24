@@ -7,6 +7,7 @@
  *
  * MVP policy is reject-only on version mismatch (no migrators yet; see PRD-04).
  */
+import { withDecks } from './decks';
 import { GAME_SESSION_SCHEMA_VERSION, type GameSession } from './types';
 
 export class GameSessionLoadError extends Error {
@@ -89,5 +90,5 @@ export function deserializeSession(json: string): GameSession {
   if (tower.skulls !== undefined && !(Array.isArray(tower.skulls) && tower.skulls.every(isPose)))
     delete tower.skulls;
 
-  return parsed as unknown as GameSession;
+  return withDecks(parsed as unknown as GameSession);
 }

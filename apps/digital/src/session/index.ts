@@ -1,6 +1,7 @@
 /** Public surface of the GameSession module (PRD-04). */
 export * from './types';
 export * from './factory';
+export * from './decks';
 export * from './playerBoard';
 export * from './setup';
 export * from './progress';

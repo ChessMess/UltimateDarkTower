@@ -21,6 +21,7 @@ import type {
 } from 'ultimatedarktowerdisplay/physics';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
 import { tokenUrls, tokenArt, skullGlb } from '@udtc/assets/tokens';
+import { markerImage } from '@/features/board/markers';
 import { boardFullPng } from '@udtc/assets/board';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
@@ -28,7 +29,9 @@ import { companionLink, useGameStore } from '@/state/gameStore';
 import { placeSkulls, samePoses, syncSkulls } from './skullSync';
 
 // Art comes from @udtc/assets, emitted by this app's own Vite build (no public/ copies).
-const resolveTokenImage = makeTokenImageResolver(tokenUrls);
+const sharedImage = makeTokenImageResolver(tokenUrls);
+const resolveTokenImage: typeof sharedImage = (ref, view) =>
+  (ref.kind === 'marker' && markerImage(ref.id)) || sharedImage(ref, view);
 
 /** How often auto-sweep checks the floor for skulls to collect. */
 const AUTO_SWEEP_INTERVAL_MS = 500;
