@@ -1,13 +1,15 @@
 /** A hero's cards from one of the shuffled decks, and the ways to gain, spend and lose them. */
 import { useState } from 'react';
-import { useCardsAction, useSession } from '@/lib/hooks';
+import { useCardsAction, usePlayerBoardAction, useSession } from '@/lib/hooks';
 import {
+  chargesOn,
   gainCard,
   handCap,
   loseCard,
   removeCard,
   resizeMarket,
   returnCard,
+  withCharges,
   type DeckKey,
   type PlayerBoard,
 } from '@/session';
@@ -36,6 +38,25 @@ function Card({
       </span>
       {children}
     </li>
+  );
+}
+
+function Charges({ pb, name }: { pb: PlayerBoard; name: string }) {
+  const update = usePlayerBoardAction();
+  const n = chargesOn(pb, name);
+  if (n === undefined) return null;
+  const add = (delta: number) => update(pb.heroId, (b) => withCharges(b, name, delta));
+  return (
+    <span className="pb-card-actions pb-charges">
+      <span>Charges</span>
+      <button onClick={() => add(-1)} disabled={n <= 0} aria-label={`Spend a charge of ${name}`}>
+        −
+      </button>
+      <strong>{n}</strong>
+      <button onClick={() => add(1)} aria-label={`Add a charge to ${name}`}>
+        +
+      </button>
+    </span>
   );
 }
 
@@ -71,6 +92,7 @@ export function DeckSection({
         <ul className="pb-chips">
           {hand.map((name, i) => (
             <Card key={`${name}-${i}`} list={list} name={name}>
+              {list === 'treasures' && <Charges pb={pb} name={name} />}
               <button
                 onClick={() => change((s) => loseCard(s, list, pb.heroId, i))}
                 title="To the bottom of the deck"

@@ -87,6 +87,8 @@ export interface VirtueTile {
   /** Stable slot id: `hero-1`..`hero-3` or `kingdom`. */
   id: string;
   active: boolean;
+  /** Covenant's Cenotaph of the First Prophet swaps a tile for another hero's: whose, and which of their three. */
+  from?: { heroId: string; tile: number };
   /** Optional player-entered name. */
   label?: string;
 }
@@ -118,6 +120,8 @@ export interface PlayerBoard {
   /** The Reverent Astromancer's prepared spells and invocations. */
   spells?: string[];
   treasures: string[];
+  /** Covenant's wands, by name, once their charges differ from what they start with (`chargesOn`). */
+  charges?: Record<string, number>;
   /** Carried gear, capped at 6 (`GEAR_CAP`) — one of each of the six gear types. */
   gear: string[];
   questItems: string[];

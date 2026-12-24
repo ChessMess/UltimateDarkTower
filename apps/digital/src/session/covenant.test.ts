@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { BoardStateController, buildingAt, monumentAt, skullsAt } from 'ultimatedarktowerboard';
-import { cardText, heroSheet, monumentText } from '@/features/player-board/cardText';
+import {
+  cardText,
+  heroSheet,
+  monumentText,
+  swappedVirtue,
+  virtuesOutside,
+} from '@/features/player-board/cardText';
 import { ITEM_OPTIONS } from '@/features/player-board/itemOptions';
 import { MARKER_GROUPS } from '@/features/board/markers';
 import { foundationOf } from '@/lib/monuments';
 import { EXPANSIONS } from '@/lib/udtData';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
-import { fullDeck, gainCard, withDecks } from './decks';
+import { chargesOn, fullDeck, gainCard, loseCard, withCharges, withDecks } from './decks';
 import { createDefaultConfig, createNewGameSession, heroesIn } from './factory';
-import { isCorruptionLoss, withListAdded, withListRemoved } from './playerBoard';
+import { isCorruptionLoss, withListAdded, withListRemoved, withVirtueSwapped } from './playerBoard';
 import { deserializeSession, serializeSession } from './serialize';
 import type { DeckKey, GameSession } from './types';
 
@@ -84,6 +90,39 @@ describe('a Covenant game', () => {
     const old = JSON.parse(serializeSession(createNewGameSession(createDefaultConfig())));
     delete old.config.expansions;
     expect(deserializeSession(JSON.stringify(old)).config.expansions).toEqual([]);
+  });
+
+  it('keeps the charges on a wand until it is lost', () => {
+    const wand = 'Wand of Celerity';
+    let s = gainCard(game(), 'treasures', AEGIS, wand);
+    const pb = () => s.playerBoards.find((b) => b.heroId === AEGIS)!;
+    expect(chargesOn(pb(), wand)).toBe(4);
+    expect(chargesOn(pb(), "Azkol's Chakram")).toBeUndefined();
+    s = { ...s, playerBoards: s.playerBoards.map((b) => withCharges(b, wand, -3)) };
+    s = deserializeSession(serializeSession(s));
+    expect(chargesOn(pb(), wand)).toBe(1);
+    s = gainCard(loseCard(s, 'treasures', AEGIS, 0), 'treasures', AEGIS, wand);
+    expect(chargesOn(pb(), wand)).toBe(4);
+  });
+
+  it('swaps a virtue for one of a hero who is not in the game', () => {
+    let s = game();
+    const all = virtuesOutside(s.playerBoards);
+    const heroes = s.playerBoards.map((b) => b.heroId);
+    expect(all.some((v) => heroes.includes(v.from.heroId))).toBe(false);
+    // Another hero has an Inspiring too, which does something else.
+    const gained = all.find((v) => v.virtue.name === 'Inspiring')!;
+    s = {
+      ...s,
+      playerBoards: s.playerBoards.map((b) =>
+        b.heroId === AEGIS ? withVirtueSwapped(b, 1, gained.from) : b,
+      ),
+    };
+    s = deserializeSession(serializeSession(s));
+    const tiles = s.playerBoards.find((b) => b.heroId === AEGIS)!.virtues.hero;
+    expect(tiles.map((t) => t.active)).toEqual([false, true, false]);
+    expect(tiles.map(swappedVirtue)).toEqual([undefined, gained.virtue, undefined]);
+    expect(virtuesOutside(s.playerBoards)).toHaveLength(all.length - 1);
   });
 
   it('has a foundation and a card for every Monument', () => {

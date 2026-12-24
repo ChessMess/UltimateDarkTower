@@ -27,6 +27,26 @@ export function fullDeck(key: DeckKey, expansions: readonly ExpansionId[] = []):
     .map((c) => c.name);
 }
 
+/** The charges each wand starts with, from its card. */
+const STARTING_CHARGES = new Map(
+  TREASURES.flatMap((t) => {
+    const n = /When acquired: (\d+)\[C\]/.exec(t.text ?? '')?.[1];
+    return n ? [[t.name, Number(n)] as const] : [];
+  }),
+);
+
+/** The charges on a hero's treasure; undefined for one that takes none. */
+export function chargesOn(pb: PlayerBoard, treasure: string): number | undefined {
+  const start = STARTING_CHARGES.get(treasure);
+  return start === undefined ? undefined : (pb.charges?.[treasure] ?? start);
+}
+
+export function withCharges(pb: PlayerBoard, treasure: string, delta: number): PlayerBoard {
+  const now = chargesOn(pb, treasure);
+  if (now === undefined) return pb;
+  return { ...pb, charges: { ...pb.charges, [treasure]: Math.max(0, now + delta) } };
+}
+
 function shuffled(cards: readonly string[]): string[] {
   const out = [...cards];
   for (let i = out.length - 1; i > 0; i--) {
@@ -159,7 +179,7 @@ export function gainCard(
   return rest ? withHand(withDeck(session, key, rest), key, heroId, [...hand, name]) : session;
 }
 
-/** A hero spends or loses a card: it goes to the bottom of its deck. */
+/** A hero spends or loses a card: it goes to the bottom of its deck, and a wand's charges to their supply. */
 export function loseCard(
   session: GameSession,
   key: DeckKey,
@@ -169,12 +189,19 @@ export function loseCard(
   const hand = session.playerBoards.find((pb) => pb.heroId === heroId)?.[key];
   if (!hand || !(index in hand)) return session;
   const deck = session.decks[key];
-  return withHand(
+  const out = withHand(
     withDeck(session, key, { ...deck, draw: [...deck.draw, hand[index]] }),
     key,
     heroId,
     without(hand, index),
   );
+  if (key !== 'treasures') return out;
+  const playerBoards = out.playerBoards.map((pb) => {
+    if (pb.heroId !== heroId || !pb.charges) return pb;
+    const { [hand[index]]: _, ...charges } = pb.charges;
+    return { ...pb, charges };
+  });
+  return { ...out, playerBoards };
 }
 
 /** Put a market card on the bottom of the deck; the next one takes its place, if it has one. */

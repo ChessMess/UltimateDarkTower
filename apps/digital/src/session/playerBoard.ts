@@ -77,6 +77,16 @@ export function withVirtueToggled(pb: PlayerBoard, which: 'kingdom' | number): P
   };
 }
 
+/** The tile at `index` leaves the game for another hero's, which starts active (Covenant's Cenotaph). */
+export function withVirtueSwapped(
+  pb: PlayerBoard,
+  index: number,
+  from: NonNullable<VirtueTile['from']>,
+): PlayerBoard {
+  const hero = pb.virtues.hero.map((t, i) => (i === index ? { id: t.id, active: true, from } : t));
+  return { ...pb, virtues: { ...pb.virtues, hero } };
+}
+
 /** Whether a hero's corruption loses the game (display only). */
 export function isCorruptionLoss(pb: PlayerBoard): boolean {
   return pb.corruptions.length >= corruptionLoss(pb.heroId);

@@ -16,12 +16,13 @@ import {
   withListAdded,
   withListRemoved,
   withResource,
+  withVirtueSwapped,
   withVirtueToggled,
   type ListKey,
   type PlayerBoard,
   type ResourceKey,
 } from '@/session';
-import { cardText, heroSheet } from './cardText';
+import { cardText, heroSheet, swappedVirtue, virtuesOutside } from './cardText';
 import { DeckSection } from './DeckSection';
 import { ITEM_OPTIONS, type ItemOption } from './itemOptions';
 
@@ -185,6 +186,64 @@ function TurnHelp() {
   );
 }
 
+/** The Cenotaph of the First Prophet's Reinforce: an inactive tile for one of a hero who isn't in the game. */
+function SwapVirtue({
+  pb,
+  names,
+  update,
+}: {
+  pb: PlayerBoard;
+  names: (string | undefined)[];
+  update: Update;
+}) {
+  const outside = virtuesOutside(useSession().playerBoards);
+  const [old, setOld] = useState('');
+  const [picked, setPicked] = useState('');
+  const gives = pb.virtues.hero[Number(old)]?.active === false ? old : '';
+  const gains = outside[picked === '' ? -1 : Number(picked)];
+  return (
+    <details className="pb-deck">
+      <summary>Swap a virtue at the Cenotaph</summary>
+      <div className="pb-add">
+        <select value={gives} onChange={(e) => setOld(e.target.value)} aria-label="Virtue to lose">
+          <option value="">Lose an inactive one…</option>
+          {pb.virtues.hero.map(
+            (tile, i) =>
+              !tile.active && (
+                <option key={tile.id} value={i}>
+                  {names[i]}
+                </option>
+              ),
+          )}
+        </select>
+        <select
+          value={gains ? picked : ''}
+          onChange={(e) => setPicked(e.target.value)}
+          aria-label="Virtue to gain"
+        >
+          <option value="">Gain…</option>
+          {outside.map(({ from, hero, virtue }, i) => (
+            <option key={`${from.heroId}-${from.tile}`} value={i}>
+              {virtue.name} ({hero})
+            </option>
+          ))}
+        </select>
+        <button
+          disabled={gives === '' || !gains}
+          onClick={() => {
+            update((b) => withVirtueSwapped(b, Number(gives), gains.from));
+            setOld('');
+            setPicked('');
+          }}
+        >
+          Swap
+        </button>
+        {gains && <small>{gains.virtue.ability}</small>}
+      </div>
+    </details>
+  );
+}
+
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
   const { config } = useSession();
@@ -194,6 +253,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
   const loss = corruptionLoss(pb.heroId);
   const last = loss === 3 ? '3rd' : '4th';
   const sheet = heroSheet(pb.heroId, pb.homeKingdom);
+  const tiles = pb.virtues.hero.map((tile, i) => swappedVirtue(tile) ?? sheet.tiles[i]);
   const resource = (key: ResourceKey) => (delta: number) =>
     update((b) => withResource(b, key, delta));
   const listAdd = (key: ListKey) => (label: string) => update((b) => withListAdded(b, key, label));
@@ -260,8 +320,8 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
               onClick={() => update((b) => withVirtueToggled(b, i))}
               aria-pressed={tile.active}
             >
-              <span>{sheet.tiles[i]?.name ?? `Virtue ${i + 1}`}</span>
-              <span className="pb-virtue-text">{sheet.tiles[i]?.ability}</span>
+              <span>{tiles[i]?.name ?? `Virtue ${i + 1}`}</span>
+              <span className="pb-virtue-text">{tiles[i]?.ability}</span>
               <small>{tile.active ? 'active' : 'inactive'}</small>
             </button>
           ))}
@@ -275,6 +335,9 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
             <small>{pb.virtues.kingdom.active ? 'active' : 'inactive'}</small>
           </button>
         </div>
+        {config.monuments?.some((m) => m.id === 'cenotaph-of-the-first-prophet') && (
+          <SwapVirtue pb={pb} names={tiles.map((v) => v?.name)} update={update} />
+        )}
       </div>
 
       {pb.heroId === 'reverent-astromancer' && (

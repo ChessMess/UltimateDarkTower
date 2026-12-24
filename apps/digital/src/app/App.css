@@ -621,6 +621,10 @@ label {
   flex-direction: column;
   gap: 0.2rem;
 }
+.pb-chip .pb-charges {
+  flex-direction: row;
+  align-items: center;
+}
 .pb-chip .pb-card-actions button {
   padding: 0.15rem 0.4rem;
   color: inherit;

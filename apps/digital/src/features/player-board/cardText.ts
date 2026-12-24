@@ -6,6 +6,7 @@ import {
   COMPANION_CARDS,
   CORRUPTIONS,
   HERO_BY_ID,
+  HEROES,
   KINGDOM_VIRTUES,
   MONUMENT_CARDS_BY_ID,
   POTIONS_AND_GEAR,
@@ -14,7 +15,7 @@ import {
   TREASURES,
   type Virtue,
 } from '@/lib/udtData';
-import type { DeckKey, Kingdom, ListKey } from '@/session';
+import type { DeckKey, Kingdom, ListKey, PlayerBoard, VirtueTile } from '@/session';
 
 const ICONS: Record<string, string> = { S: 'spirit', W: 'warriors', I: 'influence', C: 'charges' };
 /** The data writes the cards' icons as codes: `2[S]` is two spirit. */
@@ -65,6 +66,8 @@ export function monumentText(id: string): { name: string; lines: [string, string
   };
 }
 
+const said = (v: Virtue): Virtue => ({ name: v.name, ability: spellOut(v.ability) });
+
 export interface HeroSheet {
   bannerAction?: string;
   /** Active from the start. */
@@ -74,9 +77,26 @@ export interface HeroSheet {
   kingdom: Virtue;
 }
 
+/** What another hero's tile says. */
+export function swappedVirtue({ from }: VirtueTile): Virtue | undefined {
+  const virtue = from && HERO_BY_ID[from.heroId]?.unlockableVirtues?.[from.tile];
+  return virtue && said(virtue);
+}
+
+/** The tiles of heroes who aren't in the game, less those somebody already has. */
+export function virtuesOutside(boards: readonly PlayerBoard[]) {
+  const taken = boards.flatMap((pb) => pb.virtues.hero.map((t) => t.from));
+  return HEROES.filter((h) => !boards.some((pb) => pb.heroId === h.id)).flatMap((h) =>
+    (h.unlockableVirtues ?? []).flatMap((v, tile) =>
+      taken.some((t) => t?.heroId === h.id && t.tile === tile)
+        ? []
+        : [{ from: { heroId: h.id, tile }, hero: h.name, virtue: said(v) }],
+    ),
+  );
+}
+
 export function heroSheet(heroId: string, kingdom: Kingdom): HeroSheet {
   const hero = HERO_BY_ID[heroId];
-  const said = (v: Virtue): Virtue => ({ name: v.name, ability: spellOut(v.ability) });
   const side = (kingdom[0].toUpperCase() + kingdom.slice(1)) as keyof typeof KINGDOM_VIRTUES;
   return {
     bannerAction: hero?.bannerAction && spellOut(hero.bannerAction),
