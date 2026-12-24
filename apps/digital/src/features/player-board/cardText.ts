@@ -7,6 +7,7 @@ import {
   CORRUPTIONS,
   HERO_BY_ID,
   KINGDOM_VIRTUES,
+  MONUMENT_CARDS_BY_ID,
   POTIONS_AND_GEAR,
   QUEST_ITEMS,
   SPELLS,
@@ -47,6 +48,22 @@ const TEXT: Record<CardList, Map<string, string>> = {
 
 export const cardText = (list: CardList, name: string): string | undefined =>
   TEXT[list].get(name) || undefined;
+
+/** A Monument's card, as headings and what they say. */
+export function monumentText(id: string): { name: string; lines: [string, string][] } | undefined {
+  const card = MONUMENT_CARDS_BY_ID[id];
+  if (!card) return undefined;
+  const said: [string, string | undefined][] = [
+    ['Reinforce', card.reinforce1],
+    ['Reinforce', card.reinforce2],
+    ['Offering', card.offering],
+    ['Always', card.special],
+  ];
+  return {
+    name: card.name,
+    lines: said.flatMap(([label, text]) => (text ? [[label, spellOut(text)]] : [])),
+  };
+}
 
 export interface HeroSheet {
   bannerAction?: string;

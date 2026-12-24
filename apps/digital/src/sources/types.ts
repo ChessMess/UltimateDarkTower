@@ -69,6 +69,9 @@ export interface BoardStateSource {
   /** Un-destroy a building (its skull stack stays at 0 — this doesn't restore skulls). */
   restoreBuilding(location: string): void;
 
+  /** Put a built Monument on a building, or take it off (null). It goes with a building that is destroyed. */
+  setMonument(location: string, monument: string | null): void;
+
   /** Toggle a per-space marker (wasteland / power-skull / quest / …) on a location. */
   setSpaceMarker(location: string, marker: string, on: boolean): void;
 

@@ -47,6 +47,7 @@ export function applySeedToConfig(base: GameConfig, seed: string): GameConfig {
   return {
     ...base,
     difficulty: asDifficulty(decoded.difficulty),
+    expansions: decoded.expansions.includes('Monuments') ? ['covenant'] : base.expansions,
     playerCount,
     adversary: idForName(decoded.adversary) ?? base.adversary,
     foes: {

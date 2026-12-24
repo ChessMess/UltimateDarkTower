@@ -108,6 +108,7 @@ export function useBoardActions() {
       addSkull: s.addSkull,
       removeSkull: s.removeSkull,
       restoreBuilding: s.restoreBuilding,
+      setMonument: s.setMonument,
       setSpaceMarker: s.setSpaceMarker,
     })),
   );

@@ -62,6 +62,9 @@ describe('applySeedToConfig', () => {
     // Heroes and main goal are NOT in the seed — they are preserved from the base config.
     expect(result.heroes).toEqual(base.heroes);
     expect(result.mainGoal).toBe(base.mainGoal);
+    expect(result.expansions).toEqual([]);
+    const covenant = createSeed({ ...seedConfig, expansions: ['Monuments'] }).seed;
+    expect(applySeedToConfig(base, covenant).expansions).toEqual(['covenant']);
   });
 
   it('throws SeedError on an invalid seed', () => {

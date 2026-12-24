@@ -10,11 +10,14 @@ import type {
   BoardStateController,
   FoeStatus,
 } from 'ultimatedarktowerboard';
-import { buildingAt, buildingTokenId, skullTokenId } from 'ultimatedarktowerboard';
+import { buildingAt, buildingTokenId, monumentAt, skullTokenId } from 'ultimatedarktowerboard';
 import type { BoardStateSource, Unsubscribe } from './types';
 
 /** A building is destroyed when its skull stack reaches this (base game: the 4th skull). */
-export const SKULLS_TO_DESTROY = 4;
+const SKULLS_TO_DESTROY = 4;
+/** The skulls that destroy the building at `location`. The Endless Necropolis can hold any number. */
+export const skullLimit = (state: BoardState, location: string): number =>
+  monumentAt(state, location) === 'endless-necropolis' ? Infinity : SKULLS_TO_DESTROY;
 
 export class ManualBoardSource implements BoardStateSource {
   private readonly listeners = new Set<(state: BoardState) => void>();
@@ -82,6 +85,11 @@ export class ManualBoardSource implements BoardStateSource {
     this.controller.restoreBuilding(location);
   }
 
+  setMonument(location: string, monument: string | null): void {
+    this.controller.setMonument(location, monument);
+    this.destroyIfFull(location); // the Necropolis's skulls, if it's taken off
+  }
+
   setSpaceMarker(location: string, marker: string, on: boolean): void {
     this.controller.setSpaceMarker(location, marker, on);
   }
@@ -97,8 +105,9 @@ export class ManualBoardSource implements BoardStateSource {
     if (!state.tokens[buildingTokenId(location)]) return; // not a building space — nothing to destroy
     const building = buildingAt(state, location);
     const skulls = state.tokens[skullTokenId(location)]?.n ?? 0;
-    if (building.destroyed || skulls < SKULLS_TO_DESTROY) return;
+    if (building.destroyed || skulls < skullLimit(state, location)) return;
     this.controller.destroyBuilding(location);
+    if (monumentAt(state, location)) this.controller.setMonument(location, null);
     this.controller.setSkulls(location, 0);
   }
 

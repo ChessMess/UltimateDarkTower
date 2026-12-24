@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { buildingAt, destroyedInKingdom, skullsAt, skullsInKingdom } from 'ultimatedarktowerboard';
 import { useBoardState, useSkullPool } from '@/lib/hooks';
-import { SKULLS_TO_DESTROY } from '@/sources/ManualBoardSource';
+import { skullLimit } from '@/sources/ManualBoardSource';
 import { BUILDING_LOCATIONS, KINGDOMS } from './boardData';
 
 export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
@@ -72,7 +72,8 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
                     const current = skullsAt(boardState, loc.name);
                     const assigned = assignments[loc.name] ?? 0;
                     const destroyed = buildingAt(boardState, loc.name).destroyed;
-                    const willDestroy = !destroyed && current + assigned >= SKULLS_TO_DESTROY;
+                    const limit = skullLimit(boardState, loc.name);
+                    const willDestroy = !destroyed && current + assigned >= limit;
                     return (
                       <li key={loc.name}>
                         <span className={willDestroy ? 'board-destroyed' : ''}>
@@ -85,7 +86,8 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
                         </span>
                         <span className="skull-row-controls">
                           <span className="muted">
-                            {current + assigned} / {SKULLS_TO_DESTROY}
+                            {current + assigned}
+                            {limit < Infinity && ` / ${limit}`}
                           </span>
                           <button
                             disabled={destroyed || assigned <= 0}

@@ -7,7 +7,14 @@
 import { useState } from 'react';
 import { FOE_STATUSES } from '@/lib/udtData';
 import type { BoardState, FoeStatus, TokenSelection } from 'ultimatedarktowerboard';
-import { adversaryOf, buildingAt, markersAt, neighborsOf, skullsAt } from 'ultimatedarktowerboard';
+import {
+  adversaryOf,
+  buildingAt,
+  markersAt,
+  monumentAt,
+  neighborsOf,
+  skullsAt,
+} from 'ultimatedarktowerboard';
 import {
   useBoardActions,
   useBoardSelection,
@@ -16,7 +23,8 @@ import {
   useSelectOnBoard,
   useSession,
 } from '@/lib/hooks';
-import { SKULLS_TO_DESTROY } from '@/sources/ManualBoardSource';
+import { monumentText } from '@/features/player-board/cardText';
+import { skullLimit } from '@/sources/ManualBoardSource';
 import {
   adversaryName,
   foeLevelOf,
@@ -26,7 +34,7 @@ import {
   statusForLevel,
 } from './boardData';
 import { LocationSelect } from './LocationSelect';
-import { markerName } from './markers';
+import { foundationOf, markerName } from './markers';
 
 type BoardActions = ReturnType<typeof useBoardActions>;
 
@@ -239,7 +247,11 @@ function TokenDetail({
       ? buildingAt(boardState, location)
       : undefined;
   const skulls = skullsAt(boardState, location);
+  const limit = skullLimit(boardState, location);
   const markers = markersAt(boardState, location);
+  const monument = monumentAt(boardState, location);
+  const foundation = markers.find(foundationOf);
+  const card = monumentText(monument ?? foundationOf(foundation ?? '') ?? '');
   return (
     <>
       <h3 className="board-detail-title">
@@ -251,7 +263,8 @@ function TokenDetail({
             <li>
               <span>Skulls</span>
               <span>
-                {skulls} / {SKULLS_TO_DESTROY}
+                {skulls}
+                {limit < Infinity && ` / ${limit}`}
               </span>
             </li>
             <li>
@@ -271,6 +284,36 @@ function TokenDetail({
             <button className="board-remove" onClick={() => actions.restoreBuilding(location)}>
               Rebuild
             </button>
+          )}
+        </>
+      )}
+      {card && (
+        <>
+          <h3>{card.name}</h3>
+          <p className="muted">{monument ? 'Monument, built' : 'Foundation, not built yet'}</p>
+          {card.lines.map(([label, text]) => (
+            <p className="pb-said" key={text}>
+              <strong>{label}</strong> {text}
+            </p>
+          ))}
+          {monument ? (
+            <button className="board-remove" onClick={() => actions.setMonument(location, null)}>
+              Remove the Monument
+            </button>
+          ) : (
+            building &&
+            !building.destroyed && (
+              <button
+                className="tower-drop"
+                onClick={() => {
+                  actions.setSpaceMarker(location, foundation!, false);
+                  actions.setMonument(location, foundationOf(foundation!)!);
+                  select({ kind: 'building', id: location, location });
+                }}
+              >
+                Build the Monument
+              </button>
+            )
           )}
         </>
       )}

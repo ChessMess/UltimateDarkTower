@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { cardText, heroSheet } from '@/features/player-board/cardText';
+import { BoardStateController, buildingAt, monumentAt, skullsAt } from 'ultimatedarktowerboard';
+import { cardText, heroSheet, monumentText } from '@/features/player-board/cardText';
 import { ITEM_OPTIONS } from '@/features/player-board/itemOptions';
+import { foundationOf, MARKER_GROUPS } from '@/features/board/markers';
 import { EXPANSIONS } from '@/lib/udtData';
+import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { fullDeck, gainCard, withDecks } from './decks';
 import { createDefaultConfig, createNewGameSession, heroesIn } from './factory';
 import { isCorruptionLoss, withListAdded, withListRemoved } from './playerBoard';
@@ -74,5 +77,36 @@ describe('a Covenant game', () => {
     expect(all(withDecks(rest as GameSession), 'corruptions')).toEqual(
       fullDeck('corruptions', ['covenant']).sort(),
     );
+  });
+
+  it('has a foundation and a card for every Monument', () => {
+    const cards = MARKER_GROUPS.flatMap((g) => g.markers)
+      .flatMap((m) => foundationOf(m.id) ?? [])
+      .map((id) => monumentText(id)!);
+    expect(cards.map((c) => c.name).sort()).toEqual(
+      EXPANSIONS['Covenant'].categories
+        .find((c) => c.name === 'Monuments')!
+        .components.map((c) => c.type)
+        .sort(),
+    );
+    for (const { lines } of cards) {
+      expect(lines.length).toBeGreaterThanOrEqual(3);
+      expect(lines.join()).not.toMatch(/\[[SWIC]\]/);
+    }
+  });
+
+  it('loses a Monument with its building, but not the Necropolis to skulls', () => {
+    const board = new ManualBoardSource(new BoardStateController());
+    const at = (l: string) => {
+      const s = board.getState();
+      return [monumentAt(s, l), skullsAt(s, l), buildingAt(s, l).destroyed];
+    };
+    board.setMonument('Upper Ice Fangs', 'argent-oak');
+    board.addSkull('Upper Ice Fangs', 4);
+    expect(at('Upper Ice Fangs')).toEqual([undefined, 0, true]);
+
+    board.setMonument("Egan's End", 'endless-necropolis');
+    board.addSkull("Egan's End", 6);
+    expect(at("Egan's End")).toEqual(['endless-necropolis', 6, false]);
   });
 });

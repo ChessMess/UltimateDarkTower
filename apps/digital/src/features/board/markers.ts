@@ -3,6 +3,7 @@
  * they are drawn here as a coloured disc with a word on it, which the 2D and 3D boards both show.
  */
 import { tokenUrls } from '@udtc/assets/tokens';
+import { MONUMENT_CARDS } from '@/lib/udtData';
 
 interface Marker {
   id: string;
@@ -19,7 +20,22 @@ const drawn = (id: string, name: string, word: string, color: string): Marker =>
 const pictured = (id: string, name: string, file: string): Marker => ({ id, name, art: { file } });
 const dungeon = (id: string, name: string) => drawn(`dungeon-${id}`, name, name, '#475569');
 
-export const MARKER_GROUPS: { label: string; markers: Marker[] }[] = [
+/** A Monument's foundation is a marker until it's built. */
+const FOUNDATION = 'foundation-';
+/** Which Monument a marker is the foundation of. */
+export const foundationOf = (id: string): string | undefined =>
+  id.startsWith(FOUNDATION) ? id.slice(FOUNDATION.length) : undefined;
+/** What fits on the token of each name. */
+const SHORT: Record<string, string> = {
+  'arch-of-the-golden-sun': 'Golden Sun',
+  'cenotaph-of-the-first-prophet': 'Cenotaph',
+  'colossus-of-bjorn': 'Colossus',
+  'endless-necropolis': 'Necropolis',
+  'moonstone-temple': 'Moonstone',
+};
+
+/** `covenant`: only offered in games with that expansion. */
+export const MARKER_GROUPS: { label: string; covenant?: true; markers: Marker[] }[] = [
   {
     label: 'Quests',
     markers: [
@@ -50,11 +66,24 @@ export const MARKER_GROUPS: { label: string; markers: Marker[] }[] = [
       drawn('siege-tree', 'Siege tree', 'Siege tree', '#15803d'),
       drawn('river-of-fire', 'River of fire (beside the river)', 'Fire', '#c2410c'),
       drawn('ambush', 'Ambush (a warrior)', 'Ambush', '#9f1239'),
-      drawn('quarry', 'Quarry (Relentless Warden)', 'Quarry', '#b45309'),
-      drawn('protection', 'Protection', 'Protect', '#0369a1'),
       drawn('power-skull', 'Power skull', 'Power skull', '#111827'),
       drawn('other', 'Other token', 'Token', '#0891b2'),
     ],
+  },
+  {
+    label: 'Covenant',
+    covenant: true,
+    markers: [
+      drawn('quarry', 'Quarry (Relentless Warden)', 'Quarry', '#b45309'),
+      drawn('protection', 'Protection', 'Protect', '#0369a1'),
+    ],
+  },
+  {
+    label: 'Monument foundations',
+    covenant: true,
+    markers: MONUMENT_CARDS.map((m) =>
+      drawn(FOUNDATION + m.id, `${m.name} (${m.building})`, SHORT[m.id] ?? m.name, '#57534e'),
+    ),
   },
 ];
 

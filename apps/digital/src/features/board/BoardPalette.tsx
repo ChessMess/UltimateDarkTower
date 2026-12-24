@@ -44,6 +44,7 @@ export function BoardPalette() {
     useBoardActions();
 
   const heroes = session.config.heroes;
+  const covenant = session.config.expansions.includes('covenant');
 
   const [kind, setKind] = useState<PlaceKind>('foe');
   const [foeType, setFoeType] = useState(FOE_LEVELS[0]?.foes[0]?.id ?? '');
@@ -179,7 +180,7 @@ export function BoardPalette() {
         <label>
           Marker
           <select value={marker} onChange={(e) => setMarker(e.target.value)}>
-            {MARKER_GROUPS.map((group) => (
+            {MARKER_GROUPS.filter((g) => !g.covenant || covenant).map((group) => (
               <optgroup key={group.label} label={group.label}>
                 {group.markers.map((m) => (
                   <option key={m.id} value={m.id}>

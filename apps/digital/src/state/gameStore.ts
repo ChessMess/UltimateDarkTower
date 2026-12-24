@@ -217,6 +217,7 @@ interface GameStore {
   addSkull(location: string, n?: number): void;
   removeSkull(location: string, n?: number): void;
   restoreBuilding(location: string): void;
+  setMonument(location: string, monument: string | null): void;
   setSpaceMarker(location: string, marker: string, on: boolean): void;
 }
 
@@ -533,6 +534,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     addSkull: (location, n) => get().boardSource?.addSkull(location, n),
     removeSkull: (location, n) => get().boardSource?.removeSkull(location, n),
     restoreBuilding: (location) => get().boardSource?.restoreBuilding(location),
+    setMonument: (location, monument) => get().boardSource?.setMonument(location, monument),
     setSpaceMarker: (location, marker, on) =>
       get().boardSource?.setSpaceMarker(location, marker, on),
 

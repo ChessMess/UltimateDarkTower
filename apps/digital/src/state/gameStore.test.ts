@@ -87,6 +87,9 @@ class FakeBoardSource implements BoardStateSource {
   restoreBuilding(location: string): void {
     this.record('restoreBuilding', [location]);
   }
+  setMonument(location: string, monument: string | null): void {
+    this.record('setMonument', [location, monument]);
+  }
   setSpaceMarker(location: string, marker: string, on: boolean): void {
     this.record('setSpaceMarker', [location, marker, on]);
   }

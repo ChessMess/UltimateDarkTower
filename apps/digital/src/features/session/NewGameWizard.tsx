@@ -192,7 +192,7 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
               checked={config.expansions.includes('covenant')}
               onChange={(e) => setCovenant(e.target.checked)}
             />
-            <span>Covenant: its heroes, treasures and corruptions (no Monuments yet)</span>
+            <span>Covenant expansion</span>
           </label>
 
           <label className="wizard-checkbox">
