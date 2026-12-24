@@ -76,6 +76,7 @@ Penalties that weaken your hero. You gain a corruption when:
 - An event, battle card, or dungeon room makes you lose resources or items that you do not have.
 - The outcome of a failed quest instructs you to.
 - A building in your home kingdom is destroyed.
+- An effect tells you to place skulls on a building that has been destroyed.
 
 When you gain a corruption, draw the top card of the corruption deck and place it on your hero board. It goes into effect immediately.
 

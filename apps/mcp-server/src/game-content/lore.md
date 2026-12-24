@@ -81,7 +81,7 @@ Some adversaries and companions introduce unique tokens:
 | River of Fire | Ashstrider          | Turns rivers into rivers of fire; crossing costs 6 warriors. Cannot be removed. |
 | Spore         | Lingering Rot       | Placed on hero board; 3rd spore = return all + gain corruption                  |
 | Caravan       | Miras the Horselord | Moving dungeons that can be explored                                            |
-| Siege Tree    | Letha the Dryad     | Spaces count as forests; can be moved via Reinforce action                      |
+| Siege Tree    | Letha the Dryad     | Its space also counts as a forest. Reinforce on its space to move it one space. |
 | Dungeon       | Various quests      | Marks dungeon locations; shows dungeon trait                                    |
 | Foe           | App events          | Shows foe locations, level, and traits (double-sided)                           |
 
