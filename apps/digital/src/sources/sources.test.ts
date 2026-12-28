@@ -72,13 +72,17 @@ describe('ManualBoardSource', () => {
 describe('ManualBoardSource — PRD-02 board actions', () => {
   const make = () => new ManualBoardSource(new BoardStateController());
 
-  it('destroys a building at the 4th skull, returning skulls to supply', () => {
+  it('destroys a building at the 4th skull, and takes all four with it', () => {
     const board = make();
     board.addSkull('Dayside', 3);
     expect(skullsAt(board.getState(), 'Dayside')).toBe(3);
     expect(buildingAt(board.getState(), 'Dayside').destroyed).toBe(false);
     board.addSkull('Dayside'); // 4th skull
-    expect(skullsAt(board.getState(), 'Dayside')).toBe(0); // skulls return to supply
+    expect(skullsAt(board.getState(), 'Dayside')).toBe(0);
+    expect(skullsLeft(board.getState(), 0)).toBe(24 - 4);
+    board.restoreBuilding('Dayside');
+    expect(skullsLeft(board.getState(), 0)).toBe(24);
+    board.destroyBuilding('Dayside');
     expect(buildingAt(board.getState(), 'Dayside').destroyed).toBe(true);
   });
 

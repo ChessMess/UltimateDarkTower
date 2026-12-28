@@ -95,6 +95,8 @@ interface DrumColliderRef {
 interface SealColliderRef {
   body: RapierRigidBody;
   collider: RapierCollider;
+  /** The part of the drum's sleeve across this window: shut while the seal is on. */
+  sleeve: RapierCollider[];
   /** Visual seal node — its world transform drives the body each frame. */
   node: THREE.Object3D;
   /** Wireframe overlay for the seal-debug checkbox (visible toggled separately). */
@@ -112,6 +114,16 @@ interface PocketRef {
   /** Local-space AABB of the pocket geometry. */
   min: { x: number; y: number; z: number };
   max: { x: number; y: number; z: number };
+}
+
+/** What `buildDrumSleeve` measured, in world space. */
+interface DrumSleeve {
+  drum: RapierCollider;
+  /** Where the sleeve begins, just outside the drum. */
+  inner: number;
+  bottom: number;
+  top: number;
+  windows: { key: string; middle: number }[];
 }
 
 interface SkullRef {
@@ -132,8 +144,14 @@ interface SkullRef {
   ownMaterials: THREE.Material[];
 }
 
+/** The furthest a drum may turn in one physics step. More, and its thin walls pass through a skull. */
+const MAX_DRUM_STEP = 0.01;
+
 /** How long the drums must stand still before restored skulls appear. */
 const RESTORE_STILL_S = 0.25;
+
+/** How often to look for stuck skulls. One must lie still through two looks. */
+const STUCK_CHECK_S = 0.5;
 
 function sealKey(level: SealLevel, side: SealSide): string {
   return `${level}:${side}`;
@@ -178,6 +196,11 @@ export class PhysicsManager {
   private pocketNodes: Map<string, PocketRef> = new Map();
   /** `'pocket'` once all 12 pocket nodes are found; `'nearest'` otherwise. Resolved once at model-ready. */
   private attributionMode: 'pocket' | 'nearest' = 'nearest';
+  /** The sleeves around the drums, top one first. Empty for a model without all its seals. */
+  private sleeves: DrumSleeve[] = [];
+  /** Skulls that lay still where none should at the last look, and the time until the next. */
+  private suspects = new Set<number>();
+  private nextStuckCheck = STUCK_CHECK_S;
   /** Fixed-body trimesh colliders for non-drum/non-seal GLB meshes. */
   private staticGlbColliders: RapierCollider[] = [];
   /** The game-board floor collider, set in buildStaticColliders. */
@@ -195,9 +218,8 @@ export class PhysicsManager {
   private pendingDrops: { color?: number }[] = [];
   /** Skulls to put back once the drums are still; null when there are none waiting. */
   private pendingRestore: SkullPose[] | null = null;
-  /** Seconds since a drum last moved, and the rotations that was judged by. */
+  /** Seconds since a drum last moved. */
   private stillFor = 0;
-  private lastDrumPose = '';
   /** Loaded skull-model template (null until first `modelUrl` resolves, or stays null if unset). */
   private skullTemplate: SkullTemplate | null = null;
   /** The URL the current `skullTemplate` came from, used to short-circuit no-op config updates. */
@@ -494,16 +516,8 @@ export class PhysicsManager {
   }
 
   /** Per-frame, after the drums' bodies have caught up: puts waiting skulls back once the drums are still. */
-  private placeRestoredSkulls(dt: number): void {
+  private placeRestoredSkulls(): void {
     if (!this.pendingRestore || !this.rapier || !this.world) return;
-    const pose = [...this.drumColliders.values()]
-      .map(({ body }) => {
-        const q = body.rotation();
-        return [q.x, q.y, q.z, q.w].map((n) => n.toFixed(4)).join();
-      })
-      .join(';');
-    this.stillFor = pose === this.lastDrumPose ? this.stillFor + dt : 0;
-    this.lastDrumPose = pose;
     if (this.stillFor < RESTORE_STILL_S) return;
     if (this.config.skull.modelUrl && !this.config.skull.meshFactory && !this.skullTemplate) return;
 
@@ -574,6 +588,7 @@ export class PhysicsManager {
     this.shellRadius = null;
     this.baseRadiusAtBoard = null;
     this.pocketNodes.clear();
+    this.sleeves = [];
     this.attributionMode = 'nearest';
   }
 
@@ -1037,6 +1052,7 @@ export class PhysicsManager {
     });
 
     this.trimeshCount = staticBuilt;
+    for (const level of SEAL_LEVELS) this.buildDrumSleeve(level);
 
     if (maxSealRadial >= 0) this.shellRadius = maxSealRadial;
     let minBaseRadial = -1;
@@ -1131,7 +1147,7 @@ export class PhysicsManager {
    * Build a kinematic trimesh collider for a single seal mesh. The body's pose
    * tracks the visual seal node's world transform every frame (so it rotates
    * with its drum if the GLB has it parented to one, or stays put if not).
-   * The collider is enabled/disabled by `applyBrokenSeals`.
+   * `applyBrokenSeals` says whether the collider is solid.
    */
   private buildSealTrimesh(
     mesh: THREE.Mesh,
@@ -1189,10 +1205,135 @@ export class PhysicsManager {
     this.sealColliders.set(sealKey(id.level, id.side), {
       body,
       collider,
+      sleeve: [],
       node: mesh,
       wireframe,
       wireMat,
     });
+  }
+
+  /**
+   * A solid, invisible wall close around a drum, open only where a seal is broken. The model leaves a gap between the
+   * drum and its seals, narrower than a skull: one leaning on a seal there would be caught by the drum's wall as it
+   * turned, and be left standing in front of a glyph or fall down inside the tower.
+   */
+  private buildDrumSleeve(level: SealLevel): void {
+    const drum = this.drumColliders.get(level);
+    const seals = SEAL_SIDES.map((side) => this.sealColliders.get(sealKey(level, side)));
+    if (!this.rapier || !this.world || !drum || !seals.every((s) => s !== undefined)) return;
+
+    let inner = 0;
+    let [bottom, top] = [Infinity, -Infinity];
+    eachWorldVertex(drum.node as THREE.Mesh, (v) => {
+      inner = Math.max(inner, Math.hypot(v.x, v.z));
+      bottom = Math.min(bottom, v.y);
+      top = Math.max(top, v.y);
+    });
+    const windows = seals.map((seal) => {
+      const at = seal.node.getWorldPosition(new THREE.Vector3());
+      const middle = Math.atan2(at.x, at.z);
+      let half = 0;
+      eachWorldVertex(seal.node as THREE.Mesh, (v) => {
+        half = Math.max(half, Math.abs(wrapAngle(Math.atan2(v.x, v.z) - middle)));
+      });
+      return { seal, middle, half, radius: Math.hypot(at.x, at.z) };
+    });
+    const depth = Math.min(...windows.map((w) => w.radius)) - inner;
+    if (depth <= 0) return;
+
+    this.sleeves.push({
+      drum: drum.collider,
+      inner,
+      bottom,
+      top,
+      windows: windows.map(({ middle }, i) => ({ key: sealKey(level, SEAL_SIDES[i]), middle })),
+    });
+
+    const { rapier: RAPIER, world } = this;
+    const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+    const wall = (from: number, to: number): RapierCollider[] => {
+      const n = Math.max(1, Math.ceil((to - from) / 0.15));
+      const half = (to - from) / n / 2;
+      return Array.from({ length: n }, (_, i) => {
+        const angle = from + half * (2 * i + 1);
+        const r = inner + depth / 2;
+        const desc = RAPIER.ColliderDesc.cuboid(
+          (inner + depth) * Math.tan(half),
+          (top - bottom) / 2,
+          depth / 2,
+        )
+          .setTranslation(Math.sin(angle) * r, (top + bottom) / 2, Math.cos(angle) * r)
+          .setRotation({ x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) })
+          .setFriction(this.config.seal.friction)
+          .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
+          .setRestitution(this.config.skull.restitution);
+        return world.createCollider(desc, body);
+      });
+    };
+    windows.sort((a, b) => a.middle - b.middle);
+    windows.forEach((w, i) => {
+      w.seal.sleeve = wall(w.middle - w.half, w.middle + w.half);
+      const next = windows[(i + 1) % windows.length];
+      const gap = wrapAngle(next.middle - w.middle) - w.half - next.half;
+      if (gap > 0) wall(w.middle + w.half, w.middle + w.half + gap);
+    });
+  }
+
+  /**
+   * The sleeve keeps nearly every skull where it belongs, in one of the drum's openings. This is for the odd one that
+   * still comes to rest elsewhere: caught in an open window, behind a glyph, or fallen inside the base.
+   */
+  private freeStuckSkulls(dt: number): void {
+    if (this.sleeves.length === 0 || (this.nextStuckCheck -= dt) > 0) return;
+    this.nextStuckCheck = STUCK_CHECK_S;
+    const before = this.suspects;
+    this.suspects = new Set();
+    if (this.stillFor < STUCK_CHECK_S) return;
+
+    const params = this.classifyParams();
+    for (const { id, body } of this.skulls) {
+      const at = body.translation();
+      const v = body.linvel();
+      if (Math.hypot(v.x, v.y, v.z) > this.bounds.modelRadius * 0.02) continue;
+      if (classifySkull(at, params) !== 'inTower' || at.y > this.sleeves[0].top) continue;
+      const sleeve =
+        this.sleeves.find((s) => at.y >= s.bottom) ?? this.sleeves[this.sleeves.length - 1];
+      const angle = Math.atan2(at.x, at.z);
+      const outside = Math.hypot(at.x, at.z) > sleeve.inner - params.skullRadius / 2;
+      if (at.y >= sleeve.bottom && !outside && this.isOpening(sleeve, angle)) continue;
+
+      this.suspects.add(id);
+      if (!before.has(id)) continue;
+      const nearest = sleeve.windows.reduce((a, b) =>
+        Math.abs(wrapAngle(a.middle - angle)) <= Math.abs(wrapAngle(b.middle - angle)) ? a : b,
+      );
+      if (at.y >= sleeve.bottom && outside && this.brokenSet.has(nearest.key)) {
+        this.applyShakeImpulse(body, this.config.skull.shakeStrength);
+      } else this.moveToOpening(sleeve, angle, body);
+    }
+  }
+
+  /** Whether the drum has one of its openings, not a wall, this way from its middle. */
+  private isOpening({ drum, inner, bottom, top }: DrumSleeve, angle: number): boolean {
+    // High enough to clear the drum's sloping floor.
+    const from = { x: 0, y: bottom + (top - bottom) * 0.75, z: 0 };
+    const ray = new this.rapier!.Ray(from, { x: Math.sin(angle), y: 0, z: Math.cos(angle) });
+    return drum.castRay(ray, inner, false) < 0;
+  }
+
+  /** Put a skull in the drum's opening nearest to `angle`. */
+  private moveToOpening(sleeve: DrumSleeve, angle: number, body: RapierRigidBody): void {
+    const margin = 0.1;
+    for (let off = 0; off <= Math.PI; off += 0.05) {
+      for (const to of [angle + off, angle - off]) {
+        if (![to - margin, to, to + margin].every((a) => this.isOpening(sleeve, a))) continue;
+        const r = sleeve.inner - 2 * this.bounds.modelRadius * this.config.skull.radiusFactor;
+        const y = sleeve.bottom + (sleeve.top - sleeve.bottom) * 0.6; // just over the floor
+        body.setTranslation({ x: Math.sin(to) * r, y, z: Math.cos(to) * r }, true);
+        body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        return;
+      }
+    }
   }
 
   /** Per-frame: update kinematic poses, step world, sync skull mesh. */
@@ -1214,12 +1355,13 @@ export class PhysicsManager {
     // Drums (kinematic trimesh): mirror the visual drum node's world transform.
     const wp = drumStepScratch.pos;
     const wq = drumStepScratch.quat;
-    for (const [, ref] of this.drumColliders) {
-      ref.node.getWorldPosition(wp);
-      ref.node.getWorldQuaternion(wq);
-      ref.body.setNextKinematicTranslation({ x: wp.x, y: wp.y, z: wp.z });
-      ref.body.setNextKinematicRotation({ x: wq.x, y: wq.y, z: wq.z, w: wq.w });
-    }
+    const turns = [...this.drumColliders.values()].map(({ node, body }) => {
+      node.getWorldPosition(wp);
+      body.setNextKinematicTranslation({ x: wp.x, y: wp.y, z: wp.z });
+      const { x, y, z, w } = body.rotation();
+      const from = new THREE.Quaternion(x, y, z, w);
+      return { body, from, to: node.getWorldQuaternion(new THREE.Quaternion()) };
+    });
 
     // Seals (kinematic trimesh): also track the visual seal node's world
     // transform. Whether the seal rotates with the drum depends on the GLB
@@ -1235,10 +1377,20 @@ export class PhysicsManager {
       }
     }
 
-    // Rapier's step uses its own fixed timestep internally; `dt` is unused for
-    // numerical integration but is reserved for future variable-step modes.
-    void dt;
-    this.world.step();
+    // One fixed step a frame, whatever `dt`. While a drum turns it's split, so that the drum can't jump through a skull.
+    const angle = Math.max(0, ...turns.map(({ from, to }) => from.angleTo(to)));
+    const steps = Math.max(1, Math.ceil(angle / MAX_DRUM_STEP));
+    this.stillFor = angle > 1e-3 ? 0 : this.stillFor + dt; // Rapier's 32-bit rotations never match exactly
+    const wholeStep = this.world.timestep;
+    this.world.timestep = wholeStep / steps;
+    for (let i = 1; i <= steps; i++) {
+      for (const { body, from, to } of turns) {
+        wq.slerpQuaternions(from, to, i / steps);
+        body.setNextKinematicRotation({ x: wq.x, y: wq.y, z: wq.z, w: wq.w });
+      }
+      this.world.step();
+    }
+    this.world.timestep = wholeStep;
 
     // Reverse iteration so OOB-driven splices don't perturb the walk.
     const oobY = this.bounds.modelBottomY - R * this.config.oob.depthFactor;
@@ -1250,7 +1402,8 @@ export class PhysicsManager {
       s.mesh.quaternion.set(r.x, r.y, r.z, r.w);
       if (t.y < oobY) this.despawnSkullAt(i);
     }
-    this.placeRestoredSkulls(dt);
+    this.placeRestoredSkulls();
+    this.freeStuckSkulls(dt);
 
     if (this.debugLines) this.updateDebugOverlay();
   }
@@ -1407,7 +1560,7 @@ export class PhysicsManager {
     this.prevBeamCount = count;
   }
 
-  /** Apply broken-seal updates by toggling seal collider enablement. `quiet`: without a shake. */
+  /** Apply broken-seal updates by making seal colliders solid or not. `quiet`: without a shake. */
   private applyBrokenSeals(broken: SealIdentifier[], quiet = false): void {
     // Before the model is ready there are no colliders; `onModelReady` reads the seals then.
     if (!this.world || !this.ready) return;
@@ -1418,7 +1571,10 @@ export class PhysicsManager {
       const isBroken = newBroken.has(key);
       const wasBroken = this.brokenSet.has(key);
       if (isBroken !== wasBroken) {
-        ref.collider.setEnabled(!isBroken);
+        // Not `setEnabled`: Rapier would keep a skull that already leans on the seal where it is.
+        for (const c of [ref.collider, ...ref.sleeve]) {
+          c.setCollisionGroups(isBroken ? 0 : 0xffffffff);
+        }
         ref.wireMat.color.setHex(isBroken ? SEAL_WIRE_COLOR_BROKEN : SEAL_WIRE_COLOR_INTACT);
         if (isBroken) newlyBroken.add(key);
       }
@@ -1491,6 +1647,17 @@ function parseDrumLevel(name: string): 'top' | 'middle' | 'bottom' | null {
   const rest = name.slice(DRUM_NAME_PREFIX.length);
   if (rest === 'top' || rest === 'middle' || rest === 'bottom') return rest;
   return null;
+}
+
+/** An angle as -PI to PI. */
+const wrapAngle = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+
+function eachWorldVertex(mesh: THREE.Mesh, visit: (v: THREE.Vector3) => void): void {
+  const position = mesh.geometry.getAttribute('position');
+  const v = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    visit(v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld));
+  }
 }
 
 function extractIndices(geom: THREE.BufferGeometry, vertexCount: number): Uint32Array {

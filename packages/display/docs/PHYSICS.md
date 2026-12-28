@@ -72,7 +72,8 @@ The GLB tower model remains the visual source of truth, while Rapier owns a sepa
 Current collider layout:
 
 - **Kinematic drum trimeshes**: one collider per drum mesh (`drum_top`, `drum_middle`, `drum_bottom`).
-- **Kinematic seal trimeshes**: one collider per seal mesh (`seal_<side>_<level>`), enabled/disabled from seal state.
+- **Kinematic seal trimeshes**: one collider per seal mesh (`seal_<side>_<level>`), solid or not from seal state.
+- **Drum sleeves**: an invisible solid wall close around each drum, open only where a seal is broken. The model has a gap between a drum and its seals that is narrower than a skull; without the sleeve, one leaning on a seal would be caught by the drum's wall as it turned. Built only when the model has the drum and all four of its seals.
 - **Fixed static GLB trimeshes**: all other tower meshes become fixed colliders.
 - **Board floor**: a fixed **cylinder** collider below the tower, independent of visual board visibility (radius defaults to `3 × modelRadius`, matching the visual disc).
 - **Board-edge lip**: a fixed trimesh ring around the board perimeter to keep skulls from rolling off.
@@ -82,13 +83,13 @@ Current collider layout:
 
 Each frame, the manager reads world transforms from visual drum and seal nodes and writes those poses into Rapier kinematic bodies via `setNextKinematicTranslation` and `setNextKinematicRotation`.
 
-Rapier infers kinematic velocity from successive poses, so rotating drums naturally carry resting skulls through contact friction.
+Rapier infers kinematic velocity from successive poses, so rotating drums naturally carry resting skulls through contact friction. Each frame takes one physics step. While a drum turns that step is split into smaller ones, so that the drum never moves far enough in one step to pass through a skull, however slow the frame.
 
 ### Seal state ↔ collider state
 
-`Tower3DView.applySeals(brokenSeals)` fires `SealManager.onSealsApplied(broken)` after visual updates. The physics manager subscribes and toggles the corresponding seal collider via `collider.setEnabled(!isBroken)`. Seals broken before the physics was attached, or before the model loaded, are read from the view once the colliders exist, and shake nothing.
+`Tower3DView.applySeals(brokenSeals)` fires `SealManager.onSealsApplied(broken)` after visual updates. The physics manager subscribes and takes the corresponding seal collider, and the sleeve across that window, out of every collision group (`collider.setCollisionGroups`). `setEnabled(false)` would not do: Rapier keeps the contact with a skull that already leans on the seal, and holds it in the open window. Seals broken before the physics was attached, or before the model loaded, are read from the view once the colliders exist, and shake nothing.
 
-If a skull is resting on a seal when that seal breaks, the collider is disabled in that frame and the skull falls. Restoring the seal re-enables the collider.
+If a skull is resting on a seal when that seal breaks, it stops being solid in that frame and the skull falls. Restoring the seal makes it solid again.
 
 ### Skull body
 
@@ -371,10 +372,14 @@ catches skulls that fall _below_ the board, never one lodged _inside_. A stuck s
 shows up as `inTower` (or, for a skirt-level wedge, `inTransit`) never draining toward
 `onBoard` in `getSkullCounts()`.
 
-Every mechanism below is **manually triggered** except
-[auto-shake on seal removal](#auto-shake-on-seal-removal-sealshakeskullsonsealremoval) — there is
-no background self-heal loop polling for already-stuck skulls — and none of them modify the tower
-model/GLB.
+Skulls that lie still where none belongs are freed by themselves. Twice a second, once the drums are
+still, the manager looks for any that rest behind or in front of a glyph, in an open window, or inside
+the base. One seen twice running is shaken out of its open window, or moved to the drum's nearest
+opening. This needs the drum sleeves, so a model without all its seals does without it.
+
+Every other mechanism below is **manually triggered** except
+[auto-shake on seal removal](#auto-shake-on-seal-removal-sealshakeskullsonsealremoval), and none of
+them modify the tower model/GLB.
 
 #### `shakeSkulls(options?)`
 

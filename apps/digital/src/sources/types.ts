@@ -62,8 +62,8 @@ export interface BoardStateSource {
   /** Move any placed token (hero / foe / adversary) to a location, resolving its kind by id. */
   moveToken(id: string, location: string): void;
 
-  // skulls on buildings: a building is destroyed at SKULLS_TO_DESTROY (skulls return to
-  // supply — the stack zeroes). One-way; `restoreBuilding` is the explicit undo.
+  // skulls on buildings: a building is destroyed at SKULLS_TO_DESTROY (they leave the
+  // game with it — the stack zeroes). One-way; `restoreBuilding` is the explicit undo.
   // `doom`: Covenant's, which count like any other but only leave with the building.
   // A foundation takes none.
   addSkull(location: string, n?: number, doom?: boolean): void;

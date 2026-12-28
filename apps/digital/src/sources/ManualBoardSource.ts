@@ -88,7 +88,7 @@ export class ManualBoardSource implements BoardStateSource {
     if (!takesSkulls(state, location)) return;
     this.controller.addSkull(location, n);
     if (doom) this.setDoom(location, doomAt(state, location) + n);
-    this.destroyIfFull(location, !doom);
+    this.destroyIfFull(location);
   }
 
   removeSkull(location: string, n = 1, doom = false): void {
@@ -157,20 +157,20 @@ export class ManualBoardSource implements BoardStateSource {
 
   /**
    * Destroy a building at its 4th skull — the base game rule. One-way: the stack
-   * zeroes (3 leave the game, the 4th returns to the supply: `session/supply`) and `destroyed` stays set until an explicit `restoreBuilding`.
+   * zeroes (all four leave the game: `session/supply`) and `destroyed` stays set until an explicit `restoreBuilding`.
    * The board library is a dumb container (it never auto-destroys), so UTDD applies this
    * rule here.
    */
-  private destroyIfFull(location: string, fourthBack = false): void {
+  private destroyIfFull(location: string): void {
     const state = this.controller.getState();
     if (!state.tokens[buildingTokenId(location)]) return; // not a building space — nothing to destroy
     const building = buildingAt(state, location);
     const skulls = state.tokens[skullTokenId(location)]?.n ?? 0;
     if (building.destroyed || skulls < skullLimit(state, location)) return;
-    this.destroyBuilding(location, fourthBack);
+    this.destroyBuilding(location);
   }
 
-  destroyBuilding(location: string, fourthBack = false): void {
+  destroyBuilding(location: string): void {
     const state = this.controller.getState();
     if (!state.tokens[buildingTokenId(location)] || buildingAt(state, location).destroyed) return;
     const monument = monumentAt(state, location);
@@ -183,7 +183,7 @@ export class ManualBoardSource implements BoardStateSource {
       this.controller.applyState({ ...state, tokens, meta: this.offsetBy(state, doom - skulls) });
       return;
     }
-    const change = offsetOnLoss(skulls, doom, !!monument, fourthBack);
+    const change = offsetOnLoss(skulls, doom, !!monument);
     this.controller.destroyBuilding(location);
     if (monument) this.controller.setMonument(location, null);
     this.controller.setSkulls(location, 0);

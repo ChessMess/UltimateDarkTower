@@ -236,7 +236,7 @@ When a skull tumbles out of a Tower opening, it must be placed on a building in 
 
 - Each player decides where to place skulls in their home kingdom.
 - The player who dropped the skull decides for dormant kingdoms.
-- Each building can hold up to **3 skulls**. A 4th skull **destroys** the building — remove the building and its 3 skulls from the game. The 4th skull returns to the supply. The player whose home kingdom lost the building gains a corruption (no corruption for dormant kingdoms).
+- Each building can hold up to **3 skulls**. A 4th skull **destroys** the building — remove the building and all 4 skulls from the game. None return to the supply. The player whose home kingdom lost the building gains a corruption (no corruption for dormant kingdoms).
 
 ---
 

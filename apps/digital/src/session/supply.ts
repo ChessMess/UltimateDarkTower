@@ -3,8 +3,8 @@ import { doomSkullsAt, type BoardState } from 'ultimatedarktowerboard';
 
 /** What a game sets aside. The starting skulls come out of it. */
 export const SKULL_SUPPLY = 24;
-/** A destroyed building takes these out of the game. The 4th skull goes back to the supply. */
-export const LOST_WITH_BUILDING = 3;
+/** A destroyed building takes all four of its skulls out of the game. */
+export const LOST_WITH_BUILDING = 4;
 
 const count = (board: BoardState, key: string) => (board.meta?.[key] as number | undefined) ?? 0;
 
@@ -15,19 +15,10 @@ export { doomSkullsAt as doomAt };
 
 /**
  * How `supplyOffset` changes as a building with `skulls` on it, `doom` of them doom skulls, is destroyed: the count
- * above assumes 3 of the supply's are lost with it. All of a Monument's are. With `fourthBack`, one of the skulls is
- * the supply's own 4th, which goes back to it.
+ * below assumes 4 of the supply's are lost with it. A Monument can lose more or fewer.
  */
-export function offsetOnLoss(
-  skulls: number,
-  doom: number,
-  monument: boolean,
-  fourthBack: boolean,
-): number {
-  const usual = skulls - doom - (fourthBack && !monument ? 1 : 0);
-  if (monument) return LOST_WITH_BUILDING - usual;
-  return doom > 0 ? LOST_WITH_BUILDING - Math.min(LOST_WITH_BUILDING, usual) : 0;
-}
+export const offsetOnLoss = (skulls: number, doom: number, monument: boolean): number =>
+  LOST_WITH_BUILDING - (monument ? skulls - doom : Math.min(LOST_WITH_BUILDING, skulls - doom));
 
 /** Skulls left to take, given how many were ever dropped in the tower. */
 export function skullsLeft(board: BoardState, dropped: number): number {
