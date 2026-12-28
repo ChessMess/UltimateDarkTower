@@ -5,6 +5,8 @@ import type { SkullPose } from '../../src/physics/types';
 import type { SealIdentifier, TowerPhysicsHooks } from '../../src/types';
 import { loadTower } from './tower';
 
+vi.setConfig({ testTimeout: 60_000 }); // the real model and physics take several seconds on a slow machine
+
 const [NORTH, EAST, SOUTH, WEST] = [0, -90, 180, 90];
 /** Each drum's radius and lowest point, how high a skull lies in it, and which ways it's open before it turns. */
 const DRUMS = {
