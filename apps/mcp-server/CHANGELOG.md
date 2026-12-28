@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.1
+
+### Patch Changes
+
+- 2334d89: A destroyed building takes all four of its skulls out of the game. The table's count and the rules notes put the fourth
+  back in the supply.
+- c761017: Correct what Reinforcing gives and costs: a village gives 6 warriors, or 12 for 1 spirit, and the other buildings' spirit
+  costs are named.
+- 94f504c: Fill gaps in the rules notes: placing skulls on a destroyed building gives a corruption, and Reinforcing on a siege tree's
+  space moves it one space.
+- Updated dependencies [c761017]
+  - ultimatedarktowerdata@3.1.2
+
 ## 2.1.0
 
 ### Minor Changes

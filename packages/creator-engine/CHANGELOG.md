@@ -1,5 +1,11 @@
 # @udtc/engine
 
+## 0.3.1
+
+### Patch Changes
+
+- 94f504c: A destroyed building takes all four of its skulls out of the game. The engine put the fourth back in the supply.
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,24 @@
 # @udtc/adapters
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [94f504c]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [2334d89]
+- Updated dependencies [94f504c]
+- Updated dependencies [c761017]
+- Updated dependencies [9013020]
+  - ultimatedarktowerboard@3.1.0
+  - @udtc/engine@0.3.1
+  - ultimatedarktowerdata@3.1.2
+  - ultimatedarktowerdisplay@2.1.0
+
 ## 0.4.0
 
 ### Minor Changes

@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.0
+
+### Minor Changes
+
+- c761017: Skull physics can drop a skull of another colour: `dropSkull({ color: 0x111111 })`. Its pose carries the colour, so
+  `restoreSkulls()` brings it back.
+- c761017: Skull physics can save where every skull is (`getSkullPoses()`) and put them back (`restoreSkulls()`). Seals broken
+  before the physics was attached are now open to skulls from the start.
+- 2334d89: Skulls no longer get stuck at the tower's glyphs. A turning drum could leave one in front of a glyph, push it behind one,
+  or drop it down inside the tower, and a broken seal could go on holding a skull that leaned on it. An invisible wall now
+  keeps skulls in the drums' openings, a broken seal lets go, and any skull that still comes to rest elsewhere is freed.
+- 9013020: The 3D tower's east and west stand over their own kingdoms. They were swapped, so with a drum a quarter turn round, the
+  glyph on a named side was the wrong one. This moves the east and west seals, lights and camera views, and
+  `setGameBoardKingdom('east' | 'west')` now turns the board the way it says.
+
+  `tower.glb` changed with the code (its east and west seal names are swapped), so if you host your own copy, update both
+  together. In a custom model, `seal_east_*` and `pocket_east_*` now belong at −X and the west ones at +X, with north at +Z.
+
+### Patch Changes
+
+- 94f504c: The 2D side view shows the north and south sides' ledge and base lights on the correct edges. Left and right were swapped.
+- Updated dependencies [c761017]
+  - ultimatedarktowerdata@3.1.2
+
 ## 2.0.1
 
 ### Patch Changes

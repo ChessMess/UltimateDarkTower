@@ -1,5 +1,20 @@
 # ultimatedarktowercontroller
 
+## 3.5.5
+
+### Patch Changes
+
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [c761017]
+- Updated dependencies [2334d89]
+- Updated dependencies [94f504c]
+- Updated dependencies [9013020]
+  - @udtc/assets@0.3.0
+  - ultimatedarktowerdata@3.1.2
+  - ultimatedarktowerdisplay@2.1.0
+
 ## 3.5.4
 
 ### Patch Changes
