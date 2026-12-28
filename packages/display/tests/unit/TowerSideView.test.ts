@@ -144,18 +144,18 @@ describe('TowerSideView', () => {
   it('applyState() maps light effects onto SVG LED markers', () => {
     const state = createDefaultTowerState();
     state.layer[0].light[0].effect = LIGHT_EFFECTS.on; // NORTH ring → top doorway on N view
-    state.layer[3].light[0].effect = LIGHT_EFFECTS.breatheFast; // NE corner → right ledge on N view
-    state.layer[5].light[3].effect = LIGHT_EFFECTS.flicker; // NW corner → left base-back on N view
+    state.layer[3].light[0].effect = LIGHT_EFFECTS.breatheFast; // NE corner → left ledge on N view
+    state.layer[5].light[3].effect = LIGHT_EFFECTS.flicker; // NW corner → right base-back on N view
 
     view.applyState(state);
 
     const topDoorway = findLedById(container, 'top-doorway-led');
-    const ledgeRight = findLedById(container, 'ledge-right-led');
-    const baseLeftBack = findLedById(container, 'base-left-back-led');
+    const ledgeLeft = findLedById(container, 'ledge-left-led');
+    const baseRightBack = findLedById(container, 'base-right-back-led');
 
     expect(topDoorway?.getAttribute('data-effect')).toBe('on');
-    expect(ledgeRight?.getAttribute('data-effect')).toBe('breathe-fast');
-    expect(baseLeftBack?.getAttribute('data-effect')).toBe('flicker');
+    expect(ledgeLeft?.getAttribute('data-effect')).toBe('breathe-fast');
+    expect(baseRightBack?.getAttribute('data-effect')).toBe('flicker');
   });
 
   it('unknown light effect falls back to off marker', () => {
@@ -185,8 +185,8 @@ describe('TowerSideView', () => {
 
     const ledgeLeft = findLedById(container, 'ledge-left-led');
     const ledgeRight = findLedById(container, 'ledge-right-led');
-    expect(ledgeLeft?.getAttribute('data-effect')).toBe('on');
-    expect(ledgeRight?.getAttribute('data-effect')).toBe('off');
+    expect(ledgeLeft?.getAttribute('data-effect')).toBe('off');
+    expect(ledgeRight?.getAttribute('data-effect')).toBe('on');
 
     const buttons = container.querySelectorAll('.tower-side-btn');
     (buttons[1] as HTMLButtonElement).click(); // east
@@ -215,9 +215,9 @@ describe('TowerSideView', () => {
     const baseLeftBack = findLedById(container, 'base-left-back-led');
     const baseRightBack = findLedById(container, 'base-right-back-led');
 
-    expect(ledgeLeft?.getAttribute('data-effect')).toBe('on');
-    expect(baseLeftFront?.getAttribute('data-effect')).toBe('on');
-    expect(baseLeftBack?.getAttribute('data-effect')).toBe('on');
+    expect(ledgeRight?.getAttribute('data-effect')).toBe('on');
+    expect(baseRightFront?.getAttribute('data-effect')).toBe('on');
+    expect(baseRightBack?.getAttribute('data-effect')).toBe('on');
 
     const buttons = container.querySelectorAll('.tower-side-btn');
     (buttons[1] as HTMLButtonElement).click(); // east — NW corner not adjacent to east face
@@ -228,6 +228,27 @@ describe('TowerSideView', () => {
     expect(baseRightFront?.getAttribute('data-effect')).toBe('off');
     expect(baseLeftBack?.getAttribute('data-effect')).toBe('off');
     expect(baseRightBack?.getAttribute('data-effect')).toBe('off');
+  });
+
+  it('shows each corner light on the two sides that share it, on the edge where they meet', () => {
+    const lit = (id: string) => findLedById(container, id)?.getAttribute('data-effect') === 'on';
+    const seen = [0, 1, 2, 3].map((corner) => {
+      const state = createDefaultTowerState();
+      state.layer[3].light[corner].effect = LIGHT_EFFECTS.on;
+      view.applyState(state);
+      return (['north', 'east', 'south', 'west'] as const).flatMap((side) => {
+        view.selectSide(side);
+        return ['left', 'right']
+          .filter((edge) => lit(`ledge-${edge}-led`))
+          .map((e) => `${side} ${e}`);
+      });
+    });
+    expect(seen).toEqual([
+      ['north left', 'east right'], // NE
+      ['east left', 'south right'], // SE
+      ['south left', 'west right'], // SW
+      ['north right', 'west left'], // NW
+    ]);
   });
 
   describe('clickToToggleSeals', () => {
