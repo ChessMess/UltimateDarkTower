@@ -232,7 +232,7 @@ export function resume(
         state.skulls.onBoard = (state.skulls.onBoard || 0) + 1;
         if (registry) {
           // per-building model: each skull lands on a standing building; a building's 4th skull
-          // destroys it — its 3 skulls leave the game, the 4th returns to supply, and the owning
+          // destroys it — all 4 skulls leave the game, and the owning
           // kingdom's hero gains a corruption (rules.md §Placing Skulls).
           const b = pickBuildingForSkull(
             state,
@@ -248,7 +248,7 @@ export function resume(
             const cap = capacityOf(state, b);
             if (b.skulls > cap) {
               b.destroyed = true;
-              state.skulls.onBoard = Math.max(0, state.skulls.onBoard - b.skulls); // 3 out of the game + the 4th back to supply
+              state.skulls.onBoard = Math.max(0, state.skulls.onBoard - b.skulls); // all 4 leave the game
               b.skulls = 0;
               applyEffect(
                 { op: 'building.destroy', kingdom: b.kingdom, location: b.location },

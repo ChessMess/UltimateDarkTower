@@ -75,18 +75,19 @@ const CENTER_LIGHT_BY_SIDE: Record<TowerSide, number> = {
   west: RING_LIGHT_POSITIONS.WEST,
 };
 
+/** As seen from outside, facing that side: the north side's left is east. */
 const EDGE_LIGHTS_BY_SIDE: Record<TowerSide, { left: number; right: number }> = {
   north: {
-    left: LEDGE_BASE_LIGHT_POSITIONS.NORTH_WEST,
-    right: LEDGE_BASE_LIGHT_POSITIONS.NORTH_EAST,
+    left: LEDGE_BASE_LIGHT_POSITIONS.NORTH_EAST,
+    right: LEDGE_BASE_LIGHT_POSITIONS.NORTH_WEST,
   },
   east: {
     left: LEDGE_BASE_LIGHT_POSITIONS.SOUTH_EAST,
     right: LEDGE_BASE_LIGHT_POSITIONS.NORTH_EAST,
   },
   south: {
-    left: LEDGE_BASE_LIGHT_POSITIONS.SOUTH_EAST,
-    right: LEDGE_BASE_LIGHT_POSITIONS.SOUTH_WEST,
+    left: LEDGE_BASE_LIGHT_POSITIONS.SOUTH_WEST,
+    right: LEDGE_BASE_LIGHT_POSITIONS.SOUTH_EAST,
   },
   west: {
     left: LEDGE_BASE_LIGHT_POSITIONS.NORTH_WEST,

@@ -336,7 +336,7 @@ export function applyEffect(
             args: { source: 'effect', kingdom: b.kingdom, type: b.type, location: b.location },
           });
           if (b.skulls > capacityOf(state, b)) {
-            state.skulls.onBoard = Math.max(0, state.skulls.onBoard - b.skulls); // 3 leave, 4th → supply
+            state.skulls.onBoard = Math.max(0, state.skulls.onBoard - b.skulls); // all 4 leave the game
             b.skulls = 0;
             b.destroyed = true;
             applyEffect(
@@ -384,7 +384,6 @@ export function applyEffect(
         bd.skulls = 0;
         bd.destroyed = true;
       }
-      state.skulls.supply += 1; // the 4th skull returns to supply
       dir(directives, 'board.mutate', {
         command: 'removeBuilding',
         args: { location: e.location },

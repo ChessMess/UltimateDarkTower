@@ -203,14 +203,14 @@ check('skull.remove returns skulls to supply', () => {
   const r = applyOne(s, { op: 'skull.remove', count: 2 });
   return r.state.skulls.supply === 26 && r.state.skulls.onBoard === 1;
 });
-check('building.destroy (non-dormant) → 4th to supply + owner corruption', () => {
+check('building.destroy (non-dormant) → no skull back to supply + owner corruption', () => {
   const r = applyOne(makeTestState(), {
     op: 'building.destroy',
     location: 'north-1',
     kingdom: 'north',
   });
   return (
-    r.state.skulls.supply === 25 &&
+    r.state.skulls.supply === 24 &&
     h(r).corruption === 1 &&
     hasDir(r, 'board.mutate', (d) => d.command === 'removeBuilding')
   );

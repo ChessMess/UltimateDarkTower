@@ -380,8 +380,8 @@ expectFault('cleansing a skull-less building faults', () => drive(gf, opts, [act
   ok('the 4th skull destroys the building', village.destroyed === true);
   ok("the owning kingdom's hero gains the corruption", s.heroes.hero1.corruption === 1);
   ok(
-    'the 4th skull returns to supply, the 3 leave the game (supply 24-1+1)',
-    s.skulls.supply === 24 && s.skulls.onBoard === 0,
+    'all 4 skulls leave the game (supply 24-1)',
+    s.skulls.supply === 23 && s.skulls.onBoard === 0,
     'supply=' + s.skulls.supply + ' onBoard=' + s.skulls.onBoard,
   );
   // destroyed buildings can no longer be reinforced

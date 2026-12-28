@@ -45,6 +45,7 @@ import {
   dealStartingCards,
   deserializeSession,
   downloadSession,
+  fallenId,
   GameSessionLoadError,
   homeCitadelFor,
   nextTurn,
@@ -323,6 +324,15 @@ export const useGameStore = create<GameStore>((set, get) => {
   const openHere = (session: GameSession) => {
     applySession(session);
     companionLink?.ready();
+  };
+
+  /** A building that stands again can fall again, so a dismissed reminder of its fall is forgotten. */
+  const forgetFallen = (location: string) => {
+    const { session } = get();
+    const dismissed = session.progress.dismissedReminders?.filter(
+      (id) => id !== fallenId(location),
+    );
+    set({ session: withProgress(session, { ...session.progress, dismissedReminders: dismissed }) });
   };
 
   return {
@@ -664,9 +674,15 @@ export const useGameStore = create<GameStore>((set, get) => {
     moveToken: (id, location) => get().boardSource?.moveToken(id, location),
     addSkull: (location, n, doom) => get().boardSource?.addSkull(location, n, doom),
     removeSkull: (location, n, doom) => get().boardSource?.removeSkull(location, n, doom),
-    restoreBuilding: (location) => get().boardSource?.restoreBuilding(location),
+    restoreBuilding(location) {
+      get().boardSource?.restoreBuilding(location);
+      forgetFallen(location);
+    },
     setMonument: (location, monument) => get().boardSource?.setMonument(location, monument),
-    moveColossus: (from, to) => get().boardSource?.moveColossus(from, to),
+    moveColossus(from, to) {
+      get().boardSource?.moveColossus(from, to);
+      forgetFallen(to);
+    },
     setOfferings(monument, n) {
       const source = get().boardSource;
       if (!source) return;
