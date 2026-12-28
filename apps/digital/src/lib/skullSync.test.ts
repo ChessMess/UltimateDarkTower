@@ -67,9 +67,9 @@ describe('placeSkulls', () => {
 
   it('drops in the doom skulls whose places are not known, in black', () => {
     const handle = { dropSkull: vi.fn(), restoreSkulls: vi.fn(), clearSkulls: vi.fn() };
-    syncSkulls(handle, 0, 1, 1);
+    syncSkulls(handle, 0, 1, ['doom']);
     const color = handle.dropSkull.mock.calls[0][0].color;
-    placeSkulls(handle, [pose(1), { ...pose(2), color }], 4, 2);
+    placeSkulls(handle, [pose(1), { ...pose(2), color }], 4, ['doom', 'doom']);
     expect(handle.dropSkull.mock.calls.slice(1)).toEqual([[{ color }], []]);
   });
 

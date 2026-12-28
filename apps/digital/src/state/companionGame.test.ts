@@ -230,11 +230,11 @@ describe('a companion’s game', () => {
     store().dropDoomSkull();
     store().dropDoomSkull();
     expect(left()).toBe(23);
-    store().collectSkulls(3, 2);
+    store().collectSkulls(3, { doom: ['north', 'north'] });
     expect(board().meta).toMatchObject({ skullsPending: 1, doomPending: 2 });
     expect(left()).toBe(23);
-    store().placeSkulls({ 'Upper Ice Fangs': 1 }, true);
-    store().placeSkulls({ 'Upper Ice Fangs': 1 }, true);
+    store().placeSkulls({ 'Upper Ice Fangs': 1 }, 'doom');
+    store().placeSkulls({ 'Upper Ice Fangs': 1 }, 'doom');
     store().placeSkulls({ 'Upper Ice Fangs': 1 });
     store().removeSkull('Upper Ice Fangs', 9);
     reopen();

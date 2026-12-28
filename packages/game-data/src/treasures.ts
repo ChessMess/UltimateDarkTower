@@ -215,7 +215,7 @@ export const TREASURES: readonly Treasure[] = [
     id: 'ring-of-the-emissary',
     name: 'Ring of the Emissary',
     source: 'alliances',
-    text: 'When you Reinforce to increase the rang of a guild, spend 2 less [I].',
+    text: 'When you Reinforce to increase the rank of a guild, spend 2 less [I].',
     group: 'Emissary',
   },
   {

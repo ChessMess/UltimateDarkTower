@@ -21,7 +21,17 @@ import {
 } from 'ultimatedarktowerboard';
 import { COLOSSUS, colossusFits, foundationOf, takesSkulls } from '@/lib/monuments';
 import { BOARD_LOCATIONS } from '@/lib/udtData';
-import { doomAt, LOST_WITH_BUILDING, offsetOnLoss } from '@/session/supply';
+import {
+  doomAt,
+  LOST_WITH_BUILDING,
+  offsetOnLoss,
+  plusPower,
+  powerAt,
+  powerLost,
+  sumPower,
+  type PowerCount,
+  type SkullKind,
+} from '@/session/supply';
 import type { BoardStateSource, Unsubscribe } from './types';
 
 /** A building is destroyed when its skull stack reaches this (base game: the 4th skull). */
@@ -29,6 +39,18 @@ const SKULLS_TO_DESTROY = 4;
 /** The skulls that destroy the building at `location`. The Endless Necropolis can hold any number. */
 export const skullLimit = (state: BoardState, location: string): number =>
   monumentAt(state, location) === 'endless-necropolis' ? Infinity : SKULLS_TO_DESTROY;
+
+/** How each destroyed building's loss changed `supplyOffset`, to undo it if it's rebuilt. */
+const lossOffsets = (state: BoardState): Record<string, number> =>
+  (state.meta?.lossOffsets as Record<string, number> | undefined) ?? {};
+
+/** How many of the skulls at `location` are of one kind. */
+export const skullsOf = (state: BoardState, location: string, kind: SkullKind): number => {
+  if (kind === 'doom') return doomAt(state, location);
+  const power = powerAt(state, location);
+  if (kind !== 'plain') return power[kind] ?? 0;
+  return skullsAt(state, location) - doomAt(state, location) - sumPower(power);
+};
 
 export class ManualBoardSource implements BoardStateSource {
   private readonly listeners = new Set<(state: BoardState) => void>();
@@ -83,34 +105,46 @@ export class ManualBoardSource implements BoardStateSource {
     this.controller.moveToken(id, location);
   }
 
-  addSkull(location: string, n = 1, doom = false): void {
+  addSkull(location: string, n = 1, kind: SkullKind = 'plain'): void {
     const state = this.controller.getState();
     if (!takesSkulls(state, location)) return;
     this.controller.addSkull(location, n);
-    if (doom) this.setDoom(location, doomAt(state, location) + n);
+    if (kind === 'doom') this.setDoom(location, doomAt(state, location) + n);
+    else if (kind !== 'plain')
+      this.setPower(location, plusPower(powerAt(state, location), { [kind]: n }));
     this.destroyIfFull(location);
   }
 
-  removeSkull(location: string, n = 1, doom = false): void {
+  removeSkull(location: string, n = 1, kind: SkullKind = 'plain'): void {
     const state = this.controller.getState();
-    const dooms = doomAt(state, location);
-    const most = doom ? dooms : skullsAt(state, location) - dooms;
-    const taken = Math.min(n, most);
+    const taken = Math.min(n, skullsOf(state, location, kind));
     if (taken <= 0) return;
-    if (doom) this.setDoom(location, dooms - taken);
+    if (kind === 'doom') this.setDoom(location, doomAt(state, location) - taken);
+    else if (kind !== 'plain')
+      this.setPower(location, plusPower(powerAt(state, location), { [kind]: taken }, -1));
     this.controller.removeSkull(location, taken);
   }
 
   private setDoom(location: string, doom: number): void {
-    this.controller.dispatch({
-      type: 'updateToken',
-      id: skullTokenId(location),
-      patch: { data: { doom } },
-    });
+    this.patchSkulls(location, { doom });
+  }
+
+  private setPower(location: string, power: PowerCount): void {
+    this.patchSkulls(location, { power });
+  }
+
+  private patchSkulls(location: string, data: Record<string, unknown>): void {
+    this.controller.dispatch({ type: 'updateToken', id: skullTokenId(location), patch: { data } });
   }
 
   restoreBuilding(location: string): void {
     this.controller.restoreBuilding(location);
+    const state = this.controller.getState();
+    const { [location]: back, ...lost } = powerLost(state);
+    const { [location]: change = 0, ...changes } = lossOffsets(state);
+    if (!back && !change) return;
+    const meta = { ...this.offsetBy(state, -change), powerLost: lost, lossOffsets: changes };
+    this.controller.applyState({ ...state, meta });
   }
 
   setMonument(location: string, monument: string | null): void {
@@ -151,7 +185,7 @@ export class ManualBoardSource implements BoardStateSource {
     if (on && foundationOf(marker)) {
       // The building it replaces is gone, and its skulls go back to the supply.
       this.controller.setSkulls(location, 0);
-      this.setDoom(location, 0);
+      this.patchSkulls(location, { doom: 0, power: {} });
     }
   }
 
@@ -171,9 +205,18 @@ export class ManualBoardSource implements BoardStateSource {
   }
 
   destroyBuilding(location: string): void {
-    const state = this.controller.getState();
+    let state = this.controller.getState();
     if (!state.tokens[buildingTokenId(location)] || buildingAt(state, location).destroyed) return;
     const monument = monumentAt(state, location);
+    const power = powerAt(state, location);
+    if (sumPower(power)) {
+      // Out of the game with the building, and back in if it's rebuilt.
+      const lost = powerLost(state);
+      const powers = { ...lost, [location]: plusPower(lost[location] ?? {}, power) };
+      this.controller.applyState({ ...state, meta: { ...state.meta, powerLost: powers } });
+      this.setPower(location, {});
+      state = this.controller.getState();
+    }
     const [skulls, doom] = [skullsAt(state, location), doomAt(state, location)];
     if (!BOARD_LOCATIONS.some((l) => l.name === location && l.building)) {
       // The Colossus, moved to a space that never had a building: it leaves nothing behind.
@@ -188,9 +231,11 @@ export class ManualBoardSource implements BoardStateSource {
     if (monument) this.controller.setMonument(location, null);
     this.controller.setSkulls(location, 0);
     if (doom) this.setDoom(location, 0);
-    if (!change) return;
     const now = this.controller.getState();
-    this.controller.applyState({ ...now, meta: this.offsetBy(now, change) });
+    const before = lossOffsets(now);
+    if (!change && !before[location]) return;
+    const meta = { ...this.offsetBy(now, change), lossOffsets: { ...before, [location]: change } };
+    this.controller.applyState({ ...now, meta });
   }
 
   load(state: BoardState): void {

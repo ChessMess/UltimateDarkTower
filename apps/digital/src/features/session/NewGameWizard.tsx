@@ -14,12 +14,24 @@ import {
   applySeedToConfig,
   createDefaultConfig,
   heroesIn,
+  POWER_SKULLS,
   SeedError,
+  SKULL_SUPPLY,
+  sumPower,
+  type ExpansionId,
   type GameConfig,
   type Kingdom,
+  type PowerSkull,
 } from '@/session';
 
 const KINGDOMS: Kingdom[] = ['north', 'east', 'south', 'west'];
+/** One at a time: Covenant's Monuments and Alliances' guilds can't be used together. */
+const EXPANSIONS: { id: ExpansionId; name: string }[] = [
+  { id: 'alliances', name: 'Alliances' },
+  { id: 'covenant', name: 'Covenant' },
+];
+/** Of each type. */
+const POWER_SKULLS_IN_BOX = 8;
 const BASE_HEROES = HEROES.filter((h) => h.source === 'base');
 const FOES_L2 = FOES.filter((f) => f.level === 2);
 const FOES_L3 = FOES.filter((f) => f.level === 3);
@@ -72,9 +84,9 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
     }));
 
   // A hero who leaves with their expansion makes way for a base hero nobody has.
-  const setCovenant = (on: boolean) =>
+  const setExpansion = (expansion: string) =>
     setConfig((c) => {
-      const expansions: GameConfig['expansions'] = on ? ['covenant'] : [];
+      const expansions = EXPANSIONS.flatMap(({ id }) => (id === expansion ? [id] : []));
       const known = heroesIn(expansions).map((h) => h.id);
       const taken = c.heroes.map((h) => h.heroId);
       const heroes = c.heroes.map((h) => {
@@ -84,6 +96,15 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
         return { ...h, heroId };
       });
       return { ...c, expansions, heroes };
+    });
+
+  /** They replace regular skulls, so there can't be more of them than the supply holds. */
+  const setPower = (kind: PowerSkull, n: number) =>
+    setConfig((c) => {
+      const others = sumPower({ ...c.powerSkulls, [kind]: 0 });
+      const most = Math.min(POWER_SKULLS_IN_BOX, SKULL_SUPPLY - others);
+      const count = Math.min(most, Math.max(0, Math.trunc(n) || 0));
+      return { ...c, powerSkulls: { ...c.powerSkulls, [kind]: count } };
     });
 
   const applySeed = () => {
@@ -186,14 +207,41 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
             </label>
           </div>
 
-          <label className="wizard-checkbox">
-            <input
-              type="checkbox"
-              checked={config.expansions.includes('covenant')}
-              onChange={(e) => setCovenant(e.target.checked)}
-            />
-            <span>Covenant expansion</span>
+          <label>
+            Expansion
+            <select
+              value={config.expansions[0] ?? ''}
+              onChange={(e) => setExpansion(e.target.value)}
+            >
+              <option value="">None</option>
+              {EXPANSIONS.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </label>
+          {config.expansions.includes('alliances') && (
+            <>
+              <p className="muted">
+                Power skulls: how many of each the official app says to swap into the supply.
+              </p>
+              <div className="wizard-grid2">
+                {POWER_SKULLS.map((kind) => (
+                  <label key={kind}>
+                    {kind}
+                    <input
+                      type="number"
+                      min={0}
+                      max={POWER_SKULLS_IN_BOX}
+                      value={config.powerSkulls?.[kind] ?? 0}
+                      onChange={(e) => setPower(kind, Number(e.target.value))}
+                    />
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
 
           <label className="wizard-checkbox">
             <input

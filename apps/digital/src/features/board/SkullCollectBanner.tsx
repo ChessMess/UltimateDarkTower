@@ -5,32 +5,30 @@
  */
 import { useState } from 'react';
 import { usePickOnBoard, useSkullPool, useSkullSides } from '@/lib/hooks';
+import { POWER_SKULLS, type SkullKind } from '@/session';
 import { SkullAssignDialog } from './SkullAssignDialog';
 
+const KINDS: SkullKind[] = ['plain', ...POWER_SKULLS, 'doom'];
+
 export function SkullCollectBanner() {
-  const { pending, doomPending } = useSkullPool();
-  return (
-    <>
-      {pending > 0 && <Pool pending={pending} />}
-      {doomPending > 0 && <Pool pending={doomPending} doom />}
-    </>
-  );
+  return KINDS.map((kind) => <Pool key={kind} kind={kind} />);
 }
 
-function Pool({ pending, doom = false }: { pending: number; doom?: boolean }) {
-  const { placeSkulls } = useSkullPool();
+function Pool({ kind }: { kind: SkullKind }) {
+  const { pending, placeSkulls } = useSkullPool(kind);
   const [dialogOpen, setDialogOpen] = useState(false);
   // Stays armed until the pool is empty, so one click on the button covers them all.
   const pick = usePickOnBoard((location) => {
-    placeSkulls({ [location]: 1 }, doom);
+    placeSkulls({ [location]: 1 }, kind);
     return pending > 1;
   });
-  const sides = useSkullSides(doom);
-  const kind = doom ? 'doom skull' : 'skull';
+  const sides = useSkullSides(kind);
+  if (pending <= 0) return null;
+  const name = kind === 'plain' ? 'skull' : `${kind} skull`;
 
   return (
     <section className="panel">
-      <h2>{doom ? 'Doom skulls' : 'Skulls'} to place</h2>
+      <h2>{name[0].toUpperCase() + name.slice(1)}s to place</h2>
       {sides.length > 0 && (
         <p>
           Came out in the{' '}
@@ -48,18 +46,18 @@ function Pool({ pending, doom = false }: { pending: number; doom?: boolean }) {
       ) : (
         <>
           <p className="muted">
-            {pending === 1 ? `1 ${kind} to place` : `${pending} ${kind}s to place`}
+            {pending === 1 ? `1 ${name} to place` : `${pending} ${name}s to place`}
           </p>
           <div className="board-place-actions">
             <button
               disabled={!pick.ready}
               onClick={() =>
-                pick.arm({ kind: 'building', label: `${kind} (building)`, targets: 'buildings' })
+                pick.arm({ kind: 'building', label: `${name} (building)`, targets: 'buildings' })
               }
             >
               Place on board
             </button>
-            {!doom && <button onClick={() => setDialogOpen(true)}>Place all…</button>}
+            {kind === 'plain' && <button onClick={() => setDialogOpen(true)}>Place all…</button>}
           </div>
         </>
       )}

@@ -22,6 +22,7 @@ import {
   usePickOnBoard,
   useSelectOnBoard,
   useSession,
+  useSkullBag,
 } from '@/lib/hooks';
 import { monumentText } from '@/features/player-board/cardText';
 import { companionLink } from '@/state/gameStore';
@@ -34,8 +35,9 @@ import {
   OFFERINGS,
   offeringsFor,
 } from '@/lib/monuments';
-import { doomAt } from '@/session';
-import { skullLimit } from '@/sources/ManualBoardSource';
+import { POWER_EFFECTS } from '@/lib/powerSkulls';
+import { doomAt, POWER_SKULLS, powerAt } from '@/session';
+import { skullLimit, skullsOf } from '@/sources/ManualBoardSource';
 import {
   adversaryName,
   foeLevelOf,
@@ -147,6 +149,7 @@ function TokenDetail({
 }) {
   const { kind, id, location } = selection;
   const session = useSession();
+  const bag = useSkullBag();
   const [blocked, setBlocked] = useState('');
   // Still selected where it lands, for a move of several spaces.
   const select = useSelectOnBoard();
@@ -273,6 +276,8 @@ function TokenDetail({
   const card = monumentText(monument ?? foundation ?? '');
   const covenant = session.config.expansions?.includes('covenant');
   const doom = doomAt(boardState, location);
+  const alliances = session.config.expansions?.includes('alliances');
+  const power = powerAt(boardState, location);
   const heroesHere = Object.values(boardState.tokens).filter(
     (t) => t.typeId === 'hero' && t.location === location,
   );
@@ -300,19 +305,53 @@ function TokenDetail({
             </li>
           </ul>
           <div className="board-detail-actions">
-            <button onClick={() => actions.addSkull(location, 1)}>+ skull</button>
-            <button disabled={skulls <= doom} onClick={() => actions.removeSkull(location, 1)}>
-              − skull
+            <button onClick={() => actions.addSkull(location, 1)}>
+              {alliances ? '+ skull (drawn)' : '+ skull'}
+            </button>
+            {alliances && (
+              <button disabled={!bag?.plain} onClick={() => actions.addSkull(location, 1, 'plain')}>
+                + regular
+              </button>
+            )}
+            <button
+              disabled={skullsOf(boardState, location, 'plain') <= 0}
+              onClick={() => actions.removeSkull(location, 1)}
+            >
+              {alliances ? '− regular' : '− skull'}
             </button>
           </div>
           {covenant && (
             <div className="board-detail-actions">
-              <button onClick={() => actions.addSkull(location, 1, true)}>+ doom skull</button>
-              <button disabled={doom <= 0} onClick={() => actions.removeSkull(location, 1, true)}>
+              <button onClick={() => actions.addSkull(location, 1, 'doom')}>+ doom skull</button>
+              <button disabled={doom <= 0} onClick={() => actions.removeSkull(location, 1, 'doom')}>
                 − doom skull
               </button>
             </div>
           )}
+          {alliances &&
+            POWER_SKULLS.map((kind) => (
+              <div className="stat" key={kind}>
+                <span className="stat-label">
+                  {kind}
+                  {!!power[kind] && ` (enter: lose ${POWER_EFFECTS[kind]})`}
+                </span>
+                <button
+                  disabled={!power[kind]}
+                  onClick={() => actions.removeSkull(location, 1, kind)}
+                  aria-label={`Remove a ${kind} skull`}
+                >
+                  −
+                </button>
+                <span className="stat-value">{power[kind] ?? 0}</span>
+                <button
+                  disabled={!bag?.[kind]}
+                  onClick={() => actions.addSkull(location, 1, kind)}
+                  aria-label={`Add a ${kind} skull`}
+                >
+                  +
+                </button>
+              </div>
+            ))}
           {building.destroyed && (
             <button className="board-remove" onClick={() => actions.restoreBuilding(location)}>
               Rebuild

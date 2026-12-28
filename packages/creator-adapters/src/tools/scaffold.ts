@@ -15,7 +15,7 @@ export const UDT_PIN = '7.1.3';
 // The RtDT reference data (board/hero/foe rosters, seed enums) moved out of `ultimatedarktower`
 // into `ultimatedarktowerdata` in v6.0.0 — pin it separately so provenance stays accurate even
 // though the two packages version independently from here on.
-export const GAME_DATA_PIN = '3.1.1';
+export const GAME_DATA_PIN = '3.1.2';
 
 export interface ScaffoldInput {
   title: string;

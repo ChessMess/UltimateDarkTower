@@ -8,6 +8,7 @@ import { BOARD_LOCATIONS, HEROES } from '@/lib/udtData';
 import { createDefaultBoardState, markerTokenId, skullTokenId } from 'ultimatedarktowerboard';
 import { createDecks, dealStartingCards } from './decks';
 import { HERO_VIRTUE_COUNT } from './playerBoard';
+import { drawSkull, plusPower, powerAt } from './supply';
 import {
   GAME_SESSION_SCHEMA_VERSION,
   type ExpansionId,
@@ -118,6 +119,8 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
       };
     }
   }
+  if (config.expansions?.includes('alliances') && config.powerSkulls)
+    board.meta = { ...board.meta, powerInGame: config.powerSkulls };
   // `!== false` (not a truthy check): a pre-feature save has no `autoPlaceSkulls` key at
   // all, and `resetSession` rebuilds from that same stored config — undefined should still
   // default on, matching the wizard's "checked by default" behavior for a fresh game.
@@ -127,13 +130,21 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
       each: STARTING_SKULLS_PER_SANCTUARY_VILLAGE,
     };
     for (const l of BOARD_LOCATIONS) {
-      if (l.building && on.includes(l.building)) board.tokens[skullTokenId(l.name)].n = each;
+      if (!l.building || !on.includes(l.building)) continue;
+      // A foundation isn't a building until it's built.
+      if (config.monuments?.some((m) => m.location === l.name)) continue;
+      const token = board.tokens[skullTokenId(l.name)];
+      for (let i = 0; i < each; i++) {
+        const kind = drawSkull(board, 0);
+        token.n = (token.n ?? 0) + 1;
+        if (kind !== 'plain')
+          token.data = { ...token.data, power: plusPower(powerAt(board, l.name), { [kind]: 1 }) };
+      }
     }
   }
   for (const { id, location } of config.monuments ?? []) {
     const marker = markerTokenId(location, foundationId(id));
     board.tokens[marker] = { id: marker, typeId: 'marker', location, art: foundationId(id) };
-    board.tokens[skullTokenId(location)].n = 0; // it isn't a building until it's built
   }
   return dealStartingCards({
     schemaVersion: GAME_SESSION_SCHEMA_VERSION,

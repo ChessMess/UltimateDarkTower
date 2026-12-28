@@ -368,7 +368,7 @@ export const expansions: Expansion[] = [
           { name: 'Archwright', count: 1 },
           { name: 'Druids Circle', count: 1 },
           { name: 'Heroic Action', count: 4 },
-          { name: 'Hunted Recluse', count: 1 },
+          { name: 'Haunted Recluse', count: 1 },
           { name: 'Influence Vessel', count: 1 },
           { name: 'Paladins Order', count: 1 },
           { name: 'Thieves Guild', count: 1 },

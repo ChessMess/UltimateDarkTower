@@ -43,6 +43,7 @@ import {
   createNewGameSession,
   createPlayerBoard,
   dealStartingCards,
+  drawSkull,
   deserializeSession,
   downloadSession,
   fallenId,
@@ -50,16 +51,24 @@ import {
   homeCitadelFor,
   nextTurn,
   parseSessionText,
+  plusPower,
+  POWER_SKULLS,
+  pendingOf,
+  powerCount,
   previousTurn,
   saveToLocalStorage,
   MONTHS,
   setMonth as setMonthOnProgress,
-  skullsLeft,
+  skullBag,
   STORAGE_KEY,
+  sumPower,
   type GameConfig,
   type GameSession,
   type PlayerBoard,
   type Kingdom,
+  type PowerCount,
+  type PowerSkull,
+  type SkullKind,
 } from '@/session';
 
 interface GameStore {
@@ -171,15 +180,14 @@ interface GameStore {
    */
   collectSkulls(
     n: number,
-    doom?: number,
-    /** The sides they came out on, which say whose kingdom they go in. */
-    from?: { plain: Kingdom[]; doom: Kingdom[] },
+    /** The sides they came out on, which say whose kingdom they go in. The rest are regular ones. */
+    from?: Partial<Record<SkullKind, Kingdom[]>>,
   ): void;
   /**
    * Assign pending skulls to buildings: `{location: count}`. Runs the destroy rule per
    * building (via `addSkull`) and removes the total from the pending pool in one meta write.
    */
-  placeSkulls(assignments: Record<string, number>, doom?: boolean): void;
+  placeSkulls(assignments: Record<string, number>, kind?: SkullKind): void;
   /**
    * Manually correct the pending pool by `delta` (clamped at 0) without touching the
    * cumulative `skullsCollected` counter. The escape hatch for skulls the physics sim lost
@@ -188,6 +196,8 @@ interface GameStore {
   adjustPendingSkulls(delta: number): void;
   /** Correct the supply by hand: some quests take skulls out of the game. It stays within what's left. */
   adjustSupply(delta: number): void;
+  /** Swap a regular skull in the bag for a power skull, or back: some cards do. */
+  swapPowerSkull(kind: PowerSkull, delta: 1 | -1): void;
 
   // --- official app bridge (PRD-05) ---
   /** Where the relay connection stands. Drives `BridgePanel`. */
@@ -238,8 +248,9 @@ interface GameStore {
   setAdversary(id: string, location?: string): void;
   clearAdversary(): void;
   moveToken(id: string, location: string): void;
-  addSkull(location: string, n?: number, doom?: boolean): void;
-  removeSkull(location: string, n?: number, doom?: boolean): void;
+  /** Without a `kind`, each is drawn from the supply. */
+  addSkull(location: string, n?: number, kind?: SkullKind): void;
+  removeSkull(location: string, n?: number, kind?: SkullKind): void;
   restoreBuilding(location: string): void;
   setMonument(location: string, monument: string | null): void;
   moveColossus(from: string, to: string): void;
@@ -290,9 +301,18 @@ function loadCollectMode(): CollectMode {
   return raw === 'auto' || raw === 'click' || raw === 'off' ? raw : 'auto';
 }
 
-const sidesOf = (board: BoardState, key: 'skullsFrom' | 'doomFrom'): Kingdom[] => [
-  ...((board.meta?.[key] as Kingdom[] | undefined) ?? []),
-];
+type Sides = Partial<Record<SkullKind, Kingdom[]>>;
+/** Where the skulls waiting to be placed came out, by kind. */
+const sidesOf = (board: BoardState): Sides => ({
+  plain: board.meta?.skullsFrom as Kingdom[] | undefined,
+  doom: board.meta?.doomFrom as Kingdom[] | undefined,
+  ...(board.meta?.powerFrom as Sides | undefined),
+});
+const withSides = ({ plain, doom, ...power }: Sides) => ({
+  skullsFrom: plain ?? [],
+  ...(doom && { doomFrom: doom }),
+  ...(Object.keys(power).length > 0 && { powerFrom: power }),
+});
 /** One of each on the board. */
 const QUEST_TOKENS = ['main-goal', 'adversary-quest', 'companion-quest'];
 
@@ -324,6 +344,18 @@ export const useGameStore = create<GameStore>((set, get) => {
   const openHere = (session: GameSession) => {
     applySession(session);
     companionLink?.ready();
+  };
+
+  /** Drop a skull drawn from the supply. Its kind is noted first: the 3D tower asks as it appears. */
+  const dropDrawn = () => {
+    const source = get().boardSource;
+    const board = source?.getState();
+    const kind = board ? drawSkull(board, towerSource.getSkullDropCount()) : 'plain';
+    if (source && board && kind !== 'plain') {
+      const powerDropped = plusPower(powerCount(board, 'powerDropped'), { [kind]: 1 });
+      source.load({ ...board, meta: { ...board.meta, powerDropped } });
+    }
+    towerSource.dropSkull();
   };
 
   /** A building that stands again can fall again, so a dismissed reminder of its fall is forgotten. */
@@ -358,44 +390,49 @@ export const useGameStore = create<GameStore>((set, get) => {
       localStorage.setItem(COLLECT_MODE_STORAGE_KEY, mode);
       set({ collectMode: mode });
     },
-    collectSkulls(n, doom = 0, from) {
+    collectSkulls(n, from = {}) {
       const source = get().boardSource;
       if (!source || n <= 0) return;
       const board = source.getState();
-      const pending = (board.meta?.skullsPending as number | undefined) ?? 0;
-      const collected = (board.meta?.skullsCollected as number | undefined) ?? 0;
+      const doom = from.doom?.length ?? 0;
+      const sides = sidesOf(board);
+      for (const [kind, out] of Object.entries(from) as [SkullKind, Kingdom[]][])
+        sides[kind] = [...(sides[kind] ?? []), ...out];
+      const power: PowerCount = {};
+      for (const kind of POWER_SKULLS) if (from[kind]) power[kind] = from[kind].length;
       source.load({
         ...board,
         meta: {
           ...board.meta,
-          skullsPending: pending + n - doom,
-          skullsFrom: [...sidesOf(board, 'skullsFrom'), ...(from?.plain ?? [])],
-          skullsCollected: collected + n,
+          ...withSides(sides),
+          skullsPending: metaCount(board, 'skullsPending') + n - doom,
+          skullsCollected: metaCount(board, 'skullsCollected') + n,
           ...(doom > 0 && {
             doomPending: metaCount(board, 'doomPending') + doom,
-            doomFrom: [...sidesOf(board, 'doomFrom'), ...(from?.doom ?? [])],
             doomCollected: metaCount(board, 'doomCollected') + doom,
+          }),
+          ...(sumPower(power) > 0 && {
+            powerPending: plusPower(powerCount(board, 'powerPending'), power),
+            powerCollected: plusPower(powerCount(board, 'powerCollected'), power),
           }),
         },
       });
     },
-    placeSkulls(assignments, doom = false) {
+    placeSkulls(assignments, kind = 'plain') {
       const source = get().boardSource;
       if (!source) return;
       const before = source.getState();
       let total = 0;
       for (const [location, n] of Object.entries(assignments)) {
         if (n <= 0 || !takesSkulls(before, location)) continue;
-        source.addSkull(location, n, doom);
+        source.addSkull(location, n, kind);
         total += n;
       }
       if (total <= 0) return;
       const board = source.getState();
-      const pool = doom ? 'doomPending' : 'skullsPending';
-      const sides = doom ? 'doomFrom' : 'skullsFrom';
-      const left = Math.max(0, metaCount(board, pool) - total);
+      const sides = sidesOf(board);
       // Each skull placed settles one that came out on its building's side.
-      const from = sidesOf(board, sides);
+      const from = [...(sides[kind] ?? [])];
       for (const [location, n] of Object.entries(assignments)) {
         const side = BOARD_LOCATIONS.find((l) => l.name === location)?.kingdom;
         for (let i = 0; i < n; i++) {
@@ -403,9 +440,20 @@ export const useGameStore = create<GameStore>((set, get) => {
           if (at >= 0) from.splice(at, 1);
         }
       }
+      const pool = kind === 'doom' ? 'doomPending' : 'skullsPending';
+      const power =
+        kind === 'plain' || kind === 'doom'
+          ? undefined
+          : plusPower(powerCount(board, 'powerPending'), { [kind]: total }, -1);
+      const left = pendingOf(board, kind) - total;
       source.load({
         ...board,
-        meta: { ...board.meta, [pool]: left, [sides]: left ? from : [] },
+        meta: {
+          ...board.meta,
+          ...withSides({ ...sides, [kind]: left > 0 ? from : [] }),
+          [pool]: Math.max(0, metaCount(board, pool) - total),
+          ...(power && { powerPending: power }),
+        },
       });
     },
     adjustPendingSkulls(delta) {
@@ -414,7 +462,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       const board = source.getState();
       const pending = (board.meta?.skullsPending as number | undefined) ?? 0;
       const offset = (board.meta?.supplyOffset as number | undefined) ?? 0;
-      const next = Math.max(0, pending + delta);
+      const next = Math.max(sumPower(powerCount(board, 'powerPending')), pending + delta);
       source.load({
         ...board,
         // These came from the tower, not the supply.
@@ -425,12 +473,21 @@ export const useGameStore = create<GameStore>((set, get) => {
       const source = get().boardSource;
       if (!source) return;
       const board = source.getState();
-      const left = skullsLeft(board, towerSource.getSkullDropCount());
+      const left = skullBag(board, towerSource.getSkullDropCount()).plain;
       const offset = (board.meta?.supplyOffset as number | undefined) ?? 0;
       source.load({
         ...board,
         meta: { ...board.meta, supplyOffset: offset + Math.max(-left, delta) },
       });
+    },
+    swapPowerSkull(kind, delta) {
+      const source = get().boardSource;
+      if (!source) return;
+      const board = source.getState();
+      const bag = skullBag(board, towerSource.getSkullDropCount());
+      if (!bag[delta > 0 ? 'plain' : kind]) return;
+      const powerInGame = plusPower(powerCount(board, 'powerInGame'), { [kind]: 1 }, delta);
+      source.load({ ...board, meta: { ...board.meta, powerInGame } });
     },
 
     session: createNewGameSession(createDefaultConfig()),
@@ -475,12 +532,12 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     dropSkull: () => {
       companionLink?.share(); // as it stands before the drop
-      towerSource.dropSkull();
+      dropDrawn();
       // Off until the companion has seen to this one, and says so. What arrived last turn is old news.
       set({ dropsAllowed: false, arrival: null });
       companionLink?.skull();
     },
-    dropExtraSkull: () => towerSource.dropSkull(),
+    dropExtraSkull: () => dropDrawn(),
     dropDoomSkull() {
       const source = get().boardSource;
       if (!source) return;
@@ -672,8 +729,15 @@ export const useGameStore = create<GameStore>((set, get) => {
     setAdversary: (id, location) => get().boardSource?.setAdversary(id, location),
     clearAdversary: () => get().boardSource?.clearAdversary(),
     moveToken: (id, location) => get().boardSource?.moveToken(id, location),
-    addSkull: (location, n, doom) => get().boardSource?.addSkull(location, n, doom),
-    removeSkull: (location, n, doom) => get().boardSource?.removeSkull(location, n, doom),
+    addSkull(location, n = 1, kind) {
+      const source = get().boardSource;
+      if (!source) return;
+      if (kind || !source.getState().meta?.powerInGame) return source.addSkull(location, n, kind);
+      const dropped = towerSource.getSkullDropCount();
+      for (let i = 0; i < n; i++)
+        source.addSkull(location, 1, drawSkull(source.getState(), dropped));
+    },
+    removeSkull: (location, n, kind) => get().boardSource?.removeSkull(location, n, kind),
     restoreBuilding(location) {
       get().boardSource?.restoreBuilding(location);
       forgetFallen(location);

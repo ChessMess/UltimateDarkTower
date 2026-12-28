@@ -70,5 +70,10 @@ export const tokenArt: Record<
     skull: { model3d: { url: skullGlb, scale: 0.6 } },
     // Covenant's doom skulls: the same sculpt, in black.
     'doom-skull': { model3d: { url: skullGlb, scale: 0.6, color: '#8f78c8' } },
+    // Alliances' power skulls. The same as board's own list, which this one replaces.
+    'blight-skull': { model3d: { url: skullGlb, scale: 0.6, color: '#a8c81e' } },
+    'omen-skull': { model3d: { url: skullGlb, scale: 0.6, color: '#a21caf' } },
+    'fire-skull': { model3d: { url: skullGlb, scale: 0.6, color: '#d11a1a' } },
+    'frost-skull': { model3d: { url: skullGlb, scale: 0.6, color: '#5fd0e0' } },
   },
 };

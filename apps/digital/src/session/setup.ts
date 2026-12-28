@@ -47,7 +47,12 @@ export function applySeedToConfig(base: GameConfig, seed: string): GameConfig {
   return {
     ...base,
     difficulty: asDifficulty(decoded.difficulty),
-    expansions: decoded.expansions.includes('Monuments') ? ['covenant'] : base.expansions,
+    // The two can't be mixed, though a mistyped seed can name both.
+    expansions: decoded.expansions.includes('Monuments')
+      ? ['covenant']
+      : decoded.expansions.includes('Alliances')
+        ? ['alliances']
+        : base.expansions,
     playerCount,
     adversary: idForName(decoded.adversary) ?? base.adversary,
     foes: {
