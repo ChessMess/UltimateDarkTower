@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2.0
+
+### Minor Changes
+
+- 036efd2: A skull stack can hold Alliances' power skulls: `data.power` on the skull token counts each type, `powerSkullsAt` reads it,
+  and both views draw them in their own colours.
+
+### Patch Changes
+
+- Updated dependencies [036efd2]
+  - ultimatedarktowerdata@3.1.3
+
 ## 3.1.0
 
 ### Minor Changes

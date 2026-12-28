@@ -1,5 +1,14 @@
 # ultimatedarktowercontroller
 
+## 3.5.6
+
+### Patch Changes
+
+- Updated dependencies [036efd2]
+- Updated dependencies [036efd2]
+  - @udtc/assets@0.4.0
+  - ultimatedarktowerdata@3.1.3
+
 ## 3.5.5
 
 ### Patch Changes
