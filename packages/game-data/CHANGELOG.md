@@ -1,5 +1,11 @@
 # ultimatedarktowerdata
 
+## 3.1.3
+
+### Patch Changes
+
+- 036efd2: The Ring of the Emissary's text says "rank", and the Alliances box lists the Haunted Recluse by the right name.
+
 ## 3.1.2
 
 ### Patch Changes

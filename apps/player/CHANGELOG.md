@@ -1,5 +1,16 @@
 # @udtc/player
 
+## 0.2.7
+
+### Patch Changes
+
+- Updated dependencies [036efd2]
+- Updated dependencies [036efd2]
+- Updated dependencies [036efd2]
+  - @udtc/assets@0.4.0
+  - ultimatedarktowerboard@3.2.0
+  - @udtc/adapters@0.4.2
+
 ## 0.2.6
 
 ### Patch Changes

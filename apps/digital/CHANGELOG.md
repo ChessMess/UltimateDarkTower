@@ -1,5 +1,24 @@
 # ultimatedarktowerdigital
 
+## 0.3.0
+
+### Minor Changes
+
+- 036efd2: The digital table's new game can include the start of the Alliances expansion: the Archwright and the Haunted Recluse, the
+  20 treasures, and the power skulls. Say how many of each colour the official app swaps in, and every skull taken from the
+  supply is then drawn by chance. Power skulls keep their colour in the tower and on the board, and a building's panel says
+  what each takes from a hero who enters. There are battlement and guild quest tokens. Guilds and influence aren't here yet.
+
+### Patch Changes
+
+- 036efd2: Covenant: rebuilding a building that fell with doom skulls on it no longer adds skulls to the supply.
+- Updated dependencies [036efd2]
+- Updated dependencies [036efd2]
+- Updated dependencies [036efd2]
+  - @udtc/assets@0.4.0
+  - ultimatedarktowerboard@3.2.0
+  - ultimatedarktowerdata@3.1.3
+
 ## 0.2.0
 
 ### Minor Changes

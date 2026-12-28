@@ -1,5 +1,11 @@
 # @udtc/assets
 
+## 0.4.0
+
+### Minor Changes
+
+- 036efd2: `tokenArt` has the four Alliances power skulls: the ordinary skull's model with a `color` for each.
+
 ## 0.3.0
 
 ### Minor Changes

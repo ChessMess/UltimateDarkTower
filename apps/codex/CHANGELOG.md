@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [036efd2]
+- Updated dependencies [036efd2]
+  - @udtc/assets@0.4.0
+  - ultimatedarktowerdata@3.1.3
+
 ## 0.3.1
 
 ### Patch Changes
