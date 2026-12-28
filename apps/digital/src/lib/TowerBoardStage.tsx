@@ -26,8 +26,14 @@ import { boardFullPng } from '@udtc/assets/board';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { companionLink, useGameStore } from '@/state/gameStore';
-import { doomInTower, type Kingdom } from '@/session';
-import { isDoom, placeSkulls, samePoses, sideOf, syncSkulls } from './skullSync';
+import {
+  specialDropped,
+  specialInTower,
+  type Kingdom,
+  type SkullKind,
+  type SpecialSkull,
+} from '@/session';
+import { kindOf, placeSkulls, samePoses, sideOf, syncSkulls } from './skullSync';
 
 // Art comes from @udtc/assets, emitted by this app's own Vite build (no public/ copies).
 const sharedImage = makeTokenImageResolver(tokenUrls);
@@ -61,7 +67,7 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     let physics: SkullPhysicsHandle | null = null;
     let physicsView: Tower3DView | null = null;
     let prevSkulls = 0;
-    let prevDoom = 0;
+    let prevSpecial: Partial<Record<SpecialSkull, number>> = {};
     let attaching = false;
     let disposed = false;
 
@@ -72,7 +78,16 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     };
 
     const board = () => useGameStore.getState().boardSource?.getState();
-    const doomDropped = (): number => (board()?.meta?.doomDropped as number | undefined) ?? 0;
+    /** The special skulls dropped since last asked, by kind. */
+    const newSpecial = (): SpecialSkull[] => {
+      const now = board();
+      const next = now ? specialDropped(now) : {};
+      const kinds = (Object.keys(next) as SpecialSkull[]).flatMap((kind) =>
+        Array<SpecialSkull>(Math.max(0, next[kind]! - (prevSpecial[kind] ?? 0))).fill(kind),
+      );
+      prevSpecial = next;
+      return kinds;
+    };
 
     /** Fill a fresh scene, or one whose game was just replaced, with the game's skulls. */
     const fillTower = (handle: SkullPhysicsHandle): void => {
@@ -80,10 +95,10 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
       // paint tick's diff never sees `next < prev` and clears.
       prevSkulls = towerSource.getSkullDropCount();
       const { skullPoses } = useGameStore.getState();
-      prevDoom = doomDropped();
+      newSpecial();
       const now = board();
       const count = Math.max(0, prevSkulls - skullsCollected());
-      placeSkulls(handle, skullPoses, count, now ? doomInTower(now) : 0);
+      placeSkulls(handle, skullPoses, count, now ? specialInTower(now) : []);
       useGameStore.setState({ skullsPlaced: true });
     };
 
@@ -93,17 +108,13 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     /** Take skulls off the board floor and into the pending pool. */
     const collect = (ids: number[]): void => {
       const taken = physics?.getSkullPoses().filter((p) => ids.includes(p.id)) ?? [];
-      const doom = taken.filter(isDoom);
-      const from = (poses: SkullPose[]) =>
-        poses.map((p) => cameOut.get(p.id) ?? sideOf(p.position));
+      const from: Partial<Record<SkullKind, Kingdom[]>> = {};
+      for (const p of taken) (from[kindOf(p)] ??= []).push(cameOut.get(p.id) ?? sideOf(p.position));
       const removed = physics?.removeSkulls(ids) ?? 0;
       if (removed === 0) return;
       const s = useGameStore.getState();
       useGameStore.setState({ skullPoses: s.skullPoses.filter((p) => !ids.includes(p.id)) });
-      s.collectSkulls(removed, doom.length, {
-        plain: from(taken.filter((p) => !isDoom(p))),
-        doom: from(doom),
-      });
+      s.collectSkulls(removed, from);
     };
 
     const physicsConfig: PhysicsConfig = {
@@ -202,9 +213,8 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
       void ensurePhysics(); // no-op once bound to this view; self-heals after a pop-out
       if (physics && physicsView === view.view3D) {
         if (useGameStore.getState().skullsPlaced) {
-          const [next, doom] = [towerSource.getSkullDropCount(), doomDropped()];
-          prevSkulls = syncSkulls(physics, prevSkulls, next, Math.max(0, doom - prevDoom));
-          prevDoom = doom;
+          const next = towerSource.getSkullDropCount();
+          prevSkulls = syncSkulls(physics, prevSkulls, next, newSpecial());
         } else fillTower(physics);
       }
     };

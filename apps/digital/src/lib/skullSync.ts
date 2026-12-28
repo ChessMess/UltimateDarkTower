@@ -1,11 +1,19 @@
 import type { SkullPhysicsHandle, SkullPose } from 'ultimatedarktowerdisplay/physics';
-import type { Kingdom } from '@/session';
+import type { Kingdom, SkullKind, SpecialSkull } from '@/session';
 
-/** Covenant's doom skulls are black, and known by it. */
-const DOOM_COLOR = 0x15151a;
-export const isDoom = (p: SkullPose): boolean => p.color === DOOM_COLOR;
-const drop = (handle: Pick<SkullPhysicsHandle, 'dropSkull'>, doom: boolean): void =>
-  void (doom ? handle.dropSkull({ color: DOOM_COLOR }) : handle.dropSkull());
+/** Skulls in the tower are known by their colour, which saves keep: never change one. */
+const COLORS: Record<SpecialSkull, number> = {
+  doom: 0x15151a,
+  blight: 0x7fb800,
+  omen: 0x8b1fb0,
+  fire: 0xc81414,
+  frost: 0x4fc3d9,
+};
+const KIND = new Map(Object.entries(COLORS).map(([kind, c]) => [c, kind as SpecialSkull]));
+export const kindOf = (p: SkullPose): SkullKind =>
+  (p.color !== undefined && KIND.get(p.color)) || 'plain';
+const drop = (handle: Pick<SkullPhysicsHandle, 'dropSkull'>, kind?: SpecialSkull): void =>
+  void (kind ? handle.dropSkull({ color: COLORS[kind] }) : handle.dropSkull());
 
 /**
  * Reconcile the 3D scene's skulls to `next` drops. Returns the new "previous"
@@ -20,31 +28,35 @@ export function syncSkulls(
   handle: Pick<SkullPhysicsHandle, 'dropSkull' | 'clearSkulls'>,
   prev: number,
   next: number,
-  /** How many of the new ones are doom skulls. */
-  doom = 0,
+  /** The kinds of the new ones that aren't regular skulls. */
+  special: readonly SpecialSkull[] = [],
 ): number {
   if (next === 0 || next < prev) {
     handle.clearSkulls();
     prev = 0;
   }
-  for (let i = prev; i < next; i++) drop(handle, i < prev + doom);
+  for (let i = prev; i < next; i++) drop(handle, special[i - prev]);
   return next;
 }
 
 /**
  * Puts `count` skulls in a fresh or reloaded tower: the ones whose resting places are known go back
- * there, and the rest drop in from the top. `doom`: how many of the `count` are doom skulls.
+ * there, and the rest drop in from the top. `special`: the kinds of those of the `count` that aren't regular skulls.
  */
 export function placeSkulls(
   handle: Pick<SkullPhysicsHandle, 'dropSkull' | 'restoreSkulls'>,
   poses: readonly SkullPose[],
   count: number,
-  doom = 0,
+  special: readonly SpecialSkull[] = [],
 ): void {
   const known = poses.slice(0, count);
-  const missing = doom - known.filter(isDoom).length;
+  const missing = [...special];
+  for (const p of known) {
+    const at = missing.findIndex((kind) => kind === kindOf(p));
+    if (at >= 0) missing.splice(at, 1);
+  }
   handle.restoreSkulls(known);
-  for (let i = known.length; i < count; i++) drop(handle, i < known.length + missing);
+  for (let i = known.length; i < count; i++) drop(handle, missing[i - known.length]);
 }
 
 /** The side of the tower a skull is on: north is +z and east −x, as the 3D tower stands on the board. */

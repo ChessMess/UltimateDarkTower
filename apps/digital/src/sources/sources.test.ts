@@ -156,7 +156,7 @@ describe('ManualBoardSource — moving the Colossus of Bjorn', () => {
     const board = new ManualBoardSource(new BoardStateController());
     board.setMonument('Howling Desert', 'colossus-of-bjorn');
     board.addSkull('Howling Desert', 1);
-    board.addSkull('Howling Desert', 1, true);
+    board.addSkull('Howling Desert', 1, 'doom');
     return board;
   };
   const left = (board: ManualBoardSource) => skullsLeft(board.getState(), 0);

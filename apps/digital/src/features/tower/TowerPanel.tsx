@@ -12,11 +12,14 @@
 import {
   useCollectMode,
   useSession,
+  useSkullBag,
   useSkullSupply,
   useTowerActions,
   useTowerState,
 } from '@/lib/hooks';
 import { glyphsFacing } from '@/lib/glyphs';
+import { POWER_EFFECTS } from '@/lib/powerSkulls';
+import { POWER_SKULLS } from '@/session';
 import type { SealRef } from '@/sources/types';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
@@ -35,7 +38,9 @@ export function TowerPanel() {
   const glyphs = SIDES.flatMap((side) =>
     glyphsFacing(side, drumPositions, brokenSeals).map((g) => `${g} ${side}`),
   );
-  const covenant = useSession().config.expansions?.includes('covenant');
+  const { expansions } = useSession().config;
+  const covenant = expansions?.includes('covenant');
+  const bag = useSkullBag();
   const { dropSkull, dropExtraSkull, dropDoomSkull, breakSeal, restoreSeal } = useTowerActions();
   const { mode, setMode } = useCollectMode();
   const supply = useSkullSupply();
@@ -66,7 +71,7 @@ export function TowerPanel() {
           <span className="stat-label">Skulls left</span>
           <button
             onClick={() => supply.adjust(-1)}
-            disabled={!supply.left}
+            disabled={!bag?.plain}
             aria-label="Fewer skulls left"
           >
             −
@@ -76,6 +81,39 @@ export function TowerPanel() {
             +
           </button>
         </div>
+      )}
+      {expansions?.includes('alliances') && bag && (
+        <details>
+          <summary>
+            Skull bag ({bag.plain} regular, {(supply.left ?? 0) - bag.plain} power)
+          </summary>
+          <p className="muted">
+            A skull taken from the supply is drawn from here by chance. + swaps a regular skull for
+            a power skull, and − swaps it back.
+          </p>
+          {POWER_SKULLS.map((kind) => (
+            <div className="stat" key={kind}>
+              <span className="stat-label">
+                {kind} (lose {POWER_EFFECTS[kind]})
+              </span>
+              <button
+                onClick={() => supply.swap(kind, -1)}
+                disabled={!bag[kind]}
+                aria-label={`One ${kind} skull fewer`}
+              >
+                −
+              </button>
+              <span className="stat-value">{bag[kind]}</span>
+              <button
+                onClick={() => supply.swap(kind, 1)}
+                disabled={!bag.plain}
+                aria-label={`One ${kind} skull more`}
+              >
+                +
+              </button>
+            </div>
+          ))}
+        </details>
       )}
       {supply.left === 0 && (
         <p className="reminder reminder-danger" role="status">

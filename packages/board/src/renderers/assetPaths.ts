@@ -141,6 +141,10 @@ const OFFICIAL_2D_ICON: Partial<Record<'foe' | 'adversary' | 'skull', Record<str
   skull: {
     skull: 'grey-skull.png',
     'doom-skull': 'black-skull.png',
+    'blight-skull': 'yellow-skull.png',
+    'omen-skull': 'purple-skull.png',
+    'fire-skull': 'red-skull.png',
+    'frost-skull': 'teal-skull.png',
   },
 };
 
@@ -214,6 +218,10 @@ const OFFICIAL_3D_MODEL: Partial<
   skull: {
     skull: { file: 'skull.glb', scale: 0.6 },
     'doom-skull': { file: 'skull.glb', scale: 0.6, color: '#8f78c8' },
+    'blight-skull': { file: 'skull.glb', scale: 0.6, color: '#a8c81e' },
+    'omen-skull': { file: 'skull.glb', scale: 0.6, color: '#a21caf' },
+    'fire-skull': { file: 'skull.glb', scale: 0.6, color: '#d11a1a' },
+    'frost-skull': { file: 'skull.glb', scale: 0.6, color: '#5fd0e0' },
   },
 };
 

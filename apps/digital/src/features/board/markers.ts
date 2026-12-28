@@ -5,6 +5,7 @@
 import { tokenUrls } from '@udtc/assets/tokens';
 import { foundationId } from '@/lib/monuments';
 import { MONUMENT_CARDS } from '@/lib/udtData';
+import type { ExpansionId } from '@/session';
 
 interface Marker {
   id: string;
@@ -30,8 +31,8 @@ const SHORT: Record<string, string> = {
   'moonstone-temple': 'Moonstone',
 };
 
-/** `covenant`: only offered in games with that expansion. */
-export const MARKER_GROUPS: { label: string; covenant?: true; markers: Marker[] }[] = [
+/** `only`: just offered in games with that expansion. */
+export const MARKER_GROUPS: { label: string; only?: ExpansionId; markers: Marker[] }[] = [
   {
     label: 'Quests',
     markers: [
@@ -67,8 +68,16 @@ export const MARKER_GROUPS: { label: string; covenant?: true; markers: Marker[] 
     ],
   },
   {
+    label: 'Alliances',
+    only: 'alliances',
+    markers: [
+      pictured('guild-quest', 'Guild quest', 'quests/guild-quest.png'),
+      drawn('battlement', 'Battlement (Archwright)', 'Battlement', '#a16207'),
+    ],
+  },
+  {
     label: 'Covenant',
-    covenant: true,
+    only: 'covenant',
     markers: [
       drawn('quarry', 'Quarry (Relentless Warden)', 'Quarry', '#b45309'),
       drawn('protection', 'Protection', 'Protect', '#0369a1'),
@@ -76,7 +85,7 @@ export const MARKER_GROUPS: { label: string; covenant?: true; markers: Marker[] 
   },
   {
     label: 'Monument foundations',
-    covenant: true,
+    only: 'covenant',
     markers: MONUMENT_CARDS.map((m) =>
       drawn(foundationId(m.id), `${m.name} (${m.building})`, SHORT[m.id] ?? m.name, '#57534e'),
     ),

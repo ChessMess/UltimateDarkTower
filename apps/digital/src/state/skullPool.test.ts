@@ -79,7 +79,7 @@ describe('skull pool arithmetic', () => {
   it('remembers which kingdoms the waiting skulls came out in, until each is placed', () => {
     registerFreshBoard();
     const from = () => useGameStore.getState().boardState?.meta?.skullsFrom;
-    useGameStore.getState().collectSkulls(3, 0, { plain: ['east', 'north', 'east'], doom: [] });
+    useGameStore.getState().collectSkulls(3, { plain: ['east', 'north', 'east'] });
     useGameStore.getState().placeSkulls({ Duwani: 1 }); // in the east
     expect(from()).toEqual(['north', 'east']);
     useGameStore.getState().placeSkulls({ Dayside: 1, Duwani: 1 });

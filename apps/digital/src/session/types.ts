@@ -8,6 +8,7 @@
  * Tower & board state are plain JSON-serializable objects from the UDT libraries, so the
  * session needs no custom binary format (the tower's 20-byte packing is for BLE, not saves).
  */
+import type { PowerCount } from './supply';
 import type { TowerState } from 'ultimatedarktower';
 import type { BoardState } from 'ultimatedarktowerboard';
 import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
@@ -28,7 +29,7 @@ export type GameMode = 'cooperative'; // 'competitive' is a future mode
 export type Difficulty = 'Heroic' | 'Gritty';
 export type Kingdom = 'north' | 'south' | 'east' | 'west';
 /** As `ultimatedarktowerdata` names a card's or hero's `source`. */
-export type ExpansionId = 'covenant';
+export type ExpansionId = 'covenant' | 'alliances';
 
 /** The official-app setup, entered by hand (FR-04.1). */
 export interface GameConfig {
@@ -48,6 +49,8 @@ export interface GameConfig {
   autoPlaceSkulls: boolean;
   /** The buildings that start with skulls, and how many on each, where a companion app said. */
   startingSkulls?: { on: string[]; each: number };
+  /** Alliances: how many of the 24 skulls are power skulls of each type, as the official app says. */
+  powerSkulls?: PowerCount;
   /** Covenant: the foundations it starts with, where a companion app said. */
   monuments?: { id: string; location: string }[];
 }

@@ -65,6 +65,21 @@ export function doomSkullsAt(state: BoardState, location: LocationName): number 
   return (state.tokens[skullTokenId(location)]?.data?.doom as number | undefined) ?? 0;
 }
 
+/** Alliances' four power skulls, by the names on the rulebook's table. */
+export const POWER_SKULLS = ['blight', 'omen', 'fire', 'frost'] as const;
+export type PowerSkull = (typeof POWER_SKULLS)[number];
+
+/** How many of the skulls at `location` are power skulls of each type (`data.power` on the skull token). */
+export function powerSkullsAt(
+  state: BoardState,
+  location: LocationName,
+): Partial<Record<PowerSkull, number>> {
+  return (
+    (state.tokens[skullTokenId(location)]?.data?.power as
+      Partial<Record<PowerSkull, number>> | undefined) ?? {}
+  );
+}
+
 /** The monument id at `location`, or `undefined` if none is placed. */
 export function monumentAt(state: BoardState, location: LocationName): string | undefined {
   return state.tokens[monumentTokenId(location)]?.art;

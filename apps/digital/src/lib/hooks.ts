@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { PendingPlacement, TokenSelection } from 'ultimatedarktowerboard';
-import { skullsLeft } from '@/session';
+import { pendingOf, skullBag, skullsLeft, type SkullKind } from '@/session';
 import { useGameStore } from '@/state/gameStore';
 import type { BoardStateSource } from '@/sources/types';
 import type { GameSession } from '@/session';
@@ -73,22 +73,24 @@ export function useCollectMode() {
   );
 }
 
-/** The pending-skull pool: how many await placement, plus the ways to drain/correct it. */
 /** Where the skulls waiting to be placed came out, as `["east", 2]`, or none if it isn't known. */
-export function useSkullSides(doom: boolean): [string, number][] {
-  const from = useGameStore(
-    (s) => s.boardState?.meta?.[doom ? 'doomFrom' : 'skullsFrom'] as string[] | undefined,
-  );
+export function useSkullSides(kind: SkullKind): [string, number][] {
+  const from = useGameStore((s) => {
+    const meta = s.boardState?.meta;
+    if (kind === 'plain' || kind === 'doom')
+      return meta?.[kind === 'doom' ? 'doomFrom' : 'skullsFrom'] as string[] | undefined;
+    return (meta?.powerFrom as Record<string, string[]> | undefined)?.[kind];
+  });
   const count = new Map<string, number>();
   for (const side of from ?? []) count.set(side, (count.get(side) ?? 0) + 1);
   return [...count];
 }
 
-export function useSkullPool() {
+/** The skulls of a kind that await placement, plus the ways to drain/correct the pool. */
+export function useSkullPool(kind: SkullKind = 'plain') {
   return useGameStore(
     useShallow((s) => ({
-      pending: (s.boardState?.meta?.skullsPending as number | undefined) ?? 0,
-      doomPending: (s.boardState?.meta?.doomPending as number | undefined) ?? 0,
+      pending: s.boardState ? pendingOf(s.boardState, kind) : 0,
       placeSkulls: s.placeSkulls,
       adjustPendingSkulls: s.adjustPendingSkulls,
     })),
@@ -101,7 +103,15 @@ export function useSkullSupply() {
     useShallow((s) => ({
       left: s.boardState ? skullsLeft(s.boardState, s.skullDropCount) : null,
       adjust: s.adjustSupply,
+      swap: s.swapPowerSkull,
     })),
+  );
+}
+
+/** What's in the skull bag of an Alliances game. */
+export function useSkullBag() {
+  return useGameStore(
+    useShallow((s) => (s.boardState ? skullBag(s.boardState, s.skullDropCount) : null)),
   );
 }
 

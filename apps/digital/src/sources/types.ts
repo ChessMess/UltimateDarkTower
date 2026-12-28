@@ -7,6 +7,7 @@
  * (official app via a Node FakeTower) and PRD-06 a `NetworkSource` (multiplayer),
  * both swappable with no UI changes.
  */
+import type { SkullKind } from '@/session/supply';
 import type { TowerState } from 'ultimatedarktower';
 import type { BoardKingdom, BoardState, FoeStatus } from 'ultimatedarktowerboard';
 
@@ -64,10 +65,10 @@ export interface BoardStateSource {
 
   // skulls on buildings: a building is destroyed at SKULLS_TO_DESTROY (they leave the
   // game with it — the stack zeroes). One-way; `restoreBuilding` is the explicit undo.
-  // `doom`: Covenant's, which count like any other but only leave with the building.
+  // `kind`: Covenant's doom skulls, which only leave with the building, or Alliances' power skulls. All count alike.
   // A foundation takes none.
-  addSkull(location: string, n?: number, doom?: boolean): void;
-  removeSkull(location: string, n?: number, doom?: boolean): void;
+  addSkull(location: string, n?: number, kind?: SkullKind): void;
+  removeSkull(location: string, n?: number, kind?: SkullKind): void;
   /** Destroy a building whatever its skulls, and its Monument with it. */
   destroyBuilding(location: string): void;
   /** Un-destroy a building (its skull stack stays at 0 — this doesn't restore skulls). */
