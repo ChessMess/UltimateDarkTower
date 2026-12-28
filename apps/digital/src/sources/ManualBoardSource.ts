@@ -40,6 +40,10 @@ const SKULLS_TO_DESTROY = 4;
 export const skullLimit = (state: BoardState, location: string): number =>
   monumentAt(state, location) === 'endless-necropolis' ? Infinity : SKULLS_TO_DESTROY;
 
+/** How each destroyed building's loss changed `supplyOffset`, to undo it if it's rebuilt. */
+const lossOffsets = (state: BoardState): Record<string, number> =>
+  (state.meta?.lossOffsets as Record<string, number> | undefined) ?? {};
+
 /** How many of the skulls at `location` are of one kind. */
 export const skullsOf = (state: BoardState, location: string, kind: SkullKind): number => {
   if (kind === 'doom') return doomAt(state, location);
@@ -137,7 +141,10 @@ export class ManualBoardSource implements BoardStateSource {
     this.controller.restoreBuilding(location);
     const state = this.controller.getState();
     const { [location]: back, ...lost } = powerLost(state);
-    if (back) this.controller.applyState({ ...state, meta: { ...state.meta, powerLost: lost } });
+    const { [location]: change = 0, ...changes } = lossOffsets(state);
+    if (!back && !change) return;
+    const meta = { ...this.offsetBy(state, -change), powerLost: lost, lossOffsets: changes };
+    this.controller.applyState({ ...state, meta });
   }
 
   setMonument(location: string, monument: string | null): void {
@@ -224,9 +231,11 @@ export class ManualBoardSource implements BoardStateSource {
     if (monument) this.controller.setMonument(location, null);
     this.controller.setSkulls(location, 0);
     if (doom) this.setDoom(location, 0);
-    if (!change) return;
     const now = this.controller.getState();
-    this.controller.applyState({ ...now, meta: this.offsetBy(now, change) });
+    const before = lossOffsets(now);
+    if (!change && !before[location]) return;
+    const meta = { ...this.offsetBy(now, change), lossOffsets: { ...before, [location]: change } };
+    this.controller.applyState({ ...now, meta });
   }
 
   load(state: BoardState): void {
