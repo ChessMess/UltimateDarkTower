@@ -6,7 +6,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { BoardStateController, buildingAt, skullsAt } from 'ultimatedarktowerboard';
-import { skullsLeft } from '@/session';
+import { activeReminders, skullsLeft } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 
 vi.mock('@/session', async (importOriginal) => {
@@ -26,6 +26,33 @@ function registerFreshBoard() {
   useGameStore.getState().registerBoard(board, {} as never, {} as never);
   return board;
 }
+
+it('reminds the home hero of the corruption when a building falls, and again if it is rebuilt', () => {
+  registerFreshBoard();
+  const store = useGameStore.getState();
+  store.newGame({
+    ...useGameStore.getState().session.config,
+    heroes: [{ heroId: 'relic-hunter', homeKingdom: 'north' }],
+    autoPlaceSkulls: false,
+  });
+  const fallen = () => {
+    const { session, boardState } = useGameStore.getState();
+    return activeReminders(session, boardState).filter((r) => r.id.startsWith('fallen-'));
+  };
+  store.addSkull('Dayside', 3);
+  expect(fallen()).toEqual([]);
+  store.addSkull('Dayside', 1);
+  store.addSkull('Arkartus', 4); // in the west, which nobody calls home
+  expect(fallen().map((r) => r.text)).toEqual([
+    'Dayside is destroyed — Relic Hunter gains a corruption.',
+  ]);
+
+  store.dismissReminder('fallen-Dayside');
+  expect(fallen()).toEqual([]);
+  store.restoreBuilding('Dayside');
+  store.addSkull('Dayside', 4);
+  expect(fallen()).toHaveLength(1);
+});
 
 describe('skull pool arithmetic', () => {
   it('collect fills the pool, assign drains it, and destroy-at-4 empties the building', () => {

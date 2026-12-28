@@ -6,7 +6,7 @@
 import { useMemo } from 'react';
 import { activeReminders, MONTHS, turnsInMonth } from '@/session';
 import { companionLink } from '@/state/gameStore';
-import { useProgress, useProgressActions, useSession } from '@/lib/hooks';
+import { useBoardState, useProgress, useProgressActions, useSession } from '@/lib/hooks';
 
 export function TurnTracker() {
   const session = useSession();
@@ -14,7 +14,8 @@ export function TurnTracker() {
   const { advanceTurn, retreatTurn, goToMonth, dismissReminder } = useProgressActions();
 
   // Derive only when the session reference actually changes (see useSession docs).
-  const reminders = useMemo(() => activeReminders(session), [session]);
+  const boardState = useBoardState();
+  const reminders = useMemo(() => activeReminders(session, boardState), [session, boardState]);
   const lastTurn = turnsInMonth(session.config.playerCount);
   const atStart = progress.month === 1 && progress.turn === 1;
   const atEnd = progress.month >= MONTHS && progress.turn >= lastTurn;

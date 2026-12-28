@@ -5,7 +5,8 @@
  * *reminds* you of the loss conditions, but never enforces them. All functions here are
  * pure transforms over `GameProgress` / `GameSession`.
  */
-import { HERO_BY_ID } from '@/lib/udtData';
+import { buildingAt, type BoardState } from 'ultimatedarktowerboard';
+import { BOARD_LOCATIONS, HERO_BY_ID } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { GameProgress, GameSession } from './types';
 
@@ -61,12 +62,16 @@ export interface Reminder {
   tone: 'danger' | 'info';
 }
 
+/** The id of the reminder that a building fell. Forgotten when it's rebuilt, so that it can show again. */
+export const fallenId = (location: string): string => `fallen-${location}`;
+
 /**
  * The active loss reminders for a session, minus any the player has dismissed
- * (`progress.dismissedReminders`). Data-driven: corruption per hero and the final month.
+ * (`progress.dismissedReminders`). Data-driven: corruption per hero, a fallen building's corruption for its
+ * home hero (`board` is the live board, which the session only copies when it saves), and the final month.
  * Running out of skulls shows beside Drop skull instead (`TowerPanel`), as it can pass again.
  */
-export function activeReminders(session: GameSession): Reminder[] {
+export function activeReminders(session: GameSession, board?: BoardState | null): Reminder[] {
   const dismissed = new Set(session.progress.dismissedReminders ?? []);
   const reminders: Reminder[] = [];
 
@@ -86,6 +91,17 @@ export function activeReminders(session: GameSession): Reminder[] {
         text: `${name} is at ${loss - 1} corruptions — a ${loss === 3 ? '3rd' : '4th'} ends the game.`,
       });
     }
+  }
+
+  for (const { name, kingdom } of board ? BOARD_LOCATIONS : []) {
+    // No hero calls a dormant kingdom home, so nobody pays for its buildings.
+    const pb = session.playerBoards.find((b) => b.homeKingdom === kingdom);
+    if (!pb || !buildingAt(board!, name).destroyed) continue;
+    reminders.push({
+      id: fallenId(name),
+      tone: 'danger',
+      text: `${name} is destroyed — ${HERO_BY_ID[pb.heroId]?.name ?? pb.heroId} gains a corruption.`,
+    });
   }
 
   if (session.progress.month >= MONTHS) {
