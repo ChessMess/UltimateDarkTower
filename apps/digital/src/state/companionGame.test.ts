@@ -252,7 +252,7 @@ describe('a companion’s game', () => {
       true,
       0,
     ]);
-    expect(left()).toBe(23); // one of the two ordinary ones is the 4th, which goes back
+    expect(left()).toBe(22); // both ordinary ones are gone for good
   });
 
   it('places a repeated foe once, and takes the last arrival back', () => {

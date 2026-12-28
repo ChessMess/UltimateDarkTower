@@ -48,8 +48,7 @@ Before Reinforcing, you may optionally roll the **haggle die** (see below).
 
 - Each building can hold up to **3 skulls**.
 - If a **4th skull** would be placed on a building, the building is **destroyed**.
-- When destroyed: the building and its 3 skulls are **removed from the game**.
-- The 4th skull returns to the supply.
+- When destroyed: the building and all 4 skulls are **removed from the game**. None return to the supply.
 - The hero whose home kingdom the building was in **gains a corruption**.
 - If the destroyed building was in a **dormant kingdom**, no one gains a corruption.
 

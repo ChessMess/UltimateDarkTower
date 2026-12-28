@@ -96,13 +96,13 @@ describe('skull pool arithmetic', () => {
 
     store.addSkull('Dayside', 2);
     expect(left()).toBe(20);
-    store.addSkull('Dayside', 1); // destroyed: 3 leave the game, and this one goes back
-    expect(left()).toBe(20);
+    store.addSkull('Dayside', 1); // destroyed: all 4 leave the game
+    expect(left()).toBe(19);
     store.addSkull('Bone Hills', 2);
     store.removeSkull('Bone Hills', 2); // cleansed
-    expect(left()).toBe(20);
+    expect(left()).toBe(19);
     store.adjustSupply(-6);
-    expect(left()).toBe(14);
+    expect(left()).toBe(13);
     store.adjustSupply(-50);
     expect(left()).toBe(0);
     store.adjustSupply(1);
