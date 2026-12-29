@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/app/App';
 import { ErrorBoundary } from '@/app/ErrorBoundary';
@@ -20,10 +20,16 @@ if (link) {
   startAutosave();
 }
 
+// PROTOTYPE: `?variant=` picks one of the screens being tried out, on the dev server only.
+const variant = import.meta.env.DEV && new URLSearchParams(window.location.search).get('variant');
+const Screen = variant ? lazy(() => import('@/prototypes')) : App;
+
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <Suspense>
+        <Screen />
+      </Suspense>
     </ErrorBoundary>
   </StrictMode>,
 );
