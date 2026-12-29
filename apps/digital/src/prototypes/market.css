@@ -724,28 +724,14 @@
 
 /* What a hero carries: counts on their card, and the list they open. */
 .tablet .who {
-  position: relative;
+  cursor: pointer;
 }
 .three .tablet .find {
   padding: 0;
   min-height: 0;
   text-align: left;
 }
-/* A pressed button moves, which would shrink the area below to the name alone. */
-.three .tablet button.find:active {
-  transform: none;
-  scale: none;
-  translate: none;
-}
-/* The whole top of the card finds the hero; the counts sit above that. */
-.tablet .find::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
 .three .tablet .kit {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 4px;

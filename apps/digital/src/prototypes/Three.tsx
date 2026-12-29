@@ -389,6 +389,10 @@ export default function Three() {
     home(undefined, 1.4);
   }
 
+  /** The view to come back to: where the camera is going, or your seat if a tour was cut short. */
+  const seat = () =>
+    cutShort.current ? { ...scene!.home(), ...HOME } : (scene!.heading ?? scene!.shot());
+
   // ── The market ─────────────────────────────────────────────────────────
   const shop = (hero?: string) => {
     const boards = f.session.playerBoards;
@@ -400,7 +404,8 @@ export default function Three() {
       boards.find((pb) => bazaarOf(f, pb.heroId))?.heroId ??
       boards[0].heroId;
     stopTour();
-    if (scene) beforeShop.current = picked ? { ...scene.home(), ...HOME } : scene.shot();
+    // The 3D table may not have loaded: the market works without it.
+    beforeShop.current = scene && world ? (picked ? { ...scene.home(), ...HOME } : seat()) : null;
     unpick();
     // Behind the cards stands a bazaar: theirs, or the nearest to their home.
     const home = boards.find((pb) => pb.heroId === who)!.homeKingdom;
@@ -427,6 +432,13 @@ export default function Three() {
   });
 
   const heroes = f.session.playerBoards;
+  // Another game was loaded behind the open market.
+  const shopper = heroes.some((pb) => pb.heroId === buyer) ? buyer : null;
+  const evicted = !!buyer && !shopper;
+  useEffect(() => {
+    if (evicted) setTimeout(leave);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [evicted]);
   const open = heroes.find((pb) => pb.heroId === sheet);
   // Another game was loaded over the open board.
   const orphan = !!sheet && !open;
@@ -615,11 +627,11 @@ export default function Three() {
       </nav>
 
       {heroes.length > 0 && <Stall f={f} seats={seats} onOpen={() => shop()} />}
-      {buyer && !open && (
+      {shopper && !open && (
         <Market
           f={f}
           seats={seats}
-          buyer={buyer}
+          buyer={shopper}
           onBuyer={setBuyer}
           onOver={setOver}
           onClose={leave}
@@ -700,9 +712,7 @@ export default function Three() {
             }, 2300),
           )
         }
-        seat={() =>
-          cutShort.current ? { ...scene!.home(), ...HOME } : (scene!.heading ?? scene!.shot())
-        }
+        seat={seat}
         onAssign={() => setAssign(true)}
       />
       {assign && <SkullAssignDialog onClose={() => setAssign(false)} />}
@@ -1207,6 +1217,7 @@ function Kit({ pb }: { pb: PlayerBoard }) {
       title={said.join('\n')}
       aria-label={`What ${heroName(pb.heroId)} carries. ${said.join('. ')}`}
       onClick={(e) => {
+        e.stopPropagation();
         const card = e.currentTarget.closest('.tablet')!.getBoundingClientRect();
         document
           .getElementById(id)!
@@ -1260,10 +1271,11 @@ function Tablet({
             <path key={d} d={d} />
           ))}
         </svg>
-        <div className="who">
+        {/* The whole top finds the hero, marks and all; from the keyboard, the name does. */}
+        <div className="who" onClick={onFind}>
           <Sigil hero={pb.heroId} kingdom={pb.homeKingdom} size={50} />
           <span>
-            <button className="find" onClick={onFind} title={`Find ${heroName(pb.heroId)}`}>
+            <button className="find" title={`Find ${heroName(pb.heroId)}`}>
               <strong>{heroName(pb.heroId)}</strong>
             </button>
             <span className="marks">
