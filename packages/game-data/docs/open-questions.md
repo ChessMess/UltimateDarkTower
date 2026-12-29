@@ -22,11 +22,8 @@ another play, a card photo, or a word from the designers.
 
 ## Potions & gear
 
-4. Two Expeditions gear cards are still **unnamed** (`name: ''`, ids `unnamed-gear-1` and
-   `unnamed-gear-3`). One is expected to grant `+1 Humanoid Advantage`, completing the
-   six-advantage gear set. (Gilded Alembic's effect and Aqua Vitae came from the rulebook.)
-   The rulebook's component photo shows one more gear card whose name and text aren't
-   legible at that size — likely one of these two.
+4. ~~Two unnamed Expeditions gear cards~~ — answered from the printed cards (Dec 2026):
+   `Reinforced Staves` and `Rugged Garb`.
 
 ## Board locations
 
@@ -62,11 +59,8 @@ is authoritative. Both kept the `boxInventory` spelling; a look at the actual ca
 
 ## Heroes & virtues
 
-10. Three **Expeditions heroes' banner actions** haven't been transcribed, so `bannerAction`
-    is absent on them. The rulebook prints only the Grizzled Mariner's verbatim; it
-    paraphrases the rest (Tinkerer: gain a gear card from the market; Druid: change the
-    terrain of your space until the end of turn; Ascetic: remove a skull up to N spaces away,
-    N = your virtue count). Needs the hero boards. Their virtues — and the Expeditions `ALTERNATE_VIRTUES` /
+10. The **Expeditions heroes' banner actions** now come from the printed hero boards.
+    Their virtues — and the Expeditions `ALTERNATE_VIRTUES` /
     `ALTERNATE_CHAMPIONS` pools — came from a transcribed "Hero Virtues and Champions" reference
     sheet (Nov 2026), not printed cards; typos (`champiuon`, a stray `+If`) were corrected on
     import. Check all of it against the printed cards.
@@ -78,3 +72,18 @@ is authoritative. Both kept the `boxInventory` spelling; a look at the actual ca
 - What does the half-black vs half-grey **virtue tile colouring** signify? Recorded on the
   physical components but not imported — it appeared only in the redundant `bannersAndVirtues`
   sheet, so nothing in this package carries it.
+
+## Expeditions torments and rewards
+
+- The **tier of each foe torment** is read from its icon colour and from how the "place skulls"
+  torments step up (1, 2, 3), not from a printed word. Check it against the rulebook's icons.
+- How many **copies of each minor reward** an expedition's 12 cards hold isn't recorded, nor whether there
+  are types besides the eight here.
+- The text of the **`Bloodthirsty`** corruption is still missing.
+- `Codex of the Broken Hour` is printed "guardian statute", and `Stranglevine Totem` "move a foe
+  up 2 spaces". Both are corrected here.
+
+## Alliances skulls
+
+- `boxInventory.ts` counts **11 power skulls of each kind**; the rulebook's component list says 8, which
+  `expansionPieces.ts` uses. Count them in a box.

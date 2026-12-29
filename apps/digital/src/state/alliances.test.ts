@@ -191,7 +191,7 @@ describe('the guilds', () => {
     const says = () => effectsOf('paladins-order', guilds().seats['paladins-order'])[0];
     expect(says()).toBe('You cannot Cleanse.');
     change((s) => setSide(s, 'paladins-order', 'B'));
-    expect(says()).toBe('At the end of your turn, lose 3 warriors.');
+    expect(says()).toBe('At the end of your turn, lose 3[W].');
     const saved = deserializeSession(serializeSession(store().session));
     expect(saved.guilds!.seats['paladins-order'].side).toBe('B');
     change((s) => setSide(s, 'paladins-order', 'A'));

@@ -40,7 +40,7 @@ describe('HEROES', () => {
 
 /**
  * The gameplay sheet, merged in from gameContent.HEROES in v3. Every hero carries 2 + 3
- * virtues; 3 Expeditions heroes have no banner action transcribed yet.
+ * virtues, and a banner action.
  */
 describe('hero gameplay sheets', () => {
   test('every hero has 2 default + 3 unlockable named virtues', () => {
@@ -54,16 +54,8 @@ describe('hero gameplay sheets', () => {
     }
   });
 
-  test('banner actions: every pre-Expeditions hero has one; only Expeditions may lack it', () => {
-    for (const hero of HEROES) {
-      if (hero.bannerAction === undefined) expect(hero.source).toBe('expeditions');
-      else expect(hero.bannerAction.length).toBeGreaterThan(0);
-    }
-    expect(
-      HEROES.filter((h) => h.bannerAction === undefined)
-        .map((h) => h.id)
-        .sort(),
-    ).toEqual(['clever-tinkerer', 'enlightened-ascetic', 'jocular-druid']);
+  test('every hero has a banner action', () => {
+    for (const hero of HEROES) expect(hero.bannerAction).toBeTruthy();
   });
 
   test('virtue names are unique within a hero', () => {

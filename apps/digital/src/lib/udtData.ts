@@ -26,10 +26,14 @@ export {
 
   // Box inventory (card names) — keyed by expansion name.
   EXPANSIONS,
+  EXPANSION_PIECE_BY_ID,
 
   // What the cards and virtues say.
   COMPANION_CARDS,
   CORRUPTIONS,
+  GUILD_BY_ID,
+  GUILDS,
+  type GuildId,
   KINGDOM_VIRTUES,
   MONUMENT_CARDS,
   MONUMENT_CARDS_BY_ID,

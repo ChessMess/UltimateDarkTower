@@ -1,10 +1,8 @@
 /**
  * potionsAndGear.ts — the potion and gear cards.
  *
- * The two Expeditions gear rows not yet transcribed carry `needsReview: true`; Gilded Alembic
- * and Aqua Vitae come from the printed Expeditions rulebook (p. 9/11).
- * One grants '+1 Humanoid Advantage', which would complete the six-advantage gear set
- * alongside Fell Snares (Beast) and Fulgent Relics (Undead).
+ * Gilded Alembic and Aqua Vitae come from the printed Expeditions rulebook (p. 9/11);
+ * Reinforced Staves and Rugged Garb from the printed cards.
  */
 
 import type { ContentSource } from './heroes';
@@ -13,7 +11,7 @@ import type { ContentSource } from './heroes';
 export interface PotionOrGear {
   /** Stable, unique kebab-case id. */
   id: string;
-  /** Display name. Empty for the Expeditions gear whose name has not been transcribed yet. */
+  /** Display name. */
   name: string;
   /** Which deck the card belongs to. */
   kind: 'potion' | 'gear';
@@ -153,14 +151,12 @@ export const POTIONS_AND_GEAR: readonly PotionOrGear[] = [
     source: 'expeditions',
   },
   {
-    id: 'unnamed-gear-1',
-    name: '',
+    id: 'reinforced-staves',
+    name: 'Reinforced Staves',
     kind: 'gear',
     effect: '+1 Humanoid Advantage',
     count: 3,
     source: 'expeditions',
-    needsReview: true,
-    sourceNote: 'Expeditions gear; name not transcribed yet.',
   },
   {
     id: 'aqua-vitae',
@@ -171,13 +167,12 @@ export const POTIONS_AND_GEAR: readonly PotionOrGear[] = [
     source: 'expeditions',
   },
   {
-    id: 'unnamed-gear-3',
-    name: '',
+    id: 'rugged-garb',
+    name: 'Rugged Garb',
     kind: 'gear',
+    effect: 'Prevent 1[S] loss per Battle or Quest action.',
     count: 3,
     source: 'expeditions',
-    needsReview: true,
-    sourceNote: 'Expeditions gear; name not transcribed yet.',
   },
 ];
 

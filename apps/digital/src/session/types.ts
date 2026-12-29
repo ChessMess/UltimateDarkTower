@@ -12,6 +12,7 @@ import type { PowerCount } from './supply';
 import type { TowerState } from 'ultimatedarktower';
 import type { BoardState } from 'ultimatedarktowerboard';
 import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
+import type { GuildId } from '@/lib/udtData';
 import type { SealRef } from '@/sources/types';
 
 /**
@@ -147,7 +148,7 @@ export type DeckKey = 'treasures' | 'potions' | 'corruptions';
 export type Decks = Record<DeckKey, Deck>;
 
 /** Alliances' guilds. */
-export type GuildId = 'arcane-scouts' | 'paladins-order' | 'druids-circle' | 'thieves-guild';
+export type { GuildId };
 export interface GuildSeat {
   /** Set when the guild uses its harder B side. */
   side?: 'B';

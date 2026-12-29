@@ -658,7 +658,7 @@ export const expansions: Expansion[] = [
   },
   {
     // Source: the printed Expeditions rulebook's component list (p. 3). Cards are listed by
-    // type, not name — two of the six new gear cards are not transcribed yet.
+    // type, not name.
     name: 'Expeditions',
     categories: [
       {

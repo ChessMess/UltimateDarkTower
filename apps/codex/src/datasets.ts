@@ -189,8 +189,7 @@ export const DATASETS: Dataset[] = [
     columns: ['name', 'source', 'bannerAction', 'startLocation'],
     facets: ['source'],
     view: 'cards',
-    note: 'Identity and the gameplay sheet in one record. Three Expeditions heroes have no banner action — the rulebook only paraphrases it, so it is left blank rather than guessed.',
-    flags: (r) => (r.bannerAction ? [] : ['no banner action']),
+    note: 'Identity and the gameplay sheet in one record.',
   },
   {
     id: 'foes',
@@ -224,6 +223,35 @@ export const DATASETS: Dataset[] = [
       s(r, 'id') in D.MONUMENT_CARDS_BY_ID
         ? [{ label: 'Card face', dataset: 'monument-cards', id: s(r, 'id') }]
         : [],
+  },
+
+  {
+    id: 'guilds',
+    name: 'Guilds',
+    group: 'Rosters',
+    exports: ['GUILDS', 'GUILD_BY_ID'],
+    rows: D.GUILDS.flatMap(({ effects, ...g }) =>
+      (['A', 'B'] as const).map((side) => {
+        const [rank1, rank2, rank3, rank4] = effects[side];
+        return { ...g, id: `${g.id}-${side}`, side, rank1, rank2, rank3, rank4 };
+      }),
+    ),
+    key: byId,
+    columns: ['name', 'side', 'building', 'rank1', 'rank2', 'rank3', 'rank4'],
+    facets: ['side'],
+    note: 'Alliances. What each side of a guild board says for each rank; A is the easier side, B the harder.',
+  },
+
+  {
+    id: 'expansion-pieces',
+    name: 'Expansion pieces',
+    group: 'Rosters',
+    exports: ['EXPANSION_PIECES', 'EXPANSION_PIECE_BY_ID'],
+    rows: asRows(D.EXPANSION_PIECES),
+    key: byId,
+    columns: ['name', 'source', 'count', 'color', 'lose', 'text'],
+    facets: ['source'],
+    note: 'The skulls, tokens and figures the expansions add, reworded from their rulebooks.',
   },
 
   // ── Cards ────────────────────────────────────────────────────────────────────────────────────
@@ -285,7 +313,6 @@ export const DATASETS: Dataset[] = [
     columns: ['name', 'kind', 'effect', 'count', 'color'],
     facets: ['kind', 'color'],
     view: 'cards',
-    note: 'Two rows are Expeditions gear not yet transcribed — they carry a source note rather than a guess.',
   },
   {
     id: 'corruptions',
@@ -378,6 +405,40 @@ export const DATASETS: Dataset[] = [
     key: (r) => safeKey(s(r, 'slot')),
     columns: ['slot', 'narrative', 'easy', 'medium', 'hard', 'nightmare'],
     note: 'Expeditions: which torment tier each foe gets, and how many global torments, per difficulty.',
+  },
+
+  {
+    id: 'torments',
+    name: 'Torments',
+    group: 'Cards',
+    exports: ['TORMENTS'],
+    rows: asRows(D.TORMENTS),
+    key: byId,
+    columns: ['tier', 'text'],
+    facets: ['tier'],
+    note: 'Expeditions. Tiles for one foe, by tier, and global ones for every hero. They have no names, so they are numbered here.',
+  },
+  {
+    id: 'expedition-rewards',
+    name: 'Expedition rewards',
+    group: 'Cards',
+    exports: ['EXPEDITION_REWARDS', 'EXPEDITION_REWARD_BY_ID'],
+    rows: asRows(D.EXPEDITION_REWARDS),
+    key: byId,
+    columns: ['name', 'kind', 'expedition', 'text', 'advantage'],
+    facets: ['kind', 'expedition'],
+    view: 'cards',
+    note: 'Events and items are major rewards. Minor rewards are the same types in every expedition.',
+  },
+  {
+    id: 'gear-upgrades',
+    name: 'Gear upgrades',
+    group: 'Cards',
+    exports: ['GEAR_UPGRADES'],
+    rows: asRows(D.GEAR_UPGRADES),
+    key: byId,
+    columns: ['name', 'text'],
+    note: "The Clever Tinkerer's tokens. A gear holds one.",
   },
 
   // ── Dungeons & caravans ──────────────────────────────────────────────────────────────────────

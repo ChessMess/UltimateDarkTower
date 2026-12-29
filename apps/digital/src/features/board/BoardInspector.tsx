@@ -35,7 +35,7 @@ import {
   OFFERINGS,
   offeringsFor,
 } from '@/lib/monuments';
-import { POWER_EFFECTS } from '@/lib/powerSkulls';
+import { powerLoss } from '@/lib/powerSkulls';
 import { doomAt, guildAt, POWER_SKULLS, powerAt } from '@/session';
 import { skullLimit, skullsOf } from '@/sources/ManualBoardSource';
 import {
@@ -340,7 +340,7 @@ function TokenDetail({
               <div className="stat" key={kind}>
                 <span className="stat-label">
                   {kind}
-                  {!!power[kind] && ` (enter: lose ${POWER_EFFECTS[kind]})`}
+                  {!!power[kind] && ` (enter: lose ${powerLoss(kind)})`}
                 </span>
                 <button
                   disabled={!power[kind]}
