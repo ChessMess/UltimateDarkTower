@@ -7,11 +7,13 @@ import {
   addInfluence,
   changeRank,
   companionWaiting,
+  effectsOf,
   GUILDS,
   hallOf,
   monthEndInfluence,
   recruit,
   setFallen,
+  setSide,
   TOP_RANK,
   type GuildId,
 } from '@/session';
@@ -27,6 +29,7 @@ function Guild({ id, name }: { id: GuildId; name: string }) {
   const seat = guilds!.seats[id];
   const hall = hallOf(id, seat);
   const waiting = companionWaiting(seat);
+  const effects = effectsOf(id, seat);
   const heroId = playerBoards.some((pb) => pb.heroId === picked) ? picked : playerBoards[0]?.heroId;
   return (
     <li className="pb-guild">
@@ -53,6 +56,9 @@ function Guild({ id, name }: { id: GuildId; name: string }) {
           +
         </button>
       </div>
+      <p className="pb-said">
+        <strong>Heroes in the {seat.kingdom}:</strong> {effects[seat.rank - 1]}
+      </p>
       {seat.fallen ? (
         <p className="pb-said">
           Its hall fell: this guild can’t rise again.{' '}
@@ -82,14 +88,32 @@ function Guild({ id, name }: { id: GuildId; name: string }) {
             ))}
           </select>
           <button onClick={() => change((s) => recruit(s, id, heroId))}>Recruit</button>
+          <small>Recruit them in the app too.</small>
         </div>
       )}
       <details>
-        <summary>Companions and rank limits</summary>
+        <summary>Ranks, companions and board side</summary>
+        <label className="pb-said">
+          Board side{' '}
+          <select
+            value={seat.side ?? 'A'}
+            onChange={(e) => change((s) => setSide(s, id, e.target.value as 'A' | 'B'))}
+            aria-label={`Board side for the ${name}`}
+          >
+            <option value="A">A (easier)</option>
+            <option value="B">B (harder)</option>
+          </select>
+        </label>
+        {effects.map((text, i) => (
+          <p className="pb-said" key={text}>
+            <strong>Rank {i + 1}</strong> {text}
+          </p>
+        ))}
         {!seat.fallen &&
           seat.companions.map((c, i) => (
             <p className="pb-said" key={i}>
-              <strong>Rank {i + 2}</strong> {c ? `${c}: ${cardText('companions', c)}` : 'recruited'}
+              <strong>Companion at {i + 2}</strong>{' '}
+              {c ? `${c}: ${cardText('companions', c)}` : 'recruited'}
             </p>
           ))}
         <p className="pb-said">

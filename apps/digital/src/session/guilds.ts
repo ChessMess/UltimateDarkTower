@@ -16,6 +16,65 @@ export const GUILDS: readonly { id: GuildId; name: string; hall: string }[] = [
   { id: 'thieves-guild', name: 'Thieves Guild', hall: 'Bazaar' },
 ];
 const KINGDOMS: readonly Kingdom[] = ['north', 'east', 'south', 'west'];
+/** What each guild board says for ranks 1 to 4, on its easier A side and harder B side. */
+const GUILD_EFFECTS: Record<GuildId, Record<'A' | 'B', readonly string[]>> = {
+  'arcane-scouts': {
+    A: [
+      'If you start your movement in this kingdom, your base move is -1.',
+      'You cannot spend spirit to double your base move.',
+      'If you start your movement in this kingdom, your base move is +1.',
+      'At the start of your turn, you may place your hero on any space.',
+    ],
+    B: [
+      'You cannot spend potions.',
+      'You cannot spend more than 1 potion per turn.',
+      'After you Reinforce, gain 1 potion.',
+      'After you Reinforce, gain 2 potions.',
+    ],
+  },
+  'paladins-order': {
+    A: [
+      'You cannot Cleanse.',
+      'You must spend 1 spirit to Cleanse.',
+      'After you Cleanse, gain +1 spirit.',
+      'After you Cleanse, gain +2 spirit.',
+    ],
+    B: [
+      'At the end of your turn, lose 3 warriors.',
+      'At the end of the month, lose 6 warriors.',
+      'At the end of your turn, gain 3 warriors.',
+      'At the end of the month, double the number of warriors you have.',
+    ],
+  },
+  'druids-circle': {
+    A: [
+      'You cannot take a Banner action.',
+      'You must spend 1 spirit to take your Banner action.',
+      'When you take your Banner action, you may spend 1 spirit to take it twice.',
+      'When you take your Banner action, all other heroes in this kingdom may take your Banner action.',
+    ],
+    B: [
+      'Spaces have no terrain type.',
+      'Your champion virtue has no effect.',
+      '+2 Wild Advantages in grasslands.',
+      'Spaces have all terrain types.',
+    ],
+  },
+  'thieves-guild': {
+    A: [
+      'Treasures cost +2 spirit.',
+      'Treasures cost +1 spirit.',
+      'Treasures cost 1 less spirit.',
+      'When you Reinforce to gain a treasure, also gain the top card of the treasure deck.',
+    ],
+    B: [
+      'At the end of your turn, lose 1 item.',
+      'At the end of the month, lose 1 item.',
+      'After you Reinforce, gain 1 gear.',
+      'Double all values on your gear.',
+    ],
+  },
+};
 export const STARTING_INFLUENCE = 8;
 export const TOP_RANK = 4;
 
@@ -69,6 +128,10 @@ export const hallOf = (id: GuildId, { kingdom }: GuildSeat): string => {
 export const guildAt = (guilds: Guilds | undefined, location: string) =>
   guilds && GUILDS.find(({ id }) => hallOf(id, guilds.seats[id]) === location);
 
+/** The side of its board a guild uses, and what that says for each rank. */
+export const effectsOf = (id: GuildId, { side }: GuildSeat): readonly string[] =>
+  GUILD_EFFECTS[id][side === 'B' ? 'B' : 'A'];
+
 /** The companion waiting at a guild's present rank. */
 export const companionWaiting = ({ rank, companions, fallen }: GuildSeat): string | null =>
   (!fallen && companions[rank - 2]) || null;
@@ -102,6 +165,9 @@ function withSeat(
     guilds: { ...guilds, seats: { ...guilds.seats, [id]: fn(guilds.seats[id]) } },
   };
 }
+
+export const setSide = (session: GameSession, id: GuildId, side: 'A' | 'B'): GameSession =>
+  withSeat(session, id, (seat) => ({ ...seat, side: side === 'B' ? 'B' : undefined }));
 
 /** Once its hall has fallen a guild's rank can't rise, even if the hall is rebuilt. */
 export const changeRank = (session: GameSession, id: GuildId, delta: 1 | -1): GameSession =>

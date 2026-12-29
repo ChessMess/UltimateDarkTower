@@ -10,6 +10,7 @@ import {
   companionWaiting,
   createDefaultConfig,
   deserializeSession,
+  effectsOf,
   fullDeck,
   guildAt,
   GUILDS,
@@ -21,6 +22,7 @@ import {
   recruit,
   serializeSession,
   setFallen,
+  setSide,
   skullBag,
   skullsLeft,
   sumPower,
@@ -183,6 +185,18 @@ describe('the guilds', () => {
     store().updateCards(fn);
   const raise = () => change((s) => changeRank(s, 'arcane-scouts', 1));
   const lower = () => change((s) => changeRank(s, 'arcane-scouts', -1));
+
+  it('says what a rank does from the side in use, and keeps the side', () => {
+    start();
+    const says = () => effectsOf('paladins-order', guilds().seats['paladins-order'])[0];
+    expect(says()).toBe('You cannot Cleanse.');
+    change((s) => setSide(s, 'paladins-order', 'B'));
+    expect(says()).toBe('At the end of your turn, lose 3 warriors.');
+    const saved = deserializeSession(serializeSession(store().session));
+    expect(saved.guilds!.seats['paladins-order'].side).toBe('B');
+    change((s) => setSide(s, 'paladins-order', 'A'));
+    expect(says()).toBe('You cannot Cleanse.');
+  });
 
   it('are dealt one to a kingdom, each with its own three companions', () => {
     start();

@@ -13,7 +13,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_LOCATIONS } from '@/lib/udtData';
 import { foundationAt } from '@/lib/monuments';
-import { deserializeSession, doomAt, skullsLeft } from '@/session';
+import { deserializeSession, doomAt, powerCount, skullsLeft } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { useGameStore } from './gameStore';
 
@@ -96,6 +96,21 @@ describe('a companion’s game', () => {
     store().openFromCompanion(JSON.parse(saved));
     expect(foesOf(board())).toHaveLength(1);
     expect(deserializeSession(saved).config.startingSkulls).toEqual(SETUP.skulls);
+  });
+
+  it('starts an Alliances game with its power skulls among the 24, and moves the guild quest', () => {
+    store().setupFromCompanion({
+      ...SETUP,
+      power: { blight: 2, omen: 8, fire: 99, frost: -1, gold: 3 } as never,
+    });
+    expect(store().session.config.expansions).toEqual(['alliances']);
+    expect(store().session.guilds?.influence).toBe(8);
+    expect(powerCount(board(), 'powerInGame')).toEqual({ blight: 2, omen: 8, fire: 0, frost: 0 });
+    expect(skullsLeft(board(), 0)).toBe(8);
+    store().foeFromCompanion({ id: '1', foe: 'guild-quest', location: 'Bone Hills' });
+    store().foeFromCompanion({ id: '2', foe: 'guild-quest', location: 'Dayside' });
+    expect(markersAt(board(), 'Bone Hills')).toEqual([]);
+    expect(markersAt(board(), 'Dayside')).toEqual(['guild-quest']);
   });
 
   const MONUMENTS = [

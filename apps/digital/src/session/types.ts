@@ -149,6 +149,8 @@ export type Decks = Record<DeckKey, Deck>;
 /** Alliances' guilds. */
 export type GuildId = 'arcane-scouts' | 'paladins-order' | 'druids-circle' | 'thieves-guild';
 export interface GuildSeat {
+  /** Set when the guild uses its harder B side. */
+  side?: 'B';
   kingdom: Kingdom;
   /** 1 to 4. */
   rank: number;
