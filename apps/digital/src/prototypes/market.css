@@ -713,12 +713,6 @@
 .tablet .held svg {
   width: 13px;
 }
-@media (max-width: 1250px) {
-  /* No room for both beside two glyphs; the market and the hero's board say the rest. */
-  .tablet .held + .held {
-    display: none;
-  }
-}
 .three .tablet .marks {
   gap: 3px;
   margin-left: -8px;
@@ -726,4 +720,127 @@
 .three .tablet .marks .glyph {
   width: 20px;
   height: 20px;
+}
+
+/* What a hero carries: counts on their card, and the list they open. */
+.tablet .who {
+  position: relative;
+}
+.three .tablet .find {
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+}
+/* A pressed button moves, which would shrink the area below to the name alone. */
+.three .tablet button.find:active {
+  transform: none;
+  scale: none;
+  translate: none;
+}
+/* The whole top of the card finds the hero; the counts sit above that. */
+.tablet .find::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.three .tablet .kit {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: #0d081180;
+}
+.three .tablet .kit:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--gild) 32%, #0d0811);
+}
+.tablet .held.is-none {
+  color: #a294a4;
+}
+.pop.kit-list {
+  inset: auto auto 244px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw - 406px));
+  box-sizing: border-box;
+  max-height: calc(100vh - 268px);
+}
+.kit-list .carrying {
+  grid-template-columns: 1fr;
+}
+.carrying {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 20px;
+}
+.carrying h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font: 700 16px/1.2 var(--body);
+  color: var(--gild);
+}
+.carrying svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.carrying :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carrying li {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.carrying li + li {
+  margin-top: 6px;
+}
+.carrying li strong {
+  display: block;
+}
+.carrying :is(li span, p) {
+  font-size: 15px;
+  color: #dccfdb;
+}
+.codex h3.carrying-title {
+  margin: 0 0 8px;
+  font: 500 28px/1 var(--display);
+  color: #ffcd7a;
+}
+.codex .carrying > :nth-child(n + 4) {
+  grid-column: 1 / -1;
+}
+.codex .carrying {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #0d081180;
+}
+
+/* Beside glyphs there is less room: a smaller emblem first, then one count for everything. */
+.tablet .held.all {
+  display: none;
+}
+.tablet:has(.glyph ~ .glyph) .sigil {
+  width: 38px;
+  height: 38px;
+}
+.tablet:has(.glyph ~ .glyph ~ .glyph) .held:not(.all) {
+  display: none;
+}
+.tablet:has(.glyph ~ .glyph ~ .glyph) .held.all {
+  display: inline-flex;
+}
+@container (max-width: 225px) {
+  .tablet .marks:has(.glyph) .held:not(.all) {
+    display: none;
+  }
+  .tablet .marks:has(.glyph) .held.all {
+    display: inline-flex;
+  }
 }

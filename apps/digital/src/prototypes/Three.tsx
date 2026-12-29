@@ -28,7 +28,7 @@ import {
 import { ChooseHeroes } from '@/features/player-board/ChooseHeroes';
 import { GuildsSection } from '@/features/player-board/GuildsSection';
 import { PlayerBoardCard } from '@/features/player-board/PlayerBoardCard';
-import { heroSheet } from '@/features/player-board/cardText';
+import { cardText, heroSheet } from '@/features/player-board/cardText';
 import { SessionBar } from '@/features/session/SessionBar';
 import { StaleSessionDialog } from '@/features/session/StaleSessionDialog';
 import { BridgePanel } from '@/features/tower/BridgePanel';
@@ -56,7 +56,6 @@ import { Here, occupants, Portrait } from './Here';
 import { markerLabel, markerName } from '@/features/board/markers';
 import { homeOf, useHomeColours } from './home';
 import { bazaarOf, Market, Stall, useSeats } from './Market';
-import { treasureCap } from '@/session';
 import { openPalette, Palette } from './Palette';
 import { calm, KINGDOM_AZ, Scene, type Shot } from './scene';
 import { markToken, Sigil, sigilToken } from './sigils';
@@ -1149,23 +1148,82 @@ function tilt(e: RPointerEvent<HTMLElement>) {
   el.style.setProperty('--px', String((e.clientX - r.x) / r.width));
   el.style.setProperty('--py', String((e.clientY - r.y) / r.height));
 }
-/** How many cards of a kind a hero holds. */
-function Held({ n, what, of }: { n: number; what: 'treasure' | 'potion'; of?: number }) {
-  const said = `${n} ${what}${n === 1 ? '' : 's'}${of ? ` of ${of}` : ''}`;
-  if (!n) return null;
+const ITEMS = [
+  ['gear', 'Gear', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z'],
+  ['potions', 'Potions', 'M9 3h6M10 3v6c-4 2-6 4-6 7 0 4 3 5 8 5s8-1 8-5c0-3-2-5-6-7V3'],
+  ['treasures', 'Treasures', 'M7 4h10l4 6-9 11L3 10ZM3 10h18'],
+] as const;
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+/** Everything a hero holds, and what it does. */
+function Carrying({ pb }: { pb: PlayerBoard }) {
+  const groups = [
+    ...ITEMS,
+    ['questItems', 'Quest items', ''],
+    ['companions', 'Companions', ''],
+    ['spells', 'Prepared spells', ''],
+  ] as const;
   return (
-    <span className="held" role="img" aria-label={said} title={said}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d={
-            what === 'potion'
-              ? 'M9 3h6M10 3v6c-4 2-6 4-6 7 0 4 3 5 8 5s8-1 8-5c0-3-2-5-6-7V3'
-              : 'M7 4h10l4 6-9 11L3 10ZM3 10h18'
-          }
-        />
-      </svg>
-      {n}
-    </span>
+    <div className="carrying">
+      {groups.map(([list, label, d], n) => {
+        const cards = pb[list] ?? [];
+        // The first three are always asked about, so an empty one says so.
+        if (!cards.length && n >= ITEMS.length) return null;
+        return (
+          <section key={list}>
+            <h3>
+              {d && <Icon d={d} />} {label}
+            </h3>
+            {cards.length ? (
+              <ul>
+                {cards.map((c, i) => (
+                  <li key={`${c}-${i}`}>
+                    <strong>{c}</strong> <span>{cardText(list, c)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>None</p>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** How much a hero holds. Pressed, it says what. */
+function Kit({ pb }: { pb: PlayerBoard }) {
+  const id = `kit-${pb.heroId}`;
+  const said = ITEMS.map(([list, label]) => `${label}: ${pb[list].join(', ') || 'none'}`);
+  return (
+    <button
+      className="kit"
+      popoverTarget={id}
+      title={said.join('\n')}
+      aria-label={`What ${heroName(pb.heroId)} carries. ${said.join('. ')}`}
+      onClick={(e) => {
+        const card = e.currentTarget.closest('.tablet')!.getBoundingClientRect();
+        document
+          .getElementById(id)!
+          .style.setProperty('--at', `${Math.round(card.x + card.width / 2)}px`);
+      }}
+    >
+      {ITEMS.map(([list, , d]) => (
+        <span className={`held${pb[list].length ? '' : ' is-none'}`} key={list}>
+          <Icon d={d} />
+          {pb[list].length}
+        </span>
+      ))}
+      <span className="held all">
+        <Icon d="M8 8V6a4 4 0 0 1 8 0v2M5 8h14l1 13H4Z" />
+        {ITEMS.reduce((n, [list]) => n + pb[list].length, 0)}
+      </span>
+    </button>
   );
 }
 
@@ -1202,20 +1260,21 @@ function Tablet({
             <path key={d} d={d} />
           ))}
         </svg>
-        <button className="who" onClick={onFind} title={`Find ${heroName(pb.heroId)}`}>
+        <div className="who">
           <Sigil hero={pb.heroId} kingdom={pb.homeKingdom} size={50} />
           <span>
-            <strong>{heroName(pb.heroId)}</strong>
+            <button className="find" onClick={onFind} title={`Find ${heroName(pb.heroId)}`}>
+              <strong>{heroName(pb.heroId)}</strong>
+            </button>
             <span className="marks">
               <Corruption pb={pb} />
               {glyphs.map((g) => (
                 <Glyph key={g} name={g} />
               ))}
-              <Held n={pb.treasures.length} what="treasure" of={treasureCap(pb)} />
-              <Held n={pb.potions.length} what="potion" />
+              <Kit pb={pb} />
             </span>
           </span>
-        </button>
+        </div>
         <div className="hold">
           <Resource pb={pb} name="warriors" label="warriors" />
           <Resource pb={pb} name="spirit" label="spirit" />
@@ -1231,6 +1290,15 @@ function Tablet({
           </button>
         </div>
         <p className="banner">{sheet.bannerAction}</p>
+      </div>
+      <div
+        popover="auto"
+        id={`kit-${pb.heroId}`}
+        className="pop kit-list"
+        role="group"
+        aria-label={`What ${heroName(pb.heroId)} carries`}
+      >
+        <Carrying pb={pb} />
       </div>
     </article>
   );
@@ -1260,6 +1328,8 @@ function Codex({ pb, f, onClose }: { pb: PlayerBoard; f: Facts; onClose(): void 
           Back to the table <kbd>Esc</kbd>
         </button>
       </header>
+      <h3 className="carrying-title">Carrying</h3>
+      <Carrying pb={pb} />
       <PlayerBoardCard key={pb.heroId} pb={pb} update={(fn) => update(pb.heroId, fn)} />
     </section>
   );
