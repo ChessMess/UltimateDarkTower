@@ -22,13 +22,17 @@ Includes:
 
 - **Foes & adversaries** — `FOES`, `ADVERSARY_ROSTER`, `ALL_FOES`, `FOE_BY_ID`, `FOE_BY_NAME`
 - **Heroes** — `HEROES`, `HERO_BY_ID`, `HERO_BY_NAME`: one record per hero carrying both board
-  identity and the gameplay sheet (banner action, starting and unlockable virtues). Three of
-  the Expeditions heroes have no banner action transcribed yet.
+  identity and the gameplay sheet (banner action, starting and unlockable virtues).
 - **Expeditions** — `EXPEDITIONS`/`EXPEDITION_BY_ID` (the four expedition boards and their
-  site tokens) and `TORMENT_SETUP` (torment tiers by difficulty).
+  site tokens), `TORMENT_SETUP` (torment tiers by difficulty), `TORMENTS`,
+  `EXPEDITION_REWARDS`/`EXPEDITION_REWARD_BY_ID` and `GEAR_UPGRADES`.
 - **Virtues** — `KINGDOM_VIRTUES`/`kingdomVirtues`, plus the Expeditions `ALTERNATE_VIRTUES`
   and `ALTERNATE_CHAMPIONS` pools.
 - **Monuments** — `MONUMENTS`, `MONUMENT_BY_ID`
+- **Guilds** — `GUILDS`, `GUILD_BY_ID`: the four Alliances guilds, with the rank effects on both sides of
+  their boards
+- **Expansion pieces** — `EXPANSION_PIECES`, `EXPANSION_PIECE_BY_ID`: the skulls and tokens Covenant and
+  Alliances add, and what each does
 - **Box inventory** — component/token counts per expansion
 - **Board** (`ultimatedarktowerdata/board`) — the 60 built-in locations, layout
   anchors, and the movement adjacency graph (`neighborsOf`, `stepDistance`, `shortestPath`)

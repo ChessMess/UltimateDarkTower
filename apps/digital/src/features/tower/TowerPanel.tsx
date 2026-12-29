@@ -18,7 +18,7 @@ import {
   useTowerState,
 } from '@/lib/hooks';
 import { glyphsFacing } from '@/lib/glyphs';
-import { POWER_EFFECTS } from '@/lib/powerSkulls';
+import { powerLoss } from '@/lib/powerSkulls';
 import { POWER_SKULLS } from '@/session';
 import type { SealRef } from '@/sources/types';
 import { companionLink, useGameStore } from '@/state/gameStore';
@@ -94,7 +94,7 @@ export function TowerPanel() {
           {POWER_SKULLS.map((kind) => (
             <div className="stat" key={kind}>
               <span className="stat-label">
-                {kind} (lose {POWER_EFFECTS[kind]})
+                {kind} (lose {powerLoss(kind)})
               </span>
               <button
                 onClick={() => supply.swap(kind, -1)}

@@ -103,10 +103,25 @@ The sheet's literal `N/A` is dropped rather than stored.
 
 **Incomplete:** four Expeditions gear cards were unreleased at import — three unnamed, and
 `Gilded Alembic` named but with illegible effect text in the only available photo. The
-printed rulebook later supplied Gilded Alembic's effect and named Aqua Vitae; two remain. George
-expects one to grant `+1 Humanoid Advantage`, completing the six-advantage gear set alongside
-Fell Snares (Beast) and Fulgent Relics (Undead). Justin Jacobson has also confirmed on BGG
+printed rulebook later supplied Gilded Alembic's effect and named Aqua Vitae, and the printed
+cards the last two. Justin Jacobson has also confirmed on BGG
 that Expeditions adds a `Bloodthirsty` corruption — not in this data yet (it postdates the import).
+
+## Expeditions torments, rewards and hero boards
+
+`expeditionCards.ts`, the last two gear cards and three banner actions were read from the printed
+components in two unboxing videos: The Meeple Marathon (YouTube `vuWnRoR3gFo`) and Mr. Fless
+(`DoNF-RvgNmM`). The pieces in `expansionPieces.ts` are reworded from the rulebook. Card lines
+that print a trait in capitals are stored in this package's usual case.
+
+## Guild boards
+
+`guilds.ts` is **not** from the spreadsheets. On 2026-12-28 all 32 rank effects were read from published videos of the
+printed boards, each side in two of them: A from The Dice Tower's review (YouTube `Ns4l91brL5U`), B from
+Geeks + Tabletop's unboxing (`PLUwLGNQ70Q`), and both from The Discriminating Gamer's unboxing (`CW77in9GJJ8`).
+Rank 4 of the Druids Circle's A side lets the other heroes take **your** Banner action, not their own; the rulebook's
+picture says so too.
+`expansionPieces.ts` is reworded from the Covenant and Alliances rulebooks.
 
 ## Board
 

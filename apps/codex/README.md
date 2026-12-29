@@ -10,7 +10,7 @@
 
 A read-only browser over two packages:
 
-- [`ultimatedarktowerdata`](../../packages/game-data) — twenty-eight datasets,
+- [`ultimatedarktowerdata`](../../packages/game-data) — thirty-seven datasets,
   roughly 1,300 records, presented as a sortable table or a grid of catalog
   cards, with a detail view for every record.
 - [`@udtc/assets`](../../packages/assets) — every piece of game art and audio,

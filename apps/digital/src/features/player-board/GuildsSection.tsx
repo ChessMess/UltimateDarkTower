@@ -17,7 +17,7 @@ import {
   TOP_RANK,
   type GuildId,
 } from '@/session';
-import { cardText } from './cardText';
+import { cardText, spellOut } from './cardText';
 
 const heroName = (id: string) => HERO_BY_ID[id]?.name ?? id;
 
@@ -29,7 +29,7 @@ function Guild({ id, name }: { id: GuildId; name: string }) {
   const seat = guilds!.seats[id];
   const hall = hallOf(id, seat);
   const waiting = companionWaiting(seat);
-  const effects = effectsOf(id, seat);
+  const effects = effectsOf(id, seat).map(spellOut);
   const heroId = playerBoards.some((pb) => pb.heroId === picked) ? picked : playerBoards[0]?.heroId;
   return (
     <li className="pb-guild">

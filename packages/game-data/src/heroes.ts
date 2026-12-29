@@ -2,9 +2,7 @@
  * heroes.ts — the Return to Dark Tower hero roster (static reference data).
  *
  * Consumed by `ultimatedarktowerboard` (re-exported, not vendored). Heroes are NOT
- * seed-encoded. 14 heroes: 4 base, 2 Alliances, 4 Covenant, 4 Expeditions (only the
- * Grizzled Mariner's banner action is transcribed — the rulebook prints it verbatim but only
- * paraphrases the other three).
+ * seed-encoded. 14 heroes: 4 base, 2 Alliances, 4 Covenant, 4 Expeditions.
  *
  * This is the ONE hero record. Until v3, 10 of the 14 existed twice — identity here
  * (keyed by `id`) and the gameplay sheet in `gameContent.HEROES` (keyed by name, no id at
@@ -35,10 +33,7 @@ export interface Hero {
   source: ContentSource;
   /** Optional fixed start location name, if the hero has one (none recorded yet). */
   startLocation?: string;
-  /**
-   * The hero's banner action. Absent only where its card text has not been transcribed — 3
-   * of the 4 Expeditions heroes. Never infer one from the rulebook's paraphrase.
-   */
+  /** The hero's banner action, as printed on their board. */
   bannerAction?: string;
   /** The 2 virtues active from the start (printed on the player board). */
   defaultVirtues?: readonly Virtue[];
@@ -48,7 +43,7 @@ export interface Hero {
 
 /**
  * All 14 heroes, grouped by source (base → alliances → covenant → expeditions).
- * Every hero carries its virtues; all but 3 Expeditions heroes carry a banner action.
+ * Every hero carries its virtues and banner action.
  */
 export const HEROES: readonly Hero[] = [
   {
@@ -300,6 +295,7 @@ export const HEROES: readonly Hero[] = [
     id: 'jocular-druid',
     name: 'Jocular Druid',
     source: 'expeditions',
+    bannerAction: 'Change your space to any terrain type until the end of your turn.',
     defaultVirtues: [
       { name: 'Empowered', ability: '+1 Wild Advantage in your champion terrain.' },
       {
@@ -358,6 +354,7 @@ export const HEROES: readonly Hero[] = [
     id: 'clever-tinkerer',
     name: 'Clever Tinkerer',
     source: 'expeditions',
+    bannerAction: 'Gain 1 gear.',
     defaultVirtues: [
       { name: 'Astute', ability: 'After you Reinforce, spend a gear to upgrade another gear.' },
       { name: 'Ingenious', ability: 'You can have a duplicate gear if one of them is upgraded.' },
@@ -381,6 +378,8 @@ export const HEROES: readonly Hero[] = [
     id: 'enlightened-ascetic',
     name: 'Enlightened Ascetic',
     source: 'expeditions',
+    bannerAction:
+      'Remove a skull up to a number of spaces away from you equal to how many virtues you have.',
     defaultVirtues: [
       { name: 'Centered', ability: 'Your Virtues cost only 4 spirit.' },
       { name: 'Studied', ability: '+1 Humanoid Advantage.' },

@@ -119,9 +119,9 @@ describe('App renders', () => {
   });
 
   it('renders the review stamp and its source note', () => {
-    const text = renderAt('#/potions-gear/unnamed-gear-3');
+    const text = renderAt('#/caravan-rooms/north-armament-wagon');
     expect(text).toContain('needs review');
-    expect(text).toContain('not transcribed');
+    expect(text).toContain('Only observed');
   });
 
   it('renders global search results', () => {
