@@ -11,6 +11,9 @@ import type { PlayerBoard, VirtueTile } from './types';
 /** Carry limits (verified: items.md). Treasures ≤ 4; one of each of the 6 gear types. */
 export const TREASURE_CAP = 4;
 export const GEAR_CAP = 6;
+/** Alliances' Maxim lets his hero carry 4 more. */
+export const treasureCap = (pb: PlayerBoard): number =>
+  TREASURE_CAP + (pb.companions.includes('Maxim') ? 4 : 0);
 
 /** Corruption: 0..2 in normal play; the 3rd is a game loss. */
 const CORRUPTION_LOSS = 3;
@@ -23,7 +26,7 @@ export const corruptionLoss = (heroId: string): number =>
 export const HERO_VIRTUE_COUNT = 3;
 
 /** Fungible pools tracked as plain counts. */
-export type ResourceKey = 'warriors' | 'spirit' | 'spores' | 'blessings';
+export type ResourceKey = 'warriors' | 'spirit' | 'spores' | 'blessings' | 'omarWarriors';
 
 /** Distinct-card collections tracked as labeled lists (some capacity-limited). */
 export type ListKey = 'gear' | 'questItems' | 'companions' | 'spells';

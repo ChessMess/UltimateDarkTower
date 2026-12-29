@@ -9,6 +9,7 @@ import { useSession, usePlayerBoardAction } from '@/lib/hooks';
 import { isCorruptionLoss } from '@/session';
 import { companionLink } from '@/state/gameStore';
 import { ChooseHeroes } from './ChooseHeroes';
+import { GuildsSection } from './GuildsSection';
 import { PlayerBoardCard } from './PlayerBoardCard';
 
 export function PlayerBoardPane() {
@@ -37,6 +38,7 @@ export function PlayerBoardPane() {
   return (
     <section className="panel">
       <h2>Player boards</h2>
+      <GuildsSection />
 
       {boards.length > 1 && (
         <div className="pb-tabs" role="tablist">

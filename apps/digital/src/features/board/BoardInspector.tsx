@@ -36,7 +36,7 @@ import {
   offeringsFor,
 } from '@/lib/monuments';
 import { POWER_EFFECTS } from '@/lib/powerSkulls';
-import { doomAt, POWER_SKULLS, powerAt } from '@/session';
+import { doomAt, guildAt, POWER_SKULLS, powerAt } from '@/session';
 import { skullLimit, skullsOf } from '@/sources/ManualBoardSource';
 import {
   adversaryName,
@@ -278,6 +278,7 @@ function TokenDetail({
   const doom = doomAt(boardState, location);
   const alliances = session.config.expansions?.includes('alliances');
   const power = powerAt(boardState, location);
+  const guild = guildAt(session.guilds, location);
   const heroesHere = Object.values(boardState.tokens).filter(
     (t) => t.typeId === 'hero' && t.location === location,
   );
@@ -289,6 +290,12 @@ function TokenDetail({
       {building && !foundation && (
         <>
           <ul className="rows">
+            {guild && (
+              <li>
+                <span>{guild.name}</span>
+                <span>guild hall, rank {session.guilds!.seats[guild.id].rank}</span>
+              </li>
+            )}
             <li>
               <span>Skulls</span>
               <span>
