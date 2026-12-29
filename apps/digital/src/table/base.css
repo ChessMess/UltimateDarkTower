@@ -1,4 +1,5 @@
-/* PROTOTYPE. One look for all three versions: the tower's plum stone, bone lettering, ember for danger, verdigris for what you do. */
+/* Fonts: SIL Open Font License 1.1, in fonts/OFL.txt. */
+/* The tower's plum stone, bone lettering, ember for danger, verdigris for what you do. */
 @font-face {
   font-family: 'Grenze Gotisch';
   src: url('./fonts/grenze-gotisch.woff2') format('woff2');
@@ -206,42 +207,7 @@
   }
 }
 
-/* Prototype bar: a tab on the edge, out of the way until wanted. */
-.proto-switch {
-  position: fixed;
-  z-index: 90;
-  left: 0;
-  top: 50%;
-  translate: calc(-100% + 9px) -50%;
-  display: grid;
-  gap: 2px;
-  padding: 5px 14px 5px 5px;
-  border-radius: 0 12px 12px 0;
-  background: #fff;
-  box-shadow: 0 4px 18px #0009;
-  font: 600 14px/1 system-ui;
-  opacity: 0.45;
-  transition:
-    translate 160ms,
-    opacity 160ms;
-}
-.proto-switch:is(:hover, :focus-within) {
-  translate: 0 -50%;
-  opacity: 1;
-}
-.proto-switch a {
-  color: #222;
-  text-decoration: none;
-  padding: 9px 12px;
-  border-radius: 8px;
-  white-space: nowrap;
-}
-.proto-switch a[aria-current] {
-  background: #222;
-  color: #fff;
-}
-
-/* Today's panels, in the new look: the long tail (decks, guilds, wizard, Monuments) keeps every control it has. */
+/* The shared panels, in this look: the long tail (decks, guilds, wizard, Monuments) keeps every control it has. */
 .proto .panel {
   padding: 0;
 }

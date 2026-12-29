@@ -44,7 +44,16 @@ export function SessionBar() {
   return (
     <div className="session-bar">
       {/* A companion app starts a linked game, and sets it up. */}
-      {!companionLink && <button onClick={() => setShowWizard(true)}>New</button>}
+      {!companionLink && (
+        <button
+          onClick={(e) => {
+            e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover();
+            setShowWizard(true);
+          }}
+        >
+          New
+        </button>
+      )}
       <button
         onClick={guard(() => {
           if (
@@ -89,10 +98,20 @@ export function SessionBar() {
           e.target.value = ''; // allow re-importing the same file
         }}
       />
+      <a href={otherScreen()}>{isClassic() ? 'New look' : 'Classic look'}</a>
       {status && <span className="session-status">{status}</span>}
       {showWizard && <NewGameWizard onClose={() => setShowWizard(false)} />}
     </div>
   );
+}
+
+const isClassic = () => new URLSearchParams(location.search).has('classic');
+/** The same page and game on the other screen. */
+function otherScreen(): string {
+  const q = new URLSearchParams(location.search);
+  if (isClassic()) q.delete('classic');
+  else q.set('classic', '');
+  return q.size ? `?${q}` : location.pathname;
 }
 
 /** loadSession() returns false when there's no save; turn that into a user-facing message. */

@@ -1,4 +1,4 @@
-/** PROTOTYPE. One fixed mid-game position, so every version is judged on the same table. */
+/** One fixed mid-game position to look at, for `?sample` on the dev server. */
 import { useGameStore } from '@/state/gameStore';
 import { createDefaultConfig, gainCard, type DeckKey } from '@/session';
 

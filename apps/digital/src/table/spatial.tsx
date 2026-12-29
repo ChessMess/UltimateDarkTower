@@ -1,4 +1,4 @@
-/** PROTOTYPE. The page's elements pinned to places in the 3D scene, and clicks on places with no piece. */
+/** The page's elements pinned to places in the 3D scene, and clicks on places with no piece. */
 import { useEffect, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { TokenSelection } from 'ultimatedarktowerboard';

@@ -1,4 +1,4 @@
-/** PROTOTYPE. The command bar: ⌘K or /, then say what happened. */
+/** The command bar: ⌘K or /, then say what happened. */
 import { useEffect, useRef, useState } from 'react';
 import { allCommands, search, type Command } from './commands';
 

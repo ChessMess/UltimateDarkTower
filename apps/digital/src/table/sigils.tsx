@@ -1,4 +1,4 @@
-/** PROTOTYPE. A drawn device for each hero: only two of them have a picture in the shared art. */
+/** A drawn device for each hero: only two of them have a picture in the shared art. */
 import type { Kingdom } from '@/session';
 
 export const KINGDOM_COLOR: Record<string, string> = {

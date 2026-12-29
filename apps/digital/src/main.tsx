@@ -1,6 +1,5 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from '@/app/App';
 import { ErrorBoundary } from '@/app/ErrorBoundary';
 import { companionLink, startAutosave, useGameStore } from '@/state/gameStore';
 import './index.css';
@@ -20,9 +19,26 @@ if (link) {
   startAutosave();
 }
 
-// PROTOTYPE: `?variant=` picks one of the screens being tried out, on the dev server only.
-const variant = import.meta.env.DEV && new URLSearchParams(window.location.search).get('variant');
-const Screen = variant ? lazy(() => import('@/prototypes')) : App;
+const params = new URLSearchParams(window.location.search);
+// `?classic` is the plainer screen, with the same game: for a slower computer, or by choice.
+const Screen = params.has('classic')
+  ? lazy(() => import('@/app/App').then((m) => ({ default: m.App })))
+  : lazy(() => import('@/table/Table'));
+
+// `?sample` lays out a game to look at. It replaces the saved one, so only on the dev server.
+if (import.meta.env.DEV && params.has('sample') && !link) {
+  void import('@/table/demo').then(({ loadDemo }) => {
+    const off = useGameStore.subscribe(() => go());
+    const go = () => {
+      if (!useGameStore.getState().boardSource) return;
+      off();
+      loadDemo();
+      params.delete('sample');
+      history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+    };
+    go();
+  });
+}
 
 createRoot(root).render(
   <StrictMode>

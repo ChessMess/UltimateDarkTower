@@ -1,4 +1,4 @@
-/** PROTOTYPE 3. Pick a piece up off the board and put it down somewhere else. */
+/** Pick a piece up off the board and put it down somewhere else. */
 import { useEffect } from 'react';
 import * as THREE from 'three';
 import { useGameStore } from '@/state/gameStore';

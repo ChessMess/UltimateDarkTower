@@ -1,4 +1,4 @@
-/** PROTOTYPE. What every version shows, worked out once from the store. */
+/** What the table shows, worked out once from the store. */
 import { useMemo } from 'react';
 import { buildingAt, foesOf, skullsAt, adversaryOf } from 'ultimatedarktowerboard';
 import { glyphsFacing } from '@/lib/glyphs';

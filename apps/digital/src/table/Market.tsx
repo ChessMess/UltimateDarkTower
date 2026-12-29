@@ -1,5 +1,5 @@
 /**
- * PROTOTYPE 3. The market. Closed, its cards lie at the table's edge, as in a deckbuilder: what's for sale is never
+ * The market. Closed, its cards lie at the table's edge, as in a deckbuilder: what's for sale is never
  * hidden. Open, they stand in front of the bazaar at reading size, with the heroes who may buy below them.
  */
 import {

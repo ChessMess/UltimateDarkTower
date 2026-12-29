@@ -1,4 +1,4 @@
-/** PROTOTYPE 3. The tower's own voice, from the shared sound library. Silent while a companion app plays them. */
+/** The tower's own voice, from the shared sound library. Silent while a companion app plays them. */
 import { audioUrls } from '@udtc/assets/audio';
 import { companionLink } from '@/state/gameStore';
 
@@ -16,7 +16,7 @@ const CUES = {
 } as const;
 let ctx: AudioContext | null = null;
 const buffers = new Map<string, Promise<AudioBuffer>>();
-export const sound = { on: localStorage.getItem('prototype-sound') !== 'off' };
+export const sound = { on: localStorage.getItem('table-sound') !== 'off' };
 
 export function play(cue: keyof typeof CUES, volume = 0.5) {
   // Nothing before the first press: browsers don't allow it, and nobody likes it.

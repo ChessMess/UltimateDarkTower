@@ -1,5 +1,5 @@
 /**
- * PROTOTYPE. A hand on the 3D scene the board stage already draws: fly the camera to a space, and know where a space is
+ * A hand on the 3D scene the board stage already draws: fly the camera to a space, and know where a space is
  * on screen. The stage loads its 3D late and rebuilds it on a pop-out, so this follows whichever view is live.
  */
 import * as THREE from 'three';
@@ -61,8 +61,8 @@ export class Scene {
     Scene.live = this;
     this.poll = window.setInterval(() => this.follow(), 120);
     Scene.current = this;
-    // For the scoring script.
-    (window as unknown as { scene: Scene }).scene = this;
+    // For checking the view from the console, or a script.
+    if (import.meta.env.DEV) (window as unknown as { scene: Scene }).scene = this;
   }
 
   private follow() {
@@ -71,7 +71,7 @@ export class Scene {
     if (!view || view === this.view) return;
     this.view = view;
     view.registerScenePlugin({
-      id: 'prototype:scene',
+      id: 'table:scene',
       attach: (ctx) => {
         this.ctx = ctx;
       },
@@ -113,8 +113,13 @@ export class Scene {
     for (const fn of this.waiting.splice(0)) fn(this);
   }
 
-  /** The glow pass draws into a buffer without smoothing, and the board's lettering blurs at a low angle. */
-  private sharpen() {
+  /** Dots drawn per pixel, at most: this costs more than anything else on the table. */
+  setSharpness(most: number) {
+    const ratio = Math.min(devicePixelRatio, most);
+    this.ctx.renderer.setPixelRatio(ratio);
+    this.bloom?.finalComposer.setPixelRatio(ratio);
+  }
+  private get bloom() {
     const { bloomManager } = this.view as unknown as {
       bloomManager: {
         finalComposer: {
@@ -124,15 +129,16 @@ export class Scene {
         };
       } | null;
     };
+    return bloomManager;
+  }
+
+  /** The glow pass draws into a buffer without smoothing, and the board's lettering blurs at a low angle. */
+  private sharpen() {
+    const { bloom } = this;
     // Smoothed edges look sharp at 1.5; drawing a big Retina window at 2 halves the frame rate.
-    const ratio = Math.min(devicePixelRatio, 1.5);
-    this.ctx.renderer.setPixelRatio(ratio);
-    bloomManager?.finalComposer.setPixelRatio(ratio);
-    if (bloomManager)
-      for (const t of [
-        bloomManager.finalComposer.renderTarget1,
-        bloomManager.finalComposer.renderTarget2,
-      ]) {
+    this.setSharpness(1.5);
+    if (bloom)
+      for (const t of [bloom.finalComposer.renderTarget1, bloom.finalComposer.renderTarget2]) {
         t.samples = 4;
         t.dispose();
       }
@@ -337,7 +343,7 @@ export class Scene {
     this.frames.clear();
   }
 
-  // The view keeps its orbit controls to itself; only a prototype may reach in for them.
+  // The view keeps its orbit controls to itself, so this reaches in for them.
   get controls() {
     return (
       this.view as unknown as {

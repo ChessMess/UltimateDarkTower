@@ -1,5 +1,5 @@
 /**
- * PROTOTYPE 3. The world around the board: a storm that worsens with the months and the danger, light from the tower's
+ * The world around the board: a storm that worsens with the months and the danger, light from the tower's
  * glyphs falling on the kingdom they face, fires where a building is about to fall, and a ring of turns around the rim.
  * Everything here reads the game and changes nothing in it.
  */
@@ -64,16 +64,23 @@ export class World {
   private nextFlash = 9;
   /** Someone who asked for less motion, or pressed Still. */
   still = calm();
+  private storm: THREE.Object3D[] = [];
+  /** For a slower computer: no sky or embers, and a coarser picture. */
+  setLight(on: boolean) {
+    for (const o of this.storm) o.visible = !on;
+    this.scene.setSharpness(on ? 1 : 1.5);
+  }
   private off: () => void;
 
   constructor(readonly scene: Scene) {
     const { disc } = scene;
     this.u.uR.value = disc.radius;
-    this.group.name = 'prototype:world';
+    this.group.name = 'table:world';
     scene.ctx.scene.add(this.group);
     this.sky();
-    this.board();
     this.embers();
+    this.storm = [...this.group.children];
+    this.board();
     this.ring();
     this.lights();
     this.stone();

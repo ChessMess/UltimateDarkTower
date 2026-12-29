@@ -1,4 +1,4 @@
-/** PROTOTYPE. A hero's kingdom, for the colour of the piece. */
+/** A hero's kingdom, for the colour of the piece. */
 import { useEffect } from 'react';
 import { useGameStore } from '@/state/gameStore';
 

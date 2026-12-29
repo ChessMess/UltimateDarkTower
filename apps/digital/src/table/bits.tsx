@@ -1,12 +1,11 @@
-/** PROTOTYPE. Small pieces shared by the versions. */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+/** Small pieces used all over the table. */
+import { useState, type CSSProperties } from 'react';
 import { glyphSvg } from '@udtc/assets/glyphs';
 import { tokenUrls } from '@udtc/assets/tokens';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
 import { FOE_STATUSES } from '@/lib/udtData';
 import { usePlayerBoardAction } from '@/lib/hooks';
 import { corruptionLoss, withResource, type PlayerBoard, type ResourceKey } from '@/session';
-import { PlayerBoardCard } from '@/features/player-board/PlayerBoardCard';
 import type { Facts } from './facts';
 
 const art = makeTokenImageResolver(tokenUrls);
@@ -97,61 +96,5 @@ export function SkullMeter({ b }: { b: Facts['buildings'][number] }) {
         <i key={i} className={i < b.skulls ? 'on' : ''} />
       ))}
     </span>
-  );
-}
-
-/** Six months of turns, the ones gone filled in. */
-export function Timeline({ f }: { f: Facts }) {
-  return (
-    <ol className="timeline" aria-label={`Month ${f.month} of ${f.months}, turn ${f.turn}`}>
-      {Array.from({ length: f.months }, (_, m) => (
-        <li key={m} className={m + 1 === f.month ? 'now' : m + 1 < f.month ? 'gone' : ''}>
-          {Array.from({ length: f.turns }, (_, t) => (
-            <i
-              key={t}
-              className={
-                m + 1 < f.month || (m + 1 === f.month && t + 1 < f.turn)
-                  ? 'gone'
-                  : m + 1 === f.month && t + 1 === f.turn
-                    ? 'now'
-                    : ''
-              }
-            />
-          ))}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** A hero's whole board, over the table. */
-export function HeroSheet({
-  pb,
-  onClose,
-  children,
-}: {
-  pb: PlayerBoard;
-  onClose(): void;
-  children?: ReactNode;
-}) {
-  const update = usePlayerBoardAction();
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className="sheet"
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && ref.current.close()}
-      aria-label="Hero board"
-    >
-      <button className="sheet-x" onClick={() => ref.current?.close()}>
-        Close
-      </button>
-      {children}
-      <PlayerBoardCard key={pb.heroId} pb={pb} update={(fn) => update(pb.heroId, fn)} />
-    </dialog>
   );
 }

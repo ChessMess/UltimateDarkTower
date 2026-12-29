@@ -333,7 +333,7 @@
 }
 
 /* ── Tablets of the tower's stone, held in the hand ── */
-.three footer {
+.three > footer {
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -493,6 +493,7 @@
 }
 .res span {
   display: grid;
+  text-align: center;
   justify-items: center;
   line-height: 0.95;
 }
@@ -1073,6 +1074,7 @@
   border-radius: 16px;
   padding: 16px;
   background: #1c1421f7;
+  border: 1px solid color-mix(in oklab, var(--k, #fff) 40%, #2c2331);
   box-shadow:
     0 24px 70px #000c,
     inset 0 1px 0 color-mix(in oklab, var(--k, #fff) 60%, transparent);
@@ -1622,7 +1624,7 @@
 }
 
 /* What the companion app says, and asks. */
-.three :is(.cards, footer) > .panel {
+.three > :is(.cards, footer) > .panel {
   box-sizing: border-box;
   border: 0;
   border-radius: 18px;
@@ -1636,16 +1638,16 @@
 .three .cards > .panel {
   min-width: 340px;
 }
-.three :is(.cards, footer) > .panel h2 {
+.three > :is(.cards, footer) > .panel h2 {
   margin: 0;
   font: 500 32px/1 var(--display);
   color: #fff3dc;
 }
-.three :is(.cards, footer) > .panel p {
+.three > :is(.cards, footer) > .panel p {
   margin: 6px 0 14px;
   color: var(--bone);
 }
-.three :is(.cards, footer) > .panel button {
+.three > :is(.cards, footer) > .panel button {
   min-height: 44px;
   padding: 0 18px;
   border: 0;
@@ -1653,14 +1655,14 @@
   background: #392c40;
   font-weight: 700;
 }
-.three :is(.cards, footer) > .panel button:first-of-type {
+.three > :is(.cards, footer) > .panel button:first-of-type {
   background: #28584c;
 }
-.three :is(.cards, footer) > .panel button:not(:disabled):hover {
+.three > :is(.cards, footer) > .panel button:not(:disabled):hover {
   background: var(--verd);
   color: #0d211c;
 }
-.three footer > .choose-heroes {
+.three > footer > .choose-heroes {
   width: 460px;
   margin-bottom: 26px;
   text-align: left;

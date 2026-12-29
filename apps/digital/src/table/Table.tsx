@@ -1,7 +1,10 @@
 /**
- * PROTOTYPE 3, the living tower. There are no panels to work the table with: you pick pieces up and put them down, hold
+ * There are no panels to work the table with: you pick pieces up and put them down, hold
  * the skull until the tower takes it, and the world around the board shows how the game is going.
  */
+// First, so that the table's own styles win over the shared ones.
+import '@/app/App.css';
+import './base.css';
 import {
   useCallback,
   useEffect,
@@ -29,6 +32,7 @@ import { ChooseHeroes } from '@/features/player-board/ChooseHeroes';
 import { GuildsSection } from '@/features/player-board/GuildsSection';
 import { PlayerBoardCard } from '@/features/player-board/PlayerBoardCard';
 import { cardText, heroSheet } from '@/features/player-board/cardText';
+import { NewGameWizard } from '@/features/session/NewGameWizard';
 import { SessionBar } from '@/features/session/SessionBar';
 import { StaleSessionDialog } from '@/features/session/StaleSessionDialog';
 import { BridgePanel } from '@/features/tower/BridgePanel';
@@ -61,10 +65,9 @@ import { calm, KINGDOM_AZ, Scene, type Shot } from './scene';
 import { markToken, Sigil, sigilToken } from './sigils';
 import { play, sound } from './sound';
 import { Pin, PlaceNames, usePicked, useSpaceClicks } from './spatial';
-import { Tags } from './Two';
+import { Tags } from './Tags';
 import { World } from './world';
-import '@/app/App.css';
-import './three.css';
+import './table.css';
 
 interface Omen {
   key: number;
@@ -89,7 +92,7 @@ type Announce = (
 const STOP_MS = 1700;
 const HOME = { far: 2.25, el: 0.62 };
 
-export default function Three() {
+export default function Table() {
   const f = useFacts();
   useHomeColours();
   const [scene, setScene] = useState<Scene | null>(null);
@@ -110,7 +113,7 @@ export default function Three() {
   const shopping = useRef(false);
   const [held, setHeld] = useState<Carried | null>(null);
   const [omens, setOmens] = useState<Omen[]>([]);
-  const [still, setStill] = useState(calm());
+  const [still, setStill] = useState(() => calm() || localStorage.getItem('table-storm') === 'off');
   const [quiet, setQuiet] = useState(!sound.on);
   const [bare, setBare] = useState(false);
   const [arrived, setArrived] = useState(false);
@@ -282,7 +285,10 @@ export default function Three() {
   });
   useEffect(() => world?.setMood(JSON.parse(mood)), [world, mood]);
   useEffect(() => {
-    if (world) world.still = still;
+    if (!world) return;
+    world.still = still;
+    // Asking the system for less motion isn't asking for a plainer picture: the button is.
+    world.setLight(still && localStorage.getItem('table-storm') === 'off');
   }, [world, still]);
   const offered = (held ? neighborsOf(held.from) : steps).join('|');
   useEffect(() => world?.offer(offered ? offered.split('|') : []), [world, offered]);
@@ -327,7 +333,8 @@ export default function Three() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, select, textarea, dialog')) return;
+      if ((e.target as HTMLElement).closest('input, select, textarea, dialog, [role=dialog]'))
+        return;
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
       if (e.key.toLowerCase() === 'k' && plain && !sheet) return buyer ? leave() : shop();
       if (buyer && e.key !== 'Escape') return;
@@ -594,7 +601,7 @@ export default function Three() {
           aria-pressed={!quiet}
           onClick={() => {
             sound.on = quiet;
-            localStorage.setItem('prototype-sound', quiet ? 'on' : 'off');
+            localStorage.setItem('table-sound', quiet ? 'on' : 'off');
             setQuiet(!quiet);
           }}
         >
@@ -602,8 +609,11 @@ export default function Three() {
         </button>
         <button
           aria-pressed={!still}
-          onClick={() => setStill(!still)}
-          title="Stop or start the storm, embers and drift"
+          onClick={() => {
+            localStorage.setItem('table-storm', still ? 'on' : 'off');
+            setStill(!still);
+          }}
+          title="The storm, embers and drift. Off runs faster on a slower computer"
         >
           Storm
         </button>
@@ -672,6 +682,7 @@ export default function Three() {
         {heroes.length === 0 && companionLink && f.session.config.seed && (
           <ChooseHeroes key={f.session.meta.id} count={f.session.config.playerCount} />
         )}
+        {heroes.length === 0 && !companionLink && <Welcome />}
         <div className="hand">
           {heroes.map((pb, i) =>
             pb.heroId === sheet ? (
@@ -1158,6 +1169,19 @@ function tilt(e: RPointerEvent<HTMLElement>) {
   el.style.setProperty('--px', String((e.clientX - r.x) / r.width));
   el.style.setProperty('--py', String((e.clientY - r.y) / r.height));
 }
+/** An empty table: where a first visit starts. */
+function Welcome() {
+  const [setup, setSetup] = useState(false);
+  return (
+    <section className="panel welcome">
+      <h2>The table is ready</h2>
+      <p>Choose your heroes and foes. A game you exported opens from the Game menu.</p>
+      <button onClick={() => setSetup(true)}>New game</button>
+      {setup && <NewGameWizard onClose={() => setSetup(false)} />}
+    </section>
+  );
+}
+
 const ITEMS = [
   ['gear', 'Gear', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z'],
   ['potions', 'Potions', 'M9 3h6M10 3v6c-4 2-6 4-6 7 0 4 3 5 8 5s8-1 8-5c0-3-2-5-6-7V3'],

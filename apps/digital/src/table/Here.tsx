@@ -1,4 +1,4 @@
-/** PROTOTYPE. Everything at one space, and everything you can bring to it. */
+/** Everything at one space, and everything you can bring to it. */
 import { useState } from 'react';
 import {
   adversaryOf,

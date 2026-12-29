@@ -1,4 +1,4 @@
-/** PROTOTYPE 3. What a treasure or gear card shows: a drawn emblem, its bonus, its rule, and whether it's used once. */
+/** What a treasure or gear card shows: a drawn emblem, its bonus, its rule, and whether it's used once. */
 import { spellOut } from '@/features/player-board/cardText';
 import { POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
 

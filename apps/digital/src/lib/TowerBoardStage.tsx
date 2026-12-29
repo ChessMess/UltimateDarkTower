@@ -47,7 +47,7 @@ export interface TowerBoardStageProps {
   /** Called once the stage instance exists (e.g. to drive the tower view in PRD-01). */
   onReady?: (stage: BoardStageView) => void;
   className?: string;
-  /** PROTOTYPE: a picture to use for a token instead of the usual one. */
+  /** A picture to use for a token instead of the usual one. */
   tokenImage?: typeof resolveTokenImage;
 }
 

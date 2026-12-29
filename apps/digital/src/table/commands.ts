@@ -1,4 +1,4 @@
-/** PROTOTYPE. Everything the table can do, as sentences to search: "dragons big", "warlord +3 warriors", "drop". */
+/** Everything the table can do, as sentences to search: "dragons big", "warlord +3 warriors", "drop". */
 import { ADVERSARY_ROSTER, FOES } from '@/lib/udtData';
 import {
   buildingLocations,
