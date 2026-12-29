@@ -53,7 +53,6 @@ export class Scene {
   private static live: Scene | null = null;
   private dead = false;
   private loaded = false;
-  private resized?: ResizeObserver;
   static current: Scene | null = null;
   ownNames = false;
 
@@ -111,11 +110,6 @@ export class Scene {
     });
     this.sharpen();
     this.applyInset();
-    // A resize empties the canvas after this frame was drawn: draw it again, or it flashes black.
-    this.resized = new ResizeObserver(() =>
-      (view as unknown as { renderOnce(): void }).renderOnce(),
-    );
-    this.resized.observe(this.ctx.renderer.domElement.parentElement!);
     for (const fn of this.waiting.splice(0)) fn(this);
   }
 
@@ -339,7 +333,6 @@ export class Scene {
     this.dead = true;
     this.waiting = [];
     clearInterval(this.poll);
-    this.resized?.disconnect();
     this.tween?.kill();
     this.frames.clear();
   }

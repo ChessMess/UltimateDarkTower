@@ -1837,6 +1837,8 @@ export class Tower3DView implements ITowerDisplay {
     this.bloomManager?.setSize(width, height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    // Resizing empties the canvas after this frame was drawn: draw it again, or it flashes black.
+    this.renderOnce();
     this.logger.log('resize', {
       width,
       height,
