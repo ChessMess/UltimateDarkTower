@@ -1,6 +1,6 @@
 /** PROTOTYPE. One fixed mid-game position, so every version is judged on the same table. */
 import { useGameStore } from '@/state/gameStore';
-import { createDefaultConfig } from '@/session';
+import { createDefaultConfig, gainCard, type DeckKey } from '@/session';
 
 export function loadDemo() {
   const s = useGameStore.getState();
@@ -87,7 +87,7 @@ export function loadDemo() {
     spymaster: {
       warriors: 11,
       spirit: 2,
-      gear: ['Dusky Cloaks', 'Fell Snares', 'Brass Talismans'],
+      gear: ['Dusky Cloaks', 'Blessed Scepters', 'Brass Talismans'],
       treasures: [],
       potions: [],
       corruptions: [],
@@ -97,7 +97,7 @@ export function loadDemo() {
     'relic-hunter': {
       warriors: 9,
       spirit: 4,
-      gear: ['Fulgent Relics'],
+      gear: ['Trusted Maps'],
       treasures: ['Hallowed Reliquary', 'Necklace of Haggling', "Kamaria's Carpet"],
       potions: ["Potion of the Siren's Song"],
       corruptions: ['Uncertain'],
@@ -105,6 +105,13 @@ export function loadDemo() {
       questItems: [],
     },
   };
+  // Out of the decks, so that nobody holds a card the market is also showing.
+  for (const [hero, board] of Object.entries(boards))
+    for (const key of ['treasures', 'potions', 'corruptions'] as DeckKey[]) {
+      for (const card of board[key] ?? [])
+        useGameStore.getState().updateCards((s) => gainCard(s, key, hero, card));
+      delete board[key];
+    }
   for (const [hero, board] of Object.entries(boards))
     useGameStore.getState().updatePlayerBoard(hero, (pb) => ({
       ...pb,

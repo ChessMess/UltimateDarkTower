@@ -9,9 +9,10 @@ import {
 } from '@/features/board/boardData';
 import { MARKER_GROUPS } from '@/features/board/markers';
 import { nextFoeId } from '@/features/board/foeId';
-import { MONTHS, pendingOf, withResource } from '@/session';
+import { gainCard, MONTHS, pendingOf, withResource } from '@/session';
 import { skullsOf } from '@/sources/ManualBoardSource';
 import { isWaiting, KINDS, putSkull } from './facts';
+import { openMarket, PRICE, takeTreasure } from './Market';
 import { Scene } from './scene';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
@@ -41,7 +42,35 @@ export function allCommands(): Command[] {
     for (let m = 1; m <= MONTHS; m++)
       out.push({ label: `Go to month ${m}`, hint: 'time', run: () => s.goToMonth(m) });
   }
+  const wares = s.session.decks.treasures.market;
+  for (const pb of playerBoards) {
+    const who = heroName(pb.heroId);
+    for (const card of wares) {
+      out.push({
+        label: `${who} takes ${card}`,
+        hint: 'free, from the market',
+        run: () => s.updateCards((g) => takeTreasure(g, pb.heroId, card)),
+      });
+      if ((pb.spirit ?? 0) >= PRICE)
+        out.push({
+          label: `${who} buys ${card}`,
+          hint: `${PRICE} spirit, from the market`,
+          run: () => s.updateCards((g) => takeTreasure(g, pb.heroId, card, PRICE)),
+        });
+    }
+    out.push({
+      label: `${who} draws a potion`,
+      hint: 'deck',
+      run: () => s.updateCards((g) => gainCard(g, 'potions', pb.heroId)),
+    });
+    out.push({
+      label: `${who} gains a corruption`,
+      hint: 'deck',
+      run: () => s.updateCards((g) => gainCard(g, 'corruptions', pb.heroId)),
+    });
+  }
   const { current } = Scene;
+  if (current?.ownNames) out.push({ label: 'Open the market', hint: 'K', run: openMarket });
   if (current) {
     out.push({ label: 'Shake the skulls loose', hint: 'tower', run: () => current.shakeSkulls() });
     out.push({ label: 'Shake the tower', hint: 'tower', run: () => current.shakeTower() });

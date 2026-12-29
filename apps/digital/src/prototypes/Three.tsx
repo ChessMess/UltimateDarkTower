@@ -55,6 +55,8 @@ import { isWaiting, putSkull, useFacts, type Facts } from './facts';
 import { Here, occupants, Portrait } from './Here';
 import { markerLabel, markerName } from '@/features/board/markers';
 import { homeOf, useHomeColours } from './home';
+import { bazaarOf, Market, Stall, useSeats } from './Market';
+import { treasureCap } from '@/session';
 import { openPalette, Palette } from './Palette';
 import { calm, KINGDOM_AZ, Scene, type Shot } from './scene';
 import { markToken, Sigil, sigilToken } from './sigils';
@@ -97,6 +99,16 @@ export default function Three() {
   // Which piece the full card is open for: picking another one closes it.
   const [moreFor, setMoreFor] = useState('');
   const [assign, setAssign] = useState(false);
+  /** Who is at the market, and the hero a card is held over. */
+  const [buyer, setBuyer] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  /** From the first visit on, the controls come straight back: their slow entrance is for the page's arrival. */
+  const [shopped, setShopped] = useState(false);
+  const seats = useSeats();
+  /** Your view before the market. */
+  const beforeShop = useRef<Shot | null>(null);
+  // While it's open the view stays put: what happens on the table is still announced.
+  const shopping = useRef(false);
   const [held, setHeld] = useState<Carried | null>(null);
   const [omens, setOmens] = useState<Omen[]>([]);
   const [still, setStill] = useState(calm());
@@ -158,6 +170,7 @@ export default function Three() {
   }, []);
   const home = useCallback(
     (kingdom?: string, seconds = 1.6) =>
+      !shopping.current &&
       scene &&
       world &&
       void scene.fly(
@@ -175,7 +188,7 @@ export default function Three() {
   // From one thing worth seeing to the next, then back to your seat.
   const visit = useCallback(
     (stops: Shot[]) => {
-      if (!scene || still) return;
+      if (!scene || still || shopping.current) return;
       stopTour();
       stops.forEach((shot, i) =>
         tour.current.push(window.setTimeout(() => void scene.fly(shot, 1.1), i * STOP_MS)),
@@ -195,7 +208,7 @@ export default function Three() {
   const look = useCallback(
     (location?: string, far = 1.18, el = 0.46) => {
       const shot = location && world && scene?.close(location, far);
-      if (!shot) return;
+      if (!shot || shopping.current) return;
       stopTour();
       void scene!.fly({ ...shot, el }, 1.5);
     },
@@ -316,8 +329,13 @@ export default function Three() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, select, textarea, dialog')) return;
+      const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+      if (e.key.toLowerCase() === 'k' && plain && !sheet) return buyer ? leave() : shop();
+      if (buyer && e.key !== 'Escape') return;
       if (e.key === 'Escape') {
-        if (sheet) close();
+        if (document.querySelector('[popover]:popover-open')) return;
+        if (buyer) leave();
+        else if (sheet) close();
         else unpick();
       }
       if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && scene) {
@@ -338,7 +356,7 @@ export default function Three() {
     events.forEach((n) => window.addEventListener(n, wake, { passive: true }));
     const off = scene.onFrame((dt) => {
       idle += dt;
-      if (idle < 25 || document.querySelector('dialog[open], .codex')) return;
+      if (idle < 25 || document.querySelector('dialog[open], .codex, .market')) return;
       const s = scene.shot();
       scene.cut({ ...s, az: s.az + dt * 0.025 * Math.min(1, (idle - 25) / 4) });
     });
@@ -356,6 +374,7 @@ export default function Three() {
     else document.startViewTransition(swap);
   };
   const openHero = (id: string) => {
+    if (shopping.current) leave();
     stopTour();
     morph(id);
     const location = f.where(id);
@@ -370,6 +389,43 @@ export default function Three() {
     scene?.setInset({ left: 0, bottom: 96 });
     home(undefined, 1.4);
   }
+
+  // ── The market ─────────────────────────────────────────────────────────
+  const shop = (hero?: string) => {
+    const boards = f.session.playerBoards;
+    if (!boards.length || shopping.current) return;
+    if (sheet) close();
+    const who =
+      hero ??
+      boards.find((pb) => pb.heroId === picked?.id)?.heroId ??
+      boards.find((pb) => bazaarOf(f, pb.heroId))?.heroId ??
+      boards[0].heroId;
+    stopTour();
+    if (scene) beforeShop.current = picked ? { ...scene.home(), ...HOME } : scene.shot();
+    unpick();
+    // Behind the cards stands a bazaar: theirs, or the nearest to their home.
+    const home = boards.find((pb) => pb.heroId === who)!.homeKingdom;
+    const stands = f.buildings.filter((b) => b.type === 'Bazaar' && !b.destroyed);
+    const place = bazaarOf(f, who) ?? stands.find((b) => b.kingdom === home) ?? stands[0];
+    const shot = place && world && scene?.close(place.name, 0.8);
+    if (shot) void scene!.fly({ ...shot, el: 0.24 }, 1.3);
+    shopping.current = true;
+    setBuyer(who);
+    setShopped(true);
+    play('open', 0.6);
+  };
+  const leave = () => {
+    shopping.current = false;
+    setBuyer(null);
+    setOver(null);
+    play('close', 0.5);
+    if (scene && beforeShop.current) void scene.fly(beforeShop.current, 1.2);
+  };
+  useEffect(() => {
+    const open = () => shop();
+    window.addEventListener('table:market', open);
+    return () => window.removeEventListener('table:market', open);
+  });
 
   const heroes = f.session.playerBoards;
   const open = heroes.find((pb) => pb.heroId === sheet);
@@ -386,7 +442,7 @@ export default function Three() {
 
   return (
     <div
-      className={`proto three${bare ? ' is-bare' : ''}${world || late ? ' is-lit' : ''}${open ? ' is-reading' : ''}`}
+      className={`proto three${bare ? ' is-bare' : ''}${world || late ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${shopped ? ' has-shopped' : ''}`}
       style={{ '--dread': dread } as CSSProperties}
     >
       <StaleSessionDialog />
@@ -431,13 +487,13 @@ export default function Three() {
       />
       <div className="shade" aria-hidden="true" />
 
-      {arrived && scene && !held && !open && (
+      {arrived && scene && !held && !open && !buyer && (
         <>
           <Tags f={f} scene={scene} all={false} quiet={!!picked} />
           <TokenNames f={f} scene={scene} />
         </>
       )}
-      {world && scene && picked && at && !held && !open && (
+      {world && scene && picked && at && !held && !open && !buyer && (
         <>
           {mover && (
             <PlaceNames
@@ -456,6 +512,7 @@ export default function Three() {
               more={more}
               onMore={() => setMore(!more)}
               onBoard={openHero}
+              onMarket={shop}
             />
           ) : (
             <Pin
@@ -558,6 +615,18 @@ export default function Three() {
         </div>
       </nav>
 
+      {heroes.length > 0 && <Stall f={f} seats={seats} onOpen={() => shop()} />}
+      {buyer && !open && (
+        <Market
+          f={f}
+          seats={seats}
+          buyer={buyer}
+          onBuyer={setBuyer}
+          onOver={setOver}
+          onClose={leave}
+        />
+      )}
+
       <aside className="threats" aria-label="Threats">
         {f.threats.map((t) => (
           <Threat
@@ -602,8 +671,10 @@ export default function Three() {
                 pb={pb}
                 f={f}
                 lean={i - (heroes.length - 1) / 2}
-                picked={picked?.id === pb.heroId}
+                picked={buyer ? buyer === pb.heroId : picked?.id === pb.heroId}
+                over={over === pb.heroId}
                 onFind={() => {
+                  if (buyer) return setBuyer(pb.heroId);
                   const location = f.where(pb.heroId);
                   if (!location) return;
                   select({ kind: 'hero', id: pb.heroId, location });
@@ -826,6 +897,7 @@ function Deeds({
   more,
   onMore,
   onBoard,
+  onMarket,
 }: {
   f: Facts;
   kind: string;
@@ -834,6 +906,7 @@ function Deeds({
   more: boolean;
   onMore(): void;
   onBoard(id: string): void;
+  onMarket(id: string): void;
 }) {
   const a = useBoardActions();
   const who = occupants(f, at).find((o) => o.id === id);
@@ -876,6 +949,11 @@ function Deeds({
                 Cleanse {k === 'plain' ? <SkullMeter b={building} /> : k}
               </button>
             ))}
+          {bazaarOf(f, id) && (
+            <button className="gild" onClick={() => onMarket(id)}>
+              Market
+            </button>
+          )}
           <button onClick={() => onBoard(id)}>Open board</button>
         </>
       )}
@@ -1071,11 +1149,32 @@ function tilt(e: RPointerEvent<HTMLElement>) {
   el.style.setProperty('--px', String((e.clientX - r.x) / r.width));
   el.style.setProperty('--py', String((e.clientY - r.y) / r.height));
 }
+/** How many cards of a kind a hero holds. */
+function Held({ n, what, of }: { n: number; what: 'treasure' | 'potion'; of?: number }) {
+  const said = `${n} ${what}${n === 1 ? '' : 's'}${of ? ` of ${of}` : ''}`;
+  if (!n) return null;
+  return (
+    <span className="held" role="img" aria-label={said} title={said}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d={
+            what === 'potion'
+              ? 'M9 3h6M10 3v6c-4 2-6 4-6 7 0 4 3 5 8 5s8-1 8-5c0-3-2-5-6-7V3'
+              : 'M7 4h10l4 6-9 11L3 10ZM3 10h18'
+          }
+        />
+      </svg>
+      {n}
+    </span>
+  );
+}
+
 function Tablet({
   pb,
   f,
   lean,
   picked,
+  over,
   onFind,
   onOpen,
 }: {
@@ -1083,6 +1182,8 @@ function Tablet({
   f: Facts;
   lean: number;
   picked: boolean;
+  /** A card is held over them. */
+  over: boolean;
   onFind(): void;
   onOpen(): void;
 }) {
@@ -1090,7 +1191,8 @@ function Tablet({
   const glyphs = f.glyphs[pb.homeKingdom];
   return (
     <article
-      className={`tablet k-${pb.homeKingdom}${picked ? ' is-picked' : ''}`}
+      className={`tablet k-${pb.homeKingdom}${picked ? ' is-picked' : ''}${over ? ' is-over' : ''}`}
+      data-hero={pb.heroId}
       style={{ '--lean': lean, viewTransitionName: `hero-${pb.heroId}` } as CSSProperties}
       onPointerMove={tilt}
     >
@@ -1109,6 +1211,8 @@ function Tablet({
               {glyphs.map((g) => (
                 <Glyph key={g} name={g} />
               ))}
+              <Held n={pb.treasures.length} what="treasure" of={treasureCap(pb)} />
+              <Held n={pb.potions.length} what="potion" />
             </span>
           </span>
         </button>
