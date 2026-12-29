@@ -120,6 +120,8 @@ export interface PlayerBoard {
   spores?: number;
   /** Covenant's blessings, a count: they are all alike. */
   blessings?: number;
+  /** Alliances: the warriors kept on Omar's card. */
+  omarWarriors?: number;
   /** The Reverent Astromancer's prepared spells and invocations. */
   spells?: string[];
   treasures: string[];
@@ -144,6 +146,25 @@ export interface Deck {
 export type DeckKey = 'treasures' | 'potions' | 'corruptions';
 export type Decks = Record<DeckKey, Deck>;
 
+/** Alliances' guilds. */
+export type GuildId = 'arcane-scouts' | 'paladins-order' | 'druids-circle' | 'thieves-guild';
+export interface GuildSeat {
+  /** Set when the guild uses its harder B side. */
+  side?: 'B';
+  kingdom: Kingdom;
+  /** 1 to 4. */
+  rank: number;
+  /** By name, those at ranks 2, 3 and 4; null once recruited. */
+  companions: (string | null)[];
+  /** Its hall was destroyed at some time. */
+  fallen?: boolean;
+}
+export interface Guilds {
+  /** One pool, shared by all heroes. */
+  influence: number;
+  seats: Record<GuildId, GuildSeat>;
+}
+
 export interface GameSessionMeta {
   id: string;
   name?: string;
@@ -163,4 +184,6 @@ export interface GameSession {
   playerBoards: PlayerBoard[];
   /** Every loaded game has them: `withDecks` adds them to saves from before December 2026. */
   decks: Decks;
+  /** Alliances only. `withGuilds` adds them to its saves from before there were any. */
+  guilds?: Guilds;
 }

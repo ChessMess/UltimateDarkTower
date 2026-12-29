@@ -27,7 +27,7 @@
  */
 import { TOWER_COMMANDS, rtdt_unpack_state, type TowerState } from 'ultimatedarktower';
 import type { TowerRenderView } from 'ultimatedarktowerdisplay';
-import type { ExpansionId, GameSession } from '@/session';
+import type { ExpansionId, GameSession, PowerCount } from '@/session';
 import type { SealRef, TowerStateSource } from '@/sources/types';
 
 const LEVELS = ['top', 'middle', 'bottom'] as const;
@@ -66,9 +66,11 @@ export interface CompanionSetup {
   skulls: { on: string[]; each: number };
   /** Covenant games only: the foundations, which replace the buildings there. */
   monuments?: { id: string; location: string }[];
+  /** Alliances games only: how many of the 24 skulls are power skulls, by kind. */
+  power?: PowerCount;
 }
 
-const PLAYS: ExpansionId[] = ['covenant'];
+const PLAYS: ExpansionId[] = ['covenant', 'alliances'];
 
 export interface CompanionFoe {
   id: string;

@@ -314,7 +314,7 @@ const withSides = ({ plain, doom, ...power }: Sides) => ({
   ...(Object.keys(power).length > 0 && { powerFrom: power }),
 });
 /** One of each on the board. */
-const QUEST_TOKENS = ['main-goal', 'adversary-quest', 'companion-quest'];
+const QUEST_TOKENS = ['main-goal', 'adversary-quest', 'companion-quest', 'guild-quest'];
 
 const metaCount = (board: BoardState, key: string): number =>
   (board.meta?.[key] as number | undefined) ?? 0;
@@ -566,7 +566,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       );
       set({ arrival: null });
     },
-    setupFromCompanion({ seed, difficulty, players, adversary, foes, skulls, monuments }) {
+    setupFromCompanion({ seed, difficulty, players, adversary, foes, skulls, monuments, power }) {
       if (typeof seed !== 'string' || !seed || get().session.config.seed) return;
       const foe = (i: number) => (Array.isArray(foes) && FOE_BY_ID[foes[i]] ? foes[i] : null);
       const each = Number(skulls?.each);
@@ -590,6 +590,16 @@ export const useGameStore = create<GameStore>((set, get) => {
               : [],
           ),
         }),
+        ...(power &&
+          typeof power === 'object' && {
+            expansions: ['alliances'],
+            powerSkulls: Object.fromEntries(
+              POWER_SKULLS.map((kind) => {
+                const n = power[kind];
+                return [kind, Number.isInteger(n) && n! >= 0 && n! <= 8 ? n : 0];
+              }),
+            ),
+          }),
       });
       // The tower is the companion's, and may already be lit.
       session.tower = {

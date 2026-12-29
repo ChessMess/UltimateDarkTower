@@ -47,7 +47,7 @@ export function withCharges(pb: PlayerBoard, treasure: string, delta: number): P
   return { ...pb, charges: { ...pb.charges, [treasure]: Math.max(0, now + delta) } };
 }
 
-function shuffled(cards: readonly string[]): string[] {
+export function shuffled(cards: readonly string[]): string[] {
   const out = [...cards];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

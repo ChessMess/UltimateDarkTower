@@ -575,6 +575,24 @@ label {
   grid-column: 1 / -1;
 }
 
+.pb-guilds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+}
+.pb-guild {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.pb-section .stat-label small {
+  display: block;
+  color: var(--muted);
+}
+.pb-guild .stat-value {
+  font-size: 0.9rem;
+}
+
 .pb-list {
   margin-top: 0.6rem;
 }

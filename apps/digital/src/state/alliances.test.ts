@@ -2,19 +2,31 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tokenArt } from '@udtc/assets/tokens';
 import { BoardStateController, buildingAt } from 'ultimatedarktowerboard';
 import { cardText, heroSheet } from '@/features/player-board/cardText';
-import { createSeed, EXPANSIONS } from '@/lib/udtData';
+import { COMPANION_CARDS, createSeed, EXPANSIONS } from '@/lib/udtData';
 import {
   applySeedToConfig,
+  addInfluence,
+  changeRank,
+  companionWaiting,
   createDefaultConfig,
   deserializeSession,
+  effectsOf,
   fullDeck,
+  guildAt,
+  GUILDS,
+  hallOf,
   heroesIn,
+  monthEndInfluence,
   POWER_SKULLS,
   powerAt,
+  recruit,
   serializeSession,
+  setFallen,
+  setSide,
   skullBag,
   skullsLeft,
   sumPower,
+  treasureCap,
 } from '@/session';
 import { ManualBoardSource, skullsOf } from '@/sources/ManualBoardSource';
 
@@ -164,4 +176,109 @@ it('has no power skulls in other games', () => {
 it('has a 3D piece for every kind of skull', () => {
   const kinds = ['doom', ...POWER_SKULLS].map((kind) => `${kind}-skull`);
   expect(Object.keys(tokenArt.skull).sort()).toEqual(['skull', ...kinds].sort());
+});
+
+describe('the guilds', () => {
+  const guilds = () => store().session.guilds!;
+  const scouts = () => guilds().seats['arcane-scouts'];
+  const change = (fn: Parameters<ReturnType<typeof store>['updateCards']>[0]) =>
+    store().updateCards(fn);
+  const raise = () => change((s) => changeRank(s, 'arcane-scouts', 1));
+  const lower = () => change((s) => changeRank(s, 'arcane-scouts', -1));
+
+  it('says what a rank does from the side in use, and keeps the side', () => {
+    start();
+    const says = () => effectsOf('paladins-order', guilds().seats['paladins-order'])[0];
+    expect(says()).toBe('You cannot Cleanse.');
+    change((s) => setSide(s, 'paladins-order', 'B'));
+    expect(says()).toBe('At the end of your turn, lose 3 warriors.');
+    const saved = deserializeSession(serializeSession(store().session));
+    expect(saved.guilds!.seats['paladins-order'].side).toBe('B');
+    change((s) => setSide(s, 'paladins-order', 'A'));
+    expect(says()).toBe('You cannot Cleanse.');
+  });
+
+  it('are dealt one to a kingdom, each with its own three companions', () => {
+    start();
+    expect(guilds().influence).toBe(8);
+    const seats = GUILDS.map(({ id }) => guilds().seats[id]);
+    expect(seats.map((s) => s.kingdom).sort()).toEqual(['east', 'north', 'south', 'west']);
+    for (const { id, name } of GUILDS) {
+      const { rank, companions } = guilds().seats[id];
+      expect(rank).toBe(1);
+      const own = COMPANION_CARDS.filter((c) => c.guild === name).map((c) => c.name);
+      expect([...companions].sort()).toEqual(own.sort());
+      expect(guildAt(guilds(), hallOf(id, guilds().seats[id]))?.id).toBe(id);
+    }
+  });
+
+  it('send each companion once, as they reach its rank', () => {
+    start();
+    const take = () => change((s) => recruit(s, 'arcane-scouts', 'haunted-recluse'));
+    const mine = () => store().session.playerBoards[0].companions;
+    take(); // nobody waits at rank 1
+    expect(mine()).toEqual([]);
+    raise();
+    const first = companionWaiting(scouts())!;
+    take();
+    expect(mine()).toEqual([first]);
+    lower();
+    raise();
+    expect(companionWaiting(scouts())).toBeNull();
+    take();
+    expect(mine()).toEqual([first]);
+  });
+
+  it('stay between ranks 1 and 4, and can never rise once their hall has fallen', () => {
+    start();
+    lower();
+    expect(scouts().rank).toBe(1);
+    for (let i = 0; i < 5; i++) raise();
+    expect(scouts().rank).toBe(4);
+    const hall = hallOf('arcane-scouts', scouts());
+    store().addSkull(hall, 4, 'plain');
+    change((s) => setFallen(s, 'arcane-scouts', true));
+    store().restoreBuilding(hall);
+    raise();
+    expect(scouts()).toMatchObject({ rank: 1, fallen: true });
+    expect(companionWaiting(scouts())).toBeNull();
+    change((s) => setFallen(s, 'arcane-scouts', false));
+    raise();
+    expect(companionWaiting(scouts())).toBeTruthy();
+  });
+
+  it("give influence at a month's end for each standing building with no skulls", () => {
+    start();
+    expect(monthEndInfluence(board())).toBe(8); // the citadels and bazaars
+    const citadel = hallOf('arcane-scouts', scouts());
+    store().addSkull(citadel, 1, 'plain');
+    expect(monthEndInfluence(board())).toBe(7);
+    store().addSkull(citadel, 3, 'plain'); // it falls, and has no skulls
+    expect(monthEndInfluence(board())).toBe(7);
+    change((s) => addInfluence(s, -99));
+    expect(guilds().influence).toBe(0);
+  });
+
+  it('are saved, and dealt to an Alliances save from before there were any', () => {
+    start();
+    raise();
+    const saved = store().captureSession();
+    expect(deserializeSession(serializeSession(saved)).guilds).toEqual(guilds());
+    const old = deserializeSession(serializeSession({ ...saved, guilds: undefined }));
+    expect(old.guilds?.influence).toBe(8);
+    expect(Object.keys(old.guilds!.seats)).toHaveLength(4);
+    for (const expansions of [[], ['covenant' as const]]) {
+      store().newGame({ ...createDefaultConfig(), expansions });
+      const other = store().captureSession();
+      expect(other.guilds).toBeUndefined();
+      expect(deserializeSession(serializeSession(other)).guilds).toBeUndefined();
+    }
+  });
+
+  it('let the hero with Maxim carry four more treasures', () => {
+    start();
+    const pb = store().session.playerBoards[0];
+    expect(treasureCap(pb)).toBe(4);
+    expect(treasureCap({ ...pb, companions: ['Maxim'] })).toBe(8);
+  });
 });

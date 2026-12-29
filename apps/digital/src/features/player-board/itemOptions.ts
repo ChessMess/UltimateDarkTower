@@ -2,9 +2,10 @@
  * The card names a player board can hold, derived from the box inventory (PRD-03 §9).
  * These are the names a save holds; `cardText.ts` has what each card says.
  *
- * Covenant adds nothing to these lists but its Astromancer's spells. Alliances and Expeditions aren't here yet.
+ * Covenant adds nothing to these lists but its Astromancer's spells, and Alliances only its companions. Expeditions
+ * aren't here yet.
  */
-import { EXPANSIONS, SPELLS } from '@/lib/udtData';
+import { COMPANION_CARDS, EXPANSIONS, SPELLS } from '@/lib/udtData';
 import type { ListKey } from '@/session';
 
 export interface ItemOption {
@@ -41,3 +42,9 @@ export const ITEM_OPTIONS: Record<ListKey, ItemOption[]> = {
     label: s.kind === 'invocation' ? `${s.name} (invocation)` : s.name,
   })),
 };
+
+/** Alliances' twelve, who join as their guilds rise. */
+export const GUILD_COMPANIONS: ItemOption[] = COMPANION_CARDS.filter((c) => c.guild).map((c) => ({
+  value: c.name,
+  label: `${c.name} — ${c.title} (${c.guild})`,
+}));

@@ -7,6 +7,7 @@ import { foundationId } from '@/lib/monuments';
 import { BOARD_LOCATIONS, HEROES } from '@/lib/udtData';
 import { createDefaultBoardState, markerTokenId, skullTokenId } from 'ultimatedarktowerboard';
 import { createDecks, dealStartingCards } from './decks';
+import { createGuilds } from './guilds';
 import { HERO_VIRTUE_COUNT } from './playerBoard';
 import { drawSkull, plusPower, powerAt } from './supply';
 import {
@@ -155,5 +156,6 @@ export function createNewGameSession(config: GameConfig, name?: string): GameSes
     board,
     playerBoards: config.heroes.map((h) => createPlayerBoard(h.heroId, h.homeKingdom)),
     decks: createDecks(config.expansions),
+    ...(config.expansions?.includes('alliances') && { guilds: createGuilds() }),
   });
 }

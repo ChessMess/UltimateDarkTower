@@ -11,7 +11,7 @@ import { HERO_BY_ID } from '@/lib/udtData';
 import {
   corruptionLoss,
   LIST_CAPS,
-  TREASURE_CAP,
+  treasureCap,
   isCorruptionLoss,
   withListAdded,
   withListRemoved,
@@ -24,7 +24,7 @@ import {
 } from '@/session';
 import { cardText, heroSheet, swappedVirtue, virtuesOutside } from './cardText';
 import { DeckSection } from './DeckSection';
-import { ITEM_OPTIONS, type ItemOption } from './itemOptions';
+import { GUILD_COMPANIONS, ITEM_OPTIONS, type ItemOption } from './itemOptions';
 
 type Update = (fn: (pb: PlayerBoard) => PlayerBoard) => void;
 
@@ -155,15 +155,21 @@ const REINFORCE = [
   ['Bazaar', '1 gear', '2 spirit: 1 treasure from the market'],
 ];
 
-function TurnHelp() {
+function TurnHelp({ alliances }: { alliances: boolean }) {
   return (
     <details>
       <summary>Your turn, and what buildings give</summary>
       <p className="pb-said">
         Start with your banner action. Then, in any order: move 3 (1 spirit doubles it), take one
-        heroic action (cleanse, battle or quest; gain 2 spirit after it), and Reinforce once. End by
-        dropping a skull.
+        heroic action (cleanse, battle{alliances ? ', quest or influence' : ' or quest'}; gain 2
+        spirit after it), and Reinforce once. End by dropping a skull.
       </p>
+      {alliances && (
+        <p className="pb-said">
+          At a guild hall: the influence action gains 2 influence, and Reinforce can instead spend 5
+          influence to raise the guild 1 rank.
+        </p>
+      )}
       <table className="pb-help">
         <thead>
           <tr>
@@ -246,7 +252,8 @@ function SwapVirtue({
 
 export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Update }) {
   const heroName = HERO_BY_ID[pb.heroId]?.name ?? pb.heroId;
-  const { config } = useSession();
+  const { config, guilds } = useSession();
+  const waiting = Object.values(guilds?.seats ?? {}).flatMap((s) => (s.fallen ? [] : s.companions));
   const { drumPositions, brokenSeals } = useTowerState();
   const glyphs = glyphsFacing(pb.homeKingdom, drumPositions, brokenSeals);
   const sporesInPlay = config.adversary === 'lingering-rot';
@@ -272,6 +279,13 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         <Stepper label="Spirit" value={pb.spirit} onDelta={resource('spirit')} />
         {(sporesInPlay || Boolean(pb.spores)) && (
           <Stepper label="Spores" value={pb.spores ?? 0} onDelta={resource('spores')} />
+        )}
+        {(pb.companions.includes('Omar') || Boolean(pb.omarWarriors)) && (
+          <Stepper
+            label="Warriors on Omar’s card"
+            value={pb.omarWarriors ?? 0}
+            onDelta={resource('omarWarriors')}
+          />
         )}
         {config.expansions.includes('covenant') && (
           <Stepper
@@ -300,7 +314,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
       )}
 
       <div className="pb-section">
-        <TurnHelp />
+        <TurnHelp alliances={!!guilds} />
         {sheet.bannerAction && (
           <p className="pb-said">
             <strong>Banner action</strong> {sheet.bannerAction}
@@ -361,7 +375,7 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         onAdd={listAdd('gear')}
         onRemove={listRemove('gear')}
       />
-      <DeckSection list="treasures" label="Treasures" cap={TREASURE_CAP} pb={pb} />
+      <DeckSection list="treasures" label="Treasures" cap={treasureCap(pb)} pb={pb} />
       <DeckSection list="potions" label="Potions" pb={pb} />
       <DeckSection list="corruptions" label="Corruptions" cap={loss - 1} pb={pb} />
       <ListSection
@@ -380,7 +394,14 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         label="Companions"
         items={pb.companions}
         placeholder="Choose a companion…"
-        options={ITEM_OPTIONS.companions}
+        options={
+          guilds
+            ? [
+                ...ITEM_OPTIONS.companions,
+                ...GUILD_COMPANIONS.filter((c) => !waiting.includes(c.value)),
+              ]
+            : ITEM_OPTIONS.companions
+        }
         onAdd={listAdd('companions')}
         onRemove={listRemove('companions')}
       />

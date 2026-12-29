@@ -75,7 +75,7 @@ describe('companion link', () => {
     send({ type: 'turn', month: '2', turn: 1 });
     send({ type: 'turn', month: 2, turn: 1 });
     expect(host.turn.mock.calls).toEqual([[2, 1]]);
-    expect(sentReady()).toMatchObject({ plays: ['covenant'] });
+    expect(sentReady()).toMatchObject({ plays: ['covenant', 'alliances'] });
     send({ type: 'monuments', states: null });
     send({ type: 'monuments', states: { 'argent-oak': 1 } });
     expect(host.monuments.mock.calls).toEqual([[{ 'argent-oak': 1 }]]);
