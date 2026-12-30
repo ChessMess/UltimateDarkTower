@@ -75,11 +75,9 @@ is authoritative. Both kept the `boxInventory` spelling; a look at the actual ca
 
 ## Expeditions torments and rewards
 
-- The **tier of each foe torment** is read from its icon colour and from how the "place skulls"
-  torments step up (1, 2, 3), not from a printed word. Check it against the rulebook's icons.
-- How many **copies of each minor reward** an expedition's 12 cards hold isn't recorded, nor whether there
-  are types besides the eight here.
-- The text of the **`Bloodthirsty`** corruption is still missing.
+- **`Marauding`** (Grizzled Mariner): this data lets you gain 1 gear as one of the choices; a later spreadsheet leaves gear out.
+- **`Brash`** (alternate virtue): that spreadsheet adds "When you Battle, you may roll the haggle die and gain the result."
+- The **`Creeping Darkness`** corruptions come from that spreadsheet alone. Check them against the printed cards.
 - `Codex of the Broken Hour` is printed "guardian statute", and `Stranglevine Totem` "move a foe
   up 2 spaces". Both are corrected here.
 

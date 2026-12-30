@@ -2,7 +2,7 @@
  * rules.ts — the numbers and tables the rulebooks give, which no card or roster holds.
  *
  * Only what is printed: an app decides for itself how much of it to enforce. Exceptions belong to the card that makes
- * them: see `Hero.extraCorruptions`, `Hero.startingCorruptions` and `CompanionCard.extraTreasures`.
+ * them: see `Hero.startingWarriors`, `Hero.extraCorruptions`, `Hero.startingCorruptions` and `CompanionCard.extraTreasures`.
  */
 import type { BoardKingdom, BuildingType } from './board/gameBoard';
 
@@ -67,4 +67,14 @@ export const REINFORCE_EFFECTS: readonly ReinforceEffect[] = [
     spirit: GAME_RULES.treasurePrice,
     enhanced: '1 treasure from the market',
   },
+];
+
+/** The haggle die's six faces. Rolling it before you Reinforce is optional. */
+export const HAGGLE_DIE: readonly string[] = [
+  'Blank: Reinforce as normal',
+  'Gain 3 warriors after you Reinforce',
+  'Gain 1 potion after you Reinforce',
+  'Gain 1 gear after you Reinforce',
+  'Reinforce cancelled',
+  'Reinforce cancelled',
 ];

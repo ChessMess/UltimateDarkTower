@@ -176,9 +176,10 @@ describe('roster sizes', () => {
     expect(copies).toBe(20);
   });
 
-  test('62 treasures, 24 corruptions, 8 monument cards, 18 potion/gear entries', () => {
+  test('62 treasures, 54 corruptions, 8 monument cards, 18 potion/gear entries', () => {
     expect(TREASURES).toHaveLength(62);
-    expect(CORRUPTIONS).toHaveLength(24);
+    expect(CORRUPTIONS).toHaveLength(54);
+    expect(CORRUPTIONS.filter((c) => c.deck)).toHaveLength(30);
     expect(MONUMENT_CARDS).toHaveLength(8);
     expect(POTIONS_AND_GEAR).toHaveLength(18);
   });

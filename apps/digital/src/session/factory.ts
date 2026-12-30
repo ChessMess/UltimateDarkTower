@@ -4,7 +4,7 @@
  */
 import { createDefaultTowerState } from 'ultimatedarktower';
 import { foundationId } from '@/lib/monuments';
-import { BOARD_LOCATIONS, GAME_RULES, HEROES } from '@/lib/udtData';
+import { BOARD_LOCATIONS, GAME_RULES, HERO_BY_ID, HEROES } from '@/lib/udtData';
 import { createDefaultBoardState, markerTokenId, skullTokenId } from 'ultimatedarktowerboard';
 import { createDecks, dealStartingCards } from './decks';
 import { createGuilds } from './guilds';
@@ -82,7 +82,7 @@ export function createPlayerBoard(heroId: string, homeKingdom: Kingdom): PlayerB
   return {
     heroId,
     homeKingdom,
-    warriors: STARTING_WARRIORS,
+    warriors: HERO_BY_ID[heroId]?.startingWarriors ?? STARTING_WARRIORS,
     spirit: STARTING_SPIRIT,
     corruptions: [],
     potions: [],

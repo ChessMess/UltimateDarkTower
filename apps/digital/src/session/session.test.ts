@@ -45,6 +45,14 @@ describe('createNewGameSession', () => {
     expect(session.tower.state.drum.every((d) => d.calibrated)).toBe(true);
   });
 
+  it('starts the Enlightened Ascetic with no warriors', () => {
+    const config = sampleConfig();
+    config.heroes[0].heroId = 'enlightened-ascetic';
+    const [ascetic, spymaster] = createNewGameSession(config).playerBoards;
+    expect([ascetic.warriors, ascetic.spirit]).toEqual([0, STARTING_SPIRIT]);
+    expect(spymaster.warriors).toBe(STARTING_WARRIORS);
+  });
+
   const SANCTUARIES_AND_VILLAGES = [
     'Upper Ice Fangs',
     "Egan's End",
