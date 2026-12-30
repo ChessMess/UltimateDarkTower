@@ -117,3 +117,39 @@ export const TORMENT_SETUP: readonly TormentSetupRow[] = [
   },
   { slot: 'Global', narrative: 0, easy: 1, medium: 2, hard: 3, nightmare: 4 },
 ];
+
+/** One kind of path token: what it costs to pass, and how many the expedition has. */
+export interface PathToken {
+  /** `Expedition.id`. */
+  expedition: string;
+  /** What entering its space costs the expedition's supply. Skulls are placed from the skull supply instead. */
+  cost: 'gear' | 'potions' | 'skulls' | 'spirit' | 'warriors';
+  amount: number;
+  count: number;
+}
+
+/** The path tokens, 15 for each expedition. */
+export const PATH_TOKENS: readonly PathToken[] = [
+  { expedition: 'brassbound-league', cost: 'gear', amount: 1, count: 5 },
+  { expedition: 'brassbound-league', cost: 'potions', amount: 1, count: 4 },
+  { expedition: 'brassbound-league', cost: 'potions', amount: 2, count: 1 },
+  { expedition: 'brassbound-league', cost: 'warriors', amount: 3, count: 2 },
+  { expedition: 'brassbound-league', cost: 'warriors', amount: 6, count: 3 },
+  { expedition: 'gasping-mountains', cost: 'gear', amount: 1, count: 3 },
+  { expedition: 'gasping-mountains', cost: 'spirit', amount: 1, count: 4 },
+  { expedition: 'gasping-mountains', cost: 'spirit', amount: 2, count: 1 },
+  { expedition: 'gasping-mountains', cost: 'warriors', amount: 3, count: 4 },
+  { expedition: 'gasping-mountains', cost: 'warriors', amount: 6, count: 3 },
+  { expedition: 'inkstain-isles', cost: 'skulls', amount: 1, count: 2 },
+  { expedition: 'inkstain-isles', cost: 'skulls', amount: 2, count: 3 },
+  { expedition: 'inkstain-isles', cost: 'spirit', amount: 1, count: 4 },
+  { expedition: 'inkstain-isles', cost: 'spirit', amount: 2, count: 1 },
+  { expedition: 'inkstain-isles', cost: 'warriors', amount: 3, count: 2 },
+  { expedition: 'inkstain-isles', cost: 'warriors', amount: 6, count: 3 },
+  { expedition: 'umberwood', cost: 'potions', amount: 1, count: 4 },
+  { expedition: 'umberwood', cost: 'potions', amount: 2, count: 1 },
+  { expedition: 'umberwood', cost: 'skulls', amount: 1, count: 2 },
+  { expedition: 'umberwood', cost: 'skulls', amount: 2, count: 3 },
+  { expedition: 'umberwood', cost: 'spirit', amount: 1, count: 4 },
+  { expedition: 'umberwood', cost: 'spirit', amount: 2, count: 1 },
+];

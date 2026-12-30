@@ -72,6 +72,8 @@ export interface ExpeditionReward {
   text: string;
   /** What an item adds when you spend Advantages. */
   advantage?: string;
+  /** Cards of it in each expedition's deck, by `Expedition.id`: 12 major and 12 minor in all. */
+  copies: Readonly<Record<string, number>>;
 }
 
 const slug = (name: string): string =>
@@ -83,15 +85,21 @@ const slug = (name: string): string =>
 const reward = (
   kind: ExpeditionReward['kind'],
   expedition: string | undefined,
-  rows: readonly (readonly [name: string, text: string, advantage?: string])[],
+  rows: readonly (readonly [
+    name: string,
+    text: string,
+    advantage?: string,
+    copies?: ExpeditionReward['copies'],
+  ])[],
 ): ExpeditionReward[] =>
-  rows.map(([name, text, advantage]) => ({
+  rows.map(([name, text, advantage, copies]) => ({
     id: slug(name),
     name,
     kind,
     ...(expedition && { expedition }),
     text,
     ...(advantage && { advantage }),
+    copies: copies ?? (expedition ? { [expedition]: kind === 'event' ? 6 : 1 } : {}),
   }));
 
 /** Each expedition's event and six items, then the minor rewards. */
@@ -240,14 +248,54 @@ export const EXPEDITION_REWARDS: readonly ExpeditionReward[] = [
     ],
   ]),
   ...reward('minor', undefined, [
-    ['Hidden Vault', 'One hero gains the top card of the treasure deck.'],
-    ['Curious Merchant', 'One hero gains a gear from outside the game.'],
-    ['Wild-Eyed Mercenaries', 'One hero gains 10[W].'],
-    ['Itinerant Ritualist', 'One hero removes a corruption.'],
-    ['Rejuvenating Pool', 'One hero gains 2[S].'],
-    ['Unexpected Shortcut', 'Remove a path token from any path.'],
-    ['Auspicious Portent', 'Remove 3 skulls from the board.'],
-    ['Lost Expedition', 'One hero gains 3 potions.'],
+    [
+      'Hidden Vault',
+      'One hero gains the top card of the treasure deck.',
+      undefined,
+      { 'brassbound-league': 2, 'inkstain-isles': 2, umberwood: 2 },
+    ],
+    [
+      'Curious Merchant',
+      'One hero gains a gear from outside the game.',
+      undefined,
+      { 'brassbound-league': 3, umberwood: 2 },
+    ],
+    [
+      'Wild-Eyed Mercenaries',
+      'One hero gains 10[W].',
+      undefined,
+      { 'brassbound-league': 2, 'gasping-mountains': 2, 'inkstain-isles': 1 },
+    ],
+    [
+      'Itinerant Ritualist',
+      'One hero removes a corruption.',
+      undefined,
+      { 'brassbound-league': 2, 'gasping-mountains': 1, 'inkstain-isles': 2 },
+    ],
+    [
+      'Rejuvenating Pool',
+      'One hero gains 2[S].',
+      undefined,
+      { 'brassbound-league': 1, 'gasping-mountains': 2, 'inkstain-isles': 2 },
+    ],
+    [
+      'Unexpected Shortcut',
+      'Remove a path token from any path.',
+      undefined,
+      { 'gasping-mountains': 4, 'inkstain-isles': 4, umberwood: 2 },
+    ],
+    [
+      'Auspicious Portent',
+      'Remove 3 skulls from the board.',
+      undefined,
+      { 'gasping-mountains': 2, 'inkstain-isles': 1, umberwood: 2 },
+    ],
+    [
+      'Lost Expedition',
+      'One hero gains 3 potions.',
+      undefined,
+      { 'brassbound-league': 2, 'gasping-mountains': 1, umberwood: 4 },
+    ],
   ]),
 ];
 

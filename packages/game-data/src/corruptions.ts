@@ -1,4 +1,7 @@
-/** corruptions.ts — the 24 corruption cards. */
+/**
+ * corruptions.ts — the 24 corruption cards of the base game and Covenant, and the 30 of Creeping Darkness, the
+ * Expeditions Kickstarter's bonus deck. `[S]` = spirit, `[W]` = warriors.
+ */
 
 import type { ContentSource } from './heroes';
 
@@ -10,6 +13,8 @@ export interface Corruption {
   name: string;
   /** Which product the card ships in. */
   source: ContentSource;
+  /** The bonus deck it comes in, which not every copy of the product has. */
+  deck?: 'Creeping Darkness';
   /** The card's rules text. */
   description: string;
 }
@@ -143,6 +148,223 @@ export const CORRUPTIONS: readonly Corruption[] = [
     name: 'Snobby',
     source: 'covenant',
     description: 'You cannot hold gear. (When you gain this corruption, lose all your gear.)',
+  },
+  {
+    id: 'acrophobic',
+    name: 'Acrophobic',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot enter mountain spaces.',
+  },
+  {
+    id: 'agoraphobic',
+    name: 'Agoraphobic',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot enter desert spaces.',
+  },
+  {
+    id: 'apathetic',
+    name: 'Apathetic',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'When you Cleanse, remove only one skull from the building.',
+  },
+  {
+    id: 'avaricious',
+    name: 'Avaricious',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'When you gain this corruption, take all treasures from all other players. (Lose any excess treasures.)',
+  },
+  {
+    id: 'benighted',
+    name: 'Benighted',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot gain virtues.',
+  },
+  {
+    id: 'bloodthirsty',
+    name: 'Bloodthirsty',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'At the start of your turn, if there are any foes on or adjacent to your space, the only heroic action you can take is to Battle one of them.',
+  },
+  {
+    id: 'brazen',
+    name: 'Brazen',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You can Battle only the highest level foe on the board.',
+  },
+  {
+    id: 'claustrophobic',
+    name: 'Claustrophobic',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot use Advantages in dungeons.',
+  },
+  {
+    id: 'discouraged',
+    name: 'Discouraged',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'You cannot have more than 5[S]. (Lose any excess spirit when you gain this corruption.)',
+  },
+  {
+    id: 'disgraced',
+    name: 'Disgraced',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You do not gain Advantages from your virtues.',
+  },
+  {
+    id: 'distracted',
+    name: 'Distracted',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'At the end of your turn, if there is an uncompleted monthly quest, lose 1[W].',
+  },
+  {
+    id: 'fainthearted',
+    name: 'Fainthearted',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot enter spaces with foes.',
+  },
+  {
+    id: 'fatalistic',
+    name: 'Fatalistic',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot Reinforce outside your home kingdom.',
+  },
+  {
+    id: 'frenzied',
+    name: 'Frenzied',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: "At the end of your turn, if you didn't Battle, lose all your warriors.",
+  },
+  {
+    id: 'hesitant',
+    name: 'Hesitant',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot use more than one Advantage per battle card.',
+  },
+  {
+    id: 'irredeemable',
+    name: 'Irredeemable',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'This corruption is not removed when you Reinforce at a sanctuary.',
+  },
+  {
+    id: 'mercurial',
+    name: 'Mercurial',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'When you lose an item, lose 1 more (of any type).',
+  },
+  {
+    id: 'miserly',
+    name: 'Miserly',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'When you Reinforce at a bazaar, citadel, or village, you cannot use the enhanced effect.',
+  },
+  {
+    id: 'needy',
+    name: 'Needy',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'At the end of your turn, if you have no warriors, lose 1[S].',
+  },
+  {
+    id: 'notorious',
+    name: 'Notorious',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot Cleanse in your home kingdom.',
+  },
+  {
+    id: 'obsessed',
+    name: 'Obsessed',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot spend items.',
+  },
+  {
+    id: 'petrified',
+    name: 'Petrified',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot Reinforce in a building space with skulls.',
+  },
+  {
+    id: 'pusillanimous',
+    name: 'Pusillanimous',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'When you Battle, gain 1 less Advantage for each skull on or adjacent to your space.',
+  },
+  {
+    id: 'pyromania',
+    name: 'Pyromania',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'At the end of your turn, if you are in a building space, destroy that building.',
+  },
+  {
+    id: 'star-crossed',
+    name: 'Star-Crossed',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'All revealed glyphs are also considered to be facing your home kingdom.',
+  },
+  {
+    id: 'timorous',
+    name: 'Timorous',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'You cannot Battle level 3 foes.',
+  },
+  {
+    id: 'unassuming',
+    name: 'Unassuming',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'When you gain warriors, gain 5 fewer.',
+  },
+  {
+    id: 'unimpressive',
+    name: 'Unimpressive',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'You cannot have more than 20[W]. (Lose any excess warriors when you gain this corruption.)',
+  },
+  {
+    id: 'unrepentant',
+    name: 'Unrepentant',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description: 'At the end of the month, remove 3 skulls from the supply.',
+  },
+  {
+    id: 'winded',
+    name: 'Winded',
+    source: 'expeditions',
+    deck: 'Creeping Darkness',
+    description:
+      'You cannot spend moves after you take a heroic action. (Effects can still move you.)',
   },
 ];
 

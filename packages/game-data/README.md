@@ -24,14 +24,15 @@ Includes:
 - **Heroes** — `HEROES`, `HERO_BY_ID`, `HERO_BY_NAME`: one record per hero carrying both board
   identity and the gameplay sheet (banner action, starting and unlockable virtues).
 - **Expeditions** — `EXPEDITIONS`/`EXPEDITION_BY_ID` (the four expedition boards and their
-  site tokens), `TORMENT_SETUP` (torment tiers by difficulty), `TORMENTS`,
+  site tokens), `TORMENT_SETUP` (torment tiers by difficulty), `TORMENTS`, `PATH_TOKENS`,
   `EXPEDITION_REWARDS`/`EXPEDITION_REWARD_BY_ID` and `GEAR_UPGRADES`.
 - **Virtues** — `KINGDOM_VIRTUES`/`kingdomVirtues`, plus the Expeditions `ALTERNATE_VIRTUES`
   and `ALTERNATE_CHAMPIONS` pools.
 - **Monuments** — `MONUMENTS`, `MONUMENT_BY_ID`
 - **Guilds** — `GUILDS`, `GUILD_BY_ID`: the four Alliances guilds, with the rank effects on both sides of
   their boards
-- **Rules** — `GAME_RULES` (setup numbers and limits), `TURNS_PER_MONTH`, `REINFORCE_EFFECTS` and `KINGDOMS`
+- **Rules** — `GAME_RULES` (setup numbers and limits), `TURNS_PER_MONTH`, `REINFORCE_EFFECTS`, `HAGGLE_DIE`
+  and `KINGDOMS`
 - **Expansion pieces** — `EXPANSION_PIECES`, `EXPANSION_PIECE_BY_ID`: the skulls and tokens Covenant and
   Alliances add, and what each does
 - **Box inventory** — component/token counts per expansion

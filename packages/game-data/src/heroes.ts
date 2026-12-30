@@ -33,6 +33,10 @@ export interface Hero {
   source: ContentSource;
   /** Optional fixed start location name, if the hero has one (none recorded yet). */
   startLocation?: string;
+  /** The quote on their board. */
+  flavor?: string;
+  /** Warriors at setup, where it isn't `GAME_RULES.startingWarriors`. */
+  startingWarriors?: number;
   /** The hero's banner action, as printed on their board. */
   bannerAction?: string;
   /** The 2 virtues active from the start (printed on the player board). */
@@ -54,6 +58,8 @@ export const HEROES: readonly Hero[] = [
     id: 'brutal-warlord',
     name: 'Brutal Warlord',
     source: 'base',
+    flavor:
+      "Just because you don't take an interest in battle doesn't mean it won't take an interest in you.",
     bannerAction: 'Gain 5 warriors.',
     defaultVirtues: [
       { name: 'Baleful', ability: '+1 Melee Advantage.' },
@@ -73,6 +79,7 @@ export const HEROES: readonly Hero[] = [
     id: 'orphaned-scion',
     name: 'Orphaned Scion',
     source: 'base',
+    flavor: 'Standing against the darkness is not enough. We must bring light as well.',
     bannerAction: 'Gain 1 spirit.',
     defaultVirtues: [
       { name: 'Arcane', ability: '+1 Magic Advantage.' },
@@ -98,6 +105,7 @@ export const HEROES: readonly Hero[] = [
     id: 'relic-hunter',
     name: 'Relic Hunter',
     source: 'base',
+    flavor: 'Impossible is for those without sufficient imagination.',
     bannerAction: 'Gain 1 potion.',
     defaultVirtues: [
       { name: 'Precise', ability: '+1 Humanoid Advantage.' },
@@ -119,6 +127,7 @@ export const HEROES: readonly Hero[] = [
     id: 'spymaster',
     name: 'Spymaster',
     source: 'base',
+    flavor: 'The right person in the right place can accomplish more than an army.',
     bannerAction: 'Place your hero on any space in your current kingdom.',
     defaultVirtues: [
       { name: 'Alert', ability: '+1 Stealth Advantage.' },
@@ -138,6 +147,7 @@ export const HEROES: readonly Hero[] = [
     id: 'archwright',
     name: 'Archwright',
     source: 'alliances',
+    flavor: "What we build stands long after we've left this world.",
     bannerAction: 'Place a battlement on any space or move a battlement up to 2 spaces.',
     defaultVirtues: [
       { name: 'Innovative', ability: '+1 Beast Advantage.' },
@@ -164,6 +174,7 @@ export const HEROES: readonly Hero[] = [
     id: 'haunted-recluse',
     name: 'Haunted Recluse',
     source: 'alliances',
+    flavor: 'True magic comes from the spirits of the dead, and they do not serve willingly.',
     bannerAction: 'Move 1 skull from any building to any other building with 2 or fewer skulls.',
     defaultVirtues: [
       { name: 'Spiritreaver', ability: '+1 Undead Advantage.' },
@@ -194,6 +205,7 @@ export const HEROES: readonly Hero[] = [
     id: 'devious-swindler',
     name: 'Devious Swindler',
     source: 'covenant',
+    flavor: "If luck is a lady, then I'm the diamond around her neck.",
     bannerAction: 'Roll the haggle die and gain the result.',
     defaultVirtues: [
       {
@@ -221,6 +233,7 @@ export const HEROES: readonly Hero[] = [
     id: 'relentless-warden',
     name: 'Relentless Warden',
     source: 'covenant',
+    flavor: 'You cannot run faster than I can pursue.',
     bannerAction:
       'Place quarry token on a foe if it is not already, else move quarry token up to 2 spaces.',
     defaultVirtues: [
@@ -246,6 +259,7 @@ export const HEROES: readonly Hero[] = [
     id: 'reverent-astromancer',
     name: 'Reverent Astromancer',
     source: 'covenant',
+    flavor: 'The stars will guide us through the dark months ahead.',
     bannerAction: 'Remove a skull on or adjacent to your space.',
     defaultVirtues: [
       {
@@ -270,6 +284,7 @@ export const HEROES: readonly Hero[] = [
     id: 'undaunted-aegis',
     name: 'Undaunted Aegis',
     source: 'covenant',
+    flavor: 'Protect the weakest link, and it will protect you.',
     startingCorruptions: 1,
     extraCorruptions: 1,
     bannerAction:
@@ -301,6 +316,7 @@ export const HEROES: readonly Hero[] = [
     id: 'jocular-druid',
     name: 'Jocular Druid',
     source: 'expeditions',
+    flavor: 'The land was here before the Tower rose and will remain after it falls.',
     bannerAction: 'Change your space to any terrain type until the end of your turn.',
     defaultVirtues: [
       { name: 'Empowered', ability: '+1 Wild Advantage in your champion terrain.' },
@@ -329,6 +345,7 @@ export const HEROES: readonly Hero[] = [
     id: 'grizzled-mariner',
     name: 'Grizzled Mariner',
     source: 'expeditions',
+    flavor: 'An eternity at sea cannot bring me what I seek.',
     bannerAction: 'Move the Brinewraith up to 3 spaces.',
     defaultVirtues: [
       {
@@ -360,6 +377,7 @@ export const HEROES: readonly Hero[] = [
     id: 'clever-tinkerer',
     name: 'Clever Tinkerer',
     source: 'expeditions',
+    flavor: "It's as good as new—even better!",
     bannerAction: 'Gain 1 gear.',
     defaultVirtues: [
       { name: 'Astute', ability: 'After you Reinforce, spend a gear to upgrade another gear.' },
@@ -384,6 +402,8 @@ export const HEROES: readonly Hero[] = [
     id: 'enlightened-ascetic',
     name: 'Enlightened Ascetic',
     source: 'expeditions',
+    flavor: 'I am a Tower unto myself.',
+    startingWarriors: 0,
     bannerAction:
       'Remove a skull up to a number of spaces away from you equal to how many virtues you have.',
     defaultVirtues: [

@@ -101,13 +101,13 @@ items in the box.
 The sheet's literal `N/A` is dropped rather than stored.
 
 **Complete sets:** 16 quests (four players × four kingdoms in competitive play), 6 spells +
-4 invocations (Reverent Astromancer only), 24 corruptions, 8 monuments, 22 companions.
+4 invocations (Reverent Astromancer only), the 24 corruptions of the base game and Covenant, 8 monuments, 22 companions.
 
 **Incomplete:** four Expeditions gear cards were unreleased at import — three unnamed, and
 `Gilded Alembic` named but with illegible effect text in the only available photo. The
 printed rulebook later supplied Gilded Alembic's effect and named Aqua Vitae, and the printed
 cards the last two. Justin Jacobson has also confirmed on BGG
-that Expeditions adds a `Bloodthirsty` corruption — not in this data yet (it postdates the import).
+that Expeditions adds a `Bloodthirsty` corruption, since added with the rest of its deck (below).
 
 ## Expeditions torments, rewards and hero boards
 
@@ -115,6 +115,13 @@ that Expeditions adds a `Bloodthirsty` corruption — not in this data yet (it p
 components in two unboxing videos: The Meeple Marathon (YouTube `vuWnRoR3gFo`) and Mr. Fless
 (`DoNF-RvgNmM`). The pieces in `expansionPieces.ts` are reworded from the rulebook. Card lines
 that print a trait in capitals are stored in this package's usual case.
+
+## Expeditions counts and Creeping Darkness
+
+On 2026-12-30 these came from a component spreadsheet, _RTDT Expansion Info_ v4: each reward's `copies`, `PATH_TOKENS`,
+the 30 `Creeping Darkness` corruptions, every hero's `flavor` and starting warriors, and the haggle die's repeated face.
+The reward and token counts add up to the rulebook's. Its 32 torments, tiers included, and its reward texts agree with the
+ones read from the videos. BoardGameGeek also counts 30 corruptions in Creeping Darkness, an Expeditions Kickstarter bonus.
 
 ## Guild boards
 
