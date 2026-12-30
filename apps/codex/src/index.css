@@ -606,7 +606,9 @@ thead th {
   white-space: nowrap;
 }
 
-thead th button {
+thead th button,
+thead th > span {
+  display: block;
   width: 100%;
   border: 0;
   background: none;
@@ -926,6 +928,72 @@ tbody td.num {
 
 .detail .field dd {
   font-size: 0.95rem;
+}
+
+/* The picture is black in both themes, so its marks have fixed colours. */
+.dungeon-map {
+  max-width: 48rem;
+  margin: 0 0 1.5rem;
+}
+
+.map-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.dungeon-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The marks lie over a link; clicks go through to it. */
+.dungeon-map .room {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 4px;
+  color: #fff;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  text-shadow:
+    0 0 2px #000,
+    0 0 3px #000,
+    0 0 5px #000;
+}
+
+.dungeon-map .room.end {
+  border: 2px solid #ffd56b;
+  background: rgb(255 213 107 / 16%);
+  font-weight: 700;
+}
+
+.dungeon-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.dungeon-map label {
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.dungeon-map input {
+  accent-color: var(--leaf);
+}
+
+.end-key {
+  padding: 0 0.3em;
+  border: 2px solid #ffd56b;
+  border-radius: 4px;
+  background: rgb(255 213 107 / 28%);
 }
 
 .related {
@@ -1432,7 +1500,7 @@ tbody td.num {
   display: grid;
   place-items: center;
   min-height: 18rem;
-  margin-top: 1.2rem;
+  margin: 1.2rem 0 1.5rem;
   padding: 1.5rem;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -1443,6 +1511,10 @@ tbody td.num {
    lose to `.art-stage[data-kind='image']` above and the stage would draw at the tile's 16px. */
 .art-stage[data-kind='image'] {
   --check: 20px;
+}
+
+.art-stage .dungeon-map {
+  margin: 0;
 }
 
 .art-stage img {
@@ -1467,7 +1539,7 @@ tbody td.num {
 }
 
 .art-heavy {
-  margin: 0.8rem 0 0;
+  margin: 0 0 1.5rem;
   color: var(--ink-2);
   font-size: 0.88rem;
 }

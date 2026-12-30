@@ -264,15 +264,14 @@ function Home() {
   return (
     <section className="home">
       <header className="home-head">
-        <h2>The Return to Dark Tower reference, all of it.</h2>
+        <h2>A reference for Return to Dark Tower</h2>
         <p>
-          {TOTAL_ROWS.toLocaleString()} records across {DATASETS.length} datasets — every printed
-          card face, the board, the rosters, the box contents and the tower&rsquo;s own byte tables.
-          Read straight from{' '}
+          Check what a card says without digging through the box, or see which spaces border each
+          other on the board. The {TOTAL_ROWS.toLocaleString()} entries here come from{' '}
           <a href={`${REPO}/tree/main/packages/game-data`} className="out">
             ultimatedarktowerdata
           </a>
-          , so it is never a copy that drifts.
+          , an npm package you can use in your own projects.
         </p>
       </header>
 

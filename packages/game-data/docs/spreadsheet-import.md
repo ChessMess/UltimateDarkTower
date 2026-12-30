@@ -41,7 +41,9 @@ asserted in `tests/cardData.test.ts`, so a silent change fails the suite.
 
 **Room pools, not maps.** George originally tried to map dungeon layouts, then realised
 they are procedurally generated — the same named quest looks completely different in two
-games. The map-attempt columns are dead and were dropped.
+games. The map-attempt columns are dead and were dropped. The rooms are what is drawn at
+random; the maps under them are 18 fixed shapes, three per type, now in `DUNGEON_LAYOUTS`.
+Those come from the official app's own maps, not from these workbooks.
 
 **Rooms repeat.** A single delve can hit the same room twice or more, so the unique rooms
 observed per caravan (11 east / 10 north / 9 west) is a **floor, not a total**. The three

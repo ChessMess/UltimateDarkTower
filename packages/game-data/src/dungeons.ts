@@ -1,9 +1,10 @@
 /**
- * dungeons.ts — the six dungeon types and every room card observed in them.
+ * dungeons.ts — the six dungeon types, every room card observed in them, and the maps they
+ * are laid out on.
  *
- * Rooms are drawn at random and CAN repeat within a single delve, so each dungeon's list
- * is a POOL, not a layout — the source spreadsheet records every room seen across many
- * plays (see `docs/spreadsheet-import.md`). 12 rooms plus an entrance per type is
+ * Rooms are drawn at random and CAN repeat within a single delve, so each dungeon's room list
+ * is a POOL — the source spreadsheet records every room seen across many plays (see
+ * `docs/spreadsheet-import.md`). Where the rooms sit is `DUNGEON_LAYOUTS`, at the end. 12 rooms plus an entrance per type is
  * believed to be the real size, but it is not confirmed.
  */
 import type { AdvantageType } from './advantages';
@@ -709,4 +710,330 @@ export const DUNGEON_ROOM_BY_ID: Readonly<Record<string, DungeonRoom>> = Object.
     acc[room.id] = room;
     return acc;
   }, {}),
+);
+
+/** One room's place on a dungeon map. */
+export interface DungeonLayoutRoom {
+  /** Column on the map's 5×5 grid, 0 at the left. */
+  col: number;
+  /** Row on the grid, 0 at the top. */
+  row: number;
+  /** Set where the entrance or the exit can be; the app draws one of each, never the same room. */
+  end?: true;
+  /** Its place on the map's picture: left, top, width and height, as fractions of the picture. */
+  box: readonly [left: number, top: number, width: number, height: number];
+}
+
+/** The shape of one dungeon map. Which card each room holds is drawn at random. */
+export interface DungeonLayout {
+  /** Stable id, `<dungeonType>-<1|2|3>`; the map's picture has the same name. */
+  id: string;
+  name: string;
+  dungeonType: DungeonType;
+  rooms: readonly DungeonLayoutRoom[];
+}
+
+/**
+ * The 18 maps the official app draws dungeons on, three for each type.
+ *
+ * Rooms that share an edge on the grid are connected. The grid says how rooms join, and `box`
+ * where they are painted: Fortress 2, for one, draws (2, 4) beside (2, 3), not below it. In play the app may mirror a map either way. Caravans and other special dungeons have
+ * maps of their own, not listed here.
+ */
+export const DUNGEON_LAYOUTS: readonly DungeonLayout[] = [
+  {
+    id: 'cave-1',
+    name: 'Cave 1',
+    dungeonType: 'cave',
+    rooms: [
+      { col: 0, row: 0, end: true, box: [0.002, 0.036, 0.233, 0.288] },
+      { col: 1, row: 0, box: [0.294, 0.021, 0.233, 0.288] },
+      { col: 1, row: 1, box: [0.208, 0.356, 0.277, 0.303] },
+      { col: 1, row: 2, box: [0.212, 0.717, 0.259, 0.28] },
+      { col: 2, row: 0, end: true, box: [0.634, 0.036, 0.215, 0.306] },
+      { col: 2, row: 2, box: [0.472, 0.415, 0.27, 0.303] },
+      { col: 2, row: 3, box: [0.544, 0.755, 0.213, 0.227] },
+      { col: 3, row: 2, end: true, box: [0.814, 0.317, 0.175, 0.395] },
+    ],
+  },
+  {
+    id: 'cave-2',
+    name: 'Cave 2',
+    dungeonType: 'cave',
+    rooms: [
+      { col: 1, row: 0, end: true, box: [0.112, 0.0, 0.147, 0.2] },
+      { col: 1, row: 1, box: [0.111, 0.208, 0.156, 0.211] },
+      { col: 1, row: 3, box: [0.099, 0.667, 0.231, 0.302] },
+      { col: 2, row: 1, box: [0.379, 0.07, 0.14, 0.186] },
+      { col: 2, row: 2, box: [0.352, 0.282, 0.198, 0.248] },
+      { col: 2, row: 3, end: true, box: [0.337, 0.542, 0.224, 0.27] },
+      { col: 2, row: 4, box: [0.404, 0.812, 0.183, 0.188] },
+      { col: 3, row: 2, box: [0.566, 0.22, 0.181, 0.352] },
+      { col: 4, row: 2, end: true, box: [0.764, 0.174, 0.162, 0.427] },
+    ],
+  },
+  {
+    id: 'cave-3',
+    name: 'Cave 3',
+    dungeonType: 'cave',
+    rooms: [
+      { col: 0, row: 0, box: [0.118, 0.029, 0.219, 0.324] },
+      { col: 0, row: 2, end: true, box: [0.109, 0.414, 0.228, 0.476] },
+      { col: 1, row: 0, end: true, box: [0.373, 0.009, 0.236, 0.33] },
+      { col: 1, row: 1, box: [0.346, 0.339, 0.308, 0.258] },
+      { col: 1, row: 2, box: [0.393, 0.598, 0.271, 0.22] },
+      { col: 1, row: 3, box: [0.48, 0.817, 0.166, 0.183] },
+      { col: 2, row: 0, box: [0.653, 0.029, 0.206, 0.4] },
+      { col: 2, row: 2, end: true, box: [0.673, 0.455, 0.248, 0.35] },
+    ],
+  },
+  {
+    id: 'encampment-1',
+    name: 'Encampment 1',
+    dungeonType: 'encampment',
+    rooms: [
+      { col: 1, row: 0, end: true, box: [0.1, 0.03, 0.206, 0.241] },
+      { col: 1, row: 1, box: [0.114, 0.315, 0.192, 0.261] },
+      { col: 2, row: 1, box: [0.367, 0.292, 0.172, 0.224] },
+      { col: 2, row: 2, box: [0.382, 0.536, 0.201, 0.241] },
+      { col: 2, row: 3, box: [0.399, 0.791, 0.137, 0.182] },
+      { col: 3, row: 1, box: [0.635, 0.188, 0.209, 0.297] },
+      { col: 3, row: 2, end: true, box: [0.661, 0.564, 0.197, 0.273] },
+    ],
+  },
+  {
+    id: 'encampment-2',
+    name: 'Encampment 2',
+    dungeonType: 'encampment',
+    rooms: [
+      { col: 1, row: 1, box: [0.075, 0.033, 0.179, 0.245] },
+      { col: 1, row: 2, box: [0.094, 0.32, 0.231, 0.247] },
+      { col: 1, row: 3, box: [0.068, 0.627, 0.208, 0.286] },
+      { col: 2, row: 1, end: true, box: [0.362, 0.033, 0.194, 0.267] },
+      { col: 2, row: 3, box: [0.361, 0.627, 0.211, 0.317] },
+      { col: 3, row: 1, box: [0.641, 0.006, 0.192, 0.273] },
+      { col: 3, row: 2, box: [0.669, 0.289, 0.183, 0.255] },
+      { col: 3, row: 3, box: [0.637, 0.555, 0.205, 0.236] },
+      { col: 3, row: 4, end: true, box: [0.708, 0.817, 0.144, 0.177] },
+    ],
+  },
+  {
+    id: 'encampment-3',
+    name: 'Encampment 3',
+    dungeonType: 'encampment',
+    rooms: [
+      { col: 0, row: 2, box: [0.026, 0.375, 0.146, 0.268] },
+      { col: 1, row: 2, box: [0.202, 0.413, 0.168, 0.229] },
+      { col: 2, row: 0, end: true, box: [0.43, 0.01, 0.146, 0.198] },
+      { col: 2, row: 1, box: [0.438, 0.217, 0.174, 0.202] },
+      { col: 2, row: 2, box: [0.411, 0.434, 0.168, 0.186] },
+      { col: 2, row: 3, box: [0.46, 0.652, 0.138, 0.161] },
+      { col: 2, row: 4, end: true, box: [0.407, 0.829, 0.147, 0.167] },
+      { col: 3, row: 2, box: [0.628, 0.405, 0.145, 0.283] },
+      { col: 4, row: 2, end: true, box: [0.817, 0.434, 0.156, 0.208] },
+    ],
+  },
+  {
+    id: 'fortress-1',
+    name: 'Fortress 1',
+    dungeonType: 'fortress',
+    rooms: [
+      { col: 0, row: 0, box: [0.144, 0.012, 0.233, 0.288] },
+      { col: 0, row: 1, box: [0.158, 0.31, 0.215, 0.186] },
+      { col: 0, row: 2, box: [0.203, 0.505, 0.228, 0.186] },
+      { col: 0, row: 3, box: [0.136, 0.704, 0.259, 0.28] },
+      { col: 1, row: 0, end: true, box: [0.404, 0.0, 0.233, 0.286] },
+      { col: 1, row: 3, box: [0.415, 0.698, 0.273, 0.191] },
+      { col: 2, row: 1, end: true, box: [0.693, 0.079, 0.262, 0.285] },
+      { col: 2, row: 2, box: [0.717, 0.374, 0.208, 0.245] },
+      { col: 2, row: 3, box: [0.695, 0.63, 0.263, 0.28] },
+    ],
+  },
+  {
+    id: 'fortress-2',
+    name: 'Fortress 2',
+    dungeonType: 'fortress',
+    rooms: [
+      { col: 1, row: 0, end: true, box: [0.088, 0.017, 0.186, 0.227] },
+      { col: 1, row: 2, end: true, box: [0.065, 0.464, 0.208, 0.23] },
+      { col: 2, row: 0, box: [0.339, 0.021, 0.19, 0.2] },
+      { col: 2, row: 1, box: [0.353, 0.261, 0.163, 0.189] },
+      { col: 2, row: 2, box: [0.325, 0.499, 0.234, 0.153] },
+      { col: 2, row: 3, box: [0.33, 0.769, 0.225, 0.138] },
+      { col: 2, row: 4, box: [0.589, 0.752, 0.193, 0.171] },
+      { col: 3, row: 0, box: [0.605, 0.017, 0.187, 0.227] },
+      { col: 3, row: 2, box: [0.609, 0.464, 0.224, 0.23] },
+      { col: 3, row: 4, end: true, box: [0.833, 0.736, 0.156, 0.161] },
+    ],
+  },
+  {
+    id: 'fortress-3',
+    name: 'Fortress 3',
+    dungeonType: 'fortress',
+    rooms: [
+      { col: 0, row: 0, box: [0.144, 0.013, 0.174, 0.189] },
+      { col: 0, row: 1, box: [0.166, 0.231, 0.13, 0.15] },
+      { col: 0, row: 2, box: [0.166, 0.414, 0.13, 0.15] },
+      { col: 0, row: 3, box: [0.166, 0.598, 0.13, 0.148] },
+      { col: 0, row: 4, box: [0.166, 0.786, 0.13, 0.153] },
+      { col: 1, row: 0, end: true, box: [0.355, 0.013, 0.203, 0.22] },
+      { col: 1, row: 2, box: [0.347, 0.348, 0.222, 0.227] },
+      { col: 1, row: 4, end: true, box: [0.347, 0.741, 0.18, 0.212] },
+      { col: 2, row: 2, end: true, box: [0.607, 0.34, 0.239, 0.244] },
+    ],
+  },
+  {
+    id: 'ruins-1',
+    name: 'Ruins 1',
+    dungeonType: 'ruins',
+    rooms: [
+      { col: 0, row: 1, end: true, box: [0.126, 0.177, 0.112, 0.236] },
+      { col: 0, row: 3, box: [0.116, 0.668, 0.127, 0.148] },
+      { col: 1, row: 0, box: [0.313, 0.012, 0.125, 0.152] },
+      { col: 1, row: 1, box: [0.286, 0.208, 0.174, 0.185] },
+      { col: 1, row: 2, box: [0.313, 0.429, 0.13, 0.185] },
+      { col: 1, row: 3, box: [0.291, 0.66, 0.175, 0.144] },
+      { col: 1, row: 4, end: true, box: [0.309, 0.845, 0.134, 0.15] },
+      { col: 2, row: 0, box: [0.487, 0.013, 0.157, 0.18] },
+      { col: 3, row: 0, end: true, box: [0.684, 0.018, 0.187, 0.215] },
+    ],
+  },
+  {
+    id: 'ruins-2',
+    name: 'Ruins 2',
+    dungeonType: 'ruins',
+    rooms: [
+      { col: 1, row: 2, end: true, box: [0.142, 0.387, 0.112, 0.235] },
+      { col: 2, row: 0, box: [0.314, 0.015, 0.126, 0.152] },
+      { col: 2, row: 1, box: [0.292, 0.207, 0.175, 0.186] },
+      { col: 2, row: 2, box: [0.285, 0.415, 0.178, 0.191] },
+      { col: 2, row: 3, box: [0.29, 0.628, 0.173, 0.141] },
+      { col: 2, row: 4, end: true, box: [0.29, 0.805, 0.173, 0.144] },
+      { col: 3, row: 0, box: [0.507, 0.006, 0.173, 0.188] },
+      { col: 3, row: 1, box: [0.521, 0.218, 0.159, 0.176] },
+      { col: 4, row: 1, end: true, box: [0.717, 0.219, 0.186, 0.217] },
+    ],
+  },
+  {
+    id: 'ruins-3',
+    name: 'Ruins 3',
+    dungeonType: 'ruins',
+    rooms: [
+      { col: 1, row: 1, end: true, box: [0.09, 0.056, 0.206, 0.218] },
+      { col: 1, row: 2, box: [0.104, 0.392, 0.179, 0.197] },
+      { col: 1, row: 3, end: true, box: [0.075, 0.683, 0.202, 0.241] },
+      { col: 2, row: 1, box: [0.357, 0.084, 0.181, 0.189] },
+      { col: 2, row: 2, box: [0.342, 0.402, 0.202, 0.215] },
+      { col: 2, row: 3, box: [0.342, 0.669, 0.202, 0.217] },
+      { col: 3, row: 1, end: true, box: [0.61, 0.096, 0.21, 0.192] },
+      { col: 3, row: 2, box: [0.648, 0.353, 0.136, 0.306] },
+      { col: 3, row: 3, box: [0.609, 0.709, 0.205, 0.224] },
+    ],
+  },
+  {
+    id: 'shrine-1',
+    name: 'Shrine 1',
+    dungeonType: 'shrine',
+    rooms: [
+      { col: 1, row: 0, end: true, box: [0.15, 0.016, 0.244, 0.259] },
+      { col: 1, row: 1, box: [0.165, 0.309, 0.191, 0.273] },
+      { col: 2, row: 1, box: [0.404, 0.212, 0.188, 0.288] },
+      { col: 2, row: 2, box: [0.38, 0.527, 0.188, 0.262] },
+      { col: 2, row: 3, box: [0.437, 0.789, 0.164, 0.195] },
+      { col: 3, row: 1, box: [0.666, 0.152, 0.211, 0.329] },
+      { col: 3, row: 2, end: true, box: [0.69, 0.54, 0.219, 0.295] },
+    ],
+  },
+  {
+    id: 'shrine-2',
+    name: 'Shrine 2',
+    dungeonType: 'shrine',
+    rooms: [
+      { col: 1, row: 0, end: true, box: [0.029, 0.013, 0.223, 0.262] },
+      { col: 1, row: 1, box: [0.038, 0.305, 0.189, 0.235] },
+      { col: 1, row: 2, box: [0.088, 0.584, 0.164, 0.226] },
+      { col: 2, row: 0, box: [0.334, 0.028, 0.166, 0.295] },
+      { col: 2, row: 2, box: [0.309, 0.557, 0.173, 0.268] },
+      { col: 3, row: 0, box: [0.577, 0.02, 0.197, 0.315] },
+      { col: 3, row: 2, end: true, box: [0.555, 0.518, 0.172, 0.236] },
+      { col: 3, row: 3, box: [0.559, 0.796, 0.154, 0.177] },
+      { col: 4, row: 0, box: [0.794, 0.006, 0.161, 0.191] },
+      { col: 4, row: 1, box: [0.774, 0.239, 0.191, 0.261] },
+      { col: 4, row: 2, box: [0.778, 0.576, 0.201, 0.276] },
+    ],
+  },
+  {
+    id: 'shrine-3',
+    name: 'Shrine 3',
+    dungeonType: 'shrine',
+    rooms: [
+      { col: 0, row: 4, end: true, box: [0.0, 0.739, 0.136, 0.261] },
+      { col: 1, row: 4, box: [0.167, 0.728, 0.143, 0.271] },
+      { col: 2, row: 0, box: [0.385, 0.001, 0.143, 0.186] },
+      { col: 2, row: 1, box: [0.403, 0.233, 0.157, 0.183] },
+      { col: 2, row: 2, end: true, box: [0.299, 0.415, 0.149, 0.215] },
+      { col: 2, row: 3, box: [0.448, 0.561, 0.156, 0.22] },
+      { col: 2, row: 4, box: [0.34, 0.798, 0.127, 0.2] },
+      { col: 3, row: 0, box: [0.571, 0.039, 0.152, 0.238] },
+      { col: 3, row: 4, box: [0.572, 0.78, 0.124, 0.218] },
+      { col: 4, row: 0, end: true, box: [0.754, 0.001, 0.161, 0.198] },
+      { col: 4, row: 1, box: [0.729, 0.233, 0.155, 0.168] },
+      { col: 4, row: 2, box: [0.806, 0.401, 0.194, 0.229] },
+      { col: 4, row: 3, box: [0.702, 0.63, 0.165, 0.168] },
+      { col: 4, row: 4, end: true, box: [0.795, 0.798, 0.181, 0.2] },
+    ],
+  },
+  {
+    id: 'tomb-1',
+    name: 'Tomb 1',
+    dungeonType: 'tomb',
+    rooms: [
+      { col: 0, row: 2, end: true, box: [0.036, 0.252, 0.159, 0.191] },
+      { col: 0, row: 3, box: [0.024, 0.519, 0.178, 0.208] },
+      { col: 1, row: 3, box: [0.255, 0.517, 0.159, 0.186] },
+      { col: 1, row: 4, end: true, box: [0.229, 0.767, 0.186, 0.188] },
+      { col: 2, row: 1, box: [0.47, 0.05, 0.159, 0.191] },
+      { col: 2, row: 2, box: [0.428, 0.288, 0.181, 0.164] },
+      { col: 2, row: 3, box: [0.47, 0.517, 0.155, 0.258] },
+      { col: 3, row: 2, box: [0.647, 0.255, 0.158, 0.224] },
+      { col: 4, row: 2, end: true, box: [0.845, 0.255, 0.142, 0.224] },
+    ],
+  },
+  {
+    id: 'tomb-2',
+    name: 'Tomb 2',
+    dungeonType: 'tomb',
+    rooms: [
+      { col: 0, row: 1, end: true, box: [0.097, 0.042, 0.157, 0.189] },
+      { col: 0, row: 2, box: [0.086, 0.302, 0.179, 0.215] },
+      { col: 0, row: 3, box: [0.069, 0.58, 0.19, 0.186] },
+      { col: 1, row: 2, box: [0.302, 0.295, 0.158, 0.223] },
+      { col: 2, row: 1, box: [0.542, 0.095, 0.158, 0.186] },
+      { col: 2, row: 2, box: [0.5, 0.33, 0.179, 0.159] },
+      { col: 2, row: 3, box: [0.516, 0.55, 0.144, 0.206] },
+      { col: 2, row: 4, end: true, box: [0.516, 0.813, 0.144, 0.171] },
+      { col: 3, row: 1, end: true, box: [0.736, 0.073, 0.109, 0.221] },
+    ],
+  },
+  {
+    id: 'tomb-3',
+    name: 'Tomb 3',
+    dungeonType: 'tomb',
+    rooms: [
+      { col: 0, row: 1, end: true, box: [0.032, 0.229, 0.125, 0.267] },
+      { col: 1, row: 1, box: [0.208, 0.245, 0.157, 0.221] },
+      { col: 2, row: 1, box: [0.401, 0.245, 0.157, 0.221] },
+      { col: 3, row: 0, box: [0.651, 0.027, 0.158, 0.182] },
+      { col: 3, row: 1, box: [0.619, 0.263, 0.174, 0.205] },
+      { col: 3, row: 2, box: [0.632, 0.508, 0.138, 0.144] },
+      { col: 3, row: 3, box: [0.632, 0.701, 0.138, 0.129] },
+      { col: 3, row: 4, end: true, box: [0.637, 0.858, 0.129, 0.127] },
+      { col: 4, row: 0, end: true, box: [0.844, 0.004, 0.111, 0.226] },
+    ],
+  },
+];
+
+/** Every dungeon layout keyed by its stable `id`. */
+export const DUNGEON_LAYOUT_BY_ID: Readonly<Record<string, DungeonLayout>> = Object.freeze(
+  Object.fromEntries(DUNGEON_LAYOUTS.map((l) => [l.id, l])),
 );

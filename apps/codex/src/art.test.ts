@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { describe, it, expect } from 'vitest';
+import { DUNGEON_LAYOUTS } from 'ultimatedarktowerdata';
 import { ALL_ASSETS, ART_GROUPS, ART_GROUP_BY_ID, TOTAL_ASSETS } from './art';
 
 /**
@@ -16,7 +17,7 @@ import { ALL_ASSETS, ART_GROUPS, ART_GROUP_BY_ID, TOTAL_ASSETS } from './art';
  *
  * One pattern per art directory rather than a single `packages/assets/**` — the art dirs sit at
  * the package root alongside `src/` and `types/`, which a blanket glob would sweep in. The upside
- * of listing them is that a *sixth* art directory is invisible here until someone adds it below,
+ * of listing them is that a *seventh* art directory is invisible here until someone adds it below,
  * which is the same fail-loudly posture as the `> 50` assertion.
  *
  * The patterns must be inline literals: Vite parses this call out of the AST, and a hoisted
@@ -30,6 +31,7 @@ const ART_ON_DISK = Object.keys(
   import.meta.glob([
     '../../../packages/assets/audio/**/*',
     '../../../packages/assets/board/**/*',
+    '../../../packages/assets/dungeon-maps/**/*',
     '../../../packages/assets/glyphs/**/*',
     '../../../packages/assets/models/**/*',
     '../../../packages/assets/tokens/**/*',
@@ -117,6 +119,11 @@ describe('art registry integrity', () => {
       'monuments',
       'quests',
     ]);
+  });
+
+  it('has a dungeon map picture for every layout, under the same id', () => {
+    const maps = ART_GROUP_BY_ID.get('dungeon-maps')!.assets.map((a) => a.id);
+    expect(maps.sort()).toEqual(DUNGEON_LAYOUTS.map((l) => l.id).sort());
   });
 
   it('catalogs the whole sound library, both halves of it', () => {
