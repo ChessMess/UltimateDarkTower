@@ -1,4 +1,4 @@
-/** The command bar: ⌘K or /, then say what happened. */
+/** The command bar: ⌘K or /, then type to find an action and do it. */
 import { useEffect, useRef, useState } from 'react';
 import { allCommands, search, type Command } from './commands';
 
@@ -40,13 +40,13 @@ export function Palette({ onRun }: { onRun?: (c: Command) => void }) {
     <dialog
       ref={ref}
       className="palette"
-      aria-label="Say what happened"
+      aria-label="Find an action"
       onClick={(e) => e.target === ref.current && ref.current?.close()}
     >
       <input
         value={q}
-        placeholder="dragons bone hills · warlord +3 warriors · drop"
-        aria-label="What happened"
+        placeholder="Try “next turn”, “warlord +3” or “dragons bone hills”"
+        aria-label="Find an action"
         role="combobox"
         aria-expanded="true"
         aria-controls="palette-hits"
@@ -78,7 +78,9 @@ export function Palette({ onRun }: { onRun?: (c: Command) => void }) {
             <small>{c.hint}</small>
           </li>
         ))}
-        {hits.length === 0 && <li className="none">Nothing matches. Try a piece and a place.</li>}
+        {hits.length === 0 && (
+          <li className="none">Nothing matches. Try a hero or foe, then a place.</li>
+        )}
       </ul>
     </dialog>
   );

@@ -441,7 +441,7 @@ export default function Table() {
 
       <nav className="tools">
         <button className="ask" onClick={openPalette}>
-          Say what happened <kbd>/</kbd>
+          Find an action <kbd>/</kbd>
         </button>
         <button
           aria-pressed={!quiet}
