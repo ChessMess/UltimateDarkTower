@@ -126,44 +126,42 @@ export function Seal({
   const few = !ended && f.left !== null && f.left <= 2;
   return (
     <div className={`seal${holding ? ' is-holding' : ''}`}>
-      <div className="notes">
-        {!ended && <SupplyWarning left={f.left} />}
-        {f.pending.length > 0 && (
-          <p className="fell">
-            {f.pending.map((p, i) => (
-              <Fragment key={p.kind}>
-                {i > 0 && 'and '}
-                <Fell {...p} />
-              </Fragment>
-            ))}
-            to place. Click a building’s <b>+</b>
-            {f.pending.some((p) => p.kind === 'plain') && (
-              <button onClick={onAssign}>Place all…</button>
-            )}
-          </p>
-        )}
-        {f.pending.map((p) => (
-          <Homeless key={p.kind} kind={p.kind} f={f} />
-        ))}
-        {battling && !f.waiting && (
-          <p className="fell">Skulls you drop now are for the battle. Your turn goes on.</p>
-        )}
-        {/* An event asks for these, and the app takes no other skull meanwhile. */}
-        {f.waiting &&
-          !ended &&
-          companionLink &&
-          f.left !== 0 &&
-          f.session.playerBoards.length > 0 && (
+      {!ended && (
+        <div className="notes">
+          <SupplyWarning left={f.left} />
+          {f.pending.length > 0 && (
+            <p className="fell">
+              {f.pending.map((p, i) => (
+                <Fragment key={p.kind}>
+                  {i > 0 && 'and '}
+                  <Fell {...p} />
+                </Fragment>
+              ))}
+              to place. Click a building’s <b>+</b>
+              {f.pending.some((p) => p.kind === 'plain') && (
+                <button onClick={onAssign}>Place all…</button>
+              )}
+            </p>
+          )}
+          {f.pending.map((p) => (
+            <Homeless key={p.kind} kind={p.kind} f={f} />
+          ))}
+          {battling && !f.waiting && (
+            <p className="fell">Skulls you drop now are for the battle. Your turn goes on.</p>
+          )}
+          {/* An event asks for these, and the app takes no other skull meanwhile. */}
+          {f.waiting && companionLink && f.left !== 0 && f.session.playerBoards.length > 0 && (
             <button className="extra" onClick={dropExtraSkull}>
               Drop a skull for this event
             </button>
           )}
-        {f.waiting && !ended && f.session.config.expansions?.includes('covenant') && (
-          <button className="extra" onClick={dropDoomSkull}>
-            Drop a doom skull
-          </button>
-        )}
-      </div>
+          {f.waiting && f.session.config.expansions?.includes('covenant') && (
+            <button className="extra" onClick={dropDoomSkull}>
+              Drop a doom skull
+            </button>
+          )}
+        </div>
+      )}
       <div className="compass" ref={compass}>
         {KINGDOMS.map((k) => (
           <button
@@ -179,8 +177,14 @@ export function Seal({
       </div>
       <button
         className="skull"
-        disabled={f.waiting}
-        aria-label={f.waiting ? 'Your app isn’t taking a skull now' : 'Drop a skull'}
+        disabled={f.waiting || !!ended}
+        aria-label={
+          ended
+            ? 'The game is over'
+            : f.waiting
+              ? 'Your app isn’t taking a skull now'
+              : 'Drop a skull'
+        }
         onPointerDown={(e) => {
           if (e.button) return;
           e.currentTarget.setPointerCapture(e.pointerId);

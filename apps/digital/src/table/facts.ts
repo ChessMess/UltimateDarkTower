@@ -67,6 +67,7 @@ export function useFacts() {
           foes: foes.filter((x) => FOE_BY_ID[x.art ?? '']?.level === level),
         };
       }),
+      ended,
       reminders: ended ? [] : activeReminders(session, board),
       where: (hero: string) => board?.tokens[hero]?.location,
     };

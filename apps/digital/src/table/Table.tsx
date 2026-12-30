@@ -474,7 +474,7 @@ export default function Table() {
         </div>
       </nav>
 
-      {heroes.length > 0 && <Stall f={f} seats={seats} onOpen={() => market.enter()} />}
+      {heroes.length > 0 && !f.ended && <Stall f={f} seats={seats} onOpen={() => market.enter()} />}
       {shopper && !open && (
         <Market
           f={f}
