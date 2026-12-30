@@ -75,13 +75,12 @@ is authoritative. Both kept the `boxInventory` spelling; a look at the actual ca
 
 ## Expeditions torments and rewards
 
-- **`Marauding`** (Grizzled Mariner): this data lets you gain 1 gear as one of the choices; a later spreadsheet leaves gear out.
-- **`Brash`** (alternate virtue): that spreadsheet adds "When you Battle, you may roll the haggle die and gain the result."
-- The **`Creeping Darkness`** corruptions come from that spreadsheet alone. Check them against the printed cards.
+- ~~`Marauding` and `Brash`~~: answered from the physical game (Dec 2026). `Marauding` does offer 1 gear, and `Brash` does let you
+  roll the haggle die when you Battle.
+- ~~The `Creeping Darkness` corruptions~~: all 30 checked against a scan of the printed cards (Dec 2026).
 - `Codex of the Broken Hour` is printed "guardian statute", and `Stranglevine Totem` "move a foe
   up 2 spaces". Both are corrected here.
 
 ## Alliances skulls
 
-- `boxInventory.ts` counts **11 power skulls of each kind**; the rulebook's component list says 8, which
-  `expansionPieces.ts` uses. Count them in a box.
+- ~~8 or 11 power skulls of each kind~~: 11, counted in a box (Dec 2026). The rulebook's component list says 8.
