@@ -15,6 +15,7 @@ import {
   type Tower3DView,
   type DiscMetrics,
 } from 'ultimatedarktowerdisplay';
+import { isScaledDown } from './phone';
 
 /** The same as `.stat-…` in base.css. */
 export const STATUS_COLOR: Record<string, string> = {
@@ -115,7 +116,7 @@ export class Scene {
 
   /** Dots drawn per pixel, at most: this costs more than anything else on the table. */
   setSharpness(most: number) {
-    const ratio = Math.min(devicePixelRatio, most);
+    const ratio = Math.min(devicePixelRatio, isScaledDown() ? 1 : most);
     this.ctx.renderer.setPixelRatio(ratio);
     this.bloom?.finalComposer.setPixelRatio(ratio);
   }

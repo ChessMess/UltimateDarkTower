@@ -1854,9 +1854,6 @@
   .shade::before {
     opacity: 1;
   }
-  .table > footer {
-    padding-right: 70px;
-  }
 }
 /* Room for the glow: the wipe clips whatever lies outside the letters' own box. */
 .omen strong {
@@ -1893,4 +1890,76 @@
 .table .hand,
 .tablet {
   height: 134px;
+}
+
+/* ── Tablets, and phones, which get a tablet's canvas (phone.ts) ── */
+/* The panel that starts a game goes over the skull and its compass. */
+.table > footer:has(> .panel) {
+  z-index: 6;
+}
+/* The skull, its compass and its notes go over the tags on the board. */
+.seal {
+  z-index: 3;
+}
+/* No keyboard, no hints for one. */
+@media (pointer: coarse) {
+  .table kbd {
+    display: none;
+  }
+}
+/* Held sideways: the hand sits in the space the skull leaves. Wider than this, it clears the skull by itself. */
+@media (max-width: 1365px) {
+  .table > footer {
+    padding-right: 212px;
+  }
+  .tablet {
+    width: clamp(160px, min(max(186px, 16.4vw), (100vw - 253px) / 4), 246px);
+  }
+  .table .codex > header button {
+    white-space: nowrap;
+  }
+}
+/* Short: the notes above the skull reach the market, which gives up its names for them. */
+@media (max-height: 760px) {
+  .seal .notes {
+    right: 76px;
+  }
+  .ware > span:first-child {
+    display: none;
+  }
+}
+/* Held upright: no room beside the skull, so it stands above the hand, clear of a raised card. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .table > footer {
+    padding-right: 0;
+  }
+  .tablet {
+    width: clamp(160px, (100vw - 47px) / 4, 246px);
+  }
+  .seal {
+    bottom: 236px;
+  }
+  .shade::before {
+    background:
+      radial-gradient(ellipse 300px 320px at 80px 310px, #0a070df5 50%, transparent),
+      radial-gradient(
+        ellipse 300px 130px at calc(100% - 110px) calc(100% - 475px),
+        #0a070de0 30%,
+        transparent
+      );
+  }
+  .table h1 {
+    font-size: 46px;
+  }
+  .table .stepper {
+    top: 0;
+  }
+  .table .tools > .ask {
+    min-width: 0;
+  }
+  /* Between the foes on the left and the market on the right. */
+  .whisper {
+    inset-inline: 255px 145px;
+    max-width: calc(100vw - 400px);
+  }
 }
