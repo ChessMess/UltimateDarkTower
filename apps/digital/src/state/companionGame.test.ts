@@ -101,11 +101,11 @@ describe('a companion’s game', () => {
   it('starts an Alliances game with its power skulls among the 24, and moves the guild quest', () => {
     store().setupFromCompanion({
       ...SETUP,
-      power: { blight: 2, omen: 8, fire: 99, frost: -1, gold: 3 } as never,
+      power: { blight: 2, omen: 11, fire: 99, frost: -1, gold: 3 } as never,
     });
     expect(store().session.config.expansions).toEqual(['alliances']);
     expect(store().session.guilds?.influence).toBe(8);
-    expect(powerCount(board(), 'powerInGame')).toEqual({ blight: 2, omen: 8, fire: 0, frost: 0 });
+    expect(powerCount(board(), 'powerInGame')).toEqual({ blight: 2, omen: 11, fire: 0, frost: 0 });
     expect(skullsLeft(board(), 0)).toBe(8);
     store().foeFromCompanion({ id: '1', foe: 'guild-quest', location: 'Bone Hills' });
     store().foeFromCompanion({ id: '2', foe: 'guild-quest', location: 'Dayside' });

@@ -4,6 +4,9 @@ import { POWER_SKULLS, powerAt, type PowerSkull } from '@/session';
 import type { BoardState } from 'ultimatedarktowerboard';
 import { EXPANSION_PIECE_BY_ID } from './udtData';
 
+/** How many of each kind there are. */
+export const POWER_SKULLS_IN_BOX = EXPANSION_PIECE_BY_ID['blight-skull'].count;
+
 export const powerLoss = (kind: PowerSkull): string =>
   spellOut(EXPANSION_PIECE_BY_ID[`${kind}-skull`].lose!);
 

@@ -43,7 +43,11 @@ export const ALTERNATE_VIRTUES: readonly Virtue[] = [
     name: 'Ambitious',
     ability: "After you take your Banner action, you can take another player's Banner action.",
   },
-  { name: 'Brash', ability: 'Ignore the Cancel face of the haggle die.' },
+  {
+    name: 'Brash',
+    ability:
+      'Ignore the Cancel face of the haggle die. When you Battle, you may roll the haggle die and gain the result.',
+  },
   { name: 'Charismatic', ability: 'After you Reinforce, gain 4 warriors.' },
   {
     name: 'Charming',

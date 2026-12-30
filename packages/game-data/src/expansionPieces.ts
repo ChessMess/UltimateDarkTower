@@ -1,8 +1,8 @@
 /**
  * expansionPieces.ts — the skulls, tokens and figures the expansions add, and what each does.
  *
- * Reworded from the rulebooks, whose component lists the counts are from. `boxInventory.ts` counts 11 power skulls
- * of each kind, not 8. Cards aren't here: they're in the card datasets.
+ * Reworded from the rulebooks, whose component lists the counts are from, but for the power skulls: the
+ * Alliances rulebook lists 8 of each kind, and the box holds 11 (counted). Cards aren't here: they're in the card datasets.
  * Expeditions' site tokens are in `EXPEDITIONS`, its torments and gear upgrades in `expeditionCards.ts`.
  */
 import type { ContentSource } from './heroes';
@@ -81,7 +81,7 @@ export const EXPANSION_PIECES: readonly ExpansionPiece[] = [
     id: 'blight-skull',
     name: 'Blight skull',
     source: 'alliances',
-    count: 8,
+    count: 11,
     color: 'green',
     lose: '1 item',
     text: 'Works as a regular skull, and a hero who enters its space also loses what it takes. With several there, resolve each in any order.',
@@ -90,7 +90,7 @@ export const EXPANSION_PIECES: readonly ExpansionPiece[] = [
     id: 'omen-skull',
     name: 'Omen skull',
     source: 'alliances',
-    count: 8,
+    count: 11,
     color: 'purple',
     lose: '1[I]',
     text: 'Works as a regular skull, and a hero who enters its space also loses what it takes. With several there, resolve each in any order.',
@@ -99,7 +99,7 @@ export const EXPANSION_PIECES: readonly ExpansionPiece[] = [
     id: 'fire-skull',
     name: 'Fire skull',
     source: 'alliances',
-    count: 8,
+    count: 11,
     color: 'red',
     lose: '4[W]',
     text: 'Works as a regular skull, and a hero who enters its space also loses what it takes. With several there, resolve each in any order.',
@@ -108,7 +108,7 @@ export const EXPANSION_PIECES: readonly ExpansionPiece[] = [
     id: 'frost-skull',
     name: 'Frost skull',
     source: 'alliances',
-    count: 8,
+    count: 11,
     color: 'blue',
     lose: '1[S]',
     text: 'Works as a regular skull, and a hero who enters its space also loses what it takes. With several there, resolve each in any order.',

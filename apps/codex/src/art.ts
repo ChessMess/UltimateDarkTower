@@ -13,6 +13,7 @@ import { tokenUrls } from '@udtc/assets/tokens';
 import { boardFullPng } from '@udtc/assets/board';
 import { boardSmall } from '@udtc/assets/board-small';
 import { dungeonMapUrls } from '@udtc/assets/dungeon-maps';
+import { expeditionBoardUrls } from '@udtc/assets/expedition-boards';
 import { towerGlb } from '@udtc/assets/models';
 import { glyphSvg, allGlyphsSvg, glyphsPng } from '@udtc/assets/glyphs';
 import { audioUrls } from '@udtc/assets/audio';
@@ -273,6 +274,23 @@ export const ART_GROUPS: ArtGroup[] = [
       kind: 'image',
       url,
       related: [{ label: `${titleCase(id)}, rooms marked`, dataset: 'dungeon-layouts', id }],
+    })),
+  },
+  {
+    id: 'expedition-boards',
+    name: 'Expedition boards',
+    section: 'Expedition boards',
+    blurb:
+      'The four Expeditions boards, from photos of the printed ones: straightened, with glare and colour ' +
+      'casts reduced. Named for their EXPEDITION_BOARDS entry in ultimatedarktowerdata.',
+    importPath: "import { expeditionBoardUrls } from '@udtc/assets/expedition-boards';",
+    assets: Object.entries(expeditionBoardUrls).map(([id, url]): Asset => ({
+      id,
+      name: titleCase(id),
+      file: `expedition-boards/${id}.jpg`,
+      kind: 'image',
+      url,
+      related: [{ label: `${titleCase(id)}, its spaces`, dataset: 'expedition-boards', id }],
     })),
   },
   ...tokenGroups(),

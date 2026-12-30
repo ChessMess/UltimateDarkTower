@@ -122,6 +122,7 @@ On 2026-12-30 these came from a component spreadsheet, _RTDT Expansion Info_ v4:
 the 30 `Creeping Darkness` corruptions, every hero's `flavor` and starting warriors, and the haggle die's repeated face.
 The reward and token counts add up to the rulebook's. Its 32 torments, tiers included, and its reward texts agree with the
 ones read from the videos. BoardGameGeek also counts 30 corruptions in Creeping Darkness, an Expeditions Kickstarter bonus.
+Their text was then checked against a scan of the printed cards, and matches.
 
 ## Guild boards
 

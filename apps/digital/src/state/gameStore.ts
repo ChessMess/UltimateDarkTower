@@ -24,6 +24,7 @@ import {
   type CompanionSetup,
   type CompanionStatus,
 } from '@/link/companionLink';
+import { POWER_SKULLS_IN_BOX } from '@/lib/powerSkulls';
 import { builtAt, foundationAt, foundationId, OFFERINGS, takesSkulls } from '@/lib/monuments';
 import {
   ADVERSARY_ROSTER,
@@ -633,7 +634,7 @@ export const useGameStore = create<GameStore>((set, get) => {
             powerSkulls: Object.fromEntries(
               POWER_SKULLS.map((kind) => {
                 const n = power[kind];
-                return [kind, Number.isInteger(n) && n! >= 0 && n! <= 8 ? n : 0];
+                return [kind, Number.isInteger(n) && n! >= 0 && n! <= POWER_SKULLS_IN_BOX ? n : 0];
               }),
             ),
           }),

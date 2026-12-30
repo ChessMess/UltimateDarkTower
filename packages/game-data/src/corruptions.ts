@@ -213,7 +213,7 @@ export const CORRUPTIONS: readonly Corruption[] = [
     source: 'expeditions',
     deck: 'Creeping Darkness',
     description:
-      'You cannot have more than 5[S]. (Lose any excess spirit when you gain this corruption.)',
+      'You cannot have more than 5 spirit. (Lose any excess spirit when you gain this corruption.)',
   },
   {
     id: 'disgraced',
@@ -349,7 +349,7 @@ export const CORRUPTIONS: readonly Corruption[] = [
     source: 'expeditions',
     deck: 'Creeping Darkness',
     description:
-      'You cannot have more than 20[W]. (Lose any excess warriors when you gain this corruption.)',
+      'You cannot have more than 20 warriors. (Lose any excess warriors when you gain this corruption.)',
   },
   {
     id: 'unrepentant',

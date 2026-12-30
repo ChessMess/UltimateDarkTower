@@ -25,6 +25,10 @@
       "types": "./types/dungeon-maps.d.ts",
       "default": "./src/dungeon-maps/index.ts"
     },
+    "./expedition-boards": {
+      "types": "./types/expedition-boards.d.ts",
+      "default": "./src/expedition-boards/index.ts"
+    },
     "./board-small": {
       "types": "./types/board-small.d.ts",
       "default": "./src/board/small.ts"

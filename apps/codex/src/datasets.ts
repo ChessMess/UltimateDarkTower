@@ -400,6 +400,30 @@ export const DATASETS: Dataset[] = [
       })),
   },
   {
+    id: 'expedition-boards',
+    name: 'Expedition boards',
+    group: 'Reference',
+    exports: ['EXPEDITION_BOARDS', 'EXPEDITION_BOARD_BY_ID'],
+    rows: D.EXPEDITION_BOARDS.map((b) => {
+      const count = (kind: D.ExpeditionSpaceKind) => b.spaces.filter((x) => x.kind === kind).length;
+      return {
+        id: b.id,
+        name: D.EXPEDITION_BY_ID[b.id].name,
+        majorRewards: count('major'),
+        minorRewards: count('minor'),
+        sites: count('site'),
+        pathTokens: count('path'),
+        printedCosts: b.spaces.filter((x) => x.cost).map((x) => `${x.cost} × ${x.amount}`),
+        paths: b.paths.length,
+        oneWayPaths: b.paths.filter((p) => p[2]).length,
+      };
+    }),
+    key: byId,
+    columns: ['name', 'majorRewards', 'minorRewards', 'sites', 'pathTokens', 'printedCosts'],
+    note: 'How many spaces of each kind the boards have. These are counts; the package has every space, its place on the picture and how they join. The pictures are under Graphics.',
+    related: (r) => [{ label: 'The expedition', dataset: 'expeditions', id: s(r, 'id') }],
+  },
+  {
     id: 'torment-setup',
     name: 'Torment setup',
     group: 'Reference',
