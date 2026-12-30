@@ -61,7 +61,7 @@ registry-is-the-app design, just pointed at different data.)
   build — always check `vite build` too.
 - **There is no asset tree-shaking.** `emitFile` runs in `transform`, _before_ tree-shaking, so
   every asset a module references is written to disk even if the export is unused. The module
-  split (`/tokens`, `/board`, `/board-small`, `/dungeon-maps`, `/expedition-boards`, `/models`, `/glyphs`, `/audio`, `/audio-effects`)
+  split (`/tokens`, `/board`, `/board-small`, `/board-webp`, `/dungeon-maps`, `/expedition-boards`, `/models`, `/glyphs`, `/audio`, `/audio-effects`)
   **is** the granularity — that is why they are separate subpaths rather than one barrel. Proven
   the hard way: `board` and `board-small` started as one module, and `apps/creator` — which
   explicitly wants only the downscale — emitted the 22 MB PNG anyway, 34 MB of dist for a 13 MB app.

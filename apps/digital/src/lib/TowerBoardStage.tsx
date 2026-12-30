@@ -22,7 +22,7 @@ import type {
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
 import { tokenUrls, tokenArt, skullGlb } from '@udtc/assets/tokens';
 import { markerImage, markerLabel } from '@/features/board/markers';
-import { boardFullPng } from '@udtc/assets/board';
+import { boardWebp } from '@udtc/assets/board-webp';
 import { towerGlb } from '@udtc/assets/models';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { companionLink, useGameStore } from '@/state/gameStore';
@@ -194,7 +194,7 @@ export function TowerBoardStage({
       resolveTokenImage: (ref, view) => tokenImage?.(ref, view) ?? resolveTokenImage(ref, view),
       tokenLabel: (ref) => (ref.kind === 'marker' ? markerLabel(ref.id) : null),
       tokenArt,
-      boardImageUrl: boardFullPng,
+      boardImageUrl: boardWebp,
       modelUrl: towerGlb,
       editingUI: false,
       persist,

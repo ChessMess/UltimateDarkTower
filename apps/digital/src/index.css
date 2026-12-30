@@ -41,9 +41,17 @@ button:hover {
   border-color: var(--accent);
 }
 
-.loading {
+/* The same words from the first paint until the table is drawn: index.html, main.tsx, then Table.tsx. */
+p.loading {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
   display: grid;
   place-items: center;
-  height: 100%;
   margin: 0;
+  background: #0a070d;
+  color: #f3e6d3;
+  font:
+    500 clamp(20px, 5vmin, 34px) system-ui,
+    sans-serif;
 }

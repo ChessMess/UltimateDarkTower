@@ -218,7 +218,7 @@ export default function Table() {
   const [late, setLate] = useState(false);
   useEffect(() => {
     if (world) return;
-    const t = window.setTimeout(() => setLate(true), 15000);
+    const t = window.setTimeout(() => setLate(true), 20000);
     return () => clearTimeout(t);
   }, [world]);
 
@@ -294,13 +294,17 @@ export default function Table() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orphan]);
   const { advanceTurn, retreatTurn, dismissReminder } = useProgressActions();
-  const remain = (f.months - f.month) * f.turns + f.turns - f.turn + 1;
 
   return (
     <div
       className={`table${bare ? ' is-bare' : ''}${world || late ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${market.shopped ? ' has-shopped' : ''}`}
       style={{ '--dread': dread } as CSSProperties}
     >
+      {!world && !late && (
+        <p className="loading" role="status">
+          Setting the table…
+        </p>
+      )}
       <PhoneNotice />
       <StaleSessionDialog />
       <CompanionStart />
@@ -398,10 +402,10 @@ export default function Table() {
       <Omens omens={omens} />
 
       <header className="when">
-        <h1>Month {f.month}</h1>
-        <p>
-          Turn {f.turn}. {companionLink ? '' : <>{remain} remain.</>}
-        </p>
+        <h1>
+          Month {f.month} <small>of {f.months}</small>
+        </h1>
+        <p>Turn {f.turn}</p>
         {!companionLink && (
           <span className="stepper">
             <button onClick={retreatTurn} aria-label="Back a turn">

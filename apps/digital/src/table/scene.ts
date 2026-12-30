@@ -54,7 +54,7 @@ export class Scene {
   /** React mounts twice while developing; only the last stage counts. */
   private static live: Scene | null = null;
   private dead = false;
-  private loaded = false;
+  private loadedAt = 0;
   static current: Scene | null = null;
 
   constructor(readonly stage: BoardStageView) {
@@ -77,7 +77,7 @@ export class Scene {
         this.ctx = ctx;
       },
       onModelLoaded: () => {
-        this.loaded = true;
+        this.loadedAt = performance.now();
         this.begin();
       },
       update: (dt) => {
@@ -94,12 +94,16 @@ export class Scene {
     });
   }
 
-  /** Once the tower and the board are both there: a view joined late hears of the tower first. */
+  /** Once the tower, the board and its picture are there: a view joined late hears of the tower first. */
   private begin() {
-    if (this.dead || this.ready || !this.loaded) return;
+    if (this.dead || this.ready || !this.loadedAt) return;
     const { view } = this;
     const board = this.ctx.scene.getObjectByName('ultimatedarktowerboard:board');
-    if (!board?.children.some((c) => c instanceof THREE.Mesh)) return;
+    const surface = board?.children.find((c) => c instanceof THREE.Mesh);
+    if (!surface) return;
+    // The picture can fail, and the table works without it, so don't wait for ever.
+    const { map } = surface.material as THREE.MeshBasicMaterial;
+    if (map && !map.image && performance.now() - this.loadedAt < 10000) return;
     this.disc = view.getDiscMetrics();
     this.ready = true;
     view.applyLightingConfig({

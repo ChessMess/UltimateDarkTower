@@ -12,6 +12,7 @@
 import { tokenUrls } from '@udtc/assets/tokens';
 import { boardFullPng } from '@udtc/assets/board';
 import { boardSmall } from '@udtc/assets/board-small';
+import { boardWebp } from '@udtc/assets/board-webp';
 import { dungeonMapUrls } from '@udtc/assets/dungeon-maps';
 import { expeditionBoardUrls } from '@udtc/assets/expedition-boards';
 import { towerGlb } from '@udtc/assets/models';
@@ -223,7 +224,7 @@ export const ART_GROUPS: ArtGroup[] = [
     name: 'Board art',
     section: 'Board & models',
     blurb:
-      'The game board, in two resolutions of the same artwork. Board geometry is ' +
+      'The game board, the same artwork in two resolutions, the larger also as a WebP. Board geometry is ' +
       'resolution-independent — BOARD_IMAGE_INFO is normalized [0,1] — so the small variant ' +
       'annotates identically to the full-resolution original.',
     importPath: "import { boardSmall } from '@udtc/assets/board-small';",
@@ -241,6 +242,15 @@ export const ART_GROUPS: ArtGroup[] = [
         file: 'board/board.png',
         kind: 'image',
         url: boardFullPng,
+        heavy: true,
+        preview: boardSmall,
+      },
+      {
+        id: 'board-webp',
+        name: 'Board (4096², WebP)',
+        file: 'board/board.webp',
+        kind: 'image',
+        url: boardWebp,
         heavy: true,
         preview: boardSmall,
       },
