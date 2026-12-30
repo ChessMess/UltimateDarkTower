@@ -31,9 +31,7 @@
 - 94e1b72: The 3D tower no longer flashes black while its window is resized.
 - Updated dependencies [0d72ef9]
 - Updated dependencies [a8b5e7b]
-- Updated dependencies [94e1b72]
   - ultimatedarktowerdata@3.2.0
-  - ultimatedarktowerdisplay@2.1.1
 
 ## 0.3.0
 
