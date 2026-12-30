@@ -49,9 +49,16 @@ export interface TowerBoardStageProps {
   className?: string;
   /** A picture to use for a token instead of the usual one. */
   tokenImage?: typeof resolveTokenImage;
+  /** Whether the layout chosen here is remembered. */
+  persist?: boolean;
 }
 
-export function TowerBoardStage({ onReady, className, tokenImage }: TowerBoardStageProps) {
+export function TowerBoardStage({
+  onReady,
+  className,
+  tokenImage,
+  persist = true,
+}: TowerBoardStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<BoardStageView | null>(null);
 
@@ -190,6 +197,7 @@ export function TowerBoardStage({ onReady, className, tokenImage }: TowerBoardSt
       boardImageUrl: boardFullPng,
       modelUrl: towerGlb,
       editingUI: false,
+      persist,
       shakeButtons: true,
       // The 3D tower loads lazily; once it's on, paint the current state into it.
       onTowerToggle: (enabled) => {

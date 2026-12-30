@@ -115,16 +115,7 @@ export function TowerPanel() {
           ))}
         </details>
       )}
-      {supply.left === 0 && (
-        <p className="reminder reminder-danger" role="status">
-          No skulls are left. If you must take one now, you lose the game.
-        </p>
-      )}
-      {supply.left !== null && supply.left > 0 && supply.left <= 2 && (
-        <p className="reminder reminder-info" role="status">
-          Nearly out of skulls. Cleanse a building soon: you lose if you must take one and can’t.
-        </p>
-      )}
+      <SupplyWarning left={supply.left} />
       <button className="tower-drop" onClick={dropSkull} disabled={waiting}>
         Drop skull
       </button>
@@ -190,5 +181,19 @@ export function TowerPanel() {
         </p>
       )}
     </section>
+  );
+}
+
+/** Running out of skulls, which loses the game. Shown beside whatever drops one. */
+export function SupplyWarning({ left }: { left: number | null }) {
+  if (left === null || left > 2) return null;
+  return left === 0 ? (
+    <p className="reminder reminder-danger" role="status">
+      No skulls are left. If you must take one now, you lose the game.
+    </p>
+  ) : (
+    <p className="reminder reminder-info" role="status">
+      Nearly out of skulls. Cleanse a building soon: you lose if you must take one and can’t.
+    </p>
   );
 }

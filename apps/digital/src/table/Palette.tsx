@@ -66,7 +66,8 @@ export function Palette({ onRun }: { onRun?: (c: Command) => void }) {
       <ul id="palette-hits" role="listbox" aria-label="Matches">
         {hits.map((c, i) => (
           <li
-            key={c.label}
+            // A row keeps nothing of its own.
+            key={i}
             id={`hit-${i}`}
             role="option"
             aria-selected={i === at}

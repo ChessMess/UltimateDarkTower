@@ -70,8 +70,8 @@ export function allCommands(): Command[] {
     });
   }
   const { current } = Scene;
-  if (current?.ownNames) out.push({ label: 'Open the market', hint: 'K', run: openMarket });
-  if (current) {
+  out.push({ label: 'Open the market', hint: 'K', run: openMarket });
+  if (current?.ready) {
     out.push({ label: 'Shake the skulls loose', hint: 'tower', run: () => current.shakeSkulls() });
     out.push({ label: 'Shake the tower', hint: 'tower', run: () => current.shakeTower() });
     out.push({
@@ -116,6 +116,13 @@ export function allCommands(): Command[] {
   const foes = [...FOES].sort(
     (a, b) => Number(inGame.includes(b.id)) - Number(inGame.includes(a.id)),
   );
+  const movable = [
+    ...new Map(
+      Object.values(board.tokens)
+        .filter((t) => t.typeId === 'foe')
+        .map((t) => [`${t.art}|${t.location}`, t]),
+    ).values(),
+  ];
   for (const { name } of LOCATIONS) {
     for (const h of config.heroes)
       out.push({
@@ -134,8 +141,9 @@ export function allCommands(): Command[] {
           s.placeFoe(nextFoeId(now.tokens, f.id), f.id, name, statusForLevel(now, f.level));
         },
       });
-    for (const t of Object.values(board.tokens))
-      if (t.typeId === 'foe' && t.location !== name)
+    // Two of a kind on one space are the same to move.
+    for (const t of movable)
+      if (t.location !== name)
         out.push({
           label: `Move ${foeName(t.art ?? '')} from ${t.location} to ${name}`,
           hint: 'foe',

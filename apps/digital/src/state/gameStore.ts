@@ -93,6 +93,8 @@ interface GameStore {
   skullsPlaced: boolean;
   drumPositions: [number, number, number];
   boardState: BoardState | null;
+  /** Goes up each time a game takes the place of another, even an earlier save of the same one. */
+  gamesOpened: number;
 
   /**
    * A session's board state waiting for a board to mount (boot restore, or the gap
@@ -336,7 +338,11 @@ export const useGameStore = create<GameStore>((set, get) => {
    */
   const applySession = (session: GameSession) => {
     const board = get().boardSource;
-    set({ skullPoses: session.tower.skulls ?? [], skullsPlaced: false });
+    set({
+      gamesOpened: get().gamesOpened + 1,
+      skullPoses: session.tower.skulls ?? [],
+      skullsPlaced: false,
+    });
     applyGameSession(session, towerSource, board);
     set(board ? { session } : { session, pendingBoardState: session.board });
   };
@@ -377,6 +383,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     brokenSeals: towerSource.getBrokenSeals(),
     skullPoses: [],
     skullsPlaced: false,
+    gamesOpened: 0,
     drumPositions: [
       towerSource.getState().drum[0].position,
       towerSource.getState().drum[1].position,

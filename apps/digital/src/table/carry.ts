@@ -46,6 +46,12 @@ export function useCarry(
       const lift = scene.disc.radius * 0.09;
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       const ray = new THREE.Raycaster();
+      const movableAt = (e: PointerEvent) => {
+        const hit = pieceAt(scene, e.clientX, e.clientY);
+        return hit && ['hero', 'foe', 'adversary'].includes(hit.userData.selection.kind)
+          ? hit
+          : null;
+      };
       const down = (e: PointerEvent) => {
         // The scene swallows presses on a piece, so this listens before it does.
         if (
@@ -55,8 +61,8 @@ export function useCarry(
           useGameStore.getState().boardLocationPick?.isArmed()
         )
           return;
-        const hit = pieceAt(scene, e.clientX, e.clientY);
-        if (!hit || !['hero', 'foe', 'adversary'].includes(hit.userData.selection.kind)) return;
+        const hit = movableAt(e);
+        if (!hit) return;
         node = hit;
         finger = e.pointerId;
         // The view holds still under a piece in hand.
@@ -69,7 +75,7 @@ export function useCarry(
         if (!node) {
           if (e.buttons || e.target !== canvas || e.timeStamp - looked < 60) return;
           looked = e.timeStamp;
-          canvas.style.cursor = pieceAt(scene, e.clientX, e.clientY) ? 'grab' : '';
+          canvas.style.cursor = movableAt(e) ? 'grab' : '';
           return;
         }
         if (!held && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return;

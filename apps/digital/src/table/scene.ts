@@ -16,12 +16,13 @@ import {
   type DiscMetrics,
 } from 'ultimatedarktowerdisplay';
 
+/** The same as `.stat-…` in base.css. */
 export const STATUS_COLOR: Record<string, string> = {
   panicked: '#83d3bd',
   unsteady: '#b9d98c',
   ready: '#cdbfcd',
   savage: '#ffb14a',
-  lethal: '#ff5a36',
+  lethal: '#ff6a45',
 };
 const RING = new THREE.RingGeometry(0.72, 1, 48).rotateX(-Math.PI / 2);
 const board = resolveBoard(RTDT_BOARD_DEFINITION);
@@ -41,7 +42,7 @@ export class Scene {
   ctx!: ScenePluginContext;
   view!: Tower3DView;
   disc!: DiscMetrics;
-  private ready = false;
+  ready = false;
   private waiting: ((s: Scene) => void)[] = [];
   private frames = new Set<(dt: number) => void>();
   private poll: number;
@@ -54,7 +55,6 @@ export class Scene {
   private dead = false;
   private loaded = false;
   static current: Scene | null = null;
-  ownNames = false;
 
   constructor(readonly stage: BoardStageView) {
     Scene.live?.dispose();
@@ -200,7 +200,7 @@ export class Scene {
       for (const label of node.children)
         if (label instanceof THREE.Sprite) {
           label.scale.divideScalar(k);
-          label.visible = !this.ownNames;
+          label.visible = false;
         }
       if (!moves) continue;
       node.userData.rest = node.position.clone();

@@ -680,15 +680,22 @@
   color: #ff9d80;
 }
 .seal .fell {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  width: 232px;
   margin: 0;
   text-align: right;
   line-height: 1.22;
   color: #ffe0d4;
   text-shadow: var(--shadow);
+}
+.seal .notes {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 232px;
+}
+.seal .notes .reminder {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.25;
 }
 .seal .fell strong {
   font: 500 24px/1 var(--display);
@@ -1729,7 +1736,8 @@
     0 0 3px #000,
     0 0 6px #000,
     0 1px 10px #000;
-  white-space: nowrap;
+  white-space: pre;
+  text-align: center;
   pointer-events: none;
 }
 .three:has(.omen, .seal.is-holding, .tag.wants) .token-name {

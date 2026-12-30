@@ -42,7 +42,7 @@ import {
   CompanionStart,
   LostMonumentNote,
 } from '@/features/tower/CompanionPanel';
-import { TowerPanel } from '@/features/tower/TowerPanel';
+import { SupplyWarning, TowerPanel } from '@/features/tower/TowerPanel';
 import {
   useBoardActions,
   usePlayerBoardAction,
@@ -113,7 +113,10 @@ export default function Table() {
   const shopping = useRef(false);
   const [held, setHeld] = useState<Carried | null>(null);
   const [omens, setOmens] = useState<Omen[]>([]);
-  const [still, setStill] = useState(() => calm() || localStorage.getItem('table-storm') === 'off');
+  const [still, setStill] = useState(() => {
+    const saved = localStorage.getItem('table-storm');
+    return saved ? saved === 'off' : calm();
+  });
   const [quiet, setQuiet] = useState(!sound.on);
   const [bare, setBare] = useState(false);
   const [arrived, setArrived] = useState(false);
@@ -333,7 +336,12 @@ export default function Table() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, select, textarea, dialog, [role=dialog]'))
+      // The market is a dialog too, but its keys are handled here.
+      if (
+        (e.target as HTMLElement).closest(
+          'input, select, textarea, dialog, [role=dialog]:not(.market)',
+        )
+      )
         return;
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
       if (e.key.toLowerCase() === 'k' && plain && !sheet) return buyer ? leave() : shop();
@@ -344,7 +352,7 @@ export default function Table() {
         else if (sheet) close();
         else unpick();
       }
-      if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && scene) {
+      if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && scene && world) {
         stopTour();
         void scene.fly(scene.map(), 1.4);
       }
@@ -398,7 +406,9 @@ export default function Table() {
 
   /** The view to come back to: where the camera is going, or your seat if a tour was cut short. */
   const seat = () =>
-    cutShort.current ? { ...scene!.home(), ...HOME } : (scene!.heading ?? scene!.shot());
+    cutShort.current || tour.current.length
+      ? { ...scene!.home(), ...HOME }
+      : (scene!.heading ?? scene!.shot());
 
   // ── The market ─────────────────────────────────────────────────────────
   const shop = (hero?: string) => {
@@ -410,9 +420,9 @@ export default function Table() {
       boards.find((pb) => pb.heroId === picked?.id)?.heroId ??
       boards.find((pb) => bazaarOf(f, pb.heroId))?.heroId ??
       boards[0].heroId;
-    stopTour();
     // The 3D table may not have loaded: the market works without it.
     beforeShop.current = scene && world ? (picked ? { ...scene.home(), ...HOME } : seat()) : null;
+    stopTour();
     unpick();
     // Behind the cards stands a bazaar: theirs, or the nearest to their home.
     const home = boards.find((pb) => pb.heroId === who)!.homeKingdom;
@@ -468,6 +478,8 @@ export default function Table() {
       <Palette onRun={(c) => look(c.at)} />
       <TowerBoardStage
         className="bare"
+        // Always the 3D view: the classic screen keeps the layout chosen there.
+        persist={false}
         tokenImage={(ref) =>
           ref.kind === 'hero'
             ? sigilToken(ref.id, homeOf(ref.id))
@@ -478,7 +490,6 @@ export default function Table() {
         onReady={(stage) => {
           stage.setDisplayMode('3d');
           const s = new Scene(stage);
-          s.ownNames = true;
           s.setInset({ bottom: 96 });
           s.whenReady(() => {
             s.view.applyLightingConfig({
@@ -619,7 +630,8 @@ export default function Table() {
         </button>
         <button
           title="Look straight down (M)"
-          onClick={() => scene && void scene.fly(scene.map(), 1.4)}
+          disabled={!world}
+          onClick={() => void scene!.fly(scene!.map(), 1.4)}
         >
           Map
         </button>
@@ -627,8 +639,12 @@ export default function Table() {
         <div popover="auto" id="three-game" className="pop">
           <SessionBar />
           <p className="shakes">
-            <button onClick={() => scene?.shakeSkulls()}>Shake the skulls loose</button>
-            <button onClick={() => scene?.shakeTower()}>Shake the tower</button>
+            <button disabled={!world} onClick={() => scene!.shakeSkulls()}>
+              Shake the skulls loose
+            </button>
+            <button disabled={!world} onClick={() => scene!.shakeTower()}>
+              Shake the tower
+            </button>
           </p>
           <TowerPanel />
           <GuildsSection />
@@ -653,7 +669,6 @@ export default function Table() {
           <Threat
             key={t.level}
             t={t}
-            f={f}
             onFind={(id, location) => {
               select({ kind: 'foe', id, location });
               look(location);
@@ -748,8 +763,10 @@ function useOmens(
     doom: (meta?.doomFrom as string[]) ?? [],
     ...(meta?.powerFrom as Record<string, string[]>),
   };
+  // A reset, or an earlier save of the same game, is also a fresh start.
+  const opened = useGameStore((s) => s.gamesOpened);
   const now = {
-    game: f.session.meta.id,
+    game: opened,
     month: f.month,
     fallen: f.buildings.filter((b) => b.destroyed).map((b) => b.name),
     seals: f.brokenSeals.map((s) => `${s.level} ${s.side}`),
@@ -829,11 +846,16 @@ function useOmens(
         'low',
         onDrums,
       );
-    for (const fell of now.fallen.filter((n) => !old.fallen.includes(n)))
-      announce(`${fell} has fallen`, 'Its hero gains a corruption.', true, 'high', () => {
+    for (const fell of now.fallen.filter((n) => !old.fallen.includes(n))) {
+      // No hero calls a dormant kingdom home, so nobody pays for its buildings.
+      const home = f.buildings.find((b) => b.name === fell)!.kingdom;
+      const payer = f.session.playerBoards.find((pb) => pb.homeKingdom === home);
+      const cost = payer && `${heroName(payer.heroId)} gains a corruption.`;
+      announce(`${fell} has fallen`, cost, true, 'high', () => {
         play('fall', 0.5);
         look(fell, 1.1, 0.4);
       });
+    }
     for (const [hero, n] of Object.entries(now.corrupt))
       if (n > (old.corrupt[hero] ?? 0))
         announce(`${heroName(hero)} is corrupted`, undefined, true, undefined, () =>
@@ -880,15 +902,16 @@ function Omens({ omens }: { omens: Omen[] }) {
 
 /** What each token on the board is, in letters that stay sharp at any distance. */
 function TokenNames({ f, scene }: { f: Facts; scene: Scene }) {
-  return Object.values(f.board?.tokens ?? {})
-    .filter((t) => t.typeId === 'marker' && t.location)
-    .map((t) => (
-      <Pin key={t.id} scene={scene} location={t.location} kind="marker" lift={-0.012}>
-        <span className="token-name">
-          {markerLabel(t.art ?? t.id) ?? markerName(t.art ?? t.id)}
-        </span>
-      </Pin>
-    ));
+  // Those on one space share a label, a line each.
+  const names: Record<string, string[]> = {};
+  for (const t of Object.values(f.board?.tokens ?? {}))
+    if (t.typeId === 'marker' && t.location)
+      (names[t.location] ??= []).push(markerLabel(t.art ?? t.id) ?? markerName(t.art ?? t.id));
+  return Object.entries(names).map(([location, all]) => (
+    <Pin key={location} scene={scene} location={location} kind="marker" lift={-0.012}>
+      <span className="token-name">{all.join('\n')}</span>
+    </Pin>
+  ));
 }
 
 function CarryLabel({ held }: { held: Carried }) {
@@ -1099,25 +1122,22 @@ function Wheel({ f, at, onMore }: { f: Facts; at: string; onMore(): void }) {
 // ── Threats ────────────────────────────────────────────────────────────────
 function Threat({
   t,
-  f,
   onFind,
 }: {
   t: Facts['threats'][number];
-  f: Facts;
   onFind(id: string, location: string): void;
 }) {
   const { setLevelStatus } = useBoardActions();
   const next = useRef(0);
-  const here = f.foes.filter((x) => x.art === t.id);
   const step = statusStep(t.status);
   return (
     <div className={`threat stat-${t.status}`}>
       <button
         className="face"
-        disabled={!here.length}
-        title={here.length ? `Find ${t.name}` : `${t.name}: none on the board`}
+        disabled={!t.foes.length}
+        title={t.foes.length ? `Find ${t.name}` : `${t.name}: none on the board`}
         onClick={() => {
-          const foe = here[next.current++ % here.length];
+          const foe = t.foes[next.current++ % t.foes.length];
           onFind(foe.id, foe.location);
         }}
       >
@@ -1132,7 +1152,7 @@ function Threat({
           ))}
         </svg>
         {t.id && <img src={foeArt(t.id)} alt="" />}
-        <b>{t.count}</b>
+        <b>{t.foes.length}</b>
       </button>
       <span>
         <strong>{t.name}</strong>
@@ -1420,6 +1440,12 @@ function Seal({
     if (scene) onSettle();
   };
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Then the count is back: how many are left matters more.
+  useEffect(() => {
+    if (!hint) return;
+    const t = setTimeout(() => setHint(false), 2500);
+    return () => clearTimeout(t);
+  }, [hint]);
   const start = () => {
     if (f.waiting || holding) return;
     setHint(false);
@@ -1448,14 +1474,17 @@ function Seal({
     .join(', ');
   return (
     <div className={`seal${holding ? ' is-holding' : ''}`}>
-      {fell && (
-        <p className="fell">
-          <strong>{fell}</strong> to place. Click a building’s <b>+</b>
-          {f.pending.some((p) => p.kind === 'plain') && (
-            <button onClick={onAssign}>Place all…</button>
-          )}
-        </p>
-      )}
+      <div className="notes">
+        <SupplyWarning left={f.left} />
+        {fell && (
+          <p className="fell">
+            <strong>{fell}</strong> to place. Click a building’s <b>+</b>
+            {f.pending.some((p) => p.kind === 'plain') && (
+              <button onClick={onAssign}>Place all…</button>
+            )}
+          </p>
+        )}
+      </div>
       <div className="compass3" ref={compass}>
         {KINGDOMS.map((k) => (
           <button

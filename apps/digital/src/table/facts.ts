@@ -1,6 +1,6 @@
 /** What the table shows, worked out once from the store. */
 import { useMemo } from 'react';
-import { buildingAt, foesOf, skullsAt, adversaryOf } from 'ultimatedarktowerboard';
+import { adversaryOf, buildingAt, foesOf, monumentAt, skullsAt } from 'ultimatedarktowerboard';
 import { glyphsFacing } from '@/lib/glyphs';
 import { useBoardState, useSession, useSkullSupply, useTowerState } from '@/lib/hooks';
 import {
@@ -14,7 +14,7 @@ import {
 } from '@/session';
 import { skullLimit, skullsOf } from '@/sources/ManualBoardSource';
 import { buildingLocations, KINGDOMS, statusForLevel } from '@/features/board/boardData';
-import { FOE_BY_ID } from '@/lib/udtData';
+import { FOE_BY_ID, MONUMENT_CARDS_BY_ID } from '@/lib/udtData';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
 export const KINDS: SkullKind[] = ['plain', ...POWER_SKULLS, 'doom'];
@@ -37,7 +37,7 @@ export function useFacts() {
   const supply = useSkullSupply();
   const waiting = useGameStore(isWaiting);
   const facts = useMemo(() => {
-    const pieces = Object.values(board?.tokens ?? {});
+    const foes = board ? foesOf(board) : [];
     return {
       glyphs: Object.fromEntries(
         KINGDOMS.map((k) => [k, glyphsFacing(k, drumPositions, brokenSeals)]),
@@ -45,13 +45,15 @@ export function useFacts() {
       buildings: buildingLocations(board).map((l) => ({
         name: l.name,
         kingdom: l.kingdom as Kingdom,
-        type: l.building ?? 'monument',
+        // A Monument takes the place of the building it stands on.
+        type:
+          MONUMENT_CARDS_BY_ID[monumentAt(board!, l.name) ?? '']?.name ?? l.building ?? 'monument',
         skulls: skullsAt(board!, l.name),
         kinds: KINDS.filter((k) => skullsOf(board!, l.name, k) > 0),
         limit: skullLimit(board!, l.name),
         destroyed: buildingAt(board!, l.name).destroyed,
       })),
-      foes: board ? foesOf(board) : [],
+      foes,
       adversary: board ? adversaryOf(board) : null,
       pending: board
         ? KINDS.map((kind) => ({ kind, n: pendingOf(board, kind) })).filter((p) => p.n > 0)
@@ -63,8 +65,7 @@ export function useFacts() {
           id,
           name: id ? (FOE_BY_ID[id]?.name ?? id) : `Level ${level}`,
           status: board ? statusForLevel(board, level) : 'ready',
-          count: pieces.filter((t) => t.typeId === 'foe' && FOE_BY_ID[t.art ?? '']?.level === level)
-            .length,
+          foes: foes.filter((x) => FOE_BY_ID[x.art ?? '']?.level === level),
         };
       }),
       reminders: activeReminders(session, board),

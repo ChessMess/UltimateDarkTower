@@ -28,9 +28,10 @@ const Screen = params.has('classic')
 // `?sample` lays out a game to look at. It replaces the saved one, so only on the dev server.
 if (import.meta.env.DEV && params.has('sample') && !link) {
   void import('@/table/demo').then(({ loadDemo }) => {
-    const off = useGameStore.subscribe(() => go());
+    // Once the board is there and the saved game is on it, or that would land on top.
+    const off = useGameStore.subscribe(() => queueMicrotask(go));
     const go = () => {
-      if (!useGameStore.getState().boardSource) return;
+      if (!params.has('sample') || !useGameStore.getState().boardSource) return;
       off();
       loadDemo();
       params.delete('sample');
@@ -43,7 +44,7 @@ if (import.meta.env.DEV && params.has('sample') && !link) {
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
-      <Suspense>
+      <Suspense fallback={<p className="loading">Setting the table…</p>}>
         <Screen />
       </Suspense>
     </ErrorBoundary>

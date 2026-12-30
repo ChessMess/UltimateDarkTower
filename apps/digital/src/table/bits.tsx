@@ -86,15 +86,25 @@ export function Glyph({ name }: { name: string }) {
 
 /** Skulls on a building, out of the number that brings it down. */
 export function SkullMeter({ b }: { b: Facts['buildings'][number] }) {
+  // The Endless Necropolis holds any number.
+  const endless = !Number.isFinite(b.limit);
   return (
     <span
       className={`skulls${b.destroyed ? ' is-gone' : b.skulls >= b.limit - 1 ? ' is-near' : ''}`}
       role="img"
-      aria-label={b.destroyed ? 'destroyed' : `${b.skulls} skulls of ${b.limit}`}
+      aria-label={
+        b.destroyed ? 'destroyed' : `${b.skulls} skulls${endless ? '' : ` of ${b.limit}`}`
+      }
     >
-      {Array.from({ length: Number.isFinite(b.limit) ? b.limit : 4 }, (_, i) => (
-        <i key={i} className={i < b.skulls ? 'on' : ''} />
-      ))}
+      {endless ? (
+        <>
+          <i className="on" /> {b.skulls}
+        </>
+      ) : (
+        Array.from({ length: b.limit }, (_, i) => (
+          <i key={i} className={i < b.skulls ? 'on' : ''} />
+        ))
+      )}
     </span>
   );
 }

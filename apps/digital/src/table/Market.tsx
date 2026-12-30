@@ -252,6 +252,7 @@ export function Market({
 
   // ── Drag a card onto a hero ──────────────────────────────────────────────
   const drag = useRef<{
+    id: number;
     x: number;
     y: number;
     el: HTMLElement;
@@ -274,7 +275,16 @@ export function Market({
   const hold = (name: string) => ({
     onPointerDown: (e: RPointerEvent<HTMLElement>) => {
       if (e.button || (e.target as HTMLElement).closest('button')) return;
-      drag.current = { x: e.clientX, y: e.clientY, el: e.currentTarget, hero: null, on: false };
+      // A second finger doesn't take over from the first.
+      if (drag.current) return;
+      drag.current = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        el: e.currentTarget,
+        hero: null,
+        on: false,
+      };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     onPointerMove: (e: RPointerEvent<HTMLElement>) => {
@@ -282,7 +292,7 @@ export function Market({
       const box = e.currentTarget.getBoundingClientRect();
       e.currentTarget.style.setProperty('--px', String((e.clientX - box.x) / box.width));
       e.currentTarget.style.setProperty('--py', String((e.clientY - box.y) / box.height));
-      if (!d) return;
+      if (d?.id !== e.pointerId) return;
       const [dx, dy] = [e.clientX - d.x, e.clientY - d.y];
       if (!d.on && Math.hypot(dx, dy) < 6) return;
       d.on = true;
@@ -291,12 +301,15 @@ export function Market({
       const hero = heroUnder(e.clientX, e.clientY);
       if (hero !== d.hero) onOver((d.hero = hero));
     },
-    onPointerUp: () => {
+    onPointerUp: (e: RPointerEvent<HTMLElement>) => {
       const d = drag.current;
-      if (d?.on && d.hero) take(name, d.hero, d.el);
+      if (d?.id !== e.pointerId) return;
+      if (d.on && d.hero) take(name, d.hero, d.el);
       letGo();
     },
-    onPointerCancel: letGo,
+    onPointerCancel: (e: RPointerEvent<HTMLElement>) => {
+      if (drag.current?.id === e.pointerId) letGo();
+    },
   });
 
   const n = shelf === 'gear' ? ITEM_OPTIONS.gear.length : Math.max(seats.length, 3);
