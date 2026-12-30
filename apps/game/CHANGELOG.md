@@ -1,5 +1,18 @@
 # ultimatedarktowergame
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [90d66ef]
+- Updated dependencies [d9078b0]
+- Updated dependencies [90d66ef]
+- Updated dependencies [79f2e60]
+- Updated dependencies [90d66ef]
+- Updated dependencies [ca946a9]
+  - ultimatedarktowerdata@3.3.0
+  - @udtc/assets@0.5.0
+
 ## 0.1.5
 
 ### Patch Changes

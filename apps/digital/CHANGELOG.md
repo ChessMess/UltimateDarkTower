@@ -1,5 +1,36 @@
 # ultimatedarktowerdigital
 
+## 0.5.0
+
+### Minor Changes
+
+- 33c4f92: The table fits tablets, sideways and upright: every hero's board opens, and nothing covers the turn arrows. Phones get the same layout, scaled down, in place of overlapping panels and a darkened board. The skull and its compass no longer sit over the panel that starts a game, nor under the tags on the board.
+
+### Patch Changes
+
+- 79f2e60: More of Expeditions: how many of each reward card an expedition has (`copies`), what its path tokens cost (`PATH_TOKENS`),
+  and the 30 Creeping Darkness corruptions, marked by `deck`. `CORRUPTIONS` now has 54 entries: filter by `source` for the
+  cards in play. Also every hero's quote (`flavor`), `startingWarriors` for the Enlightened Ascetic, who starts with none, and
+  the haggle die's faces (`HAGGLE_DIE`).
+- cee50a5: The command bar is called "Find an action", which says what it does.
+- d142dd4: Pressing Map again returns to the view you had.
+- 7ed655a: On a phone, the table says once that a tablet or computer is better, and lets you carry on.
+- 90d66ef: Alliances has 11 power skulls of each kind, not the 8 its rulebook lists. The table takes up to 11 of a kind, in setup and
+  from the companion, where it used to ignore a kind with more than 8.
+- ca946a9: The table says it is loading until the board can be seen, and the board's picture is a tenth of the size, so that comes sooner.
+  It no longer counts the turns that remain, which was only an average, and says which month of six it is instead.
+- 4d9f828: On a tablet, the shadow behind the foes' names is lighter, so the board's left side shows through.
+- 0dc6161: When a skull falls out of the tower, the view goes to where it landed, lets you see it, and returns to the view you had.
+- d142dd4: With more than one hero, the table says whose turn it is, clockwise from the north.
+- Updated dependencies [90d66ef]
+- Updated dependencies [d9078b0]
+- Updated dependencies [90d66ef]
+- Updated dependencies [79f2e60]
+- Updated dependencies [90d66ef]
+- Updated dependencies [ca946a9]
+  - ultimatedarktowerdata@3.3.0
+  - @udtc/assets@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

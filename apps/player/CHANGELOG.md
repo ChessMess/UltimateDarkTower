@@ -1,5 +1,14 @@
 # @udtc/player
 
+## 0.2.8
+
+### Patch Changes
+
+- Updated dependencies [d9078b0]
+- Updated dependencies [90d66ef]
+- Updated dependencies [ca946a9]
+  - @udtc/assets@0.5.0
+
 ## 0.2.7
 
 ### Patch Changes
