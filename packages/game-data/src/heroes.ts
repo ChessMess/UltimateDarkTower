@@ -37,6 +37,10 @@ export interface Hero {
   bannerAction?: string;
   /** The 2 virtues active from the start (printed on the player board). */
   defaultVirtues?: readonly Virtue[];
+  /** Corruptions dealt to this hero at setup, by a starting virtue. */
+  startingCorruptions?: number;
+  /** Corruptions this hero can have beyond the usual, by a starting virtue. */
+  extraCorruptions?: number;
   /** The 3 virtue tiles unlocked during play. */
   unlockableVirtues?: readonly Virtue[];
 }
@@ -266,6 +270,8 @@ export const HEROES: readonly Hero[] = [
     id: 'undaunted-aegis',
     name: 'Undaunted Aegis',
     source: 'covenant',
+    startingCorruptions: 1,
+    extraCorruptions: 1,
     bannerAction:
       'For each corruption you have, gain 3 warriors. You may spend 10 warriors to remove one of your corruptions.',
     defaultVirtues: [

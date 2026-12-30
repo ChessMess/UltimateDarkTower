@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { glyphsFacing } from '@/lib/glyphs';
 import { useSession, useTowerState } from '@/lib/hooks';
-import { HERO_BY_ID } from '@/lib/udtData';
+import { HERO_BY_ID, REINFORCE_EFFECTS } from '@/lib/udtData';
 import {
   corruptionLoss,
   LIST_CAPS,
@@ -149,14 +149,6 @@ function ListSection({
   );
 }
 
-/** What's printed on every hero board. */
-const REINFORCE = [
-  ['Citadel', '1 potion', '5 spirit: 1 virtue'],
-  ['Sanctuary', '1 spirit', '5 spirit: remove all your corruptions'],
-  ['Village', '6 warriors', '1 spirit: 12 warriors'],
-  ['Bazaar', '1 gear', '2 spirit: 1 treasure from the market'],
-];
-
 function TurnHelp({ alliances }: { alliances: boolean }) {
   return (
     <details>
@@ -181,11 +173,13 @@ function TurnHelp({ alliances }: { alliances: boolean }) {
           </tr>
         </thead>
         <tbody>
-          {REINFORCE.map(([at, free, spend]) => (
-            <tr key={at}>
-              <th>{at}</th>
-              <td>{free}</td>
-              <td>{spend}</td>
+          {REINFORCE_EFFECTS.map((r) => (
+            <tr key={r.building}>
+              <th>{r.building}</th>
+              <td>{r.free}</td>
+              <td>
+                {r.spirit} spirit: {r.enhanced}
+              </td>
             </tr>
           ))}
         </tbody>

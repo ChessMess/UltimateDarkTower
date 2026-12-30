@@ -38,6 +38,8 @@ export interface CompanionCard {
    * only the advantage line.
    */
   ability?: string;
+  /** Treasures its hero can carry beyond the usual. */
+  extraTreasures?: number;
   /** The companion's advantage bonus line. */
   advantage?: string;
   /** Note about what is still unknown for this companion. */
@@ -163,6 +165,7 @@ export const COMPANION_CARDS: readonly CompanionCard[] = [
     eventText:
       'Maxim shakes his head as you scratch behind his knee. All players may trade any items and companions.',
     ability: 'You can carry up to 4 extra treasures. When you gain a treasure, also gain 2[I].',
+    extraTreasures: 4,
     advantage: '+2 Beast Advantages',
   },
   {

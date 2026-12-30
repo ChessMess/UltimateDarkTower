@@ -4,12 +4,13 @@
  * can't be made. Like the rest of the table they keep no rules but the piles': who may take what is up to the players.
  */
 import { withResource } from './playerBoard';
-import { CORRUPTIONS, POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
+import { CORRUPTIONS, GAME_RULES, HERO_BY_ID, POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { Deck, DeckKey, Decks, ExpansionId, GameSession, PlayerBoard } from './types';
 
 /** One more where an expansion's treasures join the base game's. */
-const marketSize = (expansions: readonly ExpansionId[]) => (expansions.length ? 4 : 3);
+const marketSize = (expansions: readonly ExpansionId[]) =>
+  expansions.length ? GAME_RULES.marketWithExpansion : GAME_RULES.market;
 /**
  * The most a hero can take. The corruption that ends the game is the last. A 5th treasure may be taken, and then one
  * must be lost.
@@ -30,10 +31,7 @@ export function fullDeck(key: DeckKey, expansions: readonly ExpansionId[] = []):
 
 /** The charges each wand starts with, from its card. */
 const STARTING_CHARGES = new Map(
-  TREASURES.flatMap((t) => {
-    const n = /When acquired: (\d+)\[C\]/.exec(t.text ?? '')?.[1];
-    return n ? [[t.name, Number(n)] as const] : [];
-  }),
+  TREASURES.flatMap((t) => (t.charges ? [[t.name, t.charges] as const] : [])),
 );
 
 /** The charges on a hero's treasure; undefined for one that takes none. */
@@ -87,9 +85,9 @@ export const createDecks = (expansions: readonly ExpansionId[]): Decks => ({
 
 /** The cards heroes begin with: the Undaunted Aegis has 1 random corruption (Iron-Willed). */
 export const dealStartingCards = (session: GameSession): GameSession =>
-  session.playerBoards.some((pb) => pb.heroId === 'undaunted-aegis')
-    ? gainCard(session, 'corruptions', 'undaunted-aegis')
-    : session;
+  session.playerBoards
+    .flatMap((pb) => Array<string>(HERO_BY_ID[pb.heroId]?.startingCorruptions ?? 0).fill(pb.heroId))
+    .reduce((s, heroId) => gainCard(s, 'corruptions', heroId), session);
 
 const areCards = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((c) => typeof c === 'string');
@@ -181,7 +179,7 @@ export function gainCard(
 }
 
 /** What a treasure from the market costs in spirit. */
-export const TREASURE_PRICE = 2;
+export const TREASURE_PRICE = GAME_RULES.treasurePrice;
 
 /** What a card costs is a printed effect, so one step does both: the card and the spirit. */
 export function takeTreasure(

@@ -10,11 +10,12 @@ import {
   FOES,
   FOE_BY_ID,
   HERO_BY_ID,
+  KINGDOMS,
   type FoeLevel,
 } from '@/lib/udtData';
 import { takesSkulls } from '@/lib/monuments';
 
-export const KINGDOMS = ['north', 'east', 'south', 'west'] as const;
+export { KINGDOMS };
 
 export interface BoardLoc {
   name: string;

@@ -4,7 +4,7 @@
  */
 import { tokenUrls } from '@udtc/assets/tokens';
 import { foundationId } from '@/lib/monuments';
-import { MONUMENT_CARDS } from '@/lib/udtData';
+import { DUNGEON_ADVANTAGE, MONUMENT_CARDS } from '@/lib/udtData';
 import type { ExpansionId } from '@/session';
 
 interface Marker {
@@ -20,7 +20,10 @@ const drawn = (id: string, name: string, word: string, color: string): Marker =>
   art: { word, color },
 });
 const pictured = (id: string, name: string, file: string): Marker => ({ id, name, art: { file } });
-const dungeon = (id: string, name: string) => drawn(`dungeon-${id}`, name, name, '#475569');
+const dungeon = (type: string) => {
+  const name = type[0].toUpperCase() + type.slice(1);
+  return drawn(`dungeon-${type}`, name, name, '#475569');
+};
 
 /** What fits beside the token of each name. */
 const SHORT: Record<string, string> = {
@@ -45,12 +48,7 @@ export const MARKER_GROUPS: { label: string; only?: ExpansionId; markers: Marker
   {
     label: 'Dungeons',
     markers: [
-      dungeon('cave', 'Cave'),
-      dungeon('encampment', 'Encampment'),
-      dungeon('fortress', 'Fortress'),
-      dungeon('ruins', 'Ruins'),
-      dungeon('shrine', 'Shrine'),
-      dungeon('tomb', 'Tomb'),
+      ...Object.keys(DUNGEON_ADVANTAGE).map(dungeon),
       drawn('caravan-north', 'Northern caravan', 'N caravan', '#1d4ed8'),
       drawn('caravan-east', 'Eastern caravan', 'E caravan', '#7e22ce'),
       drawn('caravan-west', 'Western caravan', 'W caravan', '#0f766e'),

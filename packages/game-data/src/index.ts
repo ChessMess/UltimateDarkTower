@@ -31,6 +31,7 @@ export * from './board';
 export * from './seed';
 export * from './constants';
 export * from './virtues';
+export * from './rules';
 
 // Card faces and reference data imported from the RtDT research spreadsheets — see
 // `docs/spreadsheet-import.md` for provenance and `docs/open-questions.md` for the gaps.
