@@ -11,6 +11,8 @@ import {
   DUNGEON_ROOMS,
   DUNGEON_ROOM_BY_ID,
   DUNGEON_ADVANTAGE,
+  DUNGEON_LAYOUTS,
+  DUNGEON_LAYOUT_BY_ID,
   CAVE_ROOMS,
   ENCAMPMENT_ROOMS,
   FORTRESS_ROOMS,
@@ -35,6 +37,7 @@ const DATASETS: ReadonlyArray<
   [name: string, rows: readonly { id: string }[], byId: Readonly<Record<string, unknown>>]
 > = [
   ['DUNGEON_ROOMS', DUNGEON_ROOMS, DUNGEON_ROOM_BY_ID],
+  ['DUNGEON_LAYOUTS', DUNGEON_LAYOUTS, DUNGEON_LAYOUT_BY_ID],
   ['CARAVAN_ROOMS', CARAVAN_ROOMS, CARAVAN_ROOMS_BY_ID],
   ['FOE_CARDS', FOE_CARDS, FOE_CARDS_BY_ID],
   ['MONUMENT_CARDS', MONUMENT_CARDS, MONUMENT_CARDS_BY_ID],
@@ -67,6 +70,37 @@ describe('card dataset shape', () => {
 });
 
 describe('roster sizes', () => {
+  test('each dungeon type has 3 maps, every room of them within reach', () => {
+    for (const type of Object.keys(DUNGEON_ADVANTAGE)) {
+      expect(DUNGEON_LAYOUTS.filter((l) => l.dungeonType === type)).toHaveLength(3);
+    }
+    expect(DUNGEON_LAYOUTS).toHaveLength(18);
+    for (const { id, rooms } of DUNGEON_LAYOUTS) {
+      const left = new Set(rooms.map((r) => `${r.col},${r.row}`));
+      expect(left.size, id).toBe(rooms.length);
+      expect(
+        rooms.every((r) => [r.col, r.row].every((n) => n >= 0 && n < 5)),
+        id,
+      ).toBe(true);
+      for (const { box } of rooms) {
+        const [x, y, w, h] = box;
+        expect(Math.min(x, y), id).toBeGreaterThanOrEqual(0);
+        expect(Math.min(w, h), id).toBeGreaterThan(0);
+        expect(Math.max(x + w, y + h), id).toBeLessThanOrEqual(1.001);
+      }
+      expect(rooms.filter((r) => r.end).length, id).toBeGreaterThanOrEqual(2);
+      const visit = (col: number, row: number): void => {
+        if (!left.delete(`${col},${row}`)) return;
+        visit(col + 1, row);
+        visit(col - 1, row);
+        visit(col, row + 1);
+        visit(col, row - 1);
+      };
+      visit(rooms[0].col, rooms[0].row);
+      expect([...left], id).toEqual([]);
+    }
+  });
+
   test('each dungeon type has 1 entrance + 12 rooms, 78 in total', () => {
     const pools: [DungeonType, readonly { kind: string; dungeonType: DungeonType }[]][] = [
       ['cave', CAVE_ROOMS],

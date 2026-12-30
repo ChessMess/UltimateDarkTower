@@ -118,6 +118,26 @@ describe('App renders', () => {
     expect(text).toContain('Card face');
   });
 
+  it('draws a dungeon layout on its map, and links the two', () => {
+    renderAt('#/dungeon-layouts/cave-1');
+    expect(container.querySelectorAll('.dungeon-map .room')).toHaveLength(8);
+    expect(container.querySelectorAll('.dungeon-map .room.end')).toHaveLength(3);
+    renderAt('#/dungeon-layouts');
+    expect(container.querySelectorAll('td a[href^="#/art/dungeon-maps/"]')).toHaveLength(18);
+    renderAt('#/art/dungeon-maps/cave-1');
+    expect(container.querySelector('.related a[href="#/dungeon-layouts/cave-1"]')).not.toBeNull();
+  });
+
+  it('turns the room marks off, and keeps them off on the next map', () => {
+    renderAt('#/dungeon-layouts/cave-1');
+    act(() => container.querySelector<HTMLInputElement>('.dungeon-map input')!.click());
+    expect(container.querySelectorAll('.room')).toHaveLength(0);
+    renderAt('#/art/dungeon-maps/tomb-2');
+    expect(container.querySelectorAll('.room')).toHaveLength(0);
+    act(() => container.querySelector<HTMLInputElement>('.dungeon-map input')!.click());
+    expect(container.querySelectorAll('.room')).toHaveLength(9);
+  });
+
   it('renders the review stamp and its source note', () => {
     const text = renderAt('#/caravan-rooms/north-armament-wagon');
     expect(text).toContain('needs review');

@@ -80,12 +80,17 @@ function DataTable({ dataset, rows }: { dataset: Dataset; rows: Row[] }) {
                 key={c}
                 aria-sort={sort?.col === c ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
               >
-                <button type="button" onClick={() => toggle(c)}>
-                  {c}
-                  <span className="sort-mark" aria-hidden="true">
-                    {sort?.col === c ? (sort.dir === 1 ? '▲' : '▼') : ''}
-                  </span>
-                </button>
+                {c === 'map' && dataset.map ? (
+                  // Links, all alike: nothing to sort by.
+                  <span>map</span>
+                ) : (
+                  <button type="button" onClick={() => toggle(c)}>
+                    {c}
+                    <span className="sort-mark" aria-hidden="true">
+                      {sort?.col === c ? (sort.dir === 1 ? '▲' : '▼') : ''}
+                    </span>
+                  </button>
+                )}
               </th>
             ))}
           </tr>
@@ -104,6 +109,13 @@ function DataTable({ dataset, rows }: { dataset: Dataset; rows: Row[] }) {
                       // (box components labelled by `type` rather than `name`).
                       <a href={`#/${dataset.id}/${encodeURIComponent(k)}`}>
                         {cell(r, c) || titleOf(dataset, r)}
+                      </a>
+                    ) : c === 'map' && dataset.map ? (
+                      <a
+                        href={`#/art/dungeon-maps/${dataset.map(r)}`}
+                        aria-label={`Map of ${titleOf(dataset, r)}`}
+                      >
+                        View map
                       </a>
                     ) : (
                       cell(r, c)

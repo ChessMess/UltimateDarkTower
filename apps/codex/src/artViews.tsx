@@ -11,6 +11,8 @@
  * `allowImportingTsExtensions`.
  */
 import { useEffect, useRef, useState } from 'react';
+import { RoomMarks } from './DungeonMap';
+import { Related } from './render';
 import { ART_GROUPS, ART_GROUP_BY_ID, ART_SECTION_ORDER, type Asset, type ArtGroup } from './art';
 
 const REPO = 'https://github.com/ChessMess/UltimateDarkTower';
@@ -196,6 +198,21 @@ function ArtDetail({ asset, group }: { asset: Asset; group: ArtGroup }) {
   const dims = measured?.url === showing ? measured : null;
   const bytes = useByteSize(showing);
 
+  const picture = (
+    <img
+      src={showing}
+      alt={asset.name}
+      decoding="async"
+      onLoad={(e) =>
+        setMeasured({
+          url: showing,
+          w: e.currentTarget.naturalWidth,
+          h: e.currentTarget.naturalHeight,
+        })
+      }
+    />
+  );
+
   return (
     <article className="art-detail">
       {/* codex's own breadcrumb, three deep rather than two. */}
@@ -209,7 +226,11 @@ function ArtDetail({ asset, group }: { asset: Asset; group: ArtGroup }) {
 
       <h2 className="detail-title">{asset.name}</h2>
 
-      <div className="art-stage" data-kind={asset.kind}>
+      {/* A dungeon map is opaque and has text under it: no checkerboard. */}
+      <div
+        className="art-stage"
+        data-kind={group.id === 'dungeon-maps' ? 'dungeon-map' : asset.kind}
+      >
         {asset.kind === 'audio' ? (
           <p className="art-stage-audio">
             <audio controls preload="metadata" src={asset.url}>
@@ -227,19 +248,10 @@ function ArtDetail({ asset, group }: { asset: Asset; group: ArtGroup }) {
               it, or see it rendered in a real scene with <code>pnpm dev:board</code>.
             </span>
           </p>
+        ) : group.id === 'dungeon-maps' ? (
+          <RoomMarks id={asset.id}>{picture}</RoomMarks>
         ) : (
-          <img
-            src={showing}
-            alt={asset.name}
-            decoding="async"
-            onLoad={(e) =>
-              setMeasured({
-                url: showing,
-                w: e.currentTarget.naturalWidth,
-                h: e.currentTarget.naturalHeight,
-              })
-            }
-          />
+          picture
         )}
       </div>
 
@@ -293,6 +305,8 @@ function ArtDetail({ asset, group }: { asset: Asset; group: ArtGroup }) {
           </dd>
         </div>
       </dl>
+
+      <Related links={asset.related ?? []} />
 
       <p className="art-actions">
         <a href={asset.url} download>

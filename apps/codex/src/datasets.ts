@@ -53,6 +53,8 @@ export type Dataset = {
   /** Extra badges beyond the automatic `needsReview` stamp. */
   flags?: (r: Row) => string[];
   related?: (r: Row) => Link[];
+  /** The record's dungeon map, by layout id: drawn on its page, and linked from a `map` column. */
+  map?: (r: Row) => string;
 };
 
 // ── helpers ────────────────────────────────────────────────────────────────────────────────────
@@ -461,7 +463,39 @@ export const DATASETS: Dataset[] = [
     key: byId,
     columns: ['name', 'dungeonType', 'advantage', 'kind', 'initial', 'upgraded'],
     facets: ['dungeonType', 'kind', 'advantage'],
+    related: (r) => [
+      {
+        label: `${r.dungeonType} maps`,
+        dataset: 'dungeon-layouts',
+        filter: `dungeonType:${r.dungeonType}`,
+      },
+    ],
     note: '78 rooms — one entrance and twelve rooms for each of the six dungeon types. `advantage` is the advantage that type lets you spend.',
+  },
+  {
+    id: 'dungeon-layouts',
+    name: 'Dungeon layouts',
+    group: 'Dungeons & caravans',
+    exports: ['DUNGEON_LAYOUTS', 'DUNGEON_LAYOUT_BY_ID'],
+    rows: D.DUNGEON_LAYOUTS.map((l) => ({
+      ...l,
+      rooms: l.rooms.length,
+      entranceOrExit: l.rooms
+        .filter((r) => r.end)
+        .map((r) => `Column ${r.col + 1}, row ${r.row + 1}`),
+    })),
+    key: byId,
+    map: byId,
+    columns: ['name', 'dungeonType', 'rooms', 'map', 'entranceOrExit'],
+    facets: ['dungeonType'],
+    note: "The 18 maps the official app draws dungeons on. Rooms next to each other on the grid are connected, and the entrance and exit are drawn from the places listed. `rooms` is a count here; the package has every room's place on the grid and the picture.",
+    related: (r) => [
+      {
+        label: `${r.dungeonType} rooms`,
+        dataset: 'dungeon-rooms',
+        filter: `dungeonType:${r.dungeonType}`,
+      },
+    ],
   },
   {
     id: 'caravan-rooms',

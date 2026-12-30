@@ -12,10 +12,12 @@
 import { tokenUrls } from '@udtc/assets/tokens';
 import { boardFullPng } from '@udtc/assets/board';
 import { boardSmall } from '@udtc/assets/board-small';
+import { dungeonMapUrls } from '@udtc/assets/dungeon-maps';
 import { towerGlb } from '@udtc/assets/models';
 import { glyphSvg, allGlyphsSvg, glyphsPng } from '@udtc/assets/glyphs';
 import { audioUrls } from '@udtc/assets/audio';
 import { calibrationSoundUrl, drumRotationSoundUrl } from '@udtc/assets/audio-effects';
+import type { Link } from './datasets';
 import { AUDIO_SECONDS } from './audioDurations';
 
 export type AssetKind = 'image' | 'model' | 'audio';
@@ -35,6 +37,8 @@ export type Asset = {
    */
   heavy?: boolean;
   preview?: string;
+  /** Records this file belongs to. */
+  related?: Link[];
   /** Clip length for `kind: 'audio'`, from the generated `audioDurations.ts`. */
   seconds?: number;
 };
@@ -253,6 +257,23 @@ export const ART_GROUPS: ArtGroup[] = [
     assets: [
       { id: 'tower', name: 'Tower', file: 'models/tower.glb', kind: 'model', url: towerGlb },
     ],
+  },
+  {
+    id: 'dungeon-maps',
+    name: 'Dungeon maps',
+    section: 'Dungeon maps',
+    blurb:
+      'The maps the official app draws dungeons on, three for each type, named for their ' +
+      'DUNGEON_LAYOUTS entry in ultimatedarktowerdata. In play the app may mirror them.',
+    importPath: "import { dungeonMapUrls } from '@udtc/assets/dungeon-maps';",
+    assets: Object.entries(dungeonMapUrls).map(([id, url]): Asset => ({
+      id,
+      name: titleCase(id),
+      file: `dungeon-maps/${id}.png`,
+      kind: 'image',
+      url,
+      related: [{ label: `${titleCase(id)}, rooms marked`, dataset: 'dungeon-layouts', id }],
+    })),
   },
   ...tokenGroups(),
   ...audioGroups(),
