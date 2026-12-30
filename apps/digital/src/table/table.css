@@ -1963,3 +1963,37 @@
     max-width: calc(100vw - 400px);
   }
 }
+
+/* Shown at about half size, on a phone's scaled canvas: twice the usual sizes. */
+.phone-notice {
+  box-sizing: border-box;
+  width: 640px;
+  padding: 48px 44px;
+  border: 0;
+  border-radius: 36px;
+  text-align: center;
+  font-size: 34px;
+  line-height: 1.35;
+  color: var(--bone);
+  background: linear-gradient(168deg, #2f2333, #19111d 70%);
+  box-shadow: 0 24px 70px #000d;
+}
+.phone-notice::backdrop {
+  background: #0a070dd9;
+}
+.phone-notice h2 {
+  margin: 0;
+  font: 500 58px/1.05 var(--display);
+  color: #fff3dc;
+}
+.phone-notice p {
+  margin: 22px 0 36px;
+}
+.table .phone-notice button {
+  min-height: 92px;
+  padding: 0 48px;
+  border-radius: 46px;
+  font-size: 34px;
+  font-weight: 700;
+  background: #28584c;
+}
