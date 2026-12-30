@@ -1,5 +1,26 @@
 # ultimatedarktowerdata
 
+## 3.3.0
+
+### Minor Changes
+
+- d9078b0: The official app's 18 dungeon maps, three for each dungeon type: `DUNGEON_LAYOUTS` says which rooms each has, how they join,
+  where they are on the picture and which can be the entrance or exit. The codex shows each map with its rooms marked, and its
+  home page has a plainer introduction.
+- 90d66ef: The four expedition boards: `EXPEDITION_BOARDS` says which spaces each has, how they join, which paths are one-way, what the
+  printed costs are and where each space is on the picture. The codex shows the boards, from photos of the printed ones.
+- 79f2e60: More of Expeditions: how many of each reward card an expedition has (`copies`), what its path tokens cost (`PATH_TOKENS`),
+  and the 30 Creeping Darkness corruptions, marked by `deck`. `CORRUPTIONS` now has 54 entries: filter by `source` for the
+  cards in play. Also every hero's quote (`flavor`), `startingWarriors` for the Enlightened Ascetic, who starts with none, and
+  the haggle die's faces (`HAGGLE_DIE`).
+
+### Patch Changes
+
+- 90d66ef: The alternate virtue `Brash` also lets you roll the haggle die when you Battle and gain the result. The text of the 30 Creeping
+  Darkness corruptions is checked against the printed cards.
+- 90d66ef: Alliances has 11 power skulls of each kind, not the 8 its rulebook lists. The table takes up to 11 of a kind, in setup and
+  from the companion, where it used to ignore a kind with more than 8.
+
 ## 3.2.0
 
 ### Minor Changes

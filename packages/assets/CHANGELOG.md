@@ -1,5 +1,17 @@
 # @udtc/assets
 
+## 0.5.0
+
+### Minor Changes
+
+- d9078b0: The official app's 18 dungeon maps, three for each dungeon type: `DUNGEON_LAYOUTS` says which rooms each has, how they join,
+  where they are on the picture and which can be the entrance or exit. The codex shows each map with its rooms marked, and its
+  home page has a plainer introduction.
+- 90d66ef: The four expedition boards: `EXPEDITION_BOARDS` says which spaces each has, how they join, which paths are one-way, what the
+  printed costs are and where each space is on the picture. The codex shows the boards, from photos of the printed ones.
+- ca946a9: The table says it is loading until the board can be seen, and the board's picture is a tenth of the size, so that comes sooner.
+  It no longer counts the turns that remain, which was only an average, and says which month of six it is instead.
+
 ## 0.4.0
 
 ### Minor Changes
