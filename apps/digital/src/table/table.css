@@ -1834,7 +1834,7 @@
   opacity: 0;
   transition: opacity 500ms;
   background:
-    radial-gradient(ellipse 330px 320px at 90px 310px, #0a070df5 62%, transparent),
+    radial-gradient(ellipse 250px 250px at 90px 310px, #0a070d8c 45%, transparent),
     radial-gradient(
       ellipse 300px 130px at calc(100% - 110px) calc(100% - 265px),
       #0a070de0 30%,
@@ -1941,7 +1941,7 @@
   }
   .shade::before {
     background:
-      radial-gradient(ellipse 300px 320px at 80px 310px, #0a070df5 50%, transparent),
+      radial-gradient(ellipse 250px 250px at 90px 310px, #0a070d8c 45%, transparent),
       radial-gradient(
         ellipse 300px 130px at calc(100% - 110px) calc(100% - 475px),
         #0a070de0 30%,
