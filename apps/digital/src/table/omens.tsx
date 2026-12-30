@@ -59,13 +59,6 @@ export function useOmens(
   onSeals: (seals: Facts['brokenSeals']) => void,
   onDrums: () => void,
 ) {
-  const meta = useGameStore((s) => s.boardState?.meta);
-  // By kind: each list grows at its end.
-  const sides: Record<string, string[]> = {
-    plain: (meta?.skullsFrom as string[]) ?? [],
-    doom: (meta?.doomFrom as string[]) ?? [],
-    ...(meta?.powerFrom as Record<string, string[]>),
-  };
   // A reset, or an earlier save of the same game, is also a fresh start.
   const opened = useGameStore((s) => s.gamesOpened);
   const now = {
@@ -75,8 +68,6 @@ export function useOmens(
     seals: f.brokenSeals.map((s) => `${s.level} ${s.side}`),
     drums: f.drumPositions.join(),
     glyphs: KINGDOMS.flatMap((k) => f.glyphs[k].map((g) => `${g} costs the ${k} 1 spirit`)),
-    pending: f.pending.reduce((n, p) => n + p.n, 0),
-    sides,
     lord: f.adversary?.location,
     foes: f.threats.map((t) => statusStep(t.status)),
     corrupt: Object.fromEntries(
@@ -100,14 +91,39 @@ export function useOmens(
     // Collected by hand, it may well be lying on the board.
     if (!more || useGameStore.getState().collectMode !== 'auto') return;
     const before = collected();
+    const fell = useGameStore.getState().skullsFell;
     const t = window.setTimeout(
-      () => collected() === before && announce('The tower keeps it', undefined, false, 'high'),
+      () =>
+        collected() === before &&
+        useGameStore.getState().skullsFell === fell &&
+        announce('The tower keeps it', undefined, false, 'high'),
       4200,
     );
     return () => clearTimeout(t);
     // Only a drop starts the wait.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f.skullDropCount, now.game]);
+  // As they land: they are collected only once you have had a look.
+  const fell = useGameStore((s) => s.skullsFell);
+  const seen = useRef(fell);
+  useEffect(() => {
+    if (fell === seen.current) return;
+    seen.current = fell;
+    const from = [...new Set(fell)];
+    announce(
+      fell.length > 1 ? `${fell.length} skulls fall` : 'A skull falls',
+      `In the ${from.join(' and the ')}.`,
+      true,
+      'high',
+      () => {
+        play('drop', 0.6);
+        onSkulls(from);
+      },
+      from.length,
+    );
+    // Only a fall is news.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fell]);
   const was = useRef(now);
   const key = JSON.stringify(now);
   useEffect(() => {
@@ -117,23 +133,6 @@ export function useOmens(
     const cost = now.glyphs.filter((g) => !old.glyphs.includes(g));
     const costs = cost.length ? `${cost.join('. ')}.` : '';
     const broke = f.brokenSeals.filter((s) => !old.seals.includes(`${s.level} ${s.side}`));
-    if (now.pending > old.pending) {
-      const from = Object.entries(now.sides).flatMap(([kind, all]) =>
-        all.slice(old.sides[kind]?.length ?? 0),
-      );
-      const n = now.pending - old.pending;
-      announce(
-        n > 1 ? `${n} skulls fall` : 'A skull falls',
-        from.length ? `In the ${[...new Set(from)].join(' and the ')}.` : undefined,
-        true,
-        'high',
-        () => {
-          play('drop', 0.6);
-          onSkulls(from);
-        },
-        new Set(from).size,
-      );
-    }
     if (broke.length)
       announce(
         broke.length > 1 ? `${broke.length} seals break` : 'A seal breaks',

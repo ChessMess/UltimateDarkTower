@@ -12,8 +12,10 @@ export const CARDS = 190;
 
 export function useCamera(scene: Scene | null, world: World | null, still: boolean) {
   const tour = useRef<number[]>([]);
-  /** Whether the last thing touched cut a tour short, which would have ended in your seat. */
+  /** Whether the last thing touched cut a tour short, which would have ended there. */
   const cutShort = useRef(false);
+  /** Your view before the tour, and where it ends. */
+  const rest = useRef<Shot | null>(null);
   /** The market holds the view while it's open. */
   const parked = useRef(false);
   const park = useCallback((on: boolean) => {
@@ -35,28 +37,40 @@ export function useCamera(scene: Scene | null, world: World | null, still: boole
     cutShort.current = tour.current.length > 0;
     tour.current.splice(0).forEach(clearTimeout);
   }, []);
-  /** Back to your seat after a while, unless something else takes the view first. */
+  /** The view to come back to: where the camera is going, or the one before a tour, even one cut short. */
+  const seat = useCallback(
+    () =>
+      cutShort.current || tour.current.length
+        ? (rest.current ?? { ...scene!.home(), ...HOME })
+        : (scene!.heading ?? scene!.shot()),
+    [scene],
+  );
+  /** Back to this view after a while, unless something else takes it first. */
   const settle = useCallback(
-    (ms: number) =>
+    (ms: number, to: Shot) => {
+      rest.current = to;
       tour.current.push(
         window.setTimeout(() => {
           tour.current = [];
-          home();
+          cutShort.current = false;
+          if (!parked.current) void scene?.fly(to, 1.6);
         }, ms),
-      ),
-    [home],
+      );
+    },
+    [scene],
   );
-  // From one thing worth seeing to the next, then back to your seat.
+  // From one thing worth seeing to the next, then back to the view you had.
   const visit = useCallback(
     (stops: Shot[]) => {
       if (!scene || still || parked.current) return;
+      const back = seat();
       stopTour();
       stops.forEach((shot, i) =>
         tour.current.push(window.setTimeout(() => void scene.fly(shot, 1.1), i * STOP_MS)),
       );
-      settle(stops.length * STOP_MS + 900);
+      settle(stops.length * STOP_MS + 900, back);
     },
-    [scene, still, settle, stopTour],
+    [scene, still, seat, settle, stopTour],
   );
   const look = useCallback(
     (location?: string, far = 1.18, el = 0.46) => {
@@ -66,14 +80,6 @@ export function useCamera(scene: Scene | null, world: World | null, still: boole
       void scene!.fly({ ...shot, el }, 1.5);
     },
     [scene, world, stopTour],
-  );
-  /** The view to come back to: where the camera is going, or your seat if a tour was cut short. */
-  const seat = useCallback(
-    () =>
-      cutShort.current || tour.current.length
-        ? { ...scene!.home(), ...HOME }
-        : (scene!.heading ?? scene!.shot()),
-    [scene],
   );
   /** Your view before the map. */
   const before = useRef<Shot | null>(null);
