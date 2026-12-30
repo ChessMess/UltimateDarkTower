@@ -119,6 +119,11 @@
   color: var(--bone);
   text-shadow: var(--shadow);
 }
+/* A long name goes under the turn, rather than pushing the arrows along. */
+.table .when p {
+  width: 0;
+  min-width: 100%;
+}
 .table .stepper {
   position: absolute;
   left: calc(100% + 12px);

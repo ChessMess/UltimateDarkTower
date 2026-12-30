@@ -8,7 +8,7 @@ import './base.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { neighborsOf } from 'ultimatedarktowerboard';
-import { adversaryName, KINGDOMS } from '@/features/board/boardData';
+import { adversaryName, heroName, KINGDOMS } from '@/features/board/boardData';
 import { SkullAssignDialog } from '@/features/board/SkullAssignDialog';
 import { ChooseHeroes } from '@/features/player-board/ChooseHeroes';
 import { GuildsSection } from '@/features/player-board/GuildsSection';
@@ -24,6 +24,7 @@ import {
 import { TowerPanel } from '@/features/tower/TowerPanel';
 import { useBoardActions, useProgressActions, useSelectOnBoard } from '@/lib/hooks';
 import { TowerBoardStage } from '@/lib/TowerBoardStage';
+import { activeHero } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
 import { Deeds, Wheel } from './Actions';
 import { adversaryArt, statusStep } from './bits';
@@ -405,7 +406,10 @@ export default function Table() {
         <h1>
           Month {f.month} <small>of {f.months}</small>
         </h1>
-        <p>Turn {f.turn}</p>
+        <p>
+          Turn {f.turn}
+          {heroes.length > 1 && `, ${heroName(activeHero(f.session)!)}`}
+        </p>
         {!companionLink && (
           <span className="stepper">
             <button onClick={retreatTurn} aria-label="Back a turn">
