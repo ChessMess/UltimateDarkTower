@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1
+
+### Patch Changes
+
+- 94e1b72: The 3D tower no longer flashes black while its window is resized.
+- Updated dependencies [0d72ef9]
+- Updated dependencies [a8b5e7b]
+  - ultimatedarktowerdata@3.2.0
+
 ## 2.1.0
 
 ### Minor Changes

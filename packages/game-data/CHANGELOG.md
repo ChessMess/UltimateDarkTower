@@ -1,5 +1,19 @@
 # ultimatedarktowerdata
 
+## 3.2.0
+
+### Minor Changes
+
+- 0d72ef9: The rulebooks' numbers are data now: `GAME_RULES` (setup and limits), `TURNS_PER_MONTH`, `REINFORCE_EFFECTS` (what each
+  building gives) and `KINGDOMS`. Wands have their starting `charges`, and the hero and companion who break a limit say by how
+  much. The digital table reads these instead of its own copies, and the codex shows them.
+- a8b5e7b: Add what the expansions' pieces do. `GUILDS` and `GUILD_BY_ID` give each Alliances guild's hall and the rank effects on both
+  sides of its board. `EXPANSION_PIECES` and `EXPANSION_PIECE_BY_ID` cover the skulls, tokens and figures all three expansions add.
+
+  For Expeditions, add `TORMENTS`, `EXPEDITION_REWARDS`, `EXPEDITION_REWARD_BY_ID` and `GEAR_UPGRADES`, the last three heroes'
+  banner actions, and the two gear cards that had no name: `unnamed-gear-1` is now `reinforced-staves` and `unnamed-gear-3` is
+  `rugged-garb`.
+
 ## 3.1.3
 
 ### Patch Changes

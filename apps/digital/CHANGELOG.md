@@ -1,5 +1,40 @@
 # ultimatedarktowerdigital
 
+## 0.4.0
+
+### Minor Changes
+
+- 94e1b72: The table has a new look. The board fills the window, and you work the pieces themselves: drag a hero, hold the skull to drop
+  it, click a building to place one. The market, each hero's items and a command bar (`/`) are on the table too. The earlier
+  screen is still there: choose "Classic look" in the Game menu. On a slower computer, turn "Storm" off for a plainer, faster picture.
+- 94e1b72: The table can do more of what cards and events ask: destroy a building, empty or resize the treasure market, and take gear
+  piles, treasures or virtues out of the game. A linked companion app can clear away finished quests and dungeons, say when a
+  skull is for a battle or an event, and announce the end of the game.
+- ddf053d: Alliances games have their guilds: the shared influence, each guild's kingdom and rank, and the twelve guild companions, who
+  join a hero as their guild rises. A guild whose hall falls stays at rank 1. Each guild shows what its rank does, from
+  the A or B side of its board.
+
+  A companion app can now set up an Alliances game on the table: its power skulls, and each month's guild quest.
+
+### Patch Changes
+
+- 0d72ef9: The rulebooks' numbers are data now: `GAME_RULES` (setup and limits), `TURNS_PER_MONTH`, `REINFORCE_EFFECTS` (what each
+  building gives) and `KINGDOMS`. Wands have their starting `charges`, and the hero and companion who break a limit say by how
+  much. The digital table reads these instead of its own copies, and the codex shows them.
+- a8b5e7b: Add what the expansions' pieces do. `GUILDS` and `GUILD_BY_ID` give each Alliances guild's hall and the rank effects on both
+  sides of its board. `EXPANSION_PIECES` and `EXPANSION_PIECE_BY_ID` cover the skulls, tokens and figures all three expansions add.
+
+  For Expeditions, add `TORMENTS`, `EXPEDITION_REWARDS`, `EXPEDITION_REWARD_BY_ID` and `GEAR_UPGRADES`, the last three heroes'
+  banner actions, and the two gear cards that had no name: `unnamed-gear-1` is now `reinforced-staves` and `unnamed-gear-3` is
+  `rugged-garb`.
+
+- 94e1b72: The 3D tower no longer flashes black while its window is resized.
+- Updated dependencies [0d72ef9]
+- Updated dependencies [a8b5e7b]
+- Updated dependencies [94e1b72]
+  - ultimatedarktowerdata@3.2.0
+  - ultimatedarktowerdisplay@2.1.1
+
 ## 0.3.0
 
 ### Minor Changes
