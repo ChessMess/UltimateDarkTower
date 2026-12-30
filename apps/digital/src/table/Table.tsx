@@ -565,7 +565,7 @@ export default function Table() {
         world={world}
         onHome={home}
         // Whatever comes of the drop takes the view. Nothing did: back to your seat.
-        onSettle={() => camera.settle(2300)}
+        onSettle={(to) => camera.settle(2300, to)}
         seat={camera.seat}
         onAssign={() => setAssign(true)}
       />

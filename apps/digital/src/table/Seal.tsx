@@ -58,7 +58,8 @@ export function Seal({
   scene: Scene | null;
   world: World | null;
   onHome(k?: string): void;
-  onSettle(): void;
+  /** Go back to this view in a while. */
+  onSettle(to: Shot): void;
   /** The view to come back to. */
   seat(): Shot;
   onAssign(): void;
@@ -91,7 +92,7 @@ export function Seal({
     world?.flash(1);
     play('drop', 0.8);
     navigator.vibrate?.(60);
-    if (scene) onSettle();
+    if (before.current) onSettle(before.current);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   // Then the count is back: how many are left matters more.
@@ -195,7 +196,11 @@ export function Seal({
         // A key held down repeats its click, and each would drop another.
         onKeyDown={(e) => e.repeat && e.preventDefault()}
         // A keyboard or a screen reader presses once.
-        onClick={(e) => e.detail === 0 && !holding && release()}
+        onClick={(e) => {
+          if (e.detail !== 0 || holding) return;
+          before.current = scene && seat();
+          release();
+        }}
         onContextMenu={(e) => e.preventDefault()}
       >
         <svg viewBox="0 0 64 64" aria-hidden="true">
