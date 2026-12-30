@@ -52,3 +52,4 @@ export * from './spells';
 export * from './nations';
 export * from './expeditions';
 export * from './expeditionCards';
+export * from './expeditionBoards';

@@ -1,11 +1,11 @@
 # packages/assets (`@udtc/assets`) — the game art + audio package (private)
 
 Single source of truth for Return to Dark Tower **game art**: board art, token art, dungeon
-maps, 3D models, glyphs, and the tower's `.ogg` sound library. Not generic web chrome — favicons, README
+maps, expedition boards, 3D models, glyphs, and the tower's `.ogg` sound library. Not generic web chrome — favicons, README
 screenshots, landing-page thumbs and webfonts stay with whoever owns them.
 
 The bytes live in one directory per kind at the package root — `audio/`, `board/`,
-`dungeon-maps/`, `glyphs/`, `models/`, `tokens/` — with the URL modules in `src/` and hand-written declarations in `types/`.
+`dungeon-maps/`, `expedition-boards/`, `glyphs/`, `models/`, `tokens/` — with the URL modules in `src/` and hand-written declarations in `types/`.
 `src/<kind>/` mirrors `<kind>/` one-for-one, which is what makes every internal specifier a plain
 `'../../<kind>/…'`.
 
@@ -37,8 +37,8 @@ The **Graphics** section of `apps/codex` (`pnpm dev:codex`, then `#/art`; deploy
 `/UltimateDarkTower/codex/`) is the read-only view over this package. Its `src/art.test.ts` globs
 this package's art directories and asserts the file list matches its registry, so **adding art here
 turns that app's tests red until it is registered** — that guard is the reason the Graphics section
-can be trusted as a complete inventory. It lists the six directories explicitly rather than
-globbing the package root (which would sweep in `src/` and `types/`), so **a seventh art directory
+can be trusted as a complete inventory. It lists the seven directories explicitly rather than
+globbing the package root (which would sweep in `src/` and `types/`), so **an eighth art directory
 here needs a matching pattern added over there** or its contents go uncatalogued.
 
 (It began as a standalone gallery app and was folded into Codex — same shell, same router, same
@@ -61,7 +61,7 @@ registry-is-the-app design, just pointed at different data.)
   build — always check `vite build` too.
 - **There is no asset tree-shaking.** `emitFile` runs in `transform`, _before_ tree-shaking, so
   every asset a module references is written to disk even if the export is unused. The module
-  split (`/tokens`, `/board`, `/board-small`, `/dungeon-maps`, `/models`, `/glyphs`, `/audio`, `/audio-effects`)
+  split (`/tokens`, `/board`, `/board-small`, `/dungeon-maps`, `/expedition-boards`, `/models`, `/glyphs`, `/audio`, `/audio-effects`)
   **is** the granularity — that is why they are separate subpaths rather than one barrel. Proven
   the hard way: `board` and `board-small` started as one module, and `apps/creator` — which
   explicitly wants only the downscale — emitted the 22 MB PNG anyway, 34 MB of dist for a 13 MB app.

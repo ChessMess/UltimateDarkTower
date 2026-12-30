@@ -25,7 +25,8 @@ Includes:
   identity and the gameplay sheet (banner action, starting and unlockable virtues).
 - **Expeditions** — `EXPEDITIONS`/`EXPEDITION_BY_ID` (the four expedition boards and their
   site tokens), `TORMENT_SETUP` (torment tiers by difficulty), `TORMENTS`, `PATH_TOKENS`,
-  `EXPEDITION_REWARDS`/`EXPEDITION_REWARD_BY_ID` and `GEAR_UPGRADES`.
+  `EXPEDITION_REWARDS`/`EXPEDITION_REWARD_BY_ID`, `GEAR_UPGRADES`, and `EXPEDITION_BOARDS`/
+  `EXPEDITION_BOARD_BY_ID` (each board's spaces and how they join).
 - **Virtues** — `KINGDOM_VIRTUES`/`kingdomVirtues`, plus the Expeditions `ALTERNATE_VIRTUES`
   and `ALTERNATE_CHAMPIONS` pools.
 - **Monuments** — `MONUMENTS`, `MONUMENT_BY_ID`
@@ -78,7 +79,7 @@ The card, dungeon room and caravan datasets were compiled from play by George Kr
 incomplete — those rows carry `needsReview: true` and a `sourceNote`.
 See [`docs/spreadsheet-import.md`](./docs/spreadsheet-import.md) for the full record and
 [`docs/open-questions.md`](./docs/open-questions.md) for the outstanding gaps. The dungeon
-layouts come from the official app's maps.
+layouts come from the official app's maps, and the expedition boards from photos of the printed ones.
 
 ## License
 
