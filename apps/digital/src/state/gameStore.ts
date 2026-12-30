@@ -57,6 +57,7 @@ import {
   POWER_SKULLS,
   pendingOf,
   powerCount,
+  passTurn,
   previousTurn,
   saveToLocalStorage,
   MONTHS,
@@ -708,7 +709,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       const { session } = get();
       const { progress } = session;
       if (month > MONTHS || (progress.month === month && progress.turn === turn)) return;
-      set({ session: withProgress(session, { ...progress, month, turn }) });
+      set({ session: withProgress(session, passTurn(session, { ...progress, month, turn })) });
     },
     statusFromCompanion(levels) {
       for (const [foe, n] of Object.entries(levels)) {
@@ -850,13 +851,19 @@ export const useGameStore = create<GameStore>((set, get) => {
     advanceTurn() {
       const { session } = get();
       set({
-        session: withProgress(session, nextTurn(session.progress, session.config.playerCount)),
+        session: withProgress(
+          session,
+          passTurn(session, nextTurn(session.progress, session.config.playerCount)),
+        ),
       });
     },
     retreatTurn() {
       const { session } = get();
       set({
-        session: withProgress(session, previousTurn(session.progress, session.config.playerCount)),
+        session: withProgress(
+          session,
+          passTurn(session, previousTurn(session.progress, session.config.playerCount)),
+        ),
       });
     },
     goToMonth(month) {

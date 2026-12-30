@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   MONTHS,
+  activeHero,
   activeReminders,
   isFinalTurn,
   nextTurn,
+  passTurn,
   previousTurn,
   setMonth,
   turnsInMonth,
@@ -76,5 +78,35 @@ describe('activeReminders', () => {
     session.progress.month = MONTHS;
     session.progress.dismissedReminders = ['final-month'];
     expect(activeReminders(session).map((r) => r.id)).not.toContain('final-month');
+  });
+});
+
+describe('activeHero / passTurn', () => {
+  const session = createNewGameSession({
+    ...createDefaultConfig(),
+    playerCount: 3,
+    heroes: [
+      { heroId: 'spymaster', homeKingdom: 'west' },
+      { heroId: 'brutal-warlord', homeKingdom: 'north' },
+      { heroId: 'relic-hunter', homeKingdom: 'south' },
+    ],
+  });
+  const turnTo = (s: typeof session, month: number, turn: number) => ({
+    ...s,
+    progress: passTurn(s, { ...s.progress, month, turn }),
+  });
+
+  it('goes clockwise, on through a new month, and back', () => {
+    expect(activeHero(session)).toBe('brutal-warlord');
+    const second = turnTo(session, 1, 2);
+    expect(activeHero(second)).toBe('relic-hunter');
+    const third = turnTo(second, 2, 1);
+    expect(activeHero(third)).toBe('spymaster');
+    expect(activeHero(turnTo(third, 2, 2))).toBe('brutal-warlord');
+    expect(activeHero(turnTo(third, 1, 2))).toBe('relic-hunter');
+  });
+
+  it('is nobody without heroes', () => {
+    expect(activeHero({ ...session, playerBoards: [] })).toBeUndefined();
   });
 });

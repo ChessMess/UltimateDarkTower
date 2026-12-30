@@ -67,12 +67,6 @@ export function useCamera(scene: Scene | null, world: World | null, still: boole
     },
     [scene, world, stopTour],
   );
-  /** Straight down, as a map. */
-  const map = useCallback(() => {
-    if (!scene || !world) return;
-    stopTour();
-    void scene.fly(scene.map(), 1.4);
-  }, [scene, world, stopTour]);
   /** The view to come back to: where the camera is going, or your seat if a tour was cut short. */
   const seat = useCallback(
     () =>
@@ -81,6 +75,22 @@ export function useCamera(scene: Scene | null, world: World | null, still: boole
         : (scene!.heading ?? scene!.shot()),
     [scene],
   );
+  /** Your view before the map. */
+  const before = useRef<Shot | null>(null);
+  /** Straight down, as a map; from there, back to the view you had. */
+  const map = useCallback(() => {
+    if (!scene || !world) return;
+    const over = scene.map();
+    const now = seat();
+    stopTour();
+    if (now.el > over.el - 0.1) {
+      void scene.fly(before.current ?? { ...scene.home(), ...HOME }, 1.4);
+      before.current = null;
+    } else {
+      before.current = now;
+      void scene.fly(over, 1.4);
+    }
+  }, [scene, world, seat, stopTour]);
 
   // Touching anything ends the tour: the view is yours.
   useEffect(() => {

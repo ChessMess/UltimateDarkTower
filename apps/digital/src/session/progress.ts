@@ -6,7 +6,7 @@
  * pure transforms over `GameProgress` / `GameSession`.
  */
 import { buildingAt, type BoardState } from 'ultimatedarktowerboard';
-import { BOARD_LOCATIONS, GAME_RULES, HERO_BY_ID, TURNS_PER_MONTH } from '@/lib/udtData';
+import { BOARD_LOCATIONS, GAME_RULES, HERO_BY_ID, KINGDOMS, TURNS_PER_MONTH } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { GameProgress, GameSession } from './types';
 
@@ -51,6 +51,27 @@ export function previousTurn(progress: GameProgress, playerCount: number): GameP
 export function setMonth(progress: GameProgress, month: number): GameProgress {
   const clamped = Math.min(MONTHS, Math.max(1, Math.round(month)));
   return { ...progress, month: clamped, turn: 1 };
+}
+
+/** The heroes as they sit around the board, clockwise from the north. */
+const seating = (session: GameSession): string[] =>
+  [...session.playerBoards]
+    .sort((a, b) => KINGDOMS.indexOf(a.homeKingdom) - KINGDOMS.indexOf(b.homeKingdom))
+    .map((pb) => pb.heroId);
+
+/** Whose turn it is. The rules don't say who starts, so it's taken to be the first clockwise from the north. */
+export function activeHero(session: GameSession, step = 0): string | undefined {
+  const seats = seating(session);
+  const now = Math.max(0, seats.indexOf(session.progress.activeHeroId ?? ''));
+  return seats[(((now + step) % seats.length) + seats.length) % seats.length];
+}
+
+/** The game moved to another turn: so does the hero whose turn it is, as months don't change the order. */
+export function passTurn(session: GameSession, to: GameProgress): GameProgress {
+  const { month, turn } = session.progress;
+  // How long the month was isn't known, so into another one is one turn.
+  const step = to.month === month ? to.turn - turn : Math.sign(to.month - month);
+  return { ...to, activeHeroId: activeHero(session, step) };
 }
 
 /** A non-enforced loss reminder surfaced to the player. */
