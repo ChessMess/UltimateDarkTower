@@ -119,6 +119,7 @@ export function useSkullBag() {
 export function useBoardActions() {
   return useGameStore(
     useShallow((s) => ({
+      addFoe: s.addFoe,
       placeFoe: s.placeFoe,
       removeFoe: s.removeFoe,
       setFoeStatus: s.setFoeStatus,
@@ -130,6 +131,7 @@ export function useBoardActions() {
       moveToken: s.moveToken,
       addSkull: s.addSkull,
       removeSkull: s.removeSkull,
+      destroyBuilding: s.destroyBuilding,
       restoreBuilding: s.restoreBuilding,
       setMonument: s.setMonument,
       moveColossus: s.moveColossus,

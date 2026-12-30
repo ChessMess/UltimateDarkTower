@@ -5,13 +5,14 @@
  */
 import { useState } from 'react';
 import { buildingAt, destroyedInKingdom, skullsAt, skullsInKingdom } from 'ultimatedarktowerboard';
-import { useBoardState, useSkullPool } from '@/lib/hooks';
+import { useBoardState, useSkullPool, useSkullSides } from '@/lib/hooks';
 import { skullLimit } from '@/sources/ManualBoardSource';
 import { buildingLocations, KINGDOMS } from './boardData';
 
 export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
   const boardState = useBoardState();
   const { pending, placeSkulls, adjustPendingSkulls } = useSkullPool();
+  const fell = new Map(useSkullSides('plain'));
   const [assignments, setAssignments] = useState<Record<string, number>>({});
 
   const assignedTotal = Object.values(assignments).reduce((sum, n) => sum + n, 0);
@@ -50,65 +51,73 @@ export function SkullAssignDialog({ onClose }: { onClose: () => void }) {
         </header>
 
         <div className="board-place-actions">
-          <span className="muted">{remainingPool} in pool</span>
+          <span className="muted">{remainingPool} to place</span>
           <button disabled={remainingPool <= 0} onClick={() => adjustPendingSkulls(-1)}>
-            − pool
+            One fewer
           </button>
-          <button onClick={() => adjustPendingSkulls(1)}>+ pool</button>
+          <button onClick={() => adjustPendingSkulls(1)}>One more</button>
         </div>
 
         <div className="wizard-body">
-          {KINGDOMS.map((kingdom) => {
-            const locs = buildingLocations(boardState).filter((l) => l.kingdom === kingdom);
-            if (locs.length === 0) return null;
-            return (
-              <div key={kingdom}>
-                <h3>
-                  {kingdom} — {skullsInKingdom(boardState, kingdom)} skulls ·{' '}
-                  {destroyedInKingdom(boardState, kingdom)} destroyed
-                </h3>
-                <ul className="rows">
-                  {locs.map((loc) => {
-                    const current = skullsAt(boardState, loc.name);
-                    const assigned = assignments[loc.name] ?? 0;
-                    const destroyed = buildingAt(boardState, loc.name).destroyed;
-                    const limit = skullLimit(boardState, loc.name);
-                    const willDestroy = !destroyed && current + assigned >= limit;
-                    return (
-                      <li key={loc.name}>
-                        <span className={willDestroy ? 'board-destroyed' : ''}>
-                          {loc.name}
-                          {destroyed
-                            ? ' (destroyed)'
-                            : willDestroy
-                              ? ' — ⚠ destroys this building'
-                              : ''}
-                        </span>
-                        <span className="skull-row-controls">
-                          <span className="muted">
-                            {current + assigned}
-                            {limit < Infinity && ` / ${limit}`}
+          {/* Where skulls came out comes first: they go on that kingdom's buildings. */}
+          {[...KINGDOMS]
+            .sort((a, b) => +fell.has(b) - +fell.has(a))
+            .map((kingdom) => {
+              const locs = buildingLocations(boardState).filter((l) => l.kingdom === kingdom);
+              if (locs.length === 0) return null;
+              const here = locs.reduce((n, l) => n + (assignments[l.name] ?? 0), 0);
+              return (
+                <div key={kingdom}>
+                  <h3>
+                    {kingdom}:{' '}
+                    {fell.size > 0
+                      ? `${here} of ${fell.get(kingdom) ?? 0} placed`
+                      : `${skullsInKingdom(boardState, kingdom)} on it, ${destroyedInKingdom(boardState, kingdom)} destroyed`}
+                  </h3>
+                  <ul className="rows">
+                    {locs.map((loc) => {
+                      const current = skullsAt(boardState, loc.name);
+                      const assigned = assignments[loc.name] ?? 0;
+                      const destroyed = buildingAt(boardState, loc.name).destroyed;
+                      const limit = skullLimit(boardState, loc.name);
+                      const willDestroy = !destroyed && current + assigned >= limit;
+                      return (
+                        <li key={loc.name}>
+                          <span className={willDestroy ? 'board-destroyed' : ''}>
+                            {loc.name}
+                            {destroyed
+                              ? ' (destroyed)'
+                              : willDestroy
+                                ? ' — ⚠ destroys this building'
+                                : ''}
                           </span>
-                          <button
-                            disabled={destroyed || assigned <= 0}
-                            onClick={() => dec(loc.name)}
-                          >
-                            −
-                          </button>
-                          <button
-                            disabled={destroyed || remainingPool <= 0}
-                            onClick={() => inc(loc.name)}
-                          >
-                            +
-                          </button>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
+                          <span className="skull-row-controls">
+                            <span className="muted">
+                              {current + assigned}
+                              {limit < Infinity && ` / ${limit}`}
+                            </span>
+                            <button
+                              disabled={destroyed || assigned <= 0}
+                              onClick={() => dec(loc.name)}
+                              aria-label={`One fewer on ${loc.name}`}
+                            >
+                              −
+                            </button>
+                            <button
+                              disabled={destroyed || remainingPool <= 0}
+                              onClick={() => inc(loc.name)}
+                              aria-label={`One more on ${loc.name}`}
+                            >
+                              +
+                            </button>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
         </div>
 
         <footer className="wizard-actions">

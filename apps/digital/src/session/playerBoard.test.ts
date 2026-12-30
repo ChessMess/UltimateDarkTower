@@ -8,6 +8,7 @@ import {
   withListAdded,
   withListRemoved,
   withResource,
+  withVirtueGone,
   withVirtueToggled,
 } from './playerBoard';
 
@@ -61,6 +62,16 @@ describe('labeled lists', () => {
     let pb = withListAdded(withListAdded(board(), 'companions', 'A'), 'companions', 'B');
     pb = withListRemoved(pb, 'companions', 0);
     expect(pb.companions).toEqual(['B']);
+  });
+});
+
+describe('withVirtueGone', () => {
+  it('takes an active virtue out of the game, and brings it back active', () => {
+    const on = board();
+    const out = withVirtueGone(on, 'kingdom');
+    expect(out.virtues.kingdom).toMatchObject({ active: false, gone: true });
+    expect(activeVirtueCount(out)).toBe(activeVirtueCount(on) - 1);
+    expect(withVirtueGone(out, 'kingdom')).toEqual(on);
   });
 });
 

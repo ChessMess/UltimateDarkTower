@@ -33,7 +33,7 @@
 }
 
 /* ── A card ── */
-.three .card {
+.table .card {
   --px: 0.5;
   --py: 0.5;
   position: relative;
@@ -135,23 +135,23 @@
   gap: 9px;
   transition: opacity 900ms 2600ms;
 }
-.three:not(.is-lit) > .stall,
-.three.is-bare > .stall,
-.three:is(.is-reading, .is-buying) > .stall,
-.three:has(.omen.low, .seal.is-holding) > .stall {
+.table:not(.is-lit) > .stall,
+.table.is-bare > .stall,
+.table:is(.is-reading, .is-buying) > .stall,
+.table:has(.omen.low, .seal.is-holding) > .stall {
   opacity: 0;
   visibility: hidden;
   transition:
     opacity 300ms,
     visibility 300ms;
 }
-.three .stall > .sign {
+.table .stall > .sign {
   font: 560 25px/1 var(--display);
   padding: 6px 4px;
   background: none;
   text-shadow: var(--shadow);
 }
-.three .stall kbd {
+.table .stall kbd {
   margin-left: 6px;
 }
 .stall .at-bazaar {
@@ -159,7 +159,7 @@
   color: var(--gild);
   text-shadow: var(--shadow);
 }
-.three .ware {
+.table .ware {
   position: relative;
   display: flex;
   align-items: center;
@@ -191,7 +191,7 @@
     0 0 0 2px var(--t),
     0 0 20px color-mix(in oklab, var(--t) 40%, transparent);
 }
-.three .card.peek {
+.table .card.peek {
   position: absolute;
   right: calc(100% + 14px);
   top: 50%;
@@ -211,7 +211,7 @@
 }
 
 /* ── Open ── */
-.three.is-buying > :is(.threats, .seal, .tools, .whisper, .when) {
+.table.is-buying > :is(.threats, .seal, .tools, .whisper, .when) {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -241,7 +241,7 @@
   font: 560 44px/1 var(--display);
   text-shadow: var(--shadow);
 }
-.three .market button {
+.table .market button {
   font: 600 16px/1.1 var(--body);
 }
 .market :is(header, .owner) button {
@@ -263,6 +263,9 @@
   background: #4a3852;
   color: #fff;
 }
+.market .room {
+  align-items: center;
+}
 .market .undo {
   flex: 1;
   margin: 0;
@@ -271,7 +274,7 @@
     italic 500 18px/1.1 'Alegreya',
     serif;
 }
-.three .market .undo button {
+.table .market .undo button {
   background: var(--gild);
   color: #22160a;
 }
@@ -325,7 +328,7 @@
   transition: transform 160ms;
   pointer-events: none;
 }
-.three .market .buy {
+.table .market .buy {
   padding: 11px 22px;
   border-radius: 24px;
   font-size: 18px;
@@ -335,10 +338,10 @@
     inset 0 1px 0 #7fd6bd88,
     0 8px 22px #000a;
 }
-.three .market .buy:hover:not(:disabled) {
+.table .market .buy:hover:not(:disabled) {
   background: #2f7a65;
 }
-.three .market .buy:disabled {
+.table .market .buy:disabled {
   background: #2b2230;
   color: #cbbdca;
   box-shadow: none;
@@ -356,7 +359,7 @@
   color: var(--gild);
   text-shadow: var(--shadow);
 }
-.three .market .fits button {
+.table .market .fits button {
   padding: 4px 8px;
   background: none;
   color: #dccfdb;
@@ -390,7 +393,7 @@
   grid-column: 1 / -1;
   justify-self: start;
 }
-.three .market .owner .tabs button {
+.table .market .owner .tabs button {
   padding: 8px 11px;
   font-size: 15px;
 }
@@ -442,7 +445,7 @@
   line-height: 1.15;
   color: #e2d6e0;
 }
-.three .market .holds li button {
+.table .market .holds li button {
   padding: 3px 7px;
   background: none;
   color: #cbbdca;
@@ -466,7 +469,7 @@
   display: flex;
   gap: 10px;
 }
-.three .market .pile {
+.table .market .pile {
   width: 98px;
   display: grid;
   justify-items: center;
@@ -517,7 +520,7 @@
 }
 
 /* The heroes stay on top: they are who you hand a card to. */
-.three.is-buying > footer {
+.table.is-buying > footer {
   z-index: 6;
 }
 .is-buying .tablet .foot,
@@ -553,11 +556,11 @@
   stroke-width: 2.2;
   stroke-linejoin: round;
 }
-.three .deeds .gild {
+.table .deeds .gild {
   background: var(--gild);
   color: #22160a;
 }
-.three .ghost {
+.table .ghost {
   position: fixed;
   z-index: 20;
   pointer-events: none;
@@ -596,7 +599,7 @@
     grid-template-columns: 236px 1fr auto;
     gap: 14px;
   }
-  .three .card {
+  .table .card {
     padding: 10px 12px 12px;
     gap: 6px;
   }
@@ -606,7 +609,7 @@
   .card .rule {
     font-size: 17px;
   }
-  .three .market .pile {
+  .table .market .pile {
     width: 78px;
   }
 }
@@ -646,12 +649,12 @@
 .market .holds li small {
   clear: both;
 }
-.three .market .holds li button {
+.table .market .holds li button {
   position: absolute;
   top: 3px;
   right: 2px;
 }
-.three .market .buy {
+.table .market .buy {
   color: #fff;
   opacity: 1;
 }
@@ -677,7 +680,7 @@
   z-index: 1;
 }
 
-.three.has-shopped:not(.is-buying) > :is(.when, .tools, .threats, .whisper, .seal, .stall) {
+.table.has-shopped:not(.is-buying) > :is(.when, .tools, .threats, .whisper, .seal, .stall) {
   transition: opacity 250ms;
 }
 
@@ -713,11 +716,11 @@
 .tablet .held svg {
   width: 13px;
 }
-.three .tablet .marks {
+.table .tablet .marks {
   gap: 3px;
   margin-left: -8px;
 }
-.three .tablet .marks .glyph {
+.table .tablet .marks .glyph {
   width: 20px;
   height: 20px;
 }
@@ -726,12 +729,12 @@
 .tablet .who {
   cursor: pointer;
 }
-.three .tablet .find {
+.table .tablet .find {
   padding: 0;
   min-height: 0;
   text-align: left;
 }
-.three .tablet .kit {
+.table .tablet .kit {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -740,7 +743,7 @@
   border-radius: 7px;
   background: #0d081180;
 }
-.three .tablet .kit:is(:hover, :focus-visible) {
+.table .tablet .kit:is(:hover, :focus-visible) {
   background: color-mix(in oklab, var(--gild) 32%, #0d0811);
 }
 .tablet .held.is-none {

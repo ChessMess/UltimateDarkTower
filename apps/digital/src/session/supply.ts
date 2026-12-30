@@ -20,6 +20,10 @@ export const doomInTower = (board: BoardState): number =>
 export { doomSkullsAt as doomAt, POWER_SKULLS, powerSkullsAt as powerAt, type PowerSkull };
 
 export type SkullKind = 'plain' | 'doom' | PowerSkull;
+export const SKULL_KINDS: SkullKind[] = ['plain', ...POWER_SKULLS, 'doom'];
+/** "skull", or "doom skull". */
+export const skullName = (kind: SkullKind): string =>
+  kind === 'plain' ? 'skull' : `${kind} skull`;
 export type SpecialSkull = Exclude<SkullKind, 'plain'>;
 export type PowerCount = Partial<Record<PowerSkull, number>>;
 

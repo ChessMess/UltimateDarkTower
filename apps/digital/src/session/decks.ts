@@ -3,6 +3,7 @@
  * market or with a hero, so these work on the whole session. Each returns a new one, or the same one where a move
  * can't be made. Like the rest of the table they keep no rules but the piles': who may take what is up to the players.
  */
+import { withResource } from './playerBoard';
 import { CORRUPTIONS, POTIONS_AND_GEAR, TREASURES } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { Deck, DeckKey, Decks, ExpansionId, GameSession, PlayerBoard } from './types';
@@ -179,6 +180,28 @@ export function gainCard(
   return rest ? withHand(withDeck(session, key, rest), key, heroId, [...hand, name]) : session;
 }
 
+/** What a treasure from the market costs in spirit. */
+export const TREASURE_PRICE = 2;
+
+/** What a card costs is a printed effect, so one step does both: the card and the spirit. */
+export function takeTreasure(
+  session: GameSession,
+  heroId: string,
+  card: string,
+  price = 0,
+): GameSession {
+  const spirit = session.playerBoards.find((pb) => pb.heroId === heroId)?.spirit ?? 0;
+  if (spirit < price) return session;
+  const out = gainCard(session, 'treasures', heroId, card);
+  if (out === session || !price) return out;
+  return {
+    ...out,
+    playerBoards: out.playerBoards.map((pb) =>
+      pb.heroId === heroId ? withResource(pb, 'spirit', -price) : pb,
+    ),
+  };
+}
+
 /** A hero spends or loses a card: it goes to the bottom of its deck, and a wand's charges to their supply. */
 export function loseCard(
   session: GameSession,
@@ -225,6 +248,16 @@ export function removeCard(session: GameSession, key: DeckKey, card?: string): G
       : session;
   const rest = pulled(deck, card);
   return rest ? withDeck(session, key, rest) : session;
+}
+
+/** Isa can empty the market until the next New Wares: its cards go under the deck, and none replace them. */
+export function clearMarket(session: GameSession): GameSession {
+  const deck = session.decks.treasures;
+  return withDeck(session, 'treasures', {
+    draw: [...deck.draw, ...deck.market],
+    market: [],
+    size: 0,
+  });
 }
 
 /** Change how many cards the market holds. Made smaller, it keeps its cards until the players choose which go. */

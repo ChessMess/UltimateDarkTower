@@ -141,7 +141,7 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
-  // Out of whatever opened it: a menu or a card would clip it.
+  // Out of whatever opened it: a menu or a card would clip it. A screen with its own look has a place for it.
   return createPortal(
     <div className="wizard-backdrop" role="dialog" aria-modal="true" aria-label="New game setup">
       <div className="wizard">
@@ -374,6 +374,6 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
         </footer>
       </div>
     </div>,
-    document.querySelector('.proto') ?? document.body,
+    document.getElementById('dialogs') ?? document.body,
   );
 }

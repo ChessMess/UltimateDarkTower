@@ -33,6 +33,7 @@ import {
   MONUMENT_CARDS,
 } from '@/lib/udtData';
 import { statusForLevel } from '@/features/board/boardData';
+import { nextFoeId } from '@/features/board/foeId';
 import { isMarker } from '@/features/board/markers';
 import {
   applyGameSession,
@@ -196,6 +197,8 @@ interface GameStore {
    * uncounted (an OOB despawn, or a drop refused past `skull.maxCount`) — not a placement.
    */
   adjustPendingSkulls(delta: number): void;
+  /** A skull that fell on a side with no building left goes back to its supply. */
+  returnSkull(kind: SkullKind, side: string): void;
   /** Correct the supply by hand: some quests take skulls out of the game. It stays within what's left. */
   adjustSupply(delta: number): void;
   /** Swap a regular skull in the bag for a power skull, or back: some cards do. */
@@ -224,6 +227,8 @@ interface GameStore {
   arrival: { tokenId?: string; foe: string; location: string; from?: string } | null;
   /** Which Monuments the companion says are built (1) or destroyed (2). Each change is applied once. */
   monumentsFromCompanion(states: Record<string, unknown>): void;
+  /** Takes off the quest and dungeon tokens that aren't among those still open. */
+  questsFromCompanion(open: unknown[]): void;
   dismissArrival(): void;
   undoArrival(): void;
   /** The month and turn are the companion's. */
@@ -232,8 +237,14 @@ interface GameStore {
   statusFromCompanion(levels: Record<string, unknown>): void;
   /** Whether the companion's game would take a skull now. */
   dropsAllowed: boolean;
+  /** The companion has a battle on: a skull dropped now is for its card. */
+  battling: boolean;
+  /** How the companion's game ended, if it has. */
+  ended: 'won' | 'lost' | null;
 
   // --- board actions (PRD-02) ---
+  /** A new foe, with its level's status and an id of its own. */
+  addFoe(foe: string, location: string): void;
   placeFoe(foeId: string, foe: string, location: string, status?: FoeStatus): void;
   removeFoe(foeId: string): void;
   setFoeStatus(foeId: string, status: FoeStatus): void;
@@ -253,6 +264,8 @@ interface GameStore {
   /** Without a `kind`, each is drawn from the supply. */
   addSkull(location: string, n?: number, kind?: SkullKind): void;
   removeSkull(location: string, n?: number, kind?: SkullKind): void;
+  /** Some events destroy a building outright. Only the skulls on it leave the game with it. */
+  destroyBuilding(location: string): void;
   restoreBuilding(location: string): void;
   setMonument(location: string, monument: string | null): void;
   moveColossus(from: string, to: string): void;
@@ -290,7 +303,9 @@ export const companionLink =
         turn: (month, turn) => useGameStore.getState().turnFromCompanion(month, turn),
         status: (levels) => useGameStore.getState().statusFromCompanion(levels),
         monuments: (states) => useGameStore.getState().monumentsFromCompanion(states),
-        onDrops: (dropsAllowed) => useGameStore.setState({ dropsAllowed }),
+        quests: (open) => useGameStore.getState().questsFromCompanion(open),
+        onDrops: (dropsAllowed, battling) => useGameStore.setState({ dropsAllowed, battling }),
+        over: (won) => useGameStore.setState({ ended: won ? 'won' : 'lost' }),
       });
 
 let boardUnsub: Unsubscribe | null = null;
@@ -340,6 +355,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     const board = get().boardSource;
     set({
       gamesOpened: get().gamesOpened + 1,
+      ended: null,
       skullPoses: session.tower.skulls ?? [],
       skullsPlaced: false,
     });
@@ -362,6 +378,33 @@ export const useGameStore = create<GameStore>((set, get) => {
       source.load({ ...board, meta: { ...board.meta, powerDropped } });
     }
     towerSource.dropSkull();
+  };
+
+  /** Takes `n` fallen skulls of a kind off those waiting for a building: first the ones that came out on these sides. */
+  const settle = (kind: SkullKind, onSides: (string | undefined)[], n: number) => {
+    const source = get().boardSource!;
+    const board = source.getState();
+    const sides = sidesOf(board);
+    const from = [...(sides[kind] ?? [])];
+    for (const side of onSides) {
+      const at = from.findIndex((s) => s === side);
+      if (at >= 0) from.splice(at, 1);
+    }
+    const pool = kind === 'doom' ? 'doomPending' : 'skullsPending';
+    const power =
+      kind === 'plain' || kind === 'doom'
+        ? undefined
+        : plusPower(powerCount(board, 'powerPending'), { [kind]: n }, -1);
+    const left = pendingOf(board, kind) - n;
+    source.load({
+      ...board,
+      meta: {
+        ...board.meta,
+        ...withSides({ ...sides, [kind]: left > 0 ? from : [] }),
+        [pool]: Math.max(0, metaCount(board, pool) - n),
+        ...(power && { powerPending: power }),
+      },
+    });
   };
 
   /** A building that stands again can fall again, so a dismissed reminder of its fall is forgotten. */
@@ -436,32 +479,19 @@ export const useGameStore = create<GameStore>((set, get) => {
         total += n;
       }
       if (total <= 0) return;
-      const board = source.getState();
-      const sides = sidesOf(board);
-      // Each skull placed settles one that came out on its building's side.
-      const from = [...(sides[kind] ?? [])];
-      for (const [location, n] of Object.entries(assignments)) {
-        const side = BOARD_LOCATIONS.find((l) => l.name === location)?.kingdom;
-        for (let i = 0; i < n; i++) {
-          const at = from.findIndex((s) => s === side);
-          if (at >= 0) from.splice(at, 1);
-        }
-      }
-      const pool = kind === 'doom' ? 'doomPending' : 'skullsPending';
-      const power =
-        kind === 'plain' || kind === 'doom'
-          ? undefined
-          : plusPower(powerCount(board, 'powerPending'), { [kind]: total }, -1);
-      const left = pendingOf(board, kind) - total;
-      source.load({
-        ...board,
-        meta: {
-          ...board.meta,
-          ...withSides({ ...sides, [kind]: left > 0 ? from : [] }),
-          [pool]: Math.max(0, metaCount(board, pool) - total),
-          ...(power && { powerPending: power }),
-        },
-      });
+      settle(
+        kind,
+        Object.entries(assignments).flatMap(([location, n]) =>
+          Array<string | undefined>(Math.max(0, n)).fill(
+            BOARD_LOCATIONS.find((l) => l.name === location)?.kingdom,
+          ),
+        ),
+        total,
+      );
+    },
+    returnSkull(kind, side) {
+      const board = get().boardState;
+      if (board && pendingOf(board, kind) > 0) settle(kind, [side], 1);
     },
     adjustPendingSkulls(delta) {
       const source = get().boardSource;
@@ -693,6 +723,16 @@ export const useGameStore = create<GameStore>((set, get) => {
           get().setLevelStatus(level as FoeLevel, status);
       }
     },
+    questsFromCompanion(open) {
+      const { boardSource } = get();
+      if (!boardSource) return;
+      const stays = (marker: string, at: string) =>
+        open.some((o) => Array.isArray(o) && o[0] === marker && (o[1] === null || o[1] === at));
+      for (const { name } of BOARD_LOCATIONS)
+        for (const m of markersAt(boardSource.getState(), name))
+          if ((QUEST_TOKENS.includes(m) || m.startsWith('dungeon-')) && !stays(m, name))
+            boardSource.setSpaceMarker(name, m, false);
+    },
     monumentsFromCompanion(states) {
       const { boardSource, session } = get();
       if (!boardSource || !session.config.monuments) return;
@@ -717,7 +757,16 @@ export const useGameStore = create<GameStore>((set, get) => {
         });
     },
     dropsAllowed: false,
+    battling: false,
+    ended: null,
 
+    addFoe(foe, location) {
+      const { boardState, boardSource } = get();
+      const level = FOE_BY_ID[foe]?.level;
+      if (!boardState || !level) return;
+      const id = nextFoeId(boardState.tokens, foe);
+      boardSource?.placeFoe(id, foe, location, statusForLevel(boardState, level));
+    },
     placeFoe: (foeId, foe, location, status) =>
       get().boardSource?.placeFoe(foeId, foe, location, status),
     removeFoe: (foeId) => get().boardSource?.removeFoe(foeId),
@@ -755,6 +804,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         source.addSkull(location, 1, drawSkull(source.getState(), dropped));
     },
     removeSkull: (location, n, kind) => get().boardSource?.removeSkull(location, n, kind),
+    destroyBuilding: (location) => get().boardSource?.destroyBuilding(location),
     restoreBuilding(location) {
       get().boardSource?.restoreBuilding(location);
       forgetFallen(location);

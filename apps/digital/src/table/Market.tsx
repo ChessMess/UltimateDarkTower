@@ -15,12 +15,16 @@ import { DeckSection } from '@/features/player-board/DeckSection';
 import { ITEM_OPTIONS } from '@/features/player-board/itemOptions';
 import {
   chargesOn,
+  clearMarket,
   gainCard,
   handCap,
   loseCard,
+  removeCard,
+  resizeMarket,
   returnCard,
+  takeTreasure,
+  TREASURE_PRICE,
   treasureCap,
-  withResource,
   type DeckKey,
   type GameSession,
   type PlayerBoard,
@@ -33,20 +37,12 @@ import { play } from './sound';
 import { FACES, gearCount, seated, type Face } from './treasures';
 import './market.css';
 
-export const PRICE = 2;
 export const openMarket = () => window.dispatchEvent(new Event('table:market'));
 
 /** The bazaar a hero stands at, if it still stands. */
 export const bazaarOf = (f: Facts, hero: string) =>
   f.buildings.find((b) => b.type === 'Bazaar' && !b.destroyed && b.name === f.where(hero));
 
-/** What a card costs is a printed effect, so one step does both: the card and the spirit. */
-export function takeTreasure(s: GameSession, hero: string, card: string, price = 0): GameSession {
-  const pb = s.playerBoards.find((b) => b.heroId === hero);
-  if (!pb || (pb.spirit ?? 0) < price) return s;
-  const out = gainCard(s, 'treasures', hero, card);
-  return out === s || !price ? out : patch(out, hero, (b) => withResource(b, 'spirit', -price));
-}
 const patch = (s: GameSession, hero: string, fn: (pb: PlayerBoard) => PlayerBoard) => ({
   ...s,
   playerBoards: s.playerBoards.map((b) => (b.heroId === hero ? fn(b) : b)),
@@ -144,7 +140,7 @@ function fly(card: HTMLElement | null, hero: string) {
     height: `${from.height}px`,
     translate: 'none',
   });
-  document.querySelector('.three')!.append(ghost);
+  document.querySelector('.table')!.append(ghost);
   const x = to.x + to.width / 2 - from.x - from.width / 2;
   const y = to.y + to.height / 2 - from.y - from.height / 2;
   void ghost
@@ -203,6 +199,7 @@ export function Market({
   }, []);
 
   /** One change that can be taken back, as long as the cards and boards are still as it left them. */
+  const gone = useGameStore((s) => s.session.progress.gearGone) ?? [];
   const act = (text: string, fn: (s: GameSession) => GameSession) => {
     const { session: before, updateCards } = useGameStore.getState();
     let changed = false;
@@ -218,8 +215,13 @@ export function Market({
     last && last.after.decks === decks && last.after.playerBoards === playerBoards ? last : null;
   const undo = () => {
     if (!canUndo) return;
-    const { decks, playerBoards } = canUndo.before;
-    useGameStore.getState().updateCards((s) => ({ ...s, decks, playerBoards }));
+    const { decks, playerBoards, progress } = canUndo.before;
+    useGameStore.getState().updateCards((s) => ({
+      ...s,
+      decks,
+      playerBoards,
+      progress: { ...s.progress, gearGone: progress.gearGone },
+    }));
     setLast(null);
     play('close', 0.4);
   };
@@ -227,7 +229,7 @@ export function Market({
   const take = (name: string, hero: string, el: HTMLElement | null) => {
     const who = playerBoards.find((b) => b.heroId === hero)!;
     // Dropped on another hero, it's theirs to pay for, or not, by where they stand.
-    const cost = (hero === pb.heroId ? pay : !!bazaarOf(f, hero)) ? PRICE : 0;
+    const cost = (hero === pb.heroId ? pay : !!bazaarOf(f, hero)) ? TREASURE_PRICE : 0;
     if ((who.spirit ?? 0) < cost) return onBuyer(hero);
     const done = act(`${heroName(hero)} ${cost ? 'bought' : 'took'} ${name}`, (s) =>
       takeTreasure(s, hero, name, cost),
@@ -332,6 +334,32 @@ export function Market({
             Gear
           </button>
         </div>
+        {shelf === 'treasures' && (
+          <div className="tabs room" role="group" aria-label="How many the market holds">
+            <button
+              onClick={() => act('The market shrank', (s) => resizeMarket(s, -1))}
+              disabled={decks.treasures.size === 0}
+              aria-label="One card fewer in the market"
+            >
+              −
+            </button>
+            <span>Holds {decks.treasures.size}</span>
+            <button
+              onClick={() => act('The market grew', (s) => resizeMarket(s, 1))}
+              aria-label="One card more in the market"
+            >
+              +
+            </button>
+            {decks.treasures.market.length > 0 && (
+              <button
+                onClick={() => act('The market was cleared', clearMarket)}
+                title="The cards go under the deck, and none replace them"
+              >
+                Empty it
+              </button>
+            )}
+          </div>
+        )}
         <p className="credit">Card text © Restoration Games, used with permission.</p>
         <p className="undo" role="status">
           {canUndo && (
@@ -357,7 +385,7 @@ export function Market({
                 face.bonus && !face.burst && !held?.burst && held?.bonus?.type === face.bonus.type
               );
             });
-            const short = pay && spirit < PRICE;
+            const short = pay && spirit < TREASURE_PRICE;
             return (
               <li key={name} style={{ '--i': i } as CSSProperties}>
                 <article className={`card ${kind(face)}`} data-card={name} {...hold(name)}>
@@ -370,7 +398,11 @@ export function Market({
                     take(name, pb.heroId, e.currentTarget.parentElement!.querySelector('article'))
                   }
                 >
-                  {short ? `Needs ${PRICE} spirit` : pay ? `Buy for ${PRICE} spirit` : 'Take it'}
+                  {short
+                    ? `Needs ${TREASURE_PRICE} spirit`
+                    : pay
+                      ? `Buy for ${TREASURE_PRICE} spirit`
+                      : 'Take it'}
                 </button>
                 <p className="fits">
                   {same.length > 0 && `Adds to ${same.join(' and ')}`}
@@ -383,18 +415,30 @@ export function Market({
                   >
                     To the bottom
                   </button>
+                  <button
+                    onClick={() =>
+                      act(`${name} left the game`, (s) => removeCard(s, 'treasures', name)) &&
+                      play('close', 0.4)
+                    }
+                    aria-label={`Remove ${name} from the game`}
+                  >
+                    Out of the game
+                  </button>
                 </p>
               </li>
             );
           })}
         {shelf === 'treasures' && seats.length === 0 && (
-          <li className="none">No treasures are left to show.</li>
+          <li className="none">The market is empty.</li>
         )}
         {shelf === 'gear' &&
           ITEM_OPTIONS.gear.map(({ value: name }, i) => {
             const face = FACES.get(name);
             if (!face) return null;
-            const left = gearCount(name) - playerBoards.filter((b) => b.gear.includes(name)).length;
+            const out = gone.includes(name);
+            const left = out
+              ? 0
+              : gearCount(name) - playerBoards.filter((b) => b.gear.includes(name)).length;
             const has = pb.gear.includes(name);
             return (
               <li key={name} style={{ '--i': i } as CSSProperties}>
@@ -408,9 +452,25 @@ export function Market({
                     takeGear(name, e.currentTarget.parentElement!.querySelector('article'))
                   }
                 >
-                  {has ? 'Has one' : left <= 0 ? 'None left' : 'Take it'}
+                  {has ? 'Has one' : out ? 'Out of the game' : left <= 0 ? 'None left' : 'Take it'}
                 </button>
-                <p className="fits">{left} left</p>
+                <p className="fits">
+                  {!out && `${left} left`}
+                  <button
+                    onClick={() =>
+                      act(`${name} ${out ? 'came back' : 'left the game'}`, (s) => ({
+                        ...s,
+                        progress: {
+                          ...s.progress,
+                          gearGone: out ? gone.filter((g) => g !== name) : [...gone, name],
+                        },
+                      })) && play('close', 0.4)
+                    }
+                    aria-label={`${out ? 'Bring back' : 'Remove'} the pile of ${name}`}
+                  >
+                    {out ? 'Bring it back' : 'Out of the game'}
+                  </button>
+                </p>
               </li>
             );
           })}
@@ -428,7 +488,7 @@ export function Market({
           {shelf === 'treasures' && (
             <span className="tabs" role="group" aria-label="How they get it">
               <button aria-pressed={pay} onClick={() => setAsked({ hero: pb.heroId, pay: true })}>
-                Buy, {PRICE} spirit
+                Buy, {TREASURE_PRICE} spirit
               </button>
               <button aria-pressed={!pay} onClick={() => setAsked({ hero: pb.heroId, pay: false })}>
                 Free, as a reward

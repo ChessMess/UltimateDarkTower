@@ -38,7 +38,7 @@
   font-display: swap;
 }
 
-:root:has(.proto) {
+:root:has(.table) {
   --ink: #110c13;
   --stone: #1e1722;
   --stone-2: #2c2331;
@@ -64,18 +64,18 @@
   font: 500 17px/1.35 var(--body);
   background: var(--ink);
 }
-.proto {
+.table {
   height: 100dvh;
   overflow: clip;
   color: var(--bone);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.proto :is(h1, h2, h3) {
+.table :is(h1, h2, h3) {
   font-family: var(--display);
   font-weight: 500;
   text-wrap: balance;
 }
-.proto button {
+.table button {
   font: inherit;
   transition:
     background 150ms,
@@ -83,14 +83,14 @@
     color 150ms,
     scale 120ms;
 }
-.proto button:not(:disabled):active {
+.table button:not(:disabled):active {
   scale: 0.96;
 }
-.proto button:disabled {
+.table button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.proto :focus-visible,
+.table :focus-visible,
 .palette :focus-visible {
   outline: 2px solid var(--verd);
   outline-offset: 2px;
@@ -208,42 +208,42 @@
 }
 
 /* The shared panels, in this look: the long tail (decks, guilds, wizard, Monuments) keeps every control it has. */
-.proto .panel {
+.table .panel {
   padding: 0;
 }
-.proto .panel h2 {
+.table .panel h2 {
   font-size: 27px;
   line-height: 1;
   margin: 0 0 12px;
 }
-.proto .panel h3,
-.proto .pb-section h4,
-.proto .pb-list h4 {
+.table .panel h3,
+.table .pb-section h4,
+.table .pb-list h4 {
   font: 700 16px/1.2 var(--body);
   color: var(--gild);
   text-transform: none;
   letter-spacing: 0;
   margin: 16px 0 6px;
 }
-.proto .board-detail-title {
+.table .board-detail-title {
   font: 500 29px/1 var(--display) !important;
   color: var(--bone) !important;
   margin: 0 0 10px !important;
 }
-.proto .board-detail-title .muted {
+.table .board-detail-title .muted {
   font: 500 16px var(--body);
 }
-.proto .muted,
-.proto label,
-.proto .pb-said,
-.proto .rows li,
-.proto small {
+.table .muted,
+.table label,
+.table .pb-said,
+.table .rows li,
+.table small {
   font-size: 15.5px;
 }
-.proto .muted {
+.table .muted {
   color: var(--ash);
 }
-.proto :is(.panel, .pb-card, .wizard, .sheet) :is(button, select, input:not([type='range'])) {
+.table :is(.panel, .pb-card, .wizard, .sheet) :is(button, select, input:not([type='range'])) {
   min-height: 36px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -252,56 +252,56 @@
   font-size: 16px;
   padding: 5px 12px;
 }
-.proto :is(.panel, .pb-card, .wizard, .sheet) button:not(:disabled):hover {
+.table :is(.panel, .pb-card, .wizard, .sheet) button:not(:disabled):hover {
   border-color: var(--verd);
   background: #372c3d;
 }
-.proto .panel .tower-drop {
+.table .panel .tower-drop {
   background: #234640;
   border-color: #3c7567;
 }
-.proto .panel .board-remove {
+.table .panel .board-remove {
   color: #ffb29e;
 }
-.proto .board-neighbors {
+.table .board-neighbors {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin: 8px 0;
 }
-.proto .pb-card {
+.table .pb-card {
   border: 0;
   background: none;
   padding: 0;
 }
-.proto .pb-stat-label {
+.table .pb-stat-label {
   font-size: 16px;
 }
-.proto .pb-virtue {
+.table .pb-virtue {
   text-align: left;
   font-size: 16px;
 }
-.proto .pb-virtue.is-active {
+.table .pb-virtue.is-active {
   border-color: var(--gild);
   background: #3b2e24;
 }
-.proto .pb-virtue-text {
+.table .pb-virtue-text {
   font-size: 15.5px;
   color: var(--ash);
 }
-.proto .pb-chip {
+.table .pb-chip {
   background: var(--stone-2);
   border-color: var(--line);
   font-size: 16px;
   border-radius: 8px;
 }
-.proto .pb-chip small {
+.table .pb-chip small {
   color: var(--ash);
 }
 .wizard-backdrop {
   z-index: 80;
 }
-.proto .wizard {
+.table .wizard {
   background: var(--stone);
   border-color: var(--line);
 }

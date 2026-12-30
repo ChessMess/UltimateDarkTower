@@ -19,10 +19,9 @@ import {
 } from '@/features/board/boardData';
 import { BoardInspector } from '@/features/board/BoardInspector';
 import { MARKER_GROUPS, markerName } from '@/features/board/markers';
-import { nextFoeId } from '@/features/board/foeId';
-import { FOE_BY_ID, FOE_STATUSES } from '@/lib/udtData';
+import { FOE_STATUSES } from '@/lib/udtData';
 import { useGameStore } from '@/state/gameStore';
-import type { Kingdom } from '@/session';
+import { skullName, type Kingdom } from '@/session';
 import { adversaryArt, foeArt, SkullMeter } from './bits';
 import { putSkull, type Facts } from './facts';
 import { Sigil } from './sigils';
@@ -143,7 +142,7 @@ export function Here({
                 <button
                   key={k}
                   onClick={() => actions.removeSkull(location, 1, k)}
-                  aria-label={`Take a ${k === 'plain' ? '' : `${k} `}skull off`}
+                  aria-label={`Take a ${skullName(k)} off`}
                 >
                   − {k === 'plain' ? '' : k}
                 </button>
@@ -152,15 +151,17 @@ export function Here({
                 <button
                   key={kind ?? 'new'}
                   onClick={() => putSkull(location, kind)}
-                  aria-label={
-                    kind
-                      ? `Put the fallen ${kind === 'plain' ? '' : `${kind} `}skull on`
-                      : 'Put a skull on'
-                  }
+                  aria-label={kind ? `Put the fallen ${skullName(kind)} on` : 'Put a skull on'}
                 >
                   + {kind && kind !== 'plain' ? kind : ''}
                 </button>
               ))}
+              <button
+                onClick={() => actions.destroyBuilding(location)}
+                aria-label={`Destroy ${location}’s ${building.type}`}
+              >
+                Destroy
+              </button>
             </>
           )}
         </div>
@@ -285,18 +286,7 @@ function Bring({
       <h3>Bring here</h3>
       <div className="tiles">
         {foes.map((id) => (
-          <button
-            key={id}
-            title={`New ${foeName(id)}`}
-            onClick={() =>
-              s.placeFoe(
-                nextFoeId(f.board!.tokens, id),
-                id,
-                location,
-                statusForLevel(f.board!, FOE_BY_ID[id].level),
-              )
-            }
-          >
+          <button key={id} title={`New ${foeName(id)}`} onClick={() => s.addFoe(id, location)}>
             <img src={foeArt(id)} alt="" />
             <span>{foeName(id)}</span>
           </button>

@@ -1,18 +1,21 @@
 /** Everything the table can do, as sentences to search: "dragons big", "warlord +3 warriors", "drop". */
+import { buildingAt } from 'ultimatedarktowerboard';
 import { ADVERSARY_ROSTER, FOES } from '@/lib/udtData';
-import {
-  buildingLocations,
-  foeName,
-  heroName,
-  LOCATIONS,
-  statusForLevel,
-} from '@/features/board/boardData';
+import { buildingLocations, foeName, heroName, LOCATIONS } from '@/features/board/boardData';
 import { MARKER_GROUPS } from '@/features/board/markers';
-import { nextFoeId } from '@/features/board/foeId';
-import { gainCard, MONTHS, pendingOf, withResource } from '@/session';
+import {
+  gainCard,
+  MONTHS,
+  pendingOf,
+  SKULL_KINDS,
+  skullName,
+  takeTreasure,
+  TREASURE_PRICE,
+  withResource,
+} from '@/session';
 import { skullsOf } from '@/sources/ManualBoardSource';
-import { isWaiting, KINDS, putSkull } from './facts';
-import { openMarket, PRICE, takeTreasure } from './Market';
+import { isWaiting, putSkull } from './facts';
+import { openMarket } from './Market';
 import { Scene } from './scene';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
@@ -30,7 +33,13 @@ export function allCommands(): Command[] {
   if (!board) return [];
   const { config, playerBoards } = s.session;
   const out: Command[] = [];
-  if (!isWaiting())
+  if (companionLink)
+    out.push({
+      label: 'Drop a skull for a card or event',
+      hint: 'your turn goes on',
+      run: s.dropExtraSkull,
+    });
+  if (!isWaiting() && !s.battling)
     out.push({
       label: 'Drop a skull into the tower',
       hint: 'ends the turn',
@@ -51,11 +60,11 @@ export function allCommands(): Command[] {
         hint: 'free, from the market',
         run: () => s.updateCards((g) => takeTreasure(g, pb.heroId, card)),
       });
-      if ((pb.spirit ?? 0) >= PRICE)
+      if ((pb.spirit ?? 0) >= TREASURE_PRICE)
         out.push({
           label: `${who} buys ${card}`,
-          hint: `${PRICE} spirit, from the market`,
-          run: () => s.updateCards((g) => takeTreasure(g, pb.heroId, card, PRICE)),
+          hint: `${TREASURE_PRICE} spirit, from the market`,
+          run: () => s.updateCards((g) => takeTreasure(g, pb.heroId, card, TREASURE_PRICE)),
         });
     }
     out.push({
@@ -88,11 +97,11 @@ export function allCommands(): Command[] {
           hint: `${pb[key]} now`,
           run: () => s.updatePlayerBoard(pb.heroId, (b) => withResource(b, key, n)),
         });
-  for (const l of buildingLocations(board)) {
-    for (const k of KINDS)
+  for (const l of buildingLocations(board).filter((l) => !buildingAt(board, l.name).destroyed)) {
+    for (const k of SKULL_KINDS)
       if (pendingOf(board, k) > 0)
         out.push({
-          label: `Put the fallen ${k === 'plain' ? '' : `${k} `}skull on ${l.name}`,
+          label: `Put the fallen ${skullName(k)} on ${l.name}`,
           hint: 'to place',
           at: l.name,
           run: () => putSkull(l.name, k),
@@ -103,10 +112,17 @@ export function allCommands(): Command[] {
       at: l.name,
       run: () => s.addSkull(l.name),
     });
-    for (const k of KINDS)
+    if (l.building)
+      out.push({
+        label: `Destroy the ${l.building} at ${l.name}`,
+        hint: 'an event or quest',
+        at: l.name,
+        run: () => s.destroyBuilding(l.name),
+      });
+    for (const k of SKULL_KINDS)
       if (skullsOf(board, l.name, k) > 0)
         out.push({
-          label: `Remove a ${k === 'plain' ? '' : `${k} `}skull at ${l.name}`,
+          label: `Remove a ${skullName(k)} at ${l.name}`,
           hint: 'cleanse',
           at: l.name,
           run: () => s.removeSkull(l.name, 1, k),
@@ -136,10 +152,7 @@ export function allCommands(): Command[] {
         label: `Place ${f.name} at ${name}`,
         hint: `level ${f.level}`,
         at: name,
-        run: () => {
-          const now = useGameStore.getState().boardState!;
-          s.placeFoe(nextFoeId(now.tokens, f.id), f.id, name, statusForLevel(now, f.level));
-        },
+        run: () => s.addFoe(f.id, name),
       });
     // Two of a kind on one space are the same to move.
     for (const t of movable)

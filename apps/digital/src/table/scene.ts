@@ -189,14 +189,14 @@ export class Scene {
             art.a*=soft; diffuseColor*=art;`,
           );
         };
-        node.material.customProgramCacheKey = () => (dark ? 'proto-rim' : 'proto-soft');
+        node.material.customProgramCacheKey = () => (dark ? 'table-rim' : 'table-soft');
         node.material.needsUpdate = true;
       }
       const k = (node.userData.selection as { kind: string }).kind === 'building' ? 1.5 : 1.9;
       if (node instanceof THREE.Sprite) node.position.y += (node.scale.y * (k - 1)) / 2;
       node.scale.multiplyScalar(k);
       (node.userData.baseScale as THREE.Vector3).multiplyScalar(k);
-      // Version 3 names pieces itself, in letters that stay sharp.
+      // The table names pieces itself, in letters that stay sharp.
       for (const label of node.children)
         if (label instanceof THREE.Sprite) {
           label.scale.divideScalar(k);
@@ -367,6 +367,18 @@ export class Scene {
   }
 
   /** Whether the tower stands in the way of something this far along a ray. */
+  /** Whether the tower stands between the camera and a point. A cylinder is near enough, and quick each frame. */
+  behindTower(p: THREE.Vector3): boolean {
+    const { x, z } = this.disc.center;
+    const eye = this.ctx.camera.position;
+    const [dx, dz] = [p.x - eye.x, p.z - eye.z];
+    // Where the line of sight passes nearest the tower's middle: 0 at the camera, 1 at the point.
+    const t = ((x - eye.x) * dx + (z - eye.z) * dz) / (dx * dx + dz * dz);
+    if (t <= 0 || t >= 1) return false;
+    const off = Math.hypot(eye.x + dx * t - x, eye.z + dz * t - z);
+    const high = (eye.y + (p.y - eye.y) * t - this.disc.topY) / this.disc.radius;
+    return off < this.disc.radius * 0.12 && high < 0.54;
+  }
   towerBefore(ray: THREE.Raycaster, distance: number): boolean {
     const { model } = this.view as unknown as { model: THREE.Object3D | null };
     const hit = model && ray.intersectObject(model, true)[0];

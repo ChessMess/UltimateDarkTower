@@ -217,6 +217,48 @@ describe('a companion’s game', () => {
     expect(markersAt(board(), 'Rimeweald')).toEqual(['siege-tree']);
   });
 
+  it('takes off the tokens of finished quests and closed dungeons, and nothing else', () => {
+    store().setupFromCompanion(SETUP);
+    for (const [i, [foe, location]] of [
+      ['companion-quest', 'Rimeweald'],
+      ['main-goal', 'Rimeweald'],
+      ['wasteland', 'Rimeweald'],
+      ['dungeon-shrine', 'Copper Grove'],
+      ['dungeon-shrine', 'Bone Hills'],
+      ['dungeon-cave', 'Dayside'],
+    ].entries())
+      store().foeFromCompanion({ id: `${i}`, foe, location });
+    store().questsFromCompanion([
+      ['main-goal', 'Rimeweald'],
+      ['dungeon-shrine', 'Bone Hills'],
+      ['dungeon-cave', null],
+    ]);
+    expect(markersAt(board(), 'Rimeweald').sort()).toEqual(['main-goal', 'wasteland']);
+    expect(markersAt(board(), 'Copper Grove')).toEqual([]);
+    expect(markersAt(board(), 'Bone Hills')).toEqual(['dungeon-shrine']);
+    expect(markersAt(board(), 'Dayside')).toEqual(['dungeon-cave']);
+  });
+
+  it('puts a skull with no building left back in its supply', () => {
+    store().setupFromCompanion(SETUP);
+    const left = skullsLeft(board(), 2);
+    store().boardSource!.load({
+      ...board(),
+      meta: {
+        ...board().meta,
+        skullsPending: 2,
+        skullsCollected: 2,
+        skullsFrom: ['east', 'north'],
+      },
+    });
+    expect(skullsLeft(board(), 2)).toBe(left);
+    store().returnSkull('plain', 'east');
+    expect(board().meta).toMatchObject({ skullsPending: 1, skullsFrom: ['north'] });
+    expect(skullsLeft(board(), 2)).toBe(left + 1);
+    store().returnSkull('doom', 'east');
+    expect(board().meta).toMatchObject({ skullsPending: 1 });
+  });
+
   it('gives each level of foes the status it is told', () => {
     store().setupFromCompanion(SETUP);
     store().foeFromCompanion({ id: '1', foe: 'oreks', location: 'Bone Hills' });

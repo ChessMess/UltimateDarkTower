@@ -6,17 +6,7 @@ import type { Facts } from './facts';
 import type { Scene } from './scene';
 import { Pin } from './spatial';
 
-export function Tags({
-  f,
-  scene,
-  all,
-  quiet,
-}: {
-  f: Facts;
-  scene: Scene;
-  all: boolean;
-  quiet?: boolean;
-}) {
+export function Tags({ f, scene, quiet }: { f: Facts; scene: Scene; quiet?: boolean }) {
   const kind = f.pending[0]?.kind ?? 'plain';
   const { placeSkulls } = useSkullPool(kind);
   const sides = useSkullSides(kind).map(([s]) => s);
@@ -30,7 +20,7 @@ export function Tags({
         const wants =
           f.pending.length > 0 && !b.destroyed && (sides.length === 0 || sides.includes(b.kingdom));
         const near = !b.destroyed && b.skulls >= b.limit - 1;
-        if ((!wants && !near && !all) || quiet) return null;
+        if ((!wants && !near) || quiet) return null;
         return (
           <Pin key={b.name} scene={scene} location={b.name} kind="building" lift={0.085}>
             {wants ? (

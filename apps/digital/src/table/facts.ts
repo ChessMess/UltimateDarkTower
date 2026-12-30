@@ -7,7 +7,7 @@ import {
   activeReminders,
   MONTHS,
   pendingOf,
-  POWER_SKULLS,
+  SKULL_KINDS,
   turnsInMonth,
   type Kingdom,
   type SkullKind,
@@ -16,8 +16,6 @@ import { skullLimit, skullsOf } from '@/sources/ManualBoardSource';
 import { buildingLocations, KINGDOMS, statusForLevel } from '@/features/board/boardData';
 import { FOE_BY_ID, MONUMENT_CARDS_BY_ID } from '@/lib/udtData';
 import { companionLink, useGameStore } from '@/state/gameStore';
-
-export const KINDS: SkullKind[] = ['plain', ...POWER_SKULLS, 'doom'];
 
 /** A skull the companion app ignored would lie in the tower without having ended a turn. */
 export const isWaiting = (s = useGameStore.getState()) =>
@@ -36,6 +34,7 @@ export function useFacts() {
   const { drumPositions, brokenSeals, skullDropCount } = useTowerState();
   const supply = useSkullSupply();
   const waiting = useGameStore(isWaiting);
+  const ended = useGameStore((s) => s.ended);
   const facts = useMemo(() => {
     const foes = board ? foesOf(board) : [];
     return {
@@ -49,14 +48,14 @@ export function useFacts() {
         type:
           MONUMENT_CARDS_BY_ID[monumentAt(board!, l.name) ?? '']?.name ?? l.building ?? 'monument',
         skulls: skullsAt(board!, l.name),
-        kinds: KINDS.filter((k) => skullsOf(board!, l.name, k) > 0),
+        kinds: SKULL_KINDS.filter((k) => skullsOf(board!, l.name, k) > 0),
         limit: skullLimit(board!, l.name),
         destroyed: buildingAt(board!, l.name).destroyed,
       })),
       foes,
       adversary: board ? adversaryOf(board) : null,
       pending: board
-        ? KINDS.map((kind) => ({ kind, n: pendingOf(board, kind) })).filter((p) => p.n > 0)
+        ? SKULL_KINDS.map((kind) => ({ kind, n: pendingOf(board, kind) })).filter((p) => p.n > 0)
         : [],
       threats: ([2, 3, 4] as const).map((level) => {
         const id = session.config.foes[`level${level}`];
@@ -68,10 +67,10 @@ export function useFacts() {
           foes: foes.filter((x) => FOE_BY_ID[x.art ?? '']?.level === level),
         };
       }),
-      reminders: activeReminders(session, board),
+      reminders: ended ? [] : activeReminders(session, board),
       where: (hero: string) => board?.tokens[hero]?.location,
     };
-  }, [board, session, drumPositions, brokenSeals]);
+  }, [ended, board, session, drumPositions, brokenSeals]);
   return {
     ...facts,
     session,

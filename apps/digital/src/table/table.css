@@ -14,12 +14,12 @@
   initial-value: 50%;
 }
 
-.three {
+.table {
   position: relative;
   background: #0a070d;
   --shadow: 0 1px 2px #000, 0 0 14px #000c;
 }
-.three .bare {
+.table .bare {
   position: absolute;
   inset: 0;
 }
@@ -35,13 +35,13 @@
 .k-west {
   --k: var(--west);
 }
-.three button {
+.table button {
   color: var(--bone);
   border: 0;
   background: none;
   cursor: pointer;
 }
-.three select {
+.table select {
   font: 700 17px var(--body);
   color: var(--bone);
   background: #1a131e;
@@ -50,7 +50,7 @@
   min-height: 36px;
   padding: 0 8px;
 }
-.three kbd {
+.table kbd {
   font: 500 15px var(--body);
   border: 1px solid #6a5a71;
   border-radius: 5px;
@@ -75,32 +75,32 @@
 }
 
 /* The page arrives after the camera does. */
-.three > :is(.when, .tools, .threats, .whisper, footer, .seal) {
+.table > :is(.when, .tools, .threats, .whisper, footer, .seal) {
   transition:
     opacity 900ms 2600ms,
     visibility 0s 2600ms,
     translate 900ms 2600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.three:not(.is-lit) > :is(.when, .tools, .threats, .whisper, footer, .seal) {
+.table:not(.is-lit) > :is(.when, .tools, .threats, .whisper, footer, .seal) {
   opacity: 0;
   visibility: hidden;
 }
-.three:not(.is-lit) > footer {
+.table:not(.is-lit) > footer {
   translate: 0 80px;
 }
-.three.is-bare > :is(.when, .tools, .threats, .whisper, footer, .seal, .shade),
-.three.is-bare .pin {
+.table.is-bare > :is(.when, .tools, .threats, .whisper, footer, .seal, .shade),
+.table.is-bare .pin {
   opacity: 0;
   pointer-events: none;
   transition: opacity 300ms;
 }
 
-.three .when {
+.table .when {
   position: absolute;
   left: 30px;
   top: 22px;
 }
-.three h1 {
+.table h1 {
   margin: 0;
   font-size: 62px;
   line-height: 0.82;
@@ -108,31 +108,31 @@
   color: #fff3dc;
   text-shadow: var(--shadow);
 }
-.three .when p {
+.table .when p {
   margin: 9px 0 0;
   font-size: 19px;
   color: var(--bone);
   text-shadow: var(--shadow);
 }
-.three .stepper {
+.table .stepper {
   position: absolute;
   left: calc(100% + 12px);
   top: 6px;
   display: flex;
   opacity: 0.75;
 }
-.three .stepper button {
+.table .stepper button {
   width: 34px;
   height: 40px;
   font-size: 27px;
   line-height: 1;
   border-radius: 8px;
 }
-.three .stepper button:hover {
+.table .stepper button:hover {
   background: #ffffff1c;
 }
 
-.three .tools {
+.table .tools {
   position: absolute;
   right: 26px;
   top: 22px;
@@ -140,17 +140,17 @@
   align-items: center;
   gap: 4px;
 }
-.three .tools > button {
+.table .tools > button {
   min-height: 42px;
   padding: 0 13px;
   border-radius: 9px;
   text-shadow: var(--shadow);
   position: relative;
 }
-.three .tools > button:hover {
+.table .tools > button:hover {
   background: #ffffff1a;
 }
-.three .tools > .ask {
+.table .tools > .ask {
   background: #17101bd9;
   box-shadow: inset 0 0 0 1px #55465c;
   min-width: 178px;
@@ -160,7 +160,7 @@
   color: var(--ash);
   margin-right: 8px;
 }
-.three .tools [aria-pressed]::after {
+.table .tools [aria-pressed]::after {
   content: '';
   position: absolute;
   left: 13px;
@@ -171,7 +171,7 @@
   scale: 0 1;
   transition: scale 220ms;
 }
-.three .tools [aria-pressed='true']::after {
+.table .tools [aria-pressed='true']::after {
   scale: 1;
 }
 .pop {
@@ -199,7 +199,8 @@
   margin-inline: auto;
   top: 24px;
   width: max-content;
-  max-width: 40vw;
+  /* What the month on the left and the tools on the right leave. */
+  max-width: max(260px, calc(100vw - 930px));
   display: grid;
   gap: 4px;
   justify-items: center;
@@ -226,44 +227,44 @@
   opacity: 1;
 }
 
-.three .threats {
+.table .threats {
   position: absolute;
   left: 30px;
   top: 148px;
   display: grid;
   gap: 9px;
 }
-.three .threat,
-.three .lord {
+.table .threat,
+.table .lord {
   display: flex;
   align-items: center;
   gap: 12px;
   text-align: left;
 }
-.three .threats .face {
+.table .threats .face {
   position: relative;
   width: 74px;
   height: 74px;
   padding: 0;
   border-radius: 50%;
 }
-.three .threats .face svg {
+.table .threats .face svg {
   position: absolute;
   inset: 0;
 }
-.three .threats .face path {
+.table .threats .face path {
   fill: none;
   stroke: #4b3b51;
   stroke-width: 4;
   stroke-linecap: round;
   transition: stroke 400ms;
 }
-.three .threats .face path.on {
+.table .threats .face path.on {
   stroke: var(--s);
   filter: drop-shadow(0 0 3px var(--s));
 }
-.three .threats .face img,
-.three .lord img {
+.table .threats .face img,
+.table .lord img {
   position: absolute;
   inset: 9px;
   width: 56px;
@@ -273,13 +274,13 @@
   background: radial-gradient(circle at 50% 26%, #83708c, #1b131f 76%);
   transition: scale 200ms;
 }
-.three .threats .face:not(:disabled):hover img {
+.table .threats .face:not(:disabled):hover img {
   scale: 1.1;
 }
-.three .threats .face:disabled img {
+.table .threats .face:disabled img {
   opacity: 0.45;
 }
-.three .threats .face b {
+.table .threats .face b {
   position: absolute;
   left: 50%;
   bottom: -3px;
@@ -291,13 +292,13 @@
   color: #1b1018;
   font: 800 16px/25px var(--body);
 }
-.three .threat strong,
-.three .lord strong {
+.table .threat strong,
+.table .lord strong {
   display: block;
   font: 500 23px/1 var(--display);
   text-shadow: var(--shadow);
 }
-.three .threat select {
+.table .threat select {
   background: none;
   border: 0;
   min-height: 26px;
@@ -306,15 +307,15 @@
   color: var(--s);
   text-shadow: var(--shadow);
 }
-.three .threat select option {
+.table .threat select option {
   background: #1a131e;
 }
-.three .lord {
+.table .lord {
   position: relative;
   min-height: 74px;
   padding: 0 0 0 86px;
 }
-.three .lord img {
+.table .lord img {
   inset: 4px auto auto 4px;
   width: 66px;
   height: 66px;
@@ -322,25 +323,25 @@
     0 0 0 2px #ff5a36,
     0 0 22px #ff3d1d88;
 }
-.three .lord:disabled img {
+.table .lord:disabled img {
   box-shadow: 0 0 0 2px #4b3b51;
   opacity: 0.5;
 }
-.three .lord small {
+.table .lord small {
   font-size: 16px;
   color: #ffb8a4;
   text-shadow: var(--shadow);
 }
 
 /* ── Tablets of the tower's stone, held in the hand ── */
-.three > footer {
+.table > footer {
   position: absolute;
   left: 50%;
   bottom: 0;
   translate: -50% 0;
   perspective: 1300px;
 }
-.three .hand {
+.table .hand {
   display: flex;
   align-items: flex-end;
   gap: 9px;
@@ -480,14 +481,14 @@
   background: #0d0811a6;
   box-shadow: inset 0 2px 7px #0008;
 }
-.three .res button {
+.table .res button {
   width: 34px;
   height: 44px;
   font-size: 23px;
   color: #cbbccb;
   border-radius: 9px;
 }
-.three .res button:not(:disabled):hover {
+.table .res button:not(:disabled):hover {
   color: #0d0811;
   background: var(--verd);
 }
@@ -512,14 +513,14 @@
   color: #ffcd7a;
   min-height: 34px;
 }
-.three .tablet .board {
+.table .tablet .board {
   margin-left: auto;
   min-height: 34px;
   padding: 0 12px;
   border-radius: 8px;
   background: color-mix(in oklab, var(--k) 26%, #1a131e);
 }
-.three .tablet .board:hover {
+.table .tablet .board:hover {
   background: var(--k);
   color: #150e19;
 }
@@ -575,6 +576,10 @@
   --hold: 1;
   transition: --hold 800ms linear !important;
 }
+.table .seal .extra {
+  background: #120d15;
+  box-shadow: 0 0 0 1px #8d7a96;
+}
 .seal .skull {
   grid-area: 1 / 1;
   width: 116px;
@@ -624,7 +629,7 @@
   stroke: #a32411;
   stroke-width: 2;
 }
-.compass3 {
+.compass {
   grid-area: 1 / 1;
   align-self: center;
   position: relative;
@@ -634,7 +639,7 @@
   border: 1px solid #bfa3b32e;
   rotate: calc(var(--turn, 0rad) * -1);
 }
-.three .compass3 button {
+.table .compass button {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -649,34 +654,34 @@
     0 0 8px #000,
     0 0 3px #000;
 }
-.three .compass3 button:hover {
+.table .compass button:hover {
   background: var(--k);
   color: #150e19;
   text-shadow: none;
 }
-.compass3 .k-north {
+.compass .k-north {
   translate: 0 79px;
 }
-.compass3 .k-east {
+.compass .k-east {
   translate: -79px 0;
 }
-.compass3 .k-south {
+.compass .k-south {
   translate: 0 -79px;
 }
-.compass3 .k-west {
+.compass .k-west {
   translate: 79px 0;
 }
 .seal > .skull {
   align-self: center;
   z-index: 1;
 }
-.seal .count3 {
+.seal .skulls-left {
   margin: 5px 0 0;
   font-weight: 700;
   text-shadow: var(--shadow);
   white-space: nowrap;
 }
-.seal .count3.is-near {
+.seal .skulls-left.is-near {
   color: #ff9d80;
 }
 .seal .fell {
@@ -705,23 +710,23 @@
   font-size: 21px;
   line-height: 0;
 }
-.three .seal .fell button {
+.table .seal .fell button {
   color: var(--verd);
   padding: 2px 0 2px 8px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.three:has(.omen, .seal.is-holding) .pin .tag {
+.table:has(.omen, .seal.is-holding) .pin .tag {
   opacity: 0;
   pointer-events: none;
   transition: opacity 250ms;
 }
-.three:has(.omen) .threats {
+.table:has(.omen) .threats {
   opacity: 0.15;
   transition: opacity 250ms;
 }
-.three.is-reading > :is(footer, .seal, .whisper, .tools, .shade, .when, .threats) {
+.table.is-reading > :is(footer, .seal, .whisper, .tools, .shade, .when, .threats) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 300ms;
@@ -736,7 +741,7 @@
   height: 0;
   will-change: transform;
 }
-.three .tag {
+.table .tag {
   position: absolute;
   translate: -50% -100%;
   display: flex;
@@ -748,22 +753,22 @@
   background: #150e19e0;
   box-shadow: 0 3px 14px #000a;
 }
-.three .tag.near {
+.table .tag.near {
   background: #611f13ea;
   box-shadow: 0 0 18px #ff4a1e80;
 }
-.three .tag.wants {
+.table .tag.wants {
   box-shadow:
     inset 0 0 0 1.5px var(--verd),
     0 3px 14px #000a;
   transition: scale 160ms;
 }
-.three .tag.wants b {
+.table .tag.wants b {
   color: var(--verd);
   font-size: 24px;
   line-height: 1;
 }
-.three .tag.wants:hover {
+.table .tag.wants:hover {
   scale: 1.14;
   background: #245045;
 }
@@ -789,7 +794,7 @@
   border: 1.5px solid #b9594a;
 }
 
-.three .step {
+.table .step {
   position: absolute;
   translate: -50% -50%;
   white-space: nowrap;
@@ -803,7 +808,14 @@
     0 3px 14px #0009;
   font-size: 16px;
 }
-.three .step:hover {
+.table .step small {
+  margin-left: 7px;
+  color: #ffb59c;
+}
+.table .step:hover small {
+  color: inherit;
+}
+.table .step:hover {
   background: var(--verd);
   color: #0d211c;
 }
@@ -846,7 +858,7 @@
   color: #d9ccd8;
   font-size: 16px;
 }
-.three .deeds button {
+.table .deeds button {
   min-height: 44px;
   padding: 0 16px;
   border-radius: 22px;
@@ -855,14 +867,14 @@
   align-items: center;
   gap: 8px;
 }
-.three .deeds button:hover {
+.table .deeds button:hover {
   background: var(--bone);
   color: #1c1421;
 }
-.three .deeds .verd {
+.table .deeds .verd {
   background: #28584c;
 }
-.three .deeds .verd:hover {
+.table .deeds .verd:hover {
   background: var(--verd);
 }
 .deeds .dial {
@@ -871,18 +883,18 @@
   border-radius: 22px;
   background: #0d0811;
 }
-.three .deeds .dial button {
+.table .deeds .dial button {
   min-height: 38px;
   padding: 0 12px;
   background: none;
   color: var(--s);
   font-size: 16px;
 }
-.three .deeds .dial button:hover {
+.table .deeds .dial button:hover {
   background: #392c40;
   color: var(--s);
 }
-.three .deeds .dial [aria-pressed='true'] {
+.table .deeds .dial [aria-pressed='true'] {
   background: var(--s);
   color: #1b1018;
   font-weight: 700;
@@ -908,7 +920,7 @@
   stroke-width: 3;
   opacity: 0.8;
 }
-.three .petal {
+.table .petal {
   position: absolute;
   left: 0;
   top: 0;
@@ -924,11 +936,11 @@
   white-space: nowrap;
   font-weight: 700;
 }
-.three .petal:hover {
+.table .petal:hover {
   background: var(--bone);
   color: #1c1421;
 }
-.three .petal:is(.verd, .harm) {
+.table .petal:is(.verd, .harm) {
   width: 48px;
   height: 48px;
   padding: 0;
@@ -936,11 +948,11 @@
   line-height: 1;
   background: #28584c;
 }
-.three .petal.harm {
+.table .petal.harm {
   background: #7a2616;
 }
-.three .petal.face,
-.three .petal-low.face {
+.table .petal.face,
+.table .petal-low.face {
   width: 58px;
   height: 58px;
   min-height: 0;
@@ -956,7 +968,7 @@
   margin: auto;
   border-radius: 50%;
 }
-.three .petal.face {
+.table .petal.face {
   box-shadow:
     0 0 0 2.5px var(--s),
     0 6px 20px #000a;
@@ -964,16 +976,17 @@
 .petal.face span {
   position: absolute;
   left: 50%;
-  bottom: -13px;
+  top: 44px;
   translate: -50% 0;
-  padding: 0 8px;
-  border-radius: 10px;
+  width: min-content;
+  padding: 2px 6px;
+  border-radius: 8px;
   background: #0d0811;
   color: var(--bone);
   font-size: 14px;
-  line-height: 20px;
+  line-height: 15px;
 }
-.three .petal.face:hover {
+.table .petal.face:hover {
   background: var(--s);
 }
 .petal.face .sigil,
@@ -1006,29 +1019,51 @@
 .plate small::first-letter {
   text-transform: uppercase;
 }
+.plate .site {
+  display: grid;
+  gap: 4px;
+  max-width: 260px;
+  margin-top: 7px;
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.plate .offerings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.table .plate .offerings button {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 50%;
+}
 .plate .low {
   display: flex;
   align-items: center;
   gap: 5px;
   margin-top: 7px;
 }
-.three .petal-low {
+.table .petal-low {
   min-height: 34px;
   padding: 0 12px;
   border-radius: 17px;
   background: #392c40;
 }
-.three .petal-low:hover {
+.table .petal-low:hover {
   background: var(--bone);
   color: #1c1421;
 }
-.three .petal-low.face {
+.table .petal-low.face {
   width: 42px;
   height: 46px;
   background: none;
   transition: scale 160ms;
 }
-.three .petal-low.face:hover {
+.table .petal-low.face:hover {
   scale: 1.18;
 }
 .petal-low.face img {
@@ -1067,7 +1102,7 @@
   color: var(--verd);
 }
 
-.three .aside {
+.table .aside {
   position: absolute;
   right: 26px;
   top: 82px;
@@ -1111,15 +1146,15 @@
   top: -6px;
   padding: 6px 11px;
 }
-.three .here :is(.row, .next, .status, .tiles) button,
-.three .here .more {
+.table .here :is(.row, .next, .status, .tiles) button,
+.table .here .more {
   min-height: 36px;
   padding: 0 11px;
   border-radius: 9px;
   background: #392c40;
   font-size: 16px;
 }
-.three .here button:hover {
+.table .here button:hover {
   background: #56445e;
 }
 .here .row {
@@ -1154,12 +1189,12 @@
   gap: 3px;
   margin: 4px 0 10px;
 }
-.three .here .status button {
+.table .here .status button {
   flex: auto;
   padding: 0 4px;
   font-size: 14.5px;
 }
-.three .here .status [aria-pressed='true'] {
+.table .here .status [aria-pressed='true'] {
   background: var(--s);
   color: #190f16;
 }
@@ -1174,7 +1209,7 @@
   gap: 6px;
   margin-bottom: 9px;
 }
-.three .here .tiles button {
+.table .here .tiles button {
   padding: 7px 2px;
   display: grid;
   justify-items: center;
@@ -1192,7 +1227,7 @@
 .here select {
   width: 100%;
 }
-.three .here .more {
+.table .here .more {
   width: 100%;
   color: var(--verd);
 }
@@ -1214,7 +1249,8 @@
 }
 .omen strong {
   display: block;
-  font: 500 clamp(64px, 9.6vw, 152px)/0.9 var(--display);
+  /* A long one shrinks to stay on one line. */
+  font: 500 min(clamp(64px, 9.6vw, 152px), 165vw / var(--letters))/0.9 var(--display);
   color: #fff1d8;
   text-shadow:
     0 0 44px #000,
@@ -1287,14 +1323,14 @@
     serif;
   color: color-mix(in oklab, var(--k) 60%, #fff);
 }
-.three .codex > header button {
+.table .codex > header button {
   align-self: start;
   min-height: 42px;
   padding: 0 14px;
   border-radius: 10px;
   background: #ffffff14;
 }
-.three .codex > header button:hover {
+.table .codex > header button:hover {
   background: #ffffff2b;
 }
 .codex .pb-card {
@@ -1328,23 +1364,23 @@
 .codex .pb-stat-label {
   font-size: 19px;
 }
-.proto .codex .pb-stepper {
+.table .codex .pb-stepper {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-.proto .codex .pb-card .pb-stepper button {
+.table .codex .pb-card .pb-stepper button {
   width: 46px;
   min-height: 46px;
   font-size: 25px;
   border: 0;
   background: none;
 }
-.proto .codex .pb-card .pb-stepper button:hover {
+.table .codex .pb-card .pb-stepper button:hover {
   background: var(--verd);
   color: #0d0811;
 }
-.proto .codex .pb-card .pb-stats .pb-stat-value {
+.table .codex .pb-card .pb-stats .pb-stat-value {
   width: 72px;
   text-align: center;
   border: 0;
@@ -1379,7 +1415,7 @@
   font: 700 17px var(--body);
   color: var(--bone);
 }
-.proto .codex h4 {
+.table .codex h4 {
   font: 500 26px/1 var(--display);
   color: #ffd58f;
   margin: 0 0 9px;
@@ -1389,7 +1425,7 @@
   grid-template-columns: 1fr;
   gap: 8px;
 }
-.proto .codex .pb-virtue {
+.table .codex .pb-virtue {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 1px 12px;
@@ -1412,7 +1448,7 @@
   grid-area: 1 / 2;
   color: var(--ash);
 }
-.proto .codex .pb-virtue.is-active {
+.table .codex .pb-virtue.is-active {
   opacity: 1;
   background: linear-gradient(100deg, color-mix(in oklab, var(--k) 38%, #241a28), #2a1f2f);
   box-shadow:
@@ -1422,7 +1458,7 @@
 .codex .pb-virtue.is-active small {
   color: #fff;
 }
-.proto .codex .pb-chip {
+.table .codex .pb-chip {
   display: flex;
   justify-content: space-between;
   width: 100%;
@@ -1441,7 +1477,7 @@
 .codex .pb-chip small {
   display: block;
 }
-.proto .codex .pb-chip button {
+.table .codex .pb-chip button {
   border: 0;
   background: none;
 }
@@ -1631,7 +1667,7 @@
 }
 
 /* What the companion app says, and asks. */
-.three > :is(.cards, footer) > .panel {
+.table > :is(.cards, footer) > .panel {
   box-sizing: border-box;
   border: 0;
   border-radius: 18px;
@@ -1642,19 +1678,19 @@
     inset 0 1px 0 #ffffff3d,
     0 24px 70px #000d;
 }
-.three .cards > .panel {
+.table .cards > .panel {
   min-width: 340px;
 }
-.three > :is(.cards, footer) > .panel h2 {
+.table > :is(.cards, footer) > .panel h2 {
   margin: 0;
   font: 500 32px/1 var(--display);
   color: #fff3dc;
 }
-.three > :is(.cards, footer) > .panel p {
+.table > :is(.cards, footer) > .panel p {
   margin: 6px 0 14px;
   color: var(--bone);
 }
-.three > :is(.cards, footer) > .panel button {
+.table > :is(.cards, footer) > .panel button {
   min-height: 44px;
   padding: 0 18px;
   border: 0;
@@ -1662,28 +1698,30 @@
   background: #392c40;
   font-weight: 700;
 }
-.three > :is(.cards, footer) > .panel button:first-of-type {
+.table > :is(.cards, footer) > .panel button:first-of-type {
   background: #28584c;
 }
-.three > :is(.cards, footer) > .panel button:not(:disabled):hover {
+.table > :is(.cards, footer) > .panel button:not(:disabled):hover {
   background: var(--verd);
   color: #0d211c;
 }
-.three > footer > .choose-heroes {
+.table > footer > .choose-heroes {
   width: 460px;
   margin-bottom: 26px;
   text-align: left;
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
 }
 
 /* An arrival's card sits by the edge, clear of what arrived. */
-.three .cards {
+.table .cards {
   position: fixed;
   left: 30px;
   bottom: 156px;
   display: grid;
   gap: 10px;
 }
-.three .cards > .panel {
+.table .cards > .panel {
   min-width: 300px;
   width: 300px;
   text-align: left;
@@ -1713,15 +1751,15 @@
   text-transform: uppercase;
 }
 /* The tower has the stage: your hand and the tools step back. */
-.three > footer {
+.table > footer {
   transition: translate 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.three.is-lit:has(.seal.is-holding, .omen.low) > footer {
+.table.is-lit:has(.seal.is-holding, .omen.low) > footer {
   translate: 0 150px;
   transition: translate 450ms cubic-bezier(0.4, 0, 0.8, 0.4);
 }
-.three:has(.omen.high) > .whisper > p,
-.three:has(.seal.is-holding, .omen.low) > :is(.tools, .threats, .when, .whisper) {
+.table:has(.omen.high) > .whisper > p,
+.table:has(.seal.is-holding, .omen.low) > :is(.tools, .threats, .when, .whisper) {
   opacity: 0.12;
   transition: opacity 400ms;
 }
@@ -1740,7 +1778,7 @@
   text-align: center;
   pointer-events: none;
 }
-.three:has(.omen, .seal.is-holding, .tag.wants) .token-name {
+.table:has(.omen, .seal.is-holding, .tag.wants) .token-name {
   opacity: 0;
 }
 .shakes {
@@ -1752,7 +1790,7 @@
 }
 
 /* The hand fits the window: names shrink a little, and small cards show − and + when you reach for them. */
-.three .hand,
+.table .hand,
 .tablet {
   height: 142px;
 }
@@ -1760,7 +1798,8 @@
   container-type: inline-size;
 }
 .tablet .who strong {
-  font-size: clamp(18px, 10.6cqi, 25px);
+  /* A long name shrinks to fit its card. */
+  font-size: min(clamp(18px, 10.6cqi, 25px), calc(152cqi / var(--letters)));
 }
 @container (max-width: 225px) {
   .tablet .sigil {
@@ -1773,13 +1812,13 @@
   .tablet .res {
     justify-content: center;
   }
-  .three .tablet .res button {
+  .table .tablet .res button {
     width: 0;
     padding: 0;
     overflow: hidden;
     opacity: 0;
   }
-  .three .tablet:is(:hover, :has(:focus-visible)) .res button {
+  .table .tablet:is(:hover, :has(:focus-visible)) .res button {
     width: 25px;
     opacity: 1;
   }
@@ -1802,7 +1841,7 @@
       transparent
     );
 }
-.three:has(.deeds, .pin-wheel, .whisper .panel) .shade::before {
+.table:has(.deeds, .pin-wheel, .whisper .panel) .shade::before {
   opacity: 1;
 }
 .codex :is(h3, h4, small, label, .pb-section-title, .pb-label) {
@@ -1815,7 +1854,7 @@
   .shade::before {
     opacity: 1;
   }
-  .three > footer {
+  .table > footer {
     padding-right: 70px;
   }
 }
@@ -1827,7 +1866,7 @@
 .codex summary {
   font-size: max(14px, 1em);
 }
-.three .tools > .ask {
+.table .tools > .ask {
   gap: 12px;
 }
 
@@ -1844,14 +1883,14 @@
   translate: 0 10px;
 }
 
-.three .tag.wants:hover,
-.three .pin:has(.tag.wants) {
+.table .tag.wants:hover,
+.table .pin:has(.tag.wants) {
   z-index: 2;
 }
-.three .tag:not(.wants) {
+.table .tag:not(.wants) {
   pointer-events: none;
 }
-.three .hand,
+.table .hand,
 .tablet {
   height: 134px;
 }

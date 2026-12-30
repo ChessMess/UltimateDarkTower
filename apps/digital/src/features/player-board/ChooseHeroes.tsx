@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSession } from '@/lib/hooks';
 import { heroesIn, type GameConfig, type Kingdom } from '@/session';
 import { useGameStore } from '@/state/gameStore';
+import { heroSheet } from './cardText';
 
 const KINGDOMS: Kingdom[] = ['north', 'east', 'south', 'west'];
 
@@ -53,6 +54,7 @@ export function ChooseHeroes({ count }: { count: number }) {
               ))}
             </select>
           </label>
+          <WhoIs {...h} />
         </div>
       ))}
       {error && <p className="wizard-error">{error}</p>}
@@ -60,5 +62,20 @@ export function ChooseHeroes({ count }: { count: number }) {
         Place heroes
       </button>
     </section>
+  );
+}
+
+/** What a hero brings from the first turn, to choose by. */
+function WhoIs({ heroId, homeKingdom }: GameConfig['heroes'][number]) {
+  const { bannerAction, printed, kingdom } = heroSheet(heroId, homeKingdom);
+  return (
+    <p className="who-is">
+      <strong>Banner:</strong> {bannerAction}
+      {[...printed, kingdom].map((v) => (
+        <span key={v.name}>
+          <strong>{v.name}:</strong> {v.ability}
+        </span>
+      ))}
+    </p>
   );
 }

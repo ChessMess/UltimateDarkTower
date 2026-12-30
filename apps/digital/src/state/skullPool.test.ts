@@ -55,6 +55,18 @@ it('reminds the home hero of the corruption when a building falls, and again if 
 });
 
 describe('skull pool arithmetic', () => {
+  it('a building an event destroys takes only the skulls on it out of the game', () => {
+    registerFreshBoard();
+    const store = useGameStore.getState();
+    const left = () => skullsLeft(useGameStore.getState().boardState!, 0);
+    store.addSkull('Dayside', 1);
+    const before = left();
+    store.destroyBuilding('Dayside');
+    expect(left()).toBe(before);
+    store.restoreBuilding('Dayside');
+    expect(left()).toBe(before + 1);
+  });
+
   it('collect fills the pool, assign drains it, and destroy-at-4 empties the building', () => {
     registerFreshBoard();
 

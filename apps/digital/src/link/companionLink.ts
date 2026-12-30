@@ -13,8 +13,10 @@
  * | companion → table | `setup`  | a new game's `CompanionSetup`. Ignored by a game that has one |
  * | companion → table | `foe`    | a foe, the adversary or a token arrives: `CompanionFoe`. Its `id` tells a repeat |
  * | companion → table | `monuments` | `states`: 0 not built, 1 built or 2 destroyed, by Monument id |
+ * | companion → table | `quests` | `open`: the quest and dungeon tokens still in play, as [marker, space or null]. Others come off |
  * | companion → table | `status` | `levels`: 0 panicked to 4 lethal, by foe id |
- * | companion → table | `drops`  | `allowed`: whether the game would take a skull now |
+ * | companion → table | `drops`  | `allowed`: whether the game would take a skull now. `battle`: a battle is on, and a skull that ended the turn would end it |
+ * | companion → table | `over`   | `won`: the game has ended, and how |
  * | companion → table | `turn`   | `month`, `turn`: where the game is |
  * | table → companion | `state`  | `game`, `state`: the whole `GameSession`, on every change, and `foe`: the last one's `id` |
  * | companion → table | `packet` | `data`: the bytes written to a real tower     |
@@ -95,7 +97,9 @@ export interface LinkHost {
   turn(month: number, turn: number): void;
   status(levels: Record<string, unknown>): void;
   monuments(states: Record<string, unknown>): void;
-  onDrops(allowed: boolean): void;
+  quests(open: unknown[]): void;
+  onDrops(allowed: boolean, battle: boolean): void;
+  over(won: boolean): void;
 }
 
 export class CompanionLink {
@@ -177,6 +181,8 @@ export class CompanionLink {
       game?: unknown;
       state?: unknown;
       allowed?: unknown;
+      battle?: unknown;
+      won?: unknown;
       month?: unknown;
       turn?: unknown;
       states?: unknown;
@@ -204,7 +210,12 @@ export class CompanionLink {
       return this.host.status(message.levels as Record<string, unknown>);
     if (message.type === 'monuments' && message.states && typeof message.states === 'object')
       return this.host.monuments(message.states as Record<string, unknown>);
-    if (message.type === 'drops') return this.host.onDrops(message.allowed === true);
+    if (message.type === 'quests' && Array.isArray(message.open))
+      return this.host.quests(message.open);
+    if (message.type === 'over' && typeof message.won === 'boolean')
+      return this.host.over(message.won);
+    if (message.type === 'drops')
+      return this.host.onDrops(message.allowed === true, message.battle === true);
     if (message.type === 'packet' && Array.isArray(message.data)) this.packet(message.data);
     else if (message.type === 'seals' && Array.isArray(message.open)) this.seals(message.open);
     else return;

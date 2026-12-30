@@ -64,6 +64,8 @@ export interface GameProgress {
   dismissedReminders?: string[];
   /** What the companion app last said of each Monument: 0 not built, 1 built, 2 destroyed. */
   monuments?: Record<string, number>;
+  /** Gear whose pile left the game: Isa's decree can take some. */
+  gearGone?: string[];
   notes?: string;
 }
 
@@ -91,6 +93,8 @@ export interface VirtueTile {
   /** Stable slot id: `hero-1`..`hero-3` or `kingdom`. */
   id: string;
   active: boolean;
+  /** Out of the game: a striga's strike takes an active one. */
+  gone?: boolean;
   /** Covenant's Cenotaph of the First Prophet swaps a tile for another hero's: whose, and which of their three. */
   from?: { heroId: string; tile: number };
   /** Optional player-entered name. */

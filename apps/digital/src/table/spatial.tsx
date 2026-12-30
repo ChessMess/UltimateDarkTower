@@ -14,7 +14,6 @@ export function Pin({
   kind,
   className = '',
   children,
-  keepIn,
 }: {
   scene: Scene;
   location: string;
@@ -22,7 +21,6 @@ export function Pin({
   kind?: string;
   className?: string;
   children: ReactNode;
-  keepIn?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -33,22 +31,13 @@ export function Pin({
       if (!el || !p) return;
       const top = p.clone();
       top.y += lift * scene.disc.radius;
-      let { x, y } = scene.project(top);
-      const { behind } = scene.project(top);
-      if (keepIn) {
-        const r = (el.firstElementChild as HTMLElement).getBoundingClientRect();
-        const right = x + 40 + r.width < innerWidth - 16;
-        x = right ? x + 40 : x - 40 - r.width;
-        x = Math.max(16, x);
-        y = Math.min(Math.max(86, y - r.height / 2), innerHeight - r.height - 178);
-        y = Math.max(16, y);
-      }
+      const { x, y, behind } = scene.project(top);
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-      el.style.visibility = behind ? 'hidden' : '';
+      el.style.visibility = behind || scene.behindTower(top) ? 'hidden' : '';
     };
     place();
     return scene.onFrame(place);
-  }, [scene, location, lift, kind, keepIn]);
+  }, [scene, location, lift, kind]);
   return (
     <div ref={ref} className={`pin ${className}`}>
       {children}
@@ -60,10 +49,13 @@ export function Pin({
 export function PlaceNames({
   scene,
   names,
+  toll,
   onPick,
 }: {
   scene: Scene;
   names: readonly string[];
+  /** What a step there costs, if anything. */
+  toll(name: string): string;
   onPick(name: string): void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -71,6 +63,8 @@ export function PlaceNames({
     let sizes: number[] | null = null;
     const place = () => {
       const labels = [...(ref.current?.children ?? [])] as HTMLElement[];
+      // A frame can come between their leaving the page and this stopping.
+      if (labels.length !== names.length) return;
       sizes ??= labels.map((l) => l.offsetWidth);
       const spots = names
         .map((name, i) => ({ i, ...scene.project(scene.at(name) ?? new THREE.Vector3()) }))
@@ -97,6 +91,7 @@ export function PlaceNames({
           onClick={() => onPick(l)}
         >
           {l}
+          {toll(l) && <small>{toll(l)}</small>}
         </button>
       ))}
     </div>

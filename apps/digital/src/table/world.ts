@@ -388,7 +388,7 @@ export class World {
               totalEmissiveRadiance+=rim*(vec3(.10,.09,.19)*(.8-.35*uDread)+vec3(.55,.50,.9)*uFlash)*step(0.,facing);`,
             );
         };
-        m.customProgramCacheKey = () => (seal ? 'proto-seal' : 'proto-stone');
+        m.customProgramCacheKey = () => (seal ? 'table-seal' : 'table-stone');
         m.needsUpdate = true;
       } else if (o.geometry.type === 'CylinderGeometry' && o.parent === this.scene.ctx.scene)
         for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) {
