@@ -9,6 +9,9 @@ export function phoneCanvas(width: number, height: number, upright: boolean): nu
   return upright ? 768 : Math.round((Math.max(width, height) / short) * 740);
 }
 
+/** Too small to read the scaled-down table comfortably. A 7-inch tablet is not. */
+export const isPhone = (width: number, height: number) => Math.min(width, height) < 600;
+
 /** The canvas is scaled down here, so it needs fewer dots per pixel. */
 export const isScaledDown = () => phoneCanvas(screen.width, screen.height, true) !== null;
 

@@ -50,6 +50,7 @@ import { World } from './world';
 import { tollAt } from '@/lib/powerSkulls';
 import './table.css';
 import { fitPhone } from './phone';
+import { PhoneNotice } from './PhoneNotice';
 
 fitPhone();
 
@@ -300,6 +301,7 @@ export default function Table() {
       className={`table${bare ? ' is-bare' : ''}${world || late ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${market.shopped ? ' has-shopped' : ''}`}
       style={{ '--dread': dread } as CSSProperties}
     >
+      <PhoneNotice />
       <StaleSessionDialog />
       <CompanionStart />
       <Palette onRun={(c) => look(c.at)} />
