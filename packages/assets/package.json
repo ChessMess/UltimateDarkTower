@@ -33,6 +33,10 @@
       "types": "./types/board-small.d.ts",
       "default": "./src/board/small.ts"
     },
+    "./board-webp": {
+      "types": "./types/board-webp.d.ts",
+      "default": "./src/board/webp.ts"
+    },
     "./audio": {
       "types": "./types/audio.d.ts",
       "default": "./src/audio/index.ts"

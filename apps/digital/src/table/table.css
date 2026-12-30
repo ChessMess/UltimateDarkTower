@@ -108,6 +108,11 @@
   color: #fff3dc;
   text-shadow: var(--shadow);
 }
+.table h1 small {
+  margin-left: -4px;
+  font-size: 0.37em;
+  color: var(--bone);
+}
 .table .when p {
   margin: 9px 0 0;
   font-size: 19px;
