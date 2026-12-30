@@ -40,3 +40,10 @@ select {
 button:hover {
   border-color: var(--accent);
 }
+
+.loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+}

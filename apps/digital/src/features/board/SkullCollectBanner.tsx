@@ -5,13 +5,11 @@
  */
 import { useState } from 'react';
 import { usePickOnBoard, useSkullPool, useSkullSides } from '@/lib/hooks';
-import { POWER_SKULLS, type SkullKind } from '@/session';
+import { SKULL_KINDS, skullName, type SkullKind } from '@/session';
 import { SkullAssignDialog } from './SkullAssignDialog';
 
-const KINDS: SkullKind[] = ['plain', ...POWER_SKULLS, 'doom'];
-
 export function SkullCollectBanner() {
-  return KINDS.map((kind) => <Pool key={kind} kind={kind} />);
+  return SKULL_KINDS.map((kind) => <Pool key={kind} kind={kind} />);
 }
 
 function Pool({ kind }: { kind: SkullKind }) {
@@ -24,7 +22,7 @@ function Pool({ kind }: { kind: SkullKind }) {
   });
   const sides = useSkullSides(kind);
   if (pending <= 0) return null;
-  const name = kind === 'plain' ? 'skull' : `${kind} skull`;
+  const name = skullName(kind);
 
   return (
     <section className="panel">

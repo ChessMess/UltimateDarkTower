@@ -105,6 +105,7 @@ describe('an Alliances game', () => {
     // What the bag must hold, kept apart from the store's own sums.
     const expected = { ...bag() };
     const lost: Record<string, Partial<typeof expected>> = {};
+    let lostPower = false; // in any collapse: `lost` keeps only each building's last
     const on = (spot: string) =>
       Object.fromEntries(kinds.map((k) => [k, skullsOf(board(), spot, k)])) as typeof expected;
     const giveBack = (some: Partial<typeof expected>) => {
@@ -130,8 +131,10 @@ describe('an Alliances game', () => {
         const there = on(spot);
         there[kind]++;
         store().placeSkulls({ [spot]: 1 }, kind);
-        if (buildingAt(board(), spot).destroyed) lost[spot] = there;
-        else expect(on(spot)).toEqual(there);
+        if (buildingAt(board(), spot).destroyed) {
+          lost[spot] = there;
+          lostPower ||= sumPower(there) > 0;
+        } else expect(on(spot)).toEqual(there);
         expect(bag()).toEqual(expected);
       }
       for (const kind of kinds)
@@ -141,7 +144,7 @@ describe('an Alliances game', () => {
         }
       expect(bag()).toEqual(expected);
     }
-    expect(Object.values(lost).some((some) => sumPower(some))).toBe(true); // it did lose some
+    expect(lostPower).toBe(true);
     expect(board().meta!.skullsPending).toBe(0);
     const saved = serializeSession(store().captureSession());
     store().openFromCompanion(JSON.parse(saved));

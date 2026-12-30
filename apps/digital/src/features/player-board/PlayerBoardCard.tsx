@@ -17,9 +17,11 @@ import {
   withListRemoved,
   withResource,
   withVirtueSwapped,
+  withVirtueGone,
   withVirtueToggled,
   type ListKey,
   type PlayerBoard,
+  type VirtueTile,
   type ResourceKey,
 } from '@/session';
 import { cardText, heroSheet, swappedVirtue, virtuesOutside } from './cardText';
@@ -193,6 +195,9 @@ function TurnHelp({ alliances }: { alliances: boolean }) {
 }
 
 /** The Cenotaph of the First Prophet's Reinforce: an inactive tile for one of a hero who isn't in the game. */
+/** The Cenotaph takes an inactive virtue that's still in the game. */
+const losable = (tile?: VirtueTile) => !!tile && !tile.active && !tile.gone;
+
 function SwapVirtue({
   pb,
   names,
@@ -205,7 +210,7 @@ function SwapVirtue({
   const outside = virtuesOutside(useSession().playerBoards);
   const [old, setOld] = useState('');
   const [picked, setPicked] = useState('');
-  const gives = pb.virtues.hero[Number(old)]?.active === false ? old : '';
+  const gives = losable(pb.virtues.hero[Number(old)]) ? old : '';
   const gains = outside[picked === '' ? -1 : Number(picked)];
   return (
     <details className="pb-deck">
@@ -215,7 +220,7 @@ function SwapVirtue({
           <option value="">Lose an inactive one…</option>
           {pb.virtues.hero.map(
             (tile, i) =>
-              !tile.active && (
+              losable(tile) && (
                 <option key={tile.id} value={i}>
                   {names[i]}
                 </option>
@@ -247,6 +252,44 @@ function SwapVirtue({
         {gains && <small>{gains.virtue.ability}</small>}
       </div>
     </details>
+  );
+}
+
+function Virtue({
+  tile,
+  name,
+  ability,
+  which,
+  update,
+}: {
+  tile: VirtueTile;
+  name: string;
+  ability?: string;
+  which: 'kingdom' | number;
+  update: Update;
+}) {
+  return (
+    <div className="pb-virtue-slot">
+      <button
+        className={`pb-virtue${which === 'kingdom' ? ' pb-virtue-kingdom' : ''}${tile.active ? ' is-active' : ''}`}
+        onClick={() => update((b) => withVirtueToggled(b, which))}
+        aria-pressed={tile.active}
+        disabled={tile.gone}
+      >
+        <span>{name}</span>
+        <span className="pb-virtue-text">{ability}</span>
+        <small>{tile.gone ? 'out of the game' : tile.active ? 'active' : 'inactive'}</small>
+      </button>
+      {(tile.active || tile.gone) && (
+        <button
+          className="pb-virtue-gone"
+          onClick={() => update((b) => withVirtueGone(b, which))}
+          aria-label={`${tile.gone ? 'Bring back' : 'Take out of the game:'} ${name}`}
+        >
+          {tile.gone ? 'Bring it back' : 'Out of the game'}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -328,26 +371,16 @@ export function PlayerBoardCard({ pb, update }: { pb: PlayerBoard; update: Updat
         ))}
         <div className="pb-virtues">
           {pb.virtues.hero.map((tile, i) => (
-            <button
+            <Virtue
               key={tile.id}
-              className={`pb-virtue${tile.active ? ' is-active' : ''}`}
-              onClick={() => update((b) => withVirtueToggled(b, i))}
-              aria-pressed={tile.active}
-            >
-              <span>{tiles[i]?.name ?? `Virtue ${i + 1}`}</span>
-              <span className="pb-virtue-text">{tiles[i]?.ability}</span>
-              <small>{tile.active ? 'active' : 'inactive'}</small>
-            </button>
+              tile={tile}
+              name={tiles[i]?.name ?? `Virtue ${i + 1}`}
+              ability={tiles[i]?.ability}
+              which={i}
+              update={update}
+            />
           ))}
-          <button
-            className={`pb-virtue pb-virtue-kingdom${pb.virtues.kingdom.active ? ' is-active' : ''}`}
-            onClick={() => update((b) => withVirtueToggled(b, 'kingdom'))}
-            aria-pressed={pb.virtues.kingdom.active}
-          >
-            <span>{sheet.kingdom.name}</span>
-            <span className="pb-virtue-text">{sheet.kingdom.ability}</span>
-            <small>{pb.virtues.kingdom.active ? 'active' : 'inactive'}</small>
-          </button>
+          <Virtue tile={pb.virtues.kingdom} {...sheet.kingdom} which="kingdom" update={update} />
         </div>
         {config.monuments?.some((m) => m.id === 'cenotaph-of-the-first-prophet') && (
           <SwapVirtue pb={pb} names={tiles.map((v) => v?.name)} update={update} />

@@ -24,12 +24,19 @@ React UI ──reads──▶ game store (Zustand) ──subscribes──▶ sta
 - `src/state/` — the Zustand store bridging sources to React.
 - `src/lib/` — `TowerBoardStage` (React wrapper around the imperative `BoardStageView`) + hooks.
 - `src/features/` — tower, board, player-board, session UIs.
+- `src/table/` — the default screen: camera, storm, market, and dragging pieces in the 3D scene.
 
 ## Prerequisites
 
 This app lives in the [UltimateDarkTower monorepo](../../README.md) and depends on the
 `ultimatedarktower`, `ultimatedarktowerdisplay`, and `ultimatedarktowerboard` workspace
 packages (`workspace:^`). A single `pnpm install` at the repo root links and builds them.
+
+## Two looks
+
+The table opens on `src/table/`: the board fills the window, and you work the pieces themselves. `?classic` opens the
+plainer three-column screen in `src/app/`, with the same game. The Game menu links the two. On the dev server, `?sample`
+lays out a mid-game position in place of the saved game.
 
 ## Develop
 

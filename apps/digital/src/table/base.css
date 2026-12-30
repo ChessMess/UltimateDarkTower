@@ -1,0 +1,307 @@
+/* Fonts: SIL Open Font License 1.1, in fonts/OFL.txt. */
+/* The tower's plum stone, bone lettering, ember for danger, verdigris for what you do. */
+@font-face {
+  font-family: 'Grenze Gotisch';
+  src: url('./fonts/grenze-gotisch.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya';
+  src: url('./fonts/alegreya-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('./fonts/alegreya-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('./fonts/alegreya-sans-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('./fonts/alegreya-sans-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('./fonts/alegreya-sans-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root:has(.table) {
+  --ink: #110c13;
+  --stone: #1e1722;
+  --stone-2: #2c2331;
+  --line: #473a4d;
+  --bone: #f0e5d1;
+  --ash: #b9acb9;
+  --ember: #ff6a45;
+  --gild: #e2b566;
+  --verd: #83d3bd;
+  --north: #7fb0f2;
+  --east: #c08df0;
+  --south: #f0955a;
+  --west: #5cc4ae;
+  --display: 'Grenze Gotisch', serif;
+  --body: 'Alegreya Sans', sans-serif;
+  /* What today's panels read. */
+  --bg: var(--ink);
+  --panel: var(--stone);
+  --border: var(--line);
+  --text: var(--bone);
+  --muted: var(--ash);
+  --accent: var(--verd);
+  font: 500 17px/1.35 var(--body);
+  background: var(--ink);
+}
+.table {
+  height: 100dvh;
+  overflow: clip;
+  color: var(--bone);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.table :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 500;
+  text-wrap: balance;
+}
+.table button {
+  font: inherit;
+  transition:
+    background 150ms,
+    border-color 150ms,
+    color 150ms,
+    scale 120ms;
+}
+.table button:not(:disabled):active {
+  scale: 0.96;
+}
+.table button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.table :focus-visible,
+.palette :focus-visible {
+  outline: 2px solid var(--verd);
+  outline-offset: 2px;
+}
+.sigil {
+  flex: none;
+  display: block;
+}
+
+.stat-ready {
+  --s: #cdbfcd;
+}
+.stat-panicked {
+  --s: #83d3bd;
+}
+.stat-unsteady {
+  --s: #b9d98c;
+}
+.stat-savage {
+  --s: #ffb14a;
+}
+.stat-lethal {
+  --s: #ff6a45;
+}
+
+/* The stage without its own bars. */
+.bare .bsv-toolbar,
+.bare .t3v-controls {
+  display: none !important;
+}
+.bare .bsv-root {
+  padding: 0;
+  gap: 0;
+}
+.bare .bsv-panel {
+  border: 0;
+  border-radius: 0;
+}
+.bare .t3v-canvas {
+  border: 0 !important;
+  border-radius: 0 !important;
+  inset: 0;
+  position: absolute;
+  width: 100% !important;
+  height: 100% !important;
+}
+.bare .bsv-zoom {
+  display: none !important;
+}
+
+/* Command bar */
+.palette {
+  width: min(620px, 92vw);
+  margin: 16vh auto auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--stone);
+  color: var(--bone);
+  box-shadow: 0 30px 90px #000c;
+  overflow: hidden;
+}
+.palette::backdrop {
+  background: #0a060ca8;
+}
+.palette input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: 500 22px/1 var(--body);
+  padding: 20px 22px;
+  outline: none;
+}
+.palette input::placeholder {
+  color: var(--ash);
+}
+.palette ul {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+}
+.palette li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.palette li[aria-selected='true'] {
+  background: var(--stone-2);
+  box-shadow: inset 3px 0 var(--verd);
+}
+.palette small {
+  color: var(--ash);
+  font-size: 15px;
+}
+.palette .none {
+  color: var(--ash);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] {
+    animation: rise 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 -14px;
+      scale: 0.985;
+    }
+  }
+}
+
+/* The shared panels, in this look: the long tail (decks, guilds, wizard, Monuments) keeps every control it has. */
+.table .panel {
+  padding: 0;
+}
+.table .panel h2 {
+  font-size: 27px;
+  line-height: 1;
+  margin: 0 0 12px;
+}
+.table .panel h3,
+.table .pb-section h4,
+.table .pb-list h4 {
+  font: 700 16px/1.2 var(--body);
+  color: var(--gild);
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 16px 0 6px;
+}
+.table .board-detail-title {
+  font: 500 29px/1 var(--display) !important;
+  color: var(--bone) !important;
+  margin: 0 0 10px !important;
+}
+.table .board-detail-title .muted {
+  font: 500 16px var(--body);
+}
+.table .muted,
+.table label,
+.table .pb-said,
+.table .rows li,
+.table small {
+  font-size: 15.5px;
+}
+.table .muted {
+  color: var(--ash);
+}
+.table :is(.panel, .pb-card, .wizard, .sheet) :is(button, select, input:not([type='range'])) {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--stone-2);
+  color: var(--bone);
+  font-size: 16px;
+  padding: 5px 12px;
+}
+.table :is(.panel, .pb-card, .wizard, .sheet) button:not(:disabled):hover {
+  border-color: var(--verd);
+  background: #372c3d;
+}
+.table .panel .tower-drop {
+  background: #234640;
+  border-color: #3c7567;
+}
+.table .panel .board-remove {
+  color: #ffb29e;
+}
+.table .board-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.table .pb-card {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.table .pb-stat-label {
+  font-size: 16px;
+}
+.table .pb-virtue {
+  text-align: left;
+  font-size: 16px;
+}
+.table .pb-virtue.is-active {
+  border-color: var(--gild);
+  background: #3b2e24;
+}
+.table .pb-virtue-text {
+  font-size: 15.5px;
+  color: var(--ash);
+}
+.table .pb-chip {
+  background: var(--stone-2);
+  border-color: var(--line);
+  font-size: 16px;
+  border-radius: 8px;
+}
+.table .pb-chip small {
+  color: var(--ash);
+}
+.wizard-backdrop {
+  z-index: 80;
+}
+.table .wizard {
+  background: var(--stone);
+  border-color: var(--line);
+}

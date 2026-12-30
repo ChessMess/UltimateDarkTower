@@ -19,7 +19,9 @@ function setup() {
     turn: vi.fn(),
     status: vi.fn(),
     monuments: vi.fn(),
+    quests: vi.fn(),
     onDrops: vi.fn(),
+    over: vi.fn(),
   };
   const board = { turn: 1 };
   const link = new CompanionLink({
@@ -80,9 +82,12 @@ describe('companion link', () => {
     send({ type: 'monuments', states: { 'argent-oak': 1 } });
     expect(host.monuments.mock.calls).toEqual([[{ 'argent-oak': 1 }]]);
     send({ type: 'drops', allowed: 'yes' });
-    expect(host.onDrops).toHaveBeenLastCalledWith(false);
-    send({ type: 'drops', allowed: true });
-    expect(host.onDrops).toHaveBeenLastCalledWith(true);
+    expect(host.onDrops).toHaveBeenLastCalledWith(false, false);
+    send({ type: 'drops', allowed: true, battle: true });
+    expect(host.onDrops).toHaveBeenLastCalledWith(true, true);
+    send({ type: 'over', won: 'no' });
+    send({ type: 'over', won: false });
+    expect(host.over.mock.calls).toEqual([[false]]);
   });
 
   it('says ready until answered, and again when the companion closes', () => {

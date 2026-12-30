@@ -1,0 +1,120 @@
+/** Where the view goes: to a space, along a tour of what just happened, or back to your seat. */
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { KINGDOM_AZ, type Scene, type Shot } from './scene';
+import type { World } from './world';
+
+/** How long the view rests at each stop of a tour. */
+export const STOP_MS = 1700;
+/** Your seat. With `CARDS`, the near edge of the board stays clear of the hero cards. */
+export const HOME = { far: 2.4, el: 0.6 };
+/** The foot of the screen, which the hero cards take. */
+export const CARDS = 190;
+
+export function useCamera(scene: Scene | null, world: World | null, still: boolean) {
+  const tour = useRef<number[]>([]);
+  /** Whether the last thing touched cut a tour short, which would have ended in your seat. */
+  const cutShort = useRef(false);
+  /** The market holds the view while it's open. */
+  const parked = useRef(false);
+  const park = useCallback((on: boolean) => {
+    parked.current = on;
+  }, []);
+
+  const home = useCallback(
+    (kingdom?: string, seconds = 1.6) =>
+      !parked.current &&
+      scene &&
+      world &&
+      void scene.fly(
+        { ...scene.home(kingdom ? KINGDOM_AZ[kingdom] : undefined), ...HOME },
+        seconds,
+      ),
+    [scene, world],
+  );
+  const stopTour = useCallback(() => {
+    cutShort.current = tour.current.length > 0;
+    tour.current.splice(0).forEach(clearTimeout);
+  }, []);
+  /** Back to your seat after a while, unless something else takes the view first. */
+  const settle = useCallback(
+    (ms: number) =>
+      tour.current.push(
+        window.setTimeout(() => {
+          tour.current = [];
+          home();
+        }, ms),
+      ),
+    [home],
+  );
+  // From one thing worth seeing to the next, then back to your seat.
+  const visit = useCallback(
+    (stops: Shot[]) => {
+      if (!scene || still || parked.current) return;
+      stopTour();
+      stops.forEach((shot, i) =>
+        tour.current.push(window.setTimeout(() => void scene.fly(shot, 1.1), i * STOP_MS)),
+      );
+      settle(stops.length * STOP_MS + 900);
+    },
+    [scene, still, settle, stopTour],
+  );
+  const look = useCallback(
+    (location?: string, far = 1.18, el = 0.46) => {
+      const shot = location && world && scene?.close(location, far);
+      if (!shot || parked.current) return;
+      stopTour();
+      void scene!.fly({ ...shot, el }, 1.5);
+    },
+    [scene, world, stopTour],
+  );
+  /** Straight down, as a map. */
+  const map = useCallback(() => {
+    if (!scene || !world) return;
+    stopTour();
+    void scene.fly(scene.map(), 1.4);
+  }, [scene, world, stopTour]);
+  /** The view to come back to: where the camera is going, or your seat if a tour was cut short. */
+  const seat = useCallback(
+    () =>
+      cutShort.current || tour.current.length
+        ? { ...scene!.home(), ...HOME }
+        : (scene!.heading ?? scene!.shot()),
+    [scene],
+  );
+
+  // Touching anything ends the tour: the view is yours.
+  useEffect(() => {
+    window.addEventListener('pointerdown', stopTour, true);
+    window.addEventListener('wheel', stopTour, { capture: true, passive: true });
+    return () => {
+      stopTour();
+      window.removeEventListener('pointerdown', stopTour, true);
+      window.removeEventListener('wheel', stopTour, true);
+    };
+  }, [stopTour]);
+
+  // Left alone, the table turns slowly.
+  useEffect(() => {
+    if (!scene || !world || still) return;
+    let idle = 0;
+    const wake = () => (idle = 0);
+    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel'] as const;
+    events.forEach((n) => window.addEventListener(n, wake, { passive: true }));
+    const off = scene.onFrame((dt) => {
+      idle += dt;
+      if (idle < 25 || document.querySelector('dialog[open], .codex, .market')) return;
+      const s = scene.shot();
+      scene.cut({ ...s, az: s.az + dt * 0.025 * Math.min(1, (idle - 25) / 4) });
+    });
+    return () => {
+      off();
+      events.forEach((n) => window.removeEventListener(n, wake));
+    };
+  }, [scene, world, still]);
+
+  return useMemo(
+    () => ({ park, home, stopTour, settle, visit, look, map, seat }),
+    [park, home, stopTour, settle, visit, look, map, seat],
+  );
+}
+export type Camera = ReturnType<typeof useCamera>;

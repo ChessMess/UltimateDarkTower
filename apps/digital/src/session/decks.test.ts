@@ -5,6 +5,7 @@ import {
   fullDeck,
   loseCard,
   removeCard,
+  clearMarket,
   resizeMarket,
   returnCard,
   withDecks,
@@ -71,6 +72,12 @@ describe('decks', () => {
   });
 
   it('shrink the market by a card the players choose, and take cards out of the game', () => {
+    const { draw, market } = game().decks.treasures;
+    const none = clearMarket({
+      ...game(),
+      decks: { ...game().decks, treasures: { draw, market, size: 3 } },
+    });
+    expect(none.decks.treasures).toEqual({ draw: [...draw, ...market], market: [], size: 0 });
     let s = resizeMarket(game(), -1);
     const [gone, kept, also] = s.decks.treasures.market;
     expect(s.decks.treasures.market).toHaveLength(3);

@@ -8,6 +8,7 @@
  * tower, board (heroes on their home Citadels), and a player board per hero (FR-04.3).
  */
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HEROES, FOES, ADVERSARY_ROSTER } from '@/lib/udtData';
 import { useGameStore } from '@/state/gameStore';
 import {
@@ -140,7 +141,8 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
-  return (
+  // Out of whatever opened it: a menu or a card would clip it. A screen with its own look has a place for it.
+  return createPortal(
     <div className="wizard-backdrop" role="dialog" aria-modal="true" aria-label="New game setup">
       <div className="wizard">
         <header className="wizard-head">
@@ -371,6 +373,7 @@ export function NewGameWizard({ onClose }: { onClose: () => void }) {
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.getElementById('dialogs') ?? document.body,
   );
 }

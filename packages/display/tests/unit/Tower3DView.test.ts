@@ -106,6 +106,31 @@ describe('Tower3DView instance', () => {
     container.remove();
   });
 
+  it('draws again right after a resize, which empties the canvas', () => {
+    let resized = (): void => {};
+    const Stub = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(cb: () => void) {
+        resized = cb;
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    } as unknown as typeof ResizeObserver;
+    const view = new Tower3DView(container, { modelUrl: TEST_MODEL_URL });
+    globalThis.ResizeObserver = Stub;
+    const { renderer, bloomManager } = view as unknown as {
+      renderer: { setSize(): void; render(): void };
+      bloomManager: { render(): void } | null;
+    };
+    const calls: string[] = [];
+    vi.spyOn(renderer, 'setSize').mockImplementation(() => void calls.push('size'));
+    vi.spyOn(bloomManager ?? renderer, 'render').mockImplementation(() => void calls.push('draw'));
+    resized();
+    expect(calls).toEqual(['size', 'draw']);
+    view.dispose();
+  });
+
   describe('applyState', () => {
     it('after load, drives every LED to its effect outcome', () => {
       // Per-LED effects are now firmware-accurate: on/off write instantly

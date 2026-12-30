@@ -47,9 +47,18 @@ export interface TowerBoardStageProps {
   /** Called once the stage instance exists (e.g. to drive the tower view in PRD-01). */
   onReady?: (stage: BoardStageView) => void;
   className?: string;
+  /** A picture to use for a token instead of the usual one. */
+  tokenImage?: typeof resolveTokenImage;
+  /** Whether the layout chosen here is remembered. */
+  persist?: boolean;
 }
 
-export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
+export function TowerBoardStage({
+  onReady,
+  className,
+  tokenImage,
+  persist = true,
+}: TowerBoardStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<BoardStageView | null>(null);
 
@@ -182,12 +191,13 @@ export function TowerBoardStage({ onReady, className }: TowerBoardStageProps) {
     const stage = new BoardStageView({
       container,
       // `tokenArt` carries the skull's 3D model, which `resolveTokenImage` does not cover.
-      resolveTokenImage,
+      resolveTokenImage: (ref, view) => tokenImage?.(ref, view) ?? resolveTokenImage(ref, view),
       tokenLabel: (ref) => (ref.kind === 'marker' ? markerLabel(ref.id) : null),
       tokenArt,
       boardImageUrl: boardFullPng,
       modelUrl: towerGlb,
       editingUI: false,
+      persist,
       shakeButtons: true,
       // The 3D tower loads lazily; once it's on, paint the current state into it.
       onTowerToggle: (enabled) => {

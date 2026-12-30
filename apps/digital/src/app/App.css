@@ -823,3 +823,32 @@ label {
 .stat:has(button) .stat-label {
   margin-right: auto;
 }
+.who-is {
+  text-align: left;
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.who-is span {
+  display: block;
+}
+
+/* A virtue tile, and the small button that takes it out of the game. */
+.pb-virtue-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pb-virtue-slot .pb-virtue {
+  flex: 1;
+}
+.pb-virtue:disabled {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.pb-virtue-gone {
+  align-self: end;
+  padding: 2px 8px;
+  font-size: 12px;
+}

@@ -1,0 +1,835 @@
+/* The market: at the table's edge, and open. */
+.t-melee {
+  --t: #ff7a5c;
+}
+.t-magic {
+  --t: #bb8cff;
+}
+.t-stealth {
+  --t: #58cfc0;
+}
+.t-beast {
+  --t: #f2a24b;
+}
+.t-humanoid {
+  --t: #7fb4f5;
+}
+.t-undead {
+  --t: #b5d98a;
+}
+.t-wild {
+  --t: #f3cf6b;
+}
+.t-none {
+  --t: #d5c4b0;
+}
+
+.emblem {
+  fill: none;
+  stroke: var(--t);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── A card ── */
+.table .card {
+  --px: 0.5;
+  --py: 0.5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  text-align: center;
+  color: var(--bone);
+  background:
+    radial-gradient(
+      circle at calc(var(--px) * 100%) calc(var(--py) * 100%),
+      color-mix(in oklab, var(--t) 20%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(172deg, #3d2e44, #1d1523 58%, #150e1a);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--t) 60%, #fff),
+    inset 0 0 0 1px color-mix(in oklab, var(--t) 46%, #2a1f2f),
+    0 24px 60px #000d;
+}
+.card .art {
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-height: 74px;
+  max-height: 196px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 58%,
+      color-mix(in oklab, var(--t) 46%, transparent),
+      transparent 62%
+    ),
+    repeating-conic-gradient(
+      from 0deg at 50% 58%,
+      color-mix(in oklab, var(--t) 13%, transparent) 0 5deg,
+      transparent 5deg 15deg
+    ),
+    #120c16;
+  box-shadow: inset 0 0 0 1px #0008;
+}
+.card .art .emblem {
+  height: min(132px, 100%);
+  width: auto;
+  min-height: 0;
+  padding: 6px;
+  stroke-width: 1.9;
+  stroke: color-mix(in oklab, var(--t) 62%, #fff);
+  filter: drop-shadow(0 3px 2px #000) drop-shadow(0 0 13px var(--t));
+}
+.card .title {
+  font: 560 28px/1 var(--display);
+  text-wrap: balance;
+}
+.card .rule {
+  font:
+    italic 500 19px/1.22 'Alegreya',
+    serif;
+  color: #f4e9d8;
+  text-wrap: pretty;
+}
+.card .facts {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.card .bonus {
+  font: 800 21px/1.1 var(--body);
+  color: color-mix(in oklab, var(--t) 74%, #fff);
+}
+.card .bonus small {
+  font: 500 16px/1.1 var(--body);
+  color: var(--bone);
+}
+.card .mark {
+  font: 700 15px/1 var(--body);
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: #2a1c0d;
+  background: var(--gild);
+}
+
+/* ── Closed: along the edge ── */
+.stall {
+  position: absolute;
+  right: 26px;
+  top: 104px;
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+  transition: opacity 900ms 2600ms;
+}
+.table:not(.is-lit) > .stall,
+.table.is-bare > .stall,
+.table:is(.is-reading, .is-buying) > .stall,
+.table:has(.omen.low, .seal.is-holding) > .stall {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms,
+    visibility 300ms;
+}
+.table .stall > .sign {
+  font: 560 25px/1 var(--display);
+  padding: 6px 4px;
+  background: none;
+  text-shadow: var(--shadow);
+}
+.table .stall kbd {
+  margin-left: 6px;
+}
+.stall .at-bazaar {
+  font-size: 15px;
+  color: var(--gild);
+  text-shadow: var(--shadow);
+}
+.table .ware {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 0;
+  background: none;
+  text-align: right;
+  text-shadow: var(--shadow);
+}
+.ware > span:first-child {
+  display: grid;
+  max-width: 170px;
+}
+.ware strong {
+  font: 540 19px/1.02 var(--display);
+}
+.ware small {
+  font-size: 15px;
+  color: color-mix(in oklab, var(--t) 70%, #fff);
+}
+.ware i {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #4b3a52, #150e19);
+  box-shadow:
+    0 0 0 2px var(--t),
+    0 0 20px color-mix(in oklab, var(--t) 40%, transparent);
+}
+.table .card.peek {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  width: 252px;
+  min-height: 300px;
+  opacity: 0;
+  visibility: hidden;
+  translate: 14px -40%;
+  transition: 160ms;
+  pointer-events: none;
+  text-shadow: none;
+}
+.ware:is(:hover, :focus-visible) .peek {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 -40%;
+}
+
+/* ── Open ── */
+.table.is-buying > :is(.threats, .seal, .tools, .whisper, .when) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms,
+    visibility 300ms;
+}
+.market {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 30px 150px;
+  outline: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 34%, #0a070d1f, #0a070db0 82%),
+    linear-gradient(0deg, #0a070df7 210px, #0a070dc4 300px, transparent 460px);
+}
+.market > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.market h2 {
+  margin: 0;
+  font: 560 44px/1 var(--display);
+  text-shadow: var(--shadow);
+}
+.table .market button {
+  font: 600 16px/1.1 var(--body);
+}
+.market :is(header, .owner) button {
+  padding: 9px 14px;
+  border-radius: 22px;
+  background: #2b2031e8;
+}
+.market .tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 24px;
+  background: #120c16e8;
+}
+.market .tabs button {
+  background: none;
+  color: #d9ccd8;
+}
+.market .tabs button[aria-pressed='true'] {
+  background: #4a3852;
+  color: #fff;
+}
+.market .room {
+  align-items: center;
+}
+.market .undo {
+  flex: 1;
+  margin: 0;
+  text-align: right;
+  font:
+    italic 500 18px/1.1 'Alegreya',
+    serif;
+}
+.table .market .undo button {
+  background: var(--gild);
+  color: #22160a;
+}
+.market .row {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 30px);
+  perspective: 1500px;
+}
+.market .row > li:not(.none) {
+  flex: 0 1 min(292px, calc((100vw - 60px) / var(--n) - 14px));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.market .row .none {
+  align-self: center;
+  font:
+    italic 500 22px 'Alegreya',
+    serif;
+}
+.market .row .card {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-height: 390px;
+  touch-action: none;
+  user-select: none;
+  transition:
+    transform 180ms,
+    box-shadow 180ms;
+}
+.market .row article[data-card] {
+  cursor: grab;
+}
+.market .row article[data-card]:hover {
+  transform: translateY(-6px) rotateX(calc((0.5 - var(--py)) * 9deg))
+    rotateY(calc((var(--px) - 0.5) * 11deg));
+}
+.market .row .card.is-held {
+  cursor: grabbing;
+  z-index: 9;
+  transform: scale(0.62) rotate(-3deg);
+  transition: transform 160ms;
+  pointer-events: none;
+}
+.table .market .buy {
+  padding: 11px 22px;
+  border-radius: 24px;
+  font-size: 18px;
+  font-weight: 700;
+  background: #24604f;
+  box-shadow:
+    inset 0 1px 0 #7fd6bd88,
+    0 8px 22px #000a;
+}
+.table .market .buy:hover:not(:disabled) {
+  background: #2f7a65;
+}
+.table .market .buy:disabled {
+  background: #2b2230;
+  color: #cbbdca;
+  box-shadow: none;
+}
+.market .fits {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-height: 46px;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--gild);
+  text-shadow: var(--shadow);
+}
+.table .market .fits button {
+  padding: 4px 8px;
+  background: none;
+  color: #dccfdb;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Who buys, what they have, and the decks */
+.market .under {
+  display: grid;
+  grid-template-columns: 252px 1fr auto;
+  gap: 24px;
+  align-items: start;
+  min-height: 136px;
+}
+.market .owner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+.market .owner strong {
+  display: block;
+  font: 560 25px/1 var(--display);
+}
+.market .owner small {
+  font-size: 15px;
+}
+.market .owner .tabs {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.table .market .owner .tabs button {
+  padding: 8px 11px;
+  font-size: 15px;
+}
+.market .holds h3 {
+  margin: 0 0 7px;
+  font: 700 16px/1 var(--body);
+}
+.market .holds h3 b {
+  color: var(--gild);
+}
+.market .holds h3 :is(b.is-over, em) {
+  color: #ff9d80;
+}
+.market .holds h3 em {
+  margin-left: 8px;
+}
+.market .holds ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 8px;
+}
+.market .holds li:not(.none) {
+  flex: 0 1 220px;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 4px 8px 9px;
+  border-radius: 10px;
+  background: #231a29f0;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t, #888) 34%, #2a1f2f);
+}
+.market .holds li > span {
+  flex: 1;
+  min-width: 0;
+}
+.market .holds li .emblem {
+  flex: none;
+}
+.market .holds li strong {
+  display: block;
+  font: 540 18px/1.05 var(--display);
+}
+.market .holds li small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.15;
+  color: #e2d6e0;
+}
+.table .market .holds li button {
+  padding: 3px 7px;
+  background: none;
+  color: #cbbdca;
+}
+.market .also {
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 15px;
+  color: #dccfdb;
+}
+.market .also b {
+  color: var(--bone);
+}
+.market .also abbr {
+  text-decoration: none;
+  cursor: help;
+}
+.market .piles {
+  display: flex;
+  gap: 10px;
+}
+.table .market .pile {
+  width: 98px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+.pile i {
+  --c: #b58a45;
+  width: 48px;
+  height: 64px;
+  margin-bottom: 7px;
+  border-radius: 7px;
+  background:
+    radial-gradient(circle, color-mix(in oklab, var(--c) 80%, #fff) 0 5px, transparent 6px),
+    repeating-linear-gradient(45deg, transparent 0 6px, #ffffff12 6px 7px),
+    linear-gradient(150deg, var(--c), #1a1220 86%);
+  box-shadow:
+    inset 0 0 0 2px #ffffff2b,
+    3px 3px 0 #33273a,
+    6px 6px 0 #241b29,
+    0 14px 26px #000c;
+  transition: translate 160ms;
+}
+.pile:hover:not(:disabled) i {
+  translate: 0 -5px;
+}
+.pile:disabled {
+  opacity: 0.6;
+}
+.p-potion i {
+  --c: #3f8f83;
+}
+.p-corrupt i {
+  --c: #8b3d86;
+}
+.pile strong {
+  font: 540 18px/1 var(--display);
+}
+.pile small {
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 500;
+}
+.market .pop {
+  z-index: 9;
+}
+
+/* The heroes stay on top: they are who you hand a card to. */
+.table.is-buying > footer {
+  z-index: 6;
+}
+.is-buying .tablet .foot,
+.is-buying .tablet .banner {
+  display: none;
+}
+.is-buying .tablet:is(:hover, :has(:focus-visible)) .slab {
+  transform: translateY(-10px);
+}
+.is-buying .tablet:not(.is-picked) .slab {
+  filter: brightness(0.72);
+}
+.is-buying .tablet:is(.is-over, :hover) .slab {
+  filter: none;
+}
+.is-buying .tablet.is-over .slab {
+  transform: translateY(-20px) scale(1.05);
+  box-shadow:
+    inset 0 0 0 2px var(--verd),
+    0 0 50px color-mix(in oklab, var(--verd) 60%, transparent);
+}
+.tablet .held {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 700 15px/1 var(--body);
+  color: var(--gild);
+}
+.tablet .held svg {
+  width: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.table .deeds .gild {
+  background: var(--gild);
+  color: #22160a;
+}
+.table .ghost {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .market {
+    animation: market-in 260ms;
+  }
+  /* Off the deck, face down, and over. */
+  .market .row > li {
+    animation: deal 560ms calc(var(--i, 0) * 80ms) cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  }
+}
+@keyframes market-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(34vw, 46vh) rotateY(180deg) scale(0.4);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+@media (max-width: 1250px), (max-height: 820px) {
+  .market {
+    gap: 10px;
+    padding-inline: 18px;
+  }
+  .market .under {
+    grid-template-columns: 236px 1fr auto;
+    gap: 14px;
+  }
+  .table .card {
+    padding: 10px 12px 12px;
+    gap: 6px;
+  }
+  .card .title {
+    font-size: 24px;
+  }
+  .card .rule {
+    font-size: 17px;
+  }
+  .table .market .pile {
+    width: 78px;
+  }
+}
+@media (max-width: 1250px) {
+  .ware > span:first-child {
+    display: none;
+  }
+  .stall .at-bazaar {
+    max-width: 110px;
+    text-align: right;
+  }
+}
+
+.market .holds li small b {
+  color: color-mix(in oklab, var(--t) 74%, #fff);
+}
+.tablet .marks {
+  gap: 5px;
+}
+
+/* Up to five fit side by side: the name beside its emblem, and the words the full width below. */
+.market .holds li:not(.none) {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 270px;
+  display: block;
+  padding: 7px 9px 8px;
+}
+.market .holds li .emblem {
+  float: left;
+  margin: -2px 6px 0 0;
+}
+.market .holds li strong {
+  padding-right: 20px;
+  min-height: 24px;
+}
+.market .holds li small {
+  clear: both;
+}
+.table .market .holds li button {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+}
+.table .market .buy {
+  color: #fff;
+  opacity: 1;
+}
+.market .credit {
+  margin: 0;
+  font-size: 14px;
+  color: #cbbdca;
+}
+
+/* Its names stay readable when the board comes up close behind them. */
+.stall::before {
+  content: '';
+  position: absolute;
+  inset: -34px -26px -30px -40px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(270deg, #0a070df2 45%, transparent);
+  mask: linear-gradient(transparent, #000 34px calc(100% - 34px), transparent);
+}
+/* Above the card's own shadow, which would grey them. */
+.market :is(.buy, .fits) {
+  position: relative;
+  z-index: 1;
+}
+
+.table.has-shopped:not(.is-buying) > :is(.when, .tools, .threats, .whisper, .seal, .stall) {
+  transition: opacity 250ms;
+}
+
+.market .credit {
+  position: absolute;
+  right: 26px;
+  bottom: 12px;
+  max-width: 150px;
+  text-align: right;
+}
+.market .undo {
+  white-space: nowrap;
+}
+.tablet .held svg {
+  flex: none;
+}
+@media (max-width: 1250px) {
+  .tablet .marks {
+    gap: 3px;
+  }
+  .tablet .marks .glyph {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.tablet .marks > * {
+  flex: none;
+}
+.tablet .held {
+  gap: 1px;
+}
+.tablet .held svg {
+  width: 13px;
+}
+.table .tablet .marks {
+  gap: 3px;
+  margin-left: -8px;
+}
+.table .tablet .marks .glyph {
+  width: 20px;
+  height: 20px;
+}
+
+/* What a hero carries: counts on their card, and the list they open. */
+.tablet .who {
+  cursor: pointer;
+}
+.table .tablet .find {
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+}
+.table .tablet .kit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: #0d081180;
+}
+.table .tablet .kit:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--gild) 32%, #0d0811);
+}
+.tablet .held.is-none {
+  color: #a294a4;
+}
+.pop.kit-list {
+  inset: auto auto 244px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw - 406px));
+  box-sizing: border-box;
+  max-height: calc(100vh - 268px);
+}
+.kit-list .carrying {
+  grid-template-columns: 1fr;
+}
+.carrying {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 20px;
+}
+.carrying h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font: 700 16px/1.2 var(--body);
+  color: var(--gild);
+}
+.carrying svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.carrying :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carrying li {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.carrying li + li {
+  margin-top: 6px;
+}
+.carrying li strong {
+  display: block;
+}
+.carrying :is(li span, p) {
+  font-size: 15px;
+  color: #dccfdb;
+}
+.codex h3.carrying-title {
+  margin: 0 0 8px;
+  font: 500 28px/1 var(--display);
+  color: #ffcd7a;
+}
+.codex .carrying > :nth-child(n + 4) {
+  grid-column: 1 / -1;
+}
+.codex .carrying {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #0d081180;
+}
+
+/* Beside glyphs there is less room: a smaller emblem first, then one count for everything. */
+.tablet .held.all {
+  display: none;
+}
+.tablet:has(.glyph ~ .glyph) .sigil {
+  width: 38px;
+  height: 38px;
+}
+.tablet:has(.glyph ~ .glyph ~ .glyph) .held:not(.all) {
+  display: none;
+}
+.tablet:has(.glyph ~ .glyph ~ .glyph) .held.all {
+  display: inline-flex;
+}
+@container (max-width: 225px) {
+  .tablet .marks:has(.glyph) .held:not(.all) {
+    display: none;
+  }
+  .tablet .marks:has(.glyph) .held.all {
+    display: inline-flex;
+  }
+}

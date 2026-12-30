@@ -62,23 +62,30 @@ export function withListRemoved(pb: PlayerBoard, key: ListKey, index: number): P
   return { ...pb, [key]: (pb[key] ?? []).filter((_, i) => i !== index) };
 }
 
-function flip(tile: VirtueTile): VirtueTile {
-  return { ...tile, active: !tile.active };
+function withVirtue(
+  pb: PlayerBoard,
+  which: 'kingdom' | number,
+  change: (tile: VirtueTile) => VirtueTile,
+): PlayerBoard {
+  const { hero, kingdom } = pb.virtues;
+  return {
+    ...pb,
+    virtues:
+      which === 'kingdom'
+        ? { hero, kingdom: change(kingdom) }
+        : { hero: hero.map((tile, i) => (i === which ? change(tile) : tile)), kingdom },
+  };
 }
 
 /** Toggle a virtue's active side — a hero tile by index, or the kingdom tile. */
-export function withVirtueToggled(pb: PlayerBoard, which: 'kingdom' | number): PlayerBoard {
-  if (which === 'kingdom') {
-    return { ...pb, virtues: { ...pb.virtues, kingdom: flip(pb.virtues.kingdom) } };
-  }
-  return {
-    ...pb,
-    virtues: {
-      ...pb.virtues,
-      hero: pb.virtues.hero.map((tile, i) => (i === which ? flip(tile) : tile)),
-    },
-  };
-}
+export const withVirtueToggled = (pb: PlayerBoard, which: 'kingdom' | number): PlayerBoard =>
+  withVirtue(pb, which, (tile) => ({ ...tile, active: !tile.active }));
+
+/** Take an active virtue out of the game, or bring it back. */
+export const withVirtueGone = (pb: PlayerBoard, which: 'kingdom' | number): PlayerBoard =>
+  withVirtue(pb, which, ({ gone, ...tile }) =>
+    gone ? { ...tile, active: true } : { ...tile, active: false, gone: true },
+  );
 
 /** The tile at `index` leaves the game for another hero's, which starts active (Covenant's Cenotaph). */
 export function withVirtueSwapped(
