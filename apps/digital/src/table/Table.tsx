@@ -49,6 +49,9 @@ import { Welcome } from './Welcome';
 import { World } from './world';
 import { tollAt } from '@/lib/powerSkulls';
 import './table.css';
+import { fitPhone } from './phone';
+
+fitPhone();
 
 export default function Table() {
   const f = useFacts();
