@@ -1,11 +1,10 @@
 /** A companion app's new game knows everything but this: who plays, and from which kingdoms. */
 import { useState } from 'react';
 import { useSession } from '@/lib/hooks';
+import { KINGDOMS } from '@/lib/udtData';
 import { heroesIn, type GameConfig, type Kingdom } from '@/session';
 import { useGameStore } from '@/state/gameStore';
 import { heroSheet } from './cardText';
-
-const KINGDOMS: Kingdom[] = ['north', 'east', 'south', 'west'];
 
 export function ChooseHeroes({ count }: { count: number }) {
   const chooseHeroes = useGameStore((s) => s.chooseHeroes);

@@ -1,5 +1,5 @@
 /** Covenant's Monuments on the board: a foundation is a marker, and a built one is the board's own monument token. */
-import { BOARD_LOCATIONS } from '@/lib/udtData';
+import { BOARD_LOCATIONS, GAME_RULES } from '@/lib/udtData';
 import { buildingAt, markersAt, monumentAt, type BoardState } from 'ultimatedarktowerboard';
 
 const FOUNDATION = 'foundation-';
@@ -27,6 +27,6 @@ export const builtAt = (state: BoardState, monument: string): string | undefined
   BOARD_LOCATIONS.find((l) => monumentAt(state, l.name) === monument)?.name;
 
 /** The offerings that build a Monument, and the most a foundation holds. */
-export const OFFERINGS = 3;
+export const OFFERINGS = GAME_RULES.offeringsPerMonument;
 export const offeringsFor = (state: BoardState, monument: string): number =>
   (state.meta?.offerings as Record<string, number> | undefined)?.[monument] ?? 0;

@@ -9,7 +9,7 @@
  */
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HEROES, FOES, ADVERSARY_ROSTER } from '@/lib/udtData';
+import { ADVERSARY_ROSTER, EXPANSION_PIECE_BY_ID, FOES, HEROES, KINGDOMS } from '@/lib/udtData';
 import { useGameStore } from '@/state/gameStore';
 import {
   applySeedToConfig,
@@ -25,14 +25,13 @@ import {
   type PowerSkull,
 } from '@/session';
 
-const KINGDOMS: Kingdom[] = ['north', 'east', 'south', 'west'];
 /** One at a time: Covenant's Monuments and Alliances' guilds can't be used together. */
 const EXPANSIONS: { id: ExpansionId; name: string }[] = [
   { id: 'alliances', name: 'Alliances' },
   { id: 'covenant', name: 'Covenant' },
 ];
 /** Of each type. */
-const POWER_SKULLS_IN_BOX = 8;
+const POWER_SKULLS_IN_BOX = EXPANSION_PIECE_BY_ID['blight-skull'].count;
 const BASE_HEROES = HEROES.filter((h) => h.source === 'base');
 const FOES_L2 = FOES.filter((f) => f.level === 2);
 const FOES_L3 = FOES.filter((f) => f.level === 3);

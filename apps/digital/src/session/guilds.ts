@@ -3,15 +3,21 @@
  * each returns a new one, or the same one where a change can't be made. Costs and effects are up to the players.
  */
 import { buildingAt, skullsAt, type BoardState } from 'ultimatedarktowerboard';
-import { BOARD_LOCATIONS, COMPANION_CARDS, GUILD_BY_ID, GUILDS } from '@/lib/udtData';
+import {
+  BOARD_LOCATIONS,
+  COMPANION_CARDS,
+  GAME_RULES,
+  GUILD_BY_ID,
+  GUILDS,
+  KINGDOMS,
+} from '@/lib/udtData';
 import { shuffled } from './decks';
 import { withListAdded } from './playerBoard';
 import type { GameSession, GuildId, Guilds, GuildSeat, Kingdom } from './types';
 
-const KINGDOMS: readonly Kingdom[] = ['north', 'east', 'south', 'west'];
 export { GUILDS };
-export const STARTING_INFLUENCE = 8;
-export const TOP_RANK = 4;
+export const STARTING_INFLUENCE = GAME_RULES.startingInfluence;
+export const TOP_RANK = GAME_RULES.guildRanks;
 
 /** The guilds dealt to the kingdoms, each with its three companions dealt to ranks 2 to 4. */
 export function createGuilds(): Guilds {

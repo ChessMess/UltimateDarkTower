@@ -31,6 +31,7 @@ Includes:
 - **Monuments** — `MONUMENTS`, `MONUMENT_BY_ID`
 - **Guilds** — `GUILDS`, `GUILD_BY_ID`: the four Alliances guilds, with the rank effects on both sides of
   their boards
+- **Rules** — `GAME_RULES` (setup numbers and limits), `TURNS_PER_MONTH`, `REINFORCE_EFFECTS` and `KINGDOMS`
 - **Expansion pieces** — `EXPANSION_PIECES`, `EXPANSION_PIECE_BY_ID`: the skulls and tokens Covenant and
   Alliances add, and what each does
 - **Box inventory** — component/token counts per expansion

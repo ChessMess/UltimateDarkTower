@@ -12,6 +12,13 @@ export {
   // Board geometry.
   BOARD_LOCATIONS,
 
+  // The rulebooks' numbers and tables.
+  type BoardKingdom,
+  GAME_RULES,
+  KINGDOMS,
+  REINFORCE_EFFECTS,
+  TURNS_PER_MONTH,
+
   // Hero roster.
   HEROES,
   HERO_BY_ID,
@@ -30,6 +37,7 @@ export {
 
   // What the cards and virtues say.
   COMPANION_CARDS,
+  DUNGEON_ADVANTAGE,
   CORRUPTIONS,
   GUILD_BY_ID,
   GUILDS,

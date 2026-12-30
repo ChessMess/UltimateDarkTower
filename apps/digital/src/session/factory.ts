@@ -4,7 +4,7 @@
  */
 import { createDefaultTowerState } from 'ultimatedarktower';
 import { foundationId } from '@/lib/monuments';
-import { BOARD_LOCATIONS, HEROES } from '@/lib/udtData';
+import { BOARD_LOCATIONS, GAME_RULES, HEROES } from '@/lib/udtData';
 import { createDefaultBoardState, markerTokenId, skullTokenId } from 'ultimatedarktowerboard';
 import { createDecks, dealStartingCards } from './decks';
 import { createGuilds } from './guilds';
@@ -25,8 +25,8 @@ import {
 export const APP_VERSION = '0.1.0';
 
 /** Base-game starting resources (verified: rules.md / heroes.md). */
-export const STARTING_WARRIORS = 7;
-export const STARTING_SPIRIT = 1;
+export const STARTING_WARRIORS = GAME_RULES.startingWarriors;
+export const STARTING_SPIRIT = GAME_RULES.startingSpirit;
 
 function newId(): string {
   // crypto.randomUUID exists in modern browsers and Node 18+.
@@ -49,7 +49,7 @@ export function createDefaultConfig(): GameConfig {
 }
 
 /** Starting skull count on each Sanctuary/Village (official-app setup, mirrored by hand). */
-export const STARTING_SKULLS_PER_SANCTUARY_VILLAGE = 2;
+export const STARTING_SKULLS_PER_SANCTUARY_VILLAGE = GAME_RULES.startingSkullsPerBuilding;
 
 export function createDefaultProgress(): GameProgress {
   return { month: 1, turn: 1, dismissedReminders: [] };

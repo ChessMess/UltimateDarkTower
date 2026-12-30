@@ -19,11 +19,11 @@ import {
 } from '@/lib/hooks';
 import { glyphsFacing } from '@/lib/glyphs';
 import { powerLoss } from '@/lib/powerSkulls';
+import { KINGDOMS as SIDES } from '@/lib/udtData';
 import { POWER_SKULLS } from '@/session';
 import type { SealRef } from '@/sources/types';
 import { companionLink, useGameStore } from '@/state/gameStore';
 
-const SIDES = ['north', 'east', 'south', 'west'] as const;
 const LEVELS = ['top', 'middle', 'bottom'] as const;
 const COLLECT_MODES = [
   { value: 'auto', label: 'Auto' },

@@ -650,13 +650,46 @@ export const DATASETS: Dataset[] = [
     note: 'Expeditions: alternatives to the kingdom virtues.',
   },
   {
+    id: 'reinforce',
+    name: 'Reinforce',
+    group: 'Reference',
+    exports: ['REINFORCE_EFFECTS'],
+    rows: asRows(D.REINFORCE_EFFECTS),
+    key: (r) => s(r, 'building').toLowerCase(),
+    title: (r) => s(r, 'building'),
+    columns: ['building', 'free', 'spirit', 'enhanced'],
+    note: 'What the Reinforce action gives at each building: the free effect, or the enhanced one for its spirit.',
+  },
+  {
+    id: 'rules',
+    name: 'Setup and limits',
+    group: 'Reference',
+    exports: ['GAME_RULES', 'TURNS_PER_MONTH'],
+    rows: [
+      ...Object.entries(D.GAME_RULES).map(([key, value]) => ({
+        name: key
+          .replace(/^./, (c) => c.toUpperCase())
+          .replace(/[A-Z]/g, (c, i) => (i ? ` ${c.toLowerCase()}` : c)),
+        value,
+      })),
+      ...Object.entries(D.TURNS_PER_MONTH).map(([n, value]) => ({
+        name: `Turns per month, ${n} player${n === '1' ? '' : 's'}`,
+        value,
+      })),
+    ],
+    key: (r) => safeKey(s(r, 'name')),
+    columns: ['name', 'value'],
+    note: 'Numbers from the rulebooks. Turns in a month are for Heroic; Gritty has fewer.',
+  },
+  {
     id: 'vocabularies',
     name: 'Vocabularies',
     group: 'Reference',
-    exports: ['ADVANTAGE_TYPES', 'FOE_STATUSES', 'RESERVED_TOKEN_TYPES'],
+    exports: ['ADVANTAGE_TYPES', 'FOE_STATUSES', 'KINGDOMS', 'RESERVED_TOKEN_TYPES'],
     rows: listRows({
       'Advantage types': D.ADVANTAGE_TYPES,
       'Foe statuses': D.FOE_STATUSES,
+      Kingdoms: D.KINGDOMS,
       'Reserved token types': D.RESERVED_TOKEN_TYPES,
     }),
     key: (r) => safeKey(s(r, 'list'), s(r, 'value')),

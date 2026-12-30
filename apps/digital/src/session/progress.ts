@@ -6,12 +6,12 @@
  * pure transforms over `GameProgress` / `GameSession`.
  */
 import { buildingAt, type BoardState } from 'ultimatedarktowerboard';
-import { BOARD_LOCATIONS, HERO_BY_ID } from '@/lib/udtData';
+import { BOARD_LOCATIONS, GAME_RULES, HERO_BY_ID, TURNS_PER_MONTH } from '@/lib/udtData';
 import { corruptionLoss } from './playerBoard';
 import type { GameProgress, GameSession } from './types';
 
 /** The base game runs six months. */
-export const MONTHS = 6;
+export const MONTHS = GAME_RULES.months;
 
 /**
  * Turns in a month by player count (verified: rules.md) — 1p→6, 2p→7, 3p→8, 4p→9.
@@ -19,8 +19,7 @@ export const MONTHS = 6;
  * leaves the player free to advance/retreat the turn manually.)
  */
 export function turnsInMonth(playerCount: number): number {
-  const players = Math.min(4, Math.max(1, playerCount));
-  return players + 5;
+  return TURNS_PER_MONTH[Math.min(4, Math.max(1, playerCount)) as 1 | 2 | 3 | 4];
 }
 
 /** True once the timeline is at the very last turn of month 6 (nothing further to advance). */

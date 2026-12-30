@@ -34,11 +34,9 @@ import {
 } from '@/session/supply';
 import type { BoardStateSource, Unsubscribe } from './types';
 
-/** A building is destroyed when its skull stack reaches this (base game: the 4th skull). */
-const SKULLS_TO_DESTROY = 4;
 /** The skulls that destroy the building at `location`. The Endless Necropolis can hold any number. */
 export const skullLimit = (state: BoardState, location: string): number =>
-  monumentAt(state, location) === 'endless-necropolis' ? Infinity : SKULLS_TO_DESTROY;
+  monumentAt(state, location) === 'endless-necropolis' ? Infinity : LOST_WITH_BUILDING;
 
 /** How each destroyed building's loss changed `supplyOffset`, to undo it if it's rebuilt. */
 const lossOffsets = (state: BoardState): Record<string, number> =>

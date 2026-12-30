@@ -42,6 +42,8 @@ export interface Treasure {
    * (Crystal Blade, Grim Whisper).
    */
   text?: string;
+  /** Charges a wand has when acquired. */
+  charges?: number;
   /**
    * The card's passive advantage bonus. Absent on cards that grant none — scrolls and a
    * handful of others trade the passive bonus for a large one-off effect when spent.
@@ -435,6 +437,7 @@ export const TREASURES: readonly Treasure[] = [
     name: 'Wand of Conflagration',
     source: 'covenant',
     text: 'When acquired: 3[C]. Spend any number of [C] to remove a foe of that level from your space. At the end of the month, gain 1[C].',
+    charges: 3,
     advantage: { count: 1, type: 'Magic' },
     group: 'Wand',
   },
@@ -466,6 +469,7 @@ export const TREASURES: readonly Treasure[] = [
     name: 'Wand of Pacification',
     source: 'covenant',
     text: 'When acquired: 1[C]. Spend 1[C] to remove all skulls on or adjacent to your space. When you Battle an Undead foe, gain 1[C].',
+    charges: 1,
     advantage: { count: 1, type: 'Undead' },
     group: 'Wand',
   },
@@ -510,6 +514,7 @@ export const TREASURES: readonly Treasure[] = [
     name: 'Wand of Celerity',
     source: 'covenant',
     text: 'When acquired: 4[C]. Spend any number of [C] to place your hero that many spaces away. When you battle a Melee foe, gain 1[C].',
+    charges: 4,
     advantage: { count: 1, type: 'Melee' },
     group: 'Wand',
   },

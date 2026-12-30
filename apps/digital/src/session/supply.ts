@@ -6,11 +6,12 @@ import {
   type BoardState,
   type PowerSkull,
 } from 'ultimatedarktowerboard';
+import { GAME_RULES } from '@/lib/udtData';
 
 /** What a game sets aside. The starting skulls come out of it. */
-export const SKULL_SUPPLY = 24;
+export const SKULL_SUPPLY = GAME_RULES.skulls;
 /** A destroyed building takes all four of its skulls out of the game. */
-export const LOST_WITH_BUILDING = 4;
+export const LOST_WITH_BUILDING = GAME_RULES.skullsToDestroyBuilding;
 
 const count = (board: BoardState, key: string) => (board.meta?.[key] as number | undefined) ?? 0;
 

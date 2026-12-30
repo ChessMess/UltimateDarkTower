@@ -12,7 +12,7 @@ import type { PowerCount } from './supply';
 import type { TowerState } from 'ultimatedarktower';
 import type { BoardState } from 'ultimatedarktowerboard';
 import type { SkullPose } from 'ultimatedarktowerdisplay/physics';
-import type { GuildId } from '@/lib/udtData';
+import type { BoardKingdom, Difficulty, GuildId } from '@/lib/udtData';
 import type { SealRef } from '@/sources/types';
 
 /**
@@ -27,8 +27,8 @@ import type { SealRef } from '@/sources/types';
 export const GAME_SESSION_SCHEMA_VERSION = 3;
 
 export type GameMode = 'cooperative'; // 'competitive' is a future mode
-export type Difficulty = 'Heroic' | 'Gritty';
-export type Kingdom = 'north' | 'south' | 'east' | 'west';
+export type { Difficulty };
+export type Kingdom = BoardKingdom;
 /** As `ultimatedarktowerdata` names a card's or hero's `source`. */
 export type ExpansionId = 'covenant' | 'alliances';
 

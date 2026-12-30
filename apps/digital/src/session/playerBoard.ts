@@ -6,24 +6,27 @@
  * Every transform returns a NEW `PlayerBoard` (the store replaces the board by reference),
  * so callers do `update(b => withResource(b, 'warriors', +1))`.
  */
+import { COMPANION_CARDS, GAME_RULES, HERO_BY_ID, POTIONS_AND_GEAR } from '@/lib/udtData';
 import type { PlayerBoard, VirtueTile } from './types';
 
-/** Carry limits (verified: items.md). Treasures ≤ 4; one of each of the 6 gear types. */
-export const TREASURE_CAP = 4;
-export const GEAR_CAP = 6;
+/** Carry limits: treasures, and one of each gear type. */
+export const TREASURE_CAP = GAME_RULES.treasures;
+export const GEAR_CAP = POTIONS_AND_GEAR.filter(
+  (p) => p.kind === 'gear' && p.source === 'base',
+).length;
 /** Alliances' Maxim lets his hero carry 4 more. */
 export const treasureCap = (pb: PlayerBoard): number =>
-  TREASURE_CAP + (pb.companions.includes('Maxim') ? 4 : 0);
-
-/** Corruption: 0..2 in normal play; the 3rd is a game loss. */
-const CORRUPTION_LOSS = 3;
+  COMPANION_CARDS.filter((c) => pb.companions.includes(c.name)).reduce<number>(
+    (n, c) => n + (c.extraTreasures ?? 0),
+    TREASURE_CAP,
+  );
 
 /** The corruption that loses the game: the 3rd, or the 4th for the Undaunted Aegis (Iron-Willed). */
 export const corruptionLoss = (heroId: string): number =>
-  heroId === 'undaunted-aegis' ? CORRUPTION_LOSS + 1 : CORRUPTION_LOSS;
+  GAME_RULES.corruptionsToLose + (HERO_BY_ID[heroId]?.extraCorruptions ?? 0);
 
 /** Each hero places 3 hero virtue tiles + 1 kingdom virtue tile (rules.md). */
-export const HERO_VIRTUE_COUNT = 3;
+export const HERO_VIRTUE_COUNT = GAME_RULES.heroVirtues;
 
 /** Fungible pools tracked as plain counts. */
 export type ResourceKey = 'warriors' | 'spirit' | 'spores' | 'blessings' | 'omarWarriors';
