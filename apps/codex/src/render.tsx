@@ -8,6 +8,7 @@ import type { Dataset, Link, Row } from './datasets';
 import { DATASET_BY_ID } from './datasets';
 import { href, titleOf } from './search';
 import { DungeonMap } from './DungeonMap';
+import { FoePortrait, foeArt } from './FoeArt';
 import { LocationMap } from './LocationMap';
 
 /** Fields that are chrome, not content — already shown as the title or the card's header band. */
@@ -173,6 +174,11 @@ export function RecordCard({
         <span className="card-band-set">{dataset.name}</span>
         <span className="card-band-id">{dataset.key(record)}</span>
       </span>
+      {dataset.id === 'foe-cards' ? (
+        <span className="foe-art">
+          <img src={foeArt(dataset.key(record)).url} alt="" loading="lazy" decoding="async" />
+        </span>
+      ) : null}
       <h3>
         {titleOf(dataset, record)}
         <Badges dataset={dataset} record={record} />
@@ -206,6 +212,9 @@ export function Detail({ dataset, record }: { dataset: Dataset; record: Row }) {
 
       {dataset.map ? <DungeonMap id={dataset.map(record)} /> : null}
       {dataset.id === 'board-locations' ? <LocationMap name={dataset.key(record)} /> : null}
+      {dataset.id === 'foe-cards' || dataset.id === 'foes' ? (
+        <FoePortrait id={dataset.key(record)} name={titleOf(dataset, record)} />
+      ) : null}
       <Fields record={record} />
       <Related links={links} />
 

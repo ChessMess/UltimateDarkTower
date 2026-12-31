@@ -1015,6 +1015,29 @@ tbody td.num {
   filter: brightness(1.15) drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ffd56b);
 }
 
+.foe-art {
+  display: block;
+  margin: 0.8rem 0;
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 40%, #5d5866, #1b181f);
+}
+
+.foe-art img {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  object-fit: contain;
+}
+
+.foe-portrait {
+  max-width: 24rem;
+  margin: 0 0 1.5rem;
+}
+
+.foe-portrait img {
+  height: 24rem;
+}
+
 .location-map figcaption {
   margin-top: 0.5rem;
   font-size: 0.85rem;
