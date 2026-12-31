@@ -136,7 +136,9 @@
   transition: opacity 900ms 2600ms;
 }
 .table.is-settled > .stall {
-  transition: opacity 250ms;
+  transition:
+    opacity 250ms,
+    visibility 250ms;
 }
 .table:not(.is-lit) > .stall,
 .table.is-bare > .stall,

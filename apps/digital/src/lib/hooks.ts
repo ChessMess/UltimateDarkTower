@@ -241,3 +241,16 @@ export function usePlayerBoardAction() {
 export function useCardsAction() {
   return useGameStore((s) => s.updateCards);
 }
+
+/** Whether the window matches a media query, kept up to date. */
+export function useMedia(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const media = matchMedia(query);
+      media.addEventListener('change', onChange);
+      return () => media.removeEventListener('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(subscribe, () => matchMedia(query).matches);
+}

@@ -22,7 +22,7 @@ import {
   LostMonumentNote,
 } from '@/features/tower/CompanionPanel';
 import { TowerPanel } from '@/features/tower/TowerPanel';
-import { useBoardActions, useProgressActions, useSelectOnBoard } from '@/lib/hooks';
+import { useBoardActions, useMedia, useProgressActions, useSelectOnBoard } from '@/lib/hooks';
 import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { activeHero } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
@@ -56,6 +56,9 @@ import { PhoneNotice } from './PhoneNotice';
 
 fitPhone();
 
+/** The window's width that `n` wide hero cards of 275px or more need. Matches `--w` in table.css. */
+const wideCardsNeed = (n: number) => 32 + 9 * (n - 1) + 275 * n;
+
 export default function Table() {
   const f = useFacts();
   const [scene, setScene] = useState<Scene | null>(null);
@@ -74,6 +77,12 @@ export default function Table() {
   const [quiet, setQuiet] = useState(!sound.on);
   const [pictures, setPictures] = useState(pieces.pictures);
   useHeroPieces(pictures);
+  const seated = f.session.playerBoards.length;
+  // On a short window they would cover the threats.
+  const fits = useMedia(`(min-width: ${wideCardsNeed(seated)}px) and (min-height: 760px)`);
+  const isWide = fits && seated > 0;
+  // Wide cards stand taller.
+  const foot = (isWide ? CARDS + 70 : CARDS) * panelScale();
   const [bare, setBare] = useState(false);
   const [arrived, setArrived] = useState(false);
   const camera = useCamera(scene, world, still);
@@ -224,6 +233,9 @@ export default function Table() {
     (seals) => scene && visit(seals.map((s) => scene.side(KINGDOM_AZ[s.side], s.level))),
     () => scene && visit([{ ...scene.side(scene.shot().az, 'middle'), far: 0.95, el: 0.2 }]),
   );
+  useEffect(() => {
+    if (!sheet) scene?.setInset({ bottom: foot });
+  }, [scene, foot, sheet]);
   // The 3D table may never come. The rest still works, so show it, and say so.
   const [late, setLate] = useState(false);
   useEffect(() => {
@@ -285,7 +297,7 @@ export default function Table() {
   };
   function close() {
     morph(null);
-    scene?.setInset({ left: 0, bottom: CARDS * panelScale() });
+    scene?.setInset({ left: 0, bottom: foot });
     home(undefined, 1.4);
   }
 
@@ -315,7 +327,7 @@ export default function Table() {
 
   return (
     <div
-      className={`table${bare ? ' is-bare' : ''}${lit ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${settled ? ' is-settled' : ''}`}
+      className={`table${bare ? ' is-bare' : ''}${lit ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${settled ? ' is-settled' : ''}${isWide ? ' has-wide' : ''}`}
       style={{ '--dread': dread } as CSSProperties}
     >
       <PhoneNotice />
@@ -544,7 +556,7 @@ export default function Table() {
         )}
       </aside>
 
-      <footer>
+      <footer style={{ '--n': heroes.length } as CSSProperties}>
         {heroes.length === 0 && companionLink && f.session.config.seed && (
           <ChooseHeroes key={f.session.meta.id} count={f.session.config.playerCount} />
         )}
@@ -560,6 +572,7 @@ export default function Table() {
                 f={f}
                 lean={i - (heroes.length - 1) / 2}
                 picked={buyer ? buyer === pb.heroId : picked?.id === pb.heroId}
+                turn={heroes.length > 1 && !f.ended && activeHero(f.session) === pb.heroId}
                 over={market.over === pb.heroId}
                 onFind={() => {
                   if (buyer) return market.setBuyer(pb.heroId);
