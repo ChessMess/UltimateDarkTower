@@ -4,9 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UltimateDarkTowerDigital</title>
+    <link
+      rel="preload"
+      href="/src/table/fonts/grenze-gotisch.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
   <body>
-    <div id="root"><p class="loading">Setting the table…</p></div>
+    <div id="root"></div>
+    <!-- Outside the root, so its animation runs on through every step of loading. src/index.css hides it. -->
+    <div class="loading" role="status">
+      <div class="loading-scene" aria-hidden="true">
+        <div class="loading-storm"></div>
+        <div class="loading-glow"></div>
+        <div class="loading-tower">
+          <img src="/src/table/loading-tower.webp" alt="" fetchpriority="high" />
+          <img src="/src/table/loading-tower.webp" alt="" />
+        </div>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p>Setting the table</p>
+      <hr aria-hidden="true" />
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

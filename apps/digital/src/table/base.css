@@ -1,12 +1,6 @@
 /* Fonts: SIL Open Font License 1.1, in fonts/OFL.txt. */
 /* The tower's plum stone, bone lettering, ember for danger, verdigris for what you do. */
 @font-face {
-  font-family: 'Grenze Gotisch';
-  src: url('./fonts/grenze-gotisch.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
   font-family: 'Alegreya';
   src: url('./fonts/alegreya-italic.woff2') format('woff2');
   font-style: italic;

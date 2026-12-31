@@ -44,7 +44,7 @@ if (import.meta.env.DEV && params.has('sample') && !link) {
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
-      <Suspense fallback={<p className="loading">Setting the table…</p>}>
+      <Suspense fallback={null}>
         <Screen />
       </Suspense>
     </ErrorBoundary>

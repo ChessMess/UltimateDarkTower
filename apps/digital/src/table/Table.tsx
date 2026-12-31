@@ -302,11 +302,6 @@ export default function Table() {
       className={`table${bare ? ' is-bare' : ''}${world || late ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${market.shopped ? ' has-shopped' : ''}`}
       style={{ '--dread': dread } as CSSProperties}
     >
-      {!world && !late && (
-        <p className="loading" role="status">
-          Setting the table…
-        </p>
-      )}
       <PhoneNotice />
       <StaleSessionDialog />
       <CompanionStart />
