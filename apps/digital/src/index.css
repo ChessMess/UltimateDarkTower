@@ -41,17 +41,226 @@ button:hover {
   border-color: var(--accent);
 }
 
-/* The same words from the first paint until the table is drawn: index.html, main.tsx, then Table.tsx. */
-p.loading {
+@font-face {
+  font-family: 'Grenze Gotisch';
+  src: url('./table/fonts/grenze-gotisch.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/*
+ * Shown from the first paint until the table is drawn, or the classic screen or an error is.
+ * Only transforms and opacity move: those stay smooth while the 3D view keeps the page busy.
+ */
+.loading {
+  --tall: clamp(230px, 56vh, 620px);
   position: fixed;
   z-index: 50;
   inset: 0;
   display: grid;
-  place-items: center;
-  margin: 0;
-  background: #0a070d;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  background: #07050a;
   color: #f3e6d3;
+}
+body:has(#root > *):not(:has(.table:not(.is-lit))) .loading {
+  display: none;
+  opacity: 0;
+  transition:
+    opacity 700ms,
+    display 700ms allow-discrete;
+}
+.loading-scene {
+  position: relative;
+  height: var(--tall);
+  aspect-ratio: 480 / 975;
+}
+.loading-storm {
+  position: absolute;
+  inset: -60vh -90vw;
+  background:
+    radial-gradient(38% 30% at 34% 44%, #4a1d4a8c, #0000),
+    radial-gradient(34% 26% at 66% 38%, #3a1d5c80, #0000),
+    radial-gradient(30% 20% at 52% 60%, #5c1f2a66, #0000);
+  animation: loading-drift 9s ease-in-out infinite alternate;
+}
+/* The fire behind it, breathing. */
+.loading-glow {
+  position: absolute;
+  inset: -12% -95% 8%;
+  background: radial-gradient(closest-side, #ff7a2e80, #b0341c40 42%, #0000);
+  animation: loading-breathe 2.6s ease-in-out infinite alternate;
+}
+.loading-tower {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+  mask-image: linear-gradient(#000 74%, #0000 98%);
+  animation: loading-near 14s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+/* Unlit at first; the second picture is the light coming on. */
+.loading-tower img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.3) saturate(0.7);
+}
+.loading-tower img + img {
+  filter: brightness(1.25) contrast(1.05);
+  animation:
+    loading-light 1.8s 200ms ease-in backwards,
+    loading-ember 1.7s 2s ease-in-out infinite alternate;
+}
+.loading-scene i {
+  --x: 20%;
+  position: absolute;
+  left: var(--x);
+  bottom: 4%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffc27a;
+  box-shadow: 0 0 8px 2px #ff6a2b;
+  animation: loading-rise 4.4s linear infinite both;
+}
+.loading-scene i:nth-of-type(2) {
+  --x: 74%;
+  animation-delay: 0.7s;
+}
+.loading-scene i:nth-of-type(3) {
+  --x: -28%;
+  animation-delay: 1.3s;
+  animation-duration: 5.6s;
+}
+.loading-scene i:nth-of-type(4) {
+  --x: 118%;
+  animation-delay: 1.9s;
+  animation-duration: 5.1s;
+}
+.loading-scene i:nth-of-type(5) {
+  --x: 46%;
+  animation-delay: 2.4s;
+}
+.loading-scene i:nth-of-type(6) {
+  --x: 96%;
+  animation-delay: 0.3s;
+  animation-duration: 6.2s;
+}
+.loading-scene i:nth-of-type(7) {
+  --x: 4%;
+  animation-delay: 3.1s;
+  animation-duration: 4.9s;
+}
+.loading-scene i:nth-of-type(8) {
+  --x: 150%;
+  animation-delay: 2.8s;
+  animation-duration: 6.6s;
+}
+.loading-scene i:nth-of-type(9) {
+  --x: -52%;
+  animation-delay: 0.9s;
+  animation-duration: 6s;
+}
+.loading p {
+  position: relative;
+  margin: 1.5vh 0 0;
   font:
-    500 clamp(20px, 5vmin, 34px) system-ui,
-    sans-serif;
+    500 clamp(32px, 6.4vmin, 60px) / 1.1 'Grenze Gotisch',
+    serif;
+  text-shadow: 0 2px 24px #000;
+  animation: loading-word 1.4s 300ms ease-out backwards;
+}
+/* A thread of light that runs across for as long as it takes. */
+.loading hr {
+  position: relative;
+  overflow: hidden;
+  width: clamp(180px, 38vmin, 340px);
+  height: 1px;
+  margin: 2.4vh 0 0;
+  border: 0;
+  background: #d8a24a40;
+}
+.loading hr::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0000, #ffd9a0, #0000);
+  animation: loading-run 1.9s ease-in-out infinite;
+}
+@keyframes loading-drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%) scale(1.08);
+  }
+}
+@keyframes loading-breathe {
+  from {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes loading-near {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes loading-light {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes loading-ember {
+  to {
+    opacity: 0.62;
+  }
+}
+@keyframes loading-rise {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+    transform: translate(14px, calc(var(--tall) * -0.6));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, calc(var(--tall) * -1.05)) scale(0.3);
+  }
+}
+@keyframes loading-word {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes loading-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading *,
+  .loading hr::before {
+    animation: none !important;
+  }
+  .loading-scene i {
+    display: none;
+  }
 }
