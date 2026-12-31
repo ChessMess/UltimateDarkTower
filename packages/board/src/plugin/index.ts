@@ -627,7 +627,8 @@ export class Board3DPlugin implements ScenePlugin {
     const url = this.resolveArt(art);
     const sprite = this.makeSprite(url ? '#ffffff' : tintFor(selection.kind), size, position);
     if (url) {
-      const texture = this.loader.load(url, undefined, undefined, () => {
+      const fit = ({ image }: THREE.Texture) => fitToPicture(sprite, image as Picture);
+      const texture = this.loader.load(url, fit, undefined, () => {
         // load error → kind-tinted fallback
         sprite.material.map = null;
         sprite.material.color.set(tintFor(selection.kind));
@@ -809,6 +810,19 @@ export class Board3DPlugin implements ScenePlugin {
 }
 
 // ── module-local helpers ──────────────────────────────────────────────────────
+
+type Picture = { width: number; height: number } | null | undefined;
+
+/** Sprites are square until their picture's shape is known. The height stays, so the base still rests on the disc. */
+function fitToPicture(sprite: THREE.Sprite, image: Picture): void {
+  if (!image?.width || !image.height) return;
+  const aspect = image.width / image.height;
+  sprite.scale.x *= aspect;
+  const base = sprite.userData.baseScale as THREE.Vector3 | undefined;
+  if (base) base.x *= aspect;
+  // A name hangs on the sprite, and keeps its own shape.
+  for (const label of sprite.children) label.scale.x /= aspect;
+}
 
 /** Lift the shared planar fan offset into the disc plane (x/z), matching the 2D map's fan. */
 function fanVec3(index: number, count: number, radius: number): THREE.Vector3 {
