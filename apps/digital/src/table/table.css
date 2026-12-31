@@ -2040,19 +2040,7 @@
   }
 }
 .table
-  > :is(
-    .when,
-    .tools,
-    .threats,
-    .whisper,
-    .stall,
-    .seal,
-    footer,
-    .codex,
-    .market,
-    .aside,
-    .deeds
-  ),
+  > :is(.when, .tools, .threats, .whisper, .stall, .seal, footer, .codex, .market, .aside, .deeds),
 .pin > *,
 .carry > * {
   zoom: var(--z);
