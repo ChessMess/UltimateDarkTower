@@ -160,16 +160,6 @@
 .table .tools > button:hover {
   background: #ffffff1a;
 }
-.table .tools > .ask {
-  background: #17101bd9;
-  box-shadow: inset 0 0 0 1px #55465c;
-  min-width: 178px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--ash);
-  margin-right: 8px;
-}
 .table .tools [aria-pressed]::after {
   content: '';
   position: absolute;
@@ -1873,9 +1863,6 @@
 .codex summary {
   font-size: max(14px, 1em);
 }
-.table .tools > .ask {
-  gap: 12px;
-}
 
 /* The last row waits until the card is raised, rather than showing half its letters. */
 .tablet :is(.foot, .banner) {
@@ -1963,9 +1950,6 @@
   }
   .table .stepper {
     top: 0;
-  }
-  .table .tools > .ask {
-    min-width: 0;
   }
   /* Between the foes on the left and the market on the right. */
   .whisper {
