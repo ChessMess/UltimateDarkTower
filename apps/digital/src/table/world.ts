@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { calm, type Scene } from './scene';
+import { SPACES } from './spaces';
 
 const NOISE = /* glsl */ `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -14,7 +15,6 @@ float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
 float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
 `;
 const HOT = 16;
-const TO = 10;
 const WAVES = 4;
 export const EMBER = new THREE.Color('#ff5a2c');
 export const VERD = new THREE.Color('#83e6cb');
@@ -49,8 +49,9 @@ export class World {
     uFlash: { value: 0 },
     uR: { value: 1 },
     uHot: { value: Array.from({ length: HOT }, () => new THREE.Vector3(0, 0, 0)) },
-    uTo: { value: Array.from({ length: TO }, () => new THREE.Vector3(9, 9, 0)) },
-    uHover: { value: new THREE.Vector3(9, 9, 0) },
+    /** Which space each point is on (see spaces.ts), and how lit each one is: for the picked piece, for the one in hand. */
+    uSpaces: { value: new THREE.Texture() },
+    uLit: { value: SPACES.map(() => new THREE.Vector2()) },
     uWave: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(9, 9, 1, 0)) },
     uHush: { value: 0 },
     uPixel: { value: Math.min(devicePixelRatio, 2) },
@@ -84,6 +85,7 @@ export class World {
     this.ring();
     this.lights();
     this.stone();
+    if (scene.spaces) this.u.uSpaces.value = scene.spaces.texture;
     this.off = scene.onFrame((dt) => this.tick(dt));
   }
   dispose() {
@@ -150,7 +152,7 @@ export class World {
         .replace(
           '#include <common>',
           `#include <common>
-          uniform float uTime,uDread,uFlash,uR,uHush; uniform vec4 uGlyph; uniform vec3 uHover; uniform vec3 uHot[${HOT}]; uniform vec3 uTo[${TO}]; uniform vec4 uWave[${WAVES}];
+          uniform float uTime,uDread,uFlash,uR,uHush; uniform vec4 uGlyph; uniform sampler2D uSpaces; uniform vec2 uLit[${SPACES.length}]; uniform vec3 uHot[${HOT}]; uniform vec4 uWave[${WAVES}];
           varying vec3 vWorldP; ${NOISE}`,
         )
         .replace('#include <opaque_fragment>', BOUND)
@@ -174,11 +176,14 @@ export class World {
             for(int i=0;i<${HOT};i++){ float dd=distance(p,uHot[i].xy); if(uHot[i].z<.01||dd>.34) continue;
               float f=uHot[i].z*exp(-dd*dd*85.)*(.74+.26*vnoise(vec2(uTime*3.1+float(i)*9.,float(i))));
               c+=(raw*2.3+.10)*vec3(1.,.30,.10)*f; }
-            // Where the piece in hand can go.
-            for(int i=0;i<${TO};i++){ if(uTo[i].z<.01) continue; float dd=distance(p,uTo[i].xy);
-              float ring=smoothstep(.011,.0,abs(dd-.062-.004*sin(uTime*2.6+float(i))));
-              c+=vec3(.34,.95,.78)*(ring*.95+.30*smoothstep(.066,.0,dd))*uTo[i].z; }
-            { float dd=distance(p,uHover.xy); c+=vec3(1.,.93,.78)*(.34*smoothstep(.075,.0,dd)+.9*smoothstep(.007,.0,abs(dd-.075)))*uHover.z; }
+            // The whole space of the picked piece, or the one under the piece in hand.
+            { vec2 at=clamp(vMapUv,0.,.9999); int id=int(texelFetch(uSpaces,ivec2(at*vec2(textureSize(uSpaces,0))),0).r*255.+.5);
+              vec2 lit=id>0?uLit[id-1]:vec2(0.);
+              if(lit.x+lit.y>.01){
+                float in8=texture2D(uSpaces,vMapUv).g*31.875; // pixels in from the edge
+                float shape=smoothstep(.2,1.6,in8), line=shape*smoothstep(4.2,2.,in8), rim=shape*exp(-in8*.16);
+                c+=(vec3(1.,.74,.34)*(line*.58+rim*.19)+raw*.15*shape)*lit.x;
+                c+=(vec3(1.,.93,.78)*(line*.62+rim*.19+.02*shape)+raw*.17*shape)*lit.y; } }
             // Something heavy landed.
             for(int i=0;i<${WAVES};i++){ vec4 w=uWave[i]; if(w.z>=1.) continue; float dd=distance(p,w.xy), at=w.z*(.35+abs(w.w));
               float s=smoothstep(.055,.0,abs(dd-at))*(1.-w.z)*(1.-w.z);
@@ -437,22 +442,13 @@ export class World {
     this.layRing(mood);
   }
 
-  /** Spaces lit as places to go. */
-  offer(names: string[]) {
-    const R = this.scene.disc.radius;
-    this.u.uTo.value.forEach((v, i) => {
-      const p = names[i] ? this.scene.at(names[i], 'foe') : null;
-      if (p) {
-        v.set(p.x / R, p.z / R, 0);
-        gsap.to(v, { z: 1, duration: 0.35, delay: i * 0.035, overwrite: true });
-      } else gsap.to(v, { z: 0, duration: 0.2, overwrite: true });
+  /** Lights a whole space: the picked piece's, or the one under the piece in hand. */
+  light(as: 'picked' | 'held', space: string | null) {
+    this.u.uLit.value.forEach((v, i) => {
+      const to = SPACES[i] === space ? 1 : 0;
+      if (as === 'held') v.y = to;
+      else gsap.to(v, { x: to, duration: to ? 0.35 : 0.2, overwrite: true });
     });
-  }
-  hover(name: string | null) {
-    const p = name ? this.scene.at(name, 'foe') : null;
-    const R = this.scene.disc.radius;
-    if (p) this.u.uHover.value.set(p.x / R, p.z / R, 1);
-    else this.u.uHover.value.z = 0;
   }
   /** A ring of light running out from a point: ember for harm, green for your own doing. */
   shock(p: { x: number; z: number }, size = 0.35, harm = false) {

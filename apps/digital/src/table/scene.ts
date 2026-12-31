@@ -16,6 +16,7 @@ import {
   type DiscMetrics,
 } from 'ultimatedarktowerdisplay';
 import { isScaledDown } from './phone';
+import { loadSpaces, type Spaces } from './spaces';
 
 /** The same as `.stat-…` in base.css. */
 export const STATUS_COLOR: Record<string, string> = {
@@ -51,6 +52,9 @@ export class Scene {
   /** Pixels of the screen covered on each side, so the middle of the view is the middle of what's left. */
   private inset = { left: 0, right: 0, top: 0, bottom: 0 };
 
+  /** Every space's shape. Still null if its picture failed: then nothing lights up, and `nearest` makes do. */
+  spaces: Spaces | null | undefined;
+
   /** React mounts twice while developing; only the last stage counts. */
   private static live: Scene | null = null;
   private dead = false;
@@ -62,6 +66,10 @@ export class Scene {
     Scene.live = this;
     this.poll = window.setInterval(() => this.follow(), 120);
     Scene.current = this;
+    loadSpaces().then(
+      (s) => (this.spaces = s),
+      () => (this.spaces = null),
+    );
     // For checking the view from the console, or a script.
     if (import.meta.env.DEV) (window as unknown as { scene: Scene }).scene = this;
   }
@@ -103,7 +111,8 @@ export class Scene {
     if (!surface) return;
     // The picture can fail, and the table works without it, so don't wait for ever.
     const { map } = surface.material as THREE.MeshBasicMaterial;
-    if (map && !map.image && performance.now() - this.loadedAt < 10000) return;
+    const waited = performance.now() - this.loadedAt > 10000;
+    if (((map && !map.image) || this.spaces === undefined) && !waited) return;
     this.disc = view.getDiscMetrics();
     this.ready = true;
     view.applyLightingConfig({
@@ -390,7 +399,7 @@ export class Scene {
     return !!hit && hit.distance < distance;
   }
 
-  /** The space nearest a point on the screen, or null off the board or on the tower. */
+  /** The space at a point on the screen, or null off the board or on the tower. */
   nearest(x: number, y: number): string | null {
     const box = this.ctx.renderer.domElement.getBoundingClientRect();
     const ray = new THREE.Raycaster();
@@ -404,6 +413,13 @@ export class Scene {
     );
     if (!hit || Math.hypot(hit.x, hit.z) > this.disc.radius * 1.04) return null;
     if (this.towerBefore(ray, hit.distanceTo(ray.ray.origin))) return null;
+    // Back from the scene to the board's picture, along the picture's own two sides.
+    const from = (px: number, py: number) => anchorToWorld({ x: px, y: py }, this.disc, 0);
+    const middle = from(0.5, 0.5);
+    const along = (side: THREE.Vector3) =>
+      0.5 + hit.clone().sub(middle).dot(side.sub(middle)) / side.lengthSq() / 2;
+    const space = this.spaces?.at(along(from(1, 0.5)), along(from(0.5, 1)));
+    if (space) return space;
     let best: string | null = null;
     let least = Infinity;
     for (const name of Object.keys(RTDT_BOARD_DEFINITION.spots))
