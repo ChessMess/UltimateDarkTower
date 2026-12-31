@@ -16,6 +16,9 @@
  * | companion → table | `quests` | `open`: the quest and dungeon tokens still in play, as [marker, space or null]. Others come off |
  * | companion → table | `status` | `levels`: 0 panicked to 4 lethal, by foe id |
  * | companion → table | `drops`  | `allowed`: whether the game would take a skull now. `battle`: a battle is on, and a skull that ended the turn would end it |
+ * | companion → table | `battle` | a battle is on: `id`, `foe`, `traits` as they now are, `spent`, and what the companion counts: `left` (null until it can), `more`: whether a card would still add to it, and `hero` once it's settled who fights. Without an `id`, none is on |
+ * | table → companion | `advantages` | `game`, `id`: the battle's, `hero` and `heroes` ([id, name]), `count`: what that hero has against the foe, null if not at it, `cap`: their limit |
+ * | table → companion | `extra`  | `game`, `id`, `count`: a card was spent for this many more, `instead`: of all others |
  * | companion → table | `over`   | `won`: the game has ended, and how |
  * | companion → table | `turn`   | `month`, `turn`: where the game is |
  * | table → companion | `state`  | `game`, `state`: the whole `GameSession`, on every change, and `foe`: the last one's `id` |
@@ -29,6 +32,8 @@
  */
 import { TOWER_COMMANDS, rtdt_unpack_state, type TowerState } from 'ultimatedarktower';
 import type { TowerRenderView } from 'ultimatedarktowerdisplay';
+import type { Fight } from '@/lib/advantages';
+import { FOE_CARDS, type AdvantageType } from '@/lib/udtData';
 import type { ExpansionId, GameSession, PowerCount } from '@/session';
 import type { SealRef, TowerStateSource } from '@/sources/types';
 
@@ -72,6 +77,7 @@ export interface CompanionSetup {
   power?: PowerCount;
 }
 
+const TRAITS = new Set<unknown>(FOE_CARDS.flatMap((c) => c.traits));
 const PLAYS: ExpansionId[] = ['covenant', 'alliances'];
 
 export interface CompanionFoe {
@@ -100,6 +106,10 @@ export interface LinkHost {
   quests(open: unknown[]): void;
   onDrops(allowed: boolean, battle: boolean): void;
   over(won: boolean): void;
+  /** The companion's battle, or null when it's over. */
+  battle(fight: Fight | null): void;
+  /** What the fighting hero has in it, or null while there's no board to read. */
+  advantages(): { hero: string; heroes: string[][]; count: number | null; cap: number } | null;
 }
 
 export class CompanionLink {
@@ -116,6 +126,8 @@ export class CompanionLink {
   private shared = '';
   private lastFoe: string | undefined;
   private sharing: ReturnType<typeof setTimeout> | undefined;
+  private fight: string | null = null;
+  private counted = '';
 
   constructor(private readonly host: LinkHost) {}
 
@@ -139,6 +151,7 @@ export class CompanionLink {
   /** Something changed here: share it once things are quiet. */
   changed(): void {
     if (this.game === null) return;
+    this.count();
     clearTimeout(this.sharing);
     this.sharing = setTimeout(() => this.share(), SHARE_MS);
   }
@@ -154,6 +167,44 @@ export class CompanionLink {
     if (now === this.shared) return;
     this.shared = now;
     this.post({ type: 'state', game: this.game, state, foe: this.lastFoe });
+  }
+
+  /** During a battle, tell the companion what its hero has, whenever that changes. */
+  private count(): void {
+    if (this.game === null || this.fight === null) return;
+    const now = this.host.advantages();
+    const text = JSON.stringify(now);
+    if (!now || text === this.counted) return;
+    this.counted = text;
+    this.post({ type: 'advantages', game: this.game, id: this.fight, ...now });
+  }
+
+  /** A card was spent for more in the battle. */
+  extra(count: number, instead = false): void {
+    if (this.fight !== null)
+      this.post({ type: 'extra', game: this.game, id: this.fight, count, instead });
+  }
+
+  private battle(m: { [key in keyof Fight]?: unknown } & { spent?: unknown }): void {
+    const on = typeof m.id === 'string' && typeof m.foe === 'string' && Array.isArray(m.traits);
+    const id = on ? (m.id as string) : null;
+    // Asked again, as after either page reloads, it's told again.
+    this.counted = '';
+    this.fight = id;
+    this.host.battle(
+      id === null
+        ? null
+        : {
+            id,
+            foe: m.foe as string,
+            traits: (m.traits as unknown[]).filter((t): t is AdvantageType => TRAITS.has(t)),
+            left: Number.isInteger(m.left) ? (m.left as number) : null,
+            more: m.more === true,
+            fresh: m.spent === 0,
+            ...(typeof m.hero === 'string' && { hero: m.hero }),
+          },
+    );
+    this.count();
   }
 
   /** The 3D tower as it now is; it's rebuilt when popped out, and each new one needs its sound turned on. */
@@ -212,6 +263,7 @@ export class CompanionLink {
       return this.host.monuments(message.states as Record<string, unknown>);
     if (message.type === 'quests' && Array.isArray(message.open))
       return this.host.quests(message.open);
+    if (message.type === 'battle') return this.battle(event.data as object);
     if (message.type === 'over' && typeof message.won === 'boolean')
       return this.host.over(message.won);
     if (message.type === 'drops')

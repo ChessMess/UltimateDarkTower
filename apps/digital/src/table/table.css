@@ -794,37 +794,6 @@
   border: 1.5px solid #b9594a;
 }
 
-.table .step {
-  position: absolute;
-  translate: -50% -50%;
-  white-space: nowrap;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 17px;
-  background: #17342edb;
-  color: #d5fff3;
-  box-shadow:
-    inset 0 0 0 1px #83e6cb99,
-    0 3px 14px #0009;
-  font-size: 16px;
-}
-.table .step small {
-  margin-left: 7px;
-  color: #ffb59c;
-}
-.table .step:hover small {
-  color: inherit;
-}
-.table .step:hover {
-  background: var(--verd);
-  color: #0d211c;
-}
-.names {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-}
 .deeds {
   position: absolute;
   left: 50%;
@@ -1524,17 +1493,6 @@
     }
   }
   .petal,
-  .step {
-    transition:
-      background 150ms,
-      color 150ms,
-      opacity 200ms calc(var(--i) * 28ms),
-      scale 380ms calc(var(--i) * 28ms) cubic-bezier(0.2, 1.4, 0.4, 1);
-    @starting-style {
-      opacity: 0;
-      scale: 0.3;
-    }
-  }
   .plate,
   .here,
   .deeds {
@@ -1980,10 +1938,6 @@
   .codex {
     width: calc(100vw - 52px);
   }
-  /* While a hero looks around, what's beside the board gives way to the names on it. */
-  .table:has(.names) :is(.threat > :not(.face, .against), .lord > span, .seal .notes) {
-    display: none;
-  }
   .table h1 {
     font-size: 46px;
   }
@@ -2097,8 +2051,7 @@
     .codex,
     .market,
     .aside,
-    .deeds,
-    .names
+    .deeds
   ),
 .pin > *,
 .carry > * {

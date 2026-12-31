@@ -23,7 +23,15 @@ import {
   GUILDS,
   type AdvantageType,
 } from '@/lib/udtData';
-import { effectsOf, type GameSession, type PlayerBoard } from '@/session';
+import {
+  activeHero,
+  effectsOf,
+  loseCard,
+  withListRemoved,
+  withResource,
+  type GameSession,
+  type PlayerBoard,
+} from '@/session';
 
 /** The most in one heroic action. */
 export const MOST = 10;
@@ -39,12 +47,21 @@ export interface Grant {
 export interface Offer {
   name: string;
   text: string;
-  /** It replaces everything else, and gives this many. */
-  instead?: number;
+  /** How many it gives. */
+  gives: number;
+  /** It replaces everything else. */
+  instead?: true;
+  /** What the table can pay for it. Without one, it's the player's to see to. */
+  pay?: 'spirit' | 'blessings' | { heroId: string; list: CardList; card: string };
+  /** How often in one battle. A card or token that's paid runs out by itself. */
+  times: number;
 }
+type CardList = 'gear' | 'treasures' | 'questItems' | 'companions' | 'potions';
 export interface Tally {
   /** What can be spent, after every limit. */
   total: number;
+  /** The most the limits allow. */
+  cap: number;
   counts: Grant[];
   /** Cards to spend, and what the table can't see. */
   offers: Offer[];
@@ -62,6 +79,8 @@ export interface Rival {
   level: number;
   traits: readonly AdvantageType[];
   location: string;
+  /** The companion said what its traits are now. */
+  told?: true;
 }
 
 const CARDS = new Map(FOE_CARDS.map((c) => [c.id, c]));
@@ -228,16 +247,19 @@ interface Source {
   kind: 'virtue' | 'champion' | 'gear' | 'item' | 'potion' | 'other';
   /** In the market, and not the hero's. */
   market?: true;
+  /** Where the card is, if it can be spent. */
+  held?: { heroId: string; list: CardList; card: string };
 }
 function sourcesOf({ pb, session, board, at }: Stand, guild: string): Source[] {
   const sheet = heroSheet(pb.heroId, pb.homeKingdom);
   const virtue = (v?: { name: string; ability: string }): Source[] =>
     v ? [{ name: v.name, text: v.ability, kind: 'virtue' }] : [];
-  const cards = (list: 'gear' | 'treasures' | 'questItems' | 'companions' | 'potions') =>
+  const cards = (list: CardList) =>
     (pb[list] ?? []).map((name): Source => ({
       name,
       text: cardText(list, name),
       kind: KINDS[list],
+      held: { heroId: pb.heroId, list, card: name },
     }));
   const virtues = [
     ...sheet.printed.flatMap(virtue),
@@ -268,6 +290,7 @@ function sourcesOf({ pb, session, board, at }: Stand, guild: string): Source[] {
               name: `${name}, ${HERO_BY_ID[o.heroId]?.name ?? 'another hero'}’s`,
               text: cardText('potions', name),
               kind: 'potion',
+              held: { heroId: o.heroId, list: 'potions', card: name },
             })),
           )
       : []),
@@ -352,7 +375,7 @@ export function advantagesOf(
   const noSpending = woe(/^You cannot spend items/);
   const sources = sourcesOf(s, guild);
   const doubled = sources.some((c) => /spend a potion, double the number/.test(c.text ?? ''));
-  const said = new Set<string>();
+  const said = new Map<Offer, string>();
   for (const c of sources)
     for (const a of advantagesIn(c.text)) {
       const suits = !rival || a.type === 'Wild' || rival.traits.includes(a.type);
@@ -365,7 +388,7 @@ export function advantagesOf(
           : undefined;
       if (a.asks) {
         // One sentence can give two kinds.
-        const known = said.has(c.name + a.sentence);
+        const known = offers.find((o) => said.get(o) === c.name + a.sentence);
         const dungeon = /in a dungeon/.test(a.when);
         const spirit = /Spend 1 spirit/.test(a.sentence);
         const item =
@@ -376,16 +399,40 @@ export function advantagesOf(
           (/Spend 1 treasure/.test(a.sentence) && !pb.treasures.length) ||
           (spirit && !pb.spirit) ||
           (/cannot spend potions/.test(guild) && c.kind === 'potion');
-        if (!suits || broke || muted || known || dungeon || (noSpending && item)) continue;
-        said.add(c.name + a.sentence);
-        offers.push({
+        if (!suits || broke || muted || dungeon || (noSpending && item)) continue;
+        const gives =
+          a.count *
+          (c.kind === 'potion' && doubled ? 2 : 1) *
+          (/^for each virtue you have \(/.test(a.when) ? s.virtues : 1);
+        if (known) {
+          // The same card twice is one offer; another kind from it adds up.
+          if (!c.held) known.gives += gives;
+          continue;
+        }
+        const itself = /^Spend (to|this|when)\b/.test(a.sentence);
+        const pay = spirit
+          ? ('spirit' as const)
+          : c.kind === 'other' && /^Spend (it|each)\b/.test(a.sentence)
+            ? ('blessings' as const)
+            : itself
+              ? c.held
+              : undefined;
+        const offer: Offer = {
           name: c.name,
           text:
             c.kind === 'potion' && doubled
               ? `Spend to gain +${a.count * 2} ${a.type} Advantages, doubled by your virtue.`
               : a.sentence,
-          ...(/not use other/.test(a.sentence) && { instead: a.count }),
-        });
+          gives,
+          times:
+            pay === 'blessings' || (pay && pay !== 'spirit') || /per skull/.test(a.when)
+              ? Infinity
+              : Number(/(\d) times per/.exec(a.sentence)?.[1] ?? 1),
+          ...(pay && { pay }),
+          ...(/not use other/.test(a.sentence) && { instead: true }),
+        };
+        offers.push(offer);
+        said.set(offer, c.name + a.sentence);
         continue;
       }
       const times = rule(a.when)?.(s, !c.market) ?? 0;
@@ -408,7 +455,7 @@ export function advantagesOf(
     !woe(/cannot take a Banner action/) &&
     idle.some((g) => TERRAIN_WORDS.test(g.when ?? ''))
   )
-    offers.push({ name: 'Banner action', text: banner });
+    offers.push({ name: 'Banner action', text: banner, gives: 0, times: 1 });
   if (/more than 1 potion per turn/.test(guild) && sources.some((c) => c.kind === 'potion'))
     notes.push('The guild here lets you spend only 1 potion a turn.');
 
@@ -457,15 +504,16 @@ export function advantagesOf(
       limits.length = offers.length = total = 0;
       limits.push(no);
     }
-    if (adversary === 'gravemaw' && rival.level < 5)
+    if (adversary === 'gravemaw' && rival.level < 5 && !rival.told)
       notes.push('Gravemaw can change a foe’s traits. If the app shows others, go by those.');
   }
   if (adversary === 'utuk-ku')
     notes.push('Utuk’Ku can lower how many you may spend. The app keeps count.');
   return {
     total,
+    cap,
     counts,
-    offers: offers.filter((o) => !o.instead || o.instead > total),
+    offers: offers.filter((o) => !o.instead || o.gives > total),
     idle,
     limits,
     notes,
@@ -508,4 +556,67 @@ export function rivalFrom(id: string, location: string): Rival | undefined {
       location,
     }
   );
+}
+
+/** The battle the companion has on. */
+export interface Fight {
+  id: string;
+  /** Its roster id. */
+  foe: string;
+  traits: AdvantageType[];
+  /** Once it's settled who fights. */
+  hero?: string;
+  /** What the companion says can still be spent; null until it knows. */
+  left: number | null;
+  /** Whether another card would still add to it. */
+  more: boolean;
+  /** Nothing is spent yet. */
+  fresh: boolean;
+}
+/** The foes a hero could battle, with the traits the companion gives the one in its battle. */
+export const rivalsNow = (board: BoardState, pb: PlayerBoard, at: string, fight?: Fight | null) =>
+  rivalsOf(board, pb, at).map((r): Rival =>
+    r.id === fight?.foe ? { ...r, traits: fight.traits, told: true } : r,
+  );
+
+/** Who fights the companion's battle, and with how many advantages: null while they aren't at the foe. */
+export function fighting(session: GameSession, board: BoardState, fight: Fight) {
+  const has = (pb: PlayerBoard) => {
+    const at = board.tokens[pb.heroId]?.location;
+    if (!at) return null;
+    const tallies = rivalsNow(board, pb, at, fight)
+      .filter((r) => r.id === fight.foe)
+      .map((r) => advantagesOf(session, board, pb, at, r));
+    return tallies.sort((a, b) => b.total - a.total)[0] ?? null;
+  };
+  const boards = session.playerBoards;
+  const near = boards.filter(has);
+  const turn = boards.find((pb) => pb.heroId === activeHero(session));
+  const pb =
+    boards.find((b) => b.heroId === fight.hero) ??
+    (turn && !near.includes(turn) && near.length === 1 ? near[0] : turn);
+  if (!pb) return null;
+  const tally = has(pb);
+  return {
+    hero: pb.heroId,
+    heroes: boards.map((b) => [b.heroId, HERO_BY_ID[b.heroId]?.name ?? b.heroId]),
+    count: tally?.total ?? null,
+    cap: tally?.cap ?? MOST,
+  };
+}
+
+/** The game once a hero has paid for an offer, as far as the table can. */
+export function paid(session: GameSession, heroId: string, { pay }: Offer): GameSession {
+  if (!pay) return session;
+  const change = (id: string, fn: (pb: PlayerBoard) => PlayerBoard) => ({
+    ...session,
+    playerBoards: session.playerBoards.map((pb) => (pb.heroId === id ? fn(pb) : pb)),
+  });
+  if (typeof pay === 'string') return change(heroId, (pb) => withResource(pb, pay, -1));
+  const { list, card } = pay;
+  const i = session.playerBoards.find((pb) => pb.heroId === pay.heroId)?.[list].indexOf(card) ?? -1;
+  if (i < 0) return session;
+  return list === 'potions' || list === 'treasures'
+    ? loseCard(session, list, pay.heroId, i)
+    : change(pay.heroId, (pb) => withListRemoved(pb, list, i));
 }

@@ -17,6 +17,7 @@ import {
   LOCATIONS,
   statusForLevel,
 } from '@/features/board/boardData';
+import { tollAt } from '@/lib/powerSkulls';
 import { BoardInspector } from '@/features/board/BoardInspector';
 import { MARKER_GROUPS, markerName } from '@/features/board/markers';
 import { FOE_STATUSES } from '@/lib/udtData';
@@ -239,6 +240,7 @@ function Piece({
           {neighborsOf(location).map((l) => (
             <button key={l} onClick={() => move(l)}>
               {l}
+              {o.kind === 'hero' && tollAt(f.board!, l) && ` (${tollAt(f.board!, l)})`}
             </button>
           ))}
         </div>

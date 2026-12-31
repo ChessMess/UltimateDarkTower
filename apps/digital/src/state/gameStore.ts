@@ -24,6 +24,7 @@ import {
   type CompanionSetup,
   type CompanionStatus,
 } from '@/link/companionLink';
+import { fighting, paid, type Fight, type Offer } from '@/lib/advantages';
 import { POWER_SKULLS_IN_BOX } from '@/lib/powerSkulls';
 import { builtAt, foundationAt, foundationId, OFFERINGS, takesSkulls } from '@/lib/monuments';
 import {
@@ -245,6 +246,12 @@ interface GameStore {
   dropsAllowed: boolean;
   /** The companion has a battle on: a skull dropped now is for its card. */
   battling: boolean;
+  /** That battle, for counting its hero's advantages. */
+  fight: Fight | null;
+  /** How often each card was used for more in it, by name. */
+  used: Record<string, number>;
+  /** The fighting hero spends a card for more advantages. */
+  spendOffer(heroId: string, offer: Offer): void;
   /** How the companion's game ended, if it has. */
   ended: 'won' | 'lost' | null;
 
@@ -312,6 +319,12 @@ export const companionLink =
         quests: (open) => useGameStore.getState().questsFromCompanion(open),
         onDrops: (dropsAllowed, battling) => useGameStore.setState({ dropsAllowed, battling }),
         over: (won) => useGameStore.setState({ ended: won ? 'won' : 'lost' }),
+        battle: (fight) =>
+          useGameStore.setState((s) => ({ fight, used: fight?.id === s.fight?.id ? s.used : {} })),
+        advantages: () => {
+          const { session, boardState, fight } = useGameStore.getState();
+          return fight && boardState && fighting(session, boardState, fight);
+        },
       });
 
 let boardUnsub: Unsubscribe | null = null;
@@ -601,6 +614,8 @@ export const useGameStore = create<GameStore>((set, get) => {
     disconnectRelay: () => towerSource.disconnect(),
 
     companionStatus: 'off',
+    fight: null,
+    used: {},
     startCompanion: () => companionLink?.start(),
     openFromCompanion(saved) {
       applySession(
@@ -898,6 +913,14 @@ export const useGameStore = create<GameStore>((set, get) => {
           meta: { ...session.meta, updatedAt: new Date().toISOString() },
         },
       });
+    },
+
+    spendOffer(heroId, offer) {
+      const { used } = get();
+      // Before the card goes: whatever counted it then still counts.
+      companionLink?.extra(offer.gives, offer.instead);
+      set({ used: { ...used, [offer.name]: (used[offer.name] ?? 0) + 1 } });
+      get().updateCards((s) => paid(s, heroId, offer));
     },
 
     updateCards(fn) {

@@ -1,5 +1,4 @@
 /** The page's elements pinned to places in the 3D scene, and clicks on places with no piece. */
-import { panelScale } from './phone';
 import { useEffect, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { TokenSelection } from 'ultimatedarktowerboard';
@@ -46,76 +45,6 @@ export function Pin({
   );
 }
 
-/** Labels for several spaces at once, nudged apart where they'd lie on each other. */
-export function PlaceNames({
-  scene,
-  names,
-  toll,
-  sign,
-  onPick,
-}: {
-  scene: Scene;
-  names: readonly string[];
-  /** What a step there costs, if anything. */
-  toll(name: string): string;
-  /** What else to know before going there. */
-  sign(name: string): React.ReactNode;
-  onPick(name: string): void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let sizes: number[] | null = null;
-    let foes: DOMRect | undefined;
-    const z = panelScale();
-    const place = () => {
-      const labels = [...(ref.current?.children ?? [])] as HTMLElement[];
-      // A frame can come between their leaving the page and this stopping.
-      if (labels.length !== names.length) return;
-      sizes ??= labels.map((l) => l.offsetWidth);
-      foes ??= document.querySelector('.threats')?.getBoundingClientRect();
-      const spots = names
-        .map((name, i) => {
-          const to = scene.project(scene.at(name) ?? new THREE.Vector3());
-          // Kept on the screen, and off the list of foes.
-          const half = sizes![i] / 2 + 8;
-          const left = foes && to.y < foes.bottom + 20 ? foes.right / z : 0;
-          return {
-            i,
-            x: Math.min(Math.max(to.x / z, left + half), innerWidth / z - half),
-            y: to.y / z,
-          };
-        })
-        .sort((a, b) => a.y - b.y);
-      const done: typeof spots = [];
-      for (const s of spots) {
-        for (const d of done)
-          if (Math.abs(d.x - s.x) < (sizes[d.i] + sizes[s.i]) / 2 + 4 && Math.abs(s.y - d.y) < 37)
-            s.y = d.y + 37;
-        done.push(s);
-        labels[s.i].style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
-      }
-    };
-    place();
-    return scene.onFrame(place);
-  }, [scene, names]);
-  return (
-    <div ref={ref} className="names" role="group" aria-label="Move next door">
-      {names.map((l, i) => (
-        <button
-          key={l}
-          className="step"
-          style={{ '--i': i } as React.CSSProperties}
-          onClick={() => onPick(l)}
-        >
-          {l}
-          {toll(l) && <small>{toll(l)}</small>}
-          {sign(l)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function rayAt(scene: Scene, x: number, y: number) {
   const box = scene.ctx.renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster();
@@ -138,7 +67,7 @@ export function pieceAt(scene: Scene, x: number, y: number): THREE.Object3D | nu
   return o;
 }
 
-/** A click on bare board picks the space itself: today only the pieces answer. */
+/** A click on bare board picks the space itself: the pieces answer for themselves. Clicking what's picked lets it go. */
 export function useSpaceClicks(scene: Scene | null, take?: (location: string) => boolean) {
   const takeRef = useRef(take);
   useEffect(() => {
@@ -150,7 +79,11 @@ export function useSpaceClicks(scene: Scene | null, take?: (location: string) =>
     let off = () => {};
     scene.whenReady(() => {
       const canvas = scene.ctx.renderer.domElement;
-      let from = { x: 0, y: 0, armed: false, taken: true };
+      const key = (s?: TokenSelection | null) => (s ? `${s.kind}|${s.id}` : '');
+      let from = { x: 0, y: 0, armed: false, taken: true, was: '', hit: '', take: takeRef.current };
+      const picks = useGameStore.getState().boardSelection;
+      // The stage picks a piece as it's pressed, before anything here can look.
+      const unwatch = picks?.subscribe((s) => (from.hit = key(s)));
       const down = (e: PointerEvent) => {
         // The stage's own picker sees through the tower: hide what's behind it for this one press.
         if (e.target === canvas && hiddenAt(scene, e.clientX, e.clientY)) {
@@ -164,31 +97,39 @@ export function useSpaceClicks(scene: Scene | null, take?: (location: string) =>
           y: e.clientY,
           armed: !!useGameStore.getState().boardLocationPick?.isArmed(),
           taken: true,
+          // While a newcomer's card is up, what it picked doesn't show yet.
+          was: useGameStore.getState().arrival ? '' : key(picks?.get()),
+          hit: '',
+          take: takeRef.current,
         };
       };
       // A press on a skull is taken by the scene and never gets this far.
       const reached = () => (from.taken = false);
       const up = (e: PointerEvent) => {
-        if (
-          e.button ||
-          from.taken ||
-          from.armed ||
-          Math.hypot(e.clientX - from.x, e.clientY - from.y) > 5 ||
-          pieceAt(scene, e.clientX, e.clientY)
-        )
+        if (e.button || from.armed || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 5)
           return;
+        const none = null as unknown as TokenSelection;
+        if (from.taken) {
+          const [kind, id] = from.hit.split('|');
+          // A building fills most of its space, so it stands for it.
+          if (kind === 'building' && from.take?.(id)) return;
+          if (from.hit && from.hit === from.was) select(none);
+          return;
+        }
+        if (pieceAt(scene, e.clientX, e.clientY)) return;
         const location = scene.nearest(e.clientX, e.clientY);
         if (location && takeRef.current?.(location)) return;
         select(
-          location
+          location && from.was !== `building|${location}`
             ? { kind: 'building', id: location, location }
-            : (null as unknown as TokenSelection),
+            : none,
         );
       };
       window.addEventListener('pointerdown', down, true);
       canvas.addEventListener('pointerdown', reached);
       canvas.addEventListener('pointerup', up);
       off = () => {
+        unwatch?.();
         window.removeEventListener('pointerdown', down, true);
         canvas.removeEventListener('pointerdown', reached);
         canvas.removeEventListener('pointerup', up);

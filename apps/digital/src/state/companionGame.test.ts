@@ -12,6 +12,7 @@ import {
 } from 'ultimatedarktowerboard';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_LOCATIONS } from '@/lib/udtData';
+import { advantagesOf, fighting, rivalFrom } from '@/lib/advantages';
 import { foundationAt } from '@/lib/monuments';
 import { deserializeSession, doomAt, powerCount, skullsLeft } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
@@ -58,6 +59,46 @@ describe('a companion’s game', () => {
     const before = board();
     store().setupFromCompanion({ ...SETUP, seed: 'OTHER' });
     expect(board()).toEqual(before);
+  });
+
+  it('counts the hero in the companion’s battle, and pays for what they spend', () => {
+    store().setupFromCompanion(SETUP);
+    store().chooseHeroes([
+      { heroId: 'brutal-warlord', homeKingdom: 'north' },
+      { heroId: 'spymaster', homeKingdom: 'east' },
+    ] as never);
+    store().foeFromCompanion({ id: '1', foe: 'oreks', location: 'Bone Hills' });
+    store().placeHero('brutal-warlord', 'Rimeweald');
+    store().placeHero('spymaster', 'Bone Hills');
+    const fight = { id: 'f', foe: 'oreks', left: null, more: true, fresh: true };
+    const now = (more: object = {}) =>
+      fighting(store().session, board(), { ...fight, traits: ['Magic'], ...more });
+    // It's the Warlord's turn, but only the Spymaster is with the foe, and may still be told not to be the one.
+    expect(now()).toMatchObject({ hero: 'spymaster', cap: 10 });
+    expect(now({ hero: 'brutal-warlord' })).toMatchObject({ hero: 'brutal-warlord', count: null });
+
+    const give = (list: 'potions' | 'treasures', name: string) =>
+      store().updatePlayerBoard('spymaster', (pb) => ({ ...pb, [list]: [...pb[list], name] }));
+    const before = now()!.count!;
+    give('treasures', 'Scroll of Burning Sands');
+    give('potions', "Potion of Fortune's Favor");
+    expect(now()!.count).toBe(before);
+    const offers = (traits: string[]) =>
+      advantagesOf(store().session, board(), store().session.playerBoards[1], 'Bone Hills', {
+        ...rivalFrom('oreks', 'Bone Hills')!,
+        traits: traits as never,
+      }).offers;
+    // Its traits are the companion's.
+    expect(offers(['Beast']).map((o) => o.gives)).toEqual([1]);
+    const [scroll, potion] = ['Scroll of Burning Sands', "Potion of Fortune's Favor"].map((n) =>
+      offers(['Magic']).find((o) => o.name === n)!,
+    );
+    expect([scroll.gives, potion.gives]).toEqual([4, 1]);
+    store().spendOffer('spymaster', scroll);
+    store().spendOffer('spymaster', potion);
+    const { treasures, potions } = store().session.playerBoards[1];
+    expect([treasures, potions]).toEqual([[], []]);
+    expect(store().session.decks.treasures.draw.at(-1)).toBe('Scroll of Burning Sands');
   });
 
   it('takes the starting skulls from the supply, and the month and turn from the companion', () => {
