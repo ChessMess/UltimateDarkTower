@@ -10,6 +10,7 @@ import type { Facts } from './facts';
 
 const art = makeTokenImageResolver(tokenUrls);
 export const foeArt = (id: string) => art({ kind: 'foe', id }, '3d') ?? undefined;
+export const heroArt = (id: string) => art({ kind: 'hero', id }, '3d');
 export const adversaryArt = (id: string) => art({ kind: 'adversary', id }, '3d') ?? undefined;
 export const statusStep = (status: string) => FOE_STATUSES.indexOf(status as never);
 

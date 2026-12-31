@@ -161,11 +161,11 @@ const OFFICIAL_HERO_ART: Record<string, string | null> = {
   // base
   'brutal-warlord': 'brutal-warlord-hero.png',
   'orphaned-scion': 'orphaned-scion.png',
-  'relic-hunter': null,
-  spymaster: null,
+  'relic-hunter': 'relic-hunter.png',
+  spymaster: 'spymaster.png',
   // alliances
-  archwright: null,
-  'haunted-recluse': null,
+  archwright: 'archwright.png',
+  'haunted-recluse': 'haunted-recluse.png',
   // covenant
   'devious-swindler': null,
   'relentless-warden': null,
