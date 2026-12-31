@@ -552,7 +552,7 @@ export const DATASETS: Dataset[] = [
     id: 'board-locations',
     name: 'Board locations',
     group: 'Board',
-    exports: ['BOARD_LOCATIONS', 'BOARD_LOCATION_BY_NAME', 'BOARD_GROUPINGS'],
+    exports: ['BOARD_LOCATIONS', 'BOARD_LOCATION_BY_NAME', 'BOARD_GROUPINGS', 'BOARD_MAP_PIECES'],
     rows: asRows(D.BOARD_LOCATIONS),
     key: byName,
     columns: ['name', 'terrain', 'building', 'kingdom', 'grouping', 'borders', 'dungeon'],

@@ -17,7 +17,7 @@ import { ALL_ASSETS, ART_GROUPS, ART_GROUP_BY_ID, TOTAL_ASSETS } from './art';
  *
  * One pattern per art directory rather than a single `packages/assets/**` — the art dirs sit at
  * the package root alongside `src/` and `types/`, which a blanket glob would sweep in. The upside
- * of listing them is that a *eighth* art directory is invisible here until someone adds it below,
+ * of listing them is that a *ninth* art directory is invisible here until someone adds it below,
  * which is the same fail-loudly posture as the `> 50` assertion.
  *
  * The patterns must be inline literals: Vite parses this call out of the AST, and a hoisted
@@ -31,6 +31,7 @@ const ART_ON_DISK = Object.keys(
   import.meta.glob([
     '../../../packages/assets/audio/**/*',
     '../../../packages/assets/board/**/*',
+    '../../../packages/assets/board-map/**/*',
     '../../../packages/assets/dungeon-maps/**/*',
     '../../../packages/assets/expedition-boards/**/*',
     '../../../packages/assets/glyphs/**/*',

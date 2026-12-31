@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { BOARD_LOCATIONS } from '../../src/board/gameBoard';
 import { BOARD_SPOTS, BOARD_IMAGE_INFO } from '../../src/board/boardAnchors';
+import { BOARD_MAP_PIECES } from '../../src/board/boardMap';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -86,5 +87,22 @@ describe('BOARD_IMAGE_INFO', () => {
     expect(BOARD_IMAGE_INFO.centerY).toBeGreaterThan(0);
     expect(BOARD_IMAGE_INFO.radius).toBeGreaterThan(0);
     expect(typeof BOARD_IMAGE_INFO.northHeadingDegrees).toBe('number');
+  });
+});
+
+describe('BOARD_MAP_PIECES', () => {
+  test('puts every location where its spots are, once the printed board is turned north up', () => {
+    expect(Object.keys(BOARD_MAP_PIECES)).toEqual(BOARD_LOCATIONS.map((l) => l.name));
+    const a = (-BOARD_IMAGE_INFO.northHeadingDegrees * Math.PI) / 180;
+    for (const [name, spots] of Object.entries(BOARD_SPOTS)) {
+      const [left, top, width, height] = BOARD_MAP_PIECES[name].box;
+      for (const { at } of spots) {
+        const [dx, dy] = [at.x - 0.5, at.y - 0.5];
+        const x = 0.5 + dx * Math.cos(a) - dy * Math.sin(a);
+        const y = 0.5 + dx * Math.sin(a) + dy * Math.cos(a);
+        const inside = x > left && x < left + width && y > top && y < top + height;
+        expect([name, inside]).toEqual([name, true]);
+      }
+    }
   });
 });

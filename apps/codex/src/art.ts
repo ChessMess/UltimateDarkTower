@@ -13,12 +13,14 @@ import { tokenUrls } from '@udtc/assets/tokens';
 import { boardFullPng } from '@udtc/assets/board';
 import { boardSmall } from '@udtc/assets/board-small';
 import { boardWebp } from '@udtc/assets/board-webp';
+import { boardMapPieceUrls, boardMapWhole } from '@udtc/assets/board-map';
 import { dungeonMapUrls } from '@udtc/assets/dungeon-maps';
 import { expeditionBoardUrls } from '@udtc/assets/expedition-boards';
 import { towerGlb } from '@udtc/assets/models';
 import { glyphSvg, allGlyphsSvg, glyphsPng } from '@udtc/assets/glyphs';
 import { audioUrls } from '@udtc/assets/audio';
 import { calibrationSoundUrl, drumRotationSoundUrl } from '@udtc/assets/audio-effects';
+import { BOARD_MAP_PIECES } from 'ultimatedarktowerdata';
 import type { Link } from './datasets';
 import { AUDIO_SECONDS } from './audioDurations';
 
@@ -254,6 +256,32 @@ export const ART_GROUPS: ArtGroup[] = [
         heavy: true,
         preview: boardSmall,
       },
+    ],
+  },
+  {
+    id: 'board-map',
+    name: 'Board map',
+    section: 'Board & models',
+    blurb:
+      'The board as the official app draws it, north at the top: whole, and cut into its 60 locations. ' +
+      'BOARD_MAP_PIECES in ultimatedarktowerdata says where each piece goes.',
+    importPath: "import { boardMapPieceUrls } from '@udtc/assets/board-map';",
+    assets: [
+      {
+        id: 'whole',
+        name: 'Whole map',
+        file: 'board-map/whole.webp',
+        kind: 'image',
+        url: boardMapWhole,
+      },
+      ...Object.entries(BOARD_MAP_PIECES).map(([name, { id }]): Asset => ({
+        id,
+        name,
+        file: `board-map/${id}.webp`,
+        kind: 'image',
+        url: boardMapPieceUrls[id],
+        related: [{ label: `${name}, on the map`, dataset: 'board-locations', id: name }],
+      })),
     ],
   },
   {

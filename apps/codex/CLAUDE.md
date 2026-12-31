@@ -68,12 +68,12 @@ URL-safe and that every `related()` link resolves.
 
 The art half has its own drift guard, on the same principle: it globs the art
 directories of `packages/assets` and asserts the file list equals the registry's.
-**Add a file to `packages/assets/audio|board|dungeon-maps|expedition-boards|glyphs|models|tokens` and this app's
+**Add a file to `packages/assets/audio|board|board-map|dungeon-maps|expedition-boards|glyphs|models|tokens` and this app's
 tests go red until it is registered.**
 
 It is **one pattern per art directory, not `packages/assets/**`** — the art dirs
 sit at the package root next to `src/` and `types/`, which a blanket glob would
-sweep in. So a _eighth_ art directory over there is invisible here until a pattern
+sweep in. So a _ninth_ art directory over there is invisible here until a pattern
 is added, same fail-loudly posture as the `> 50` assertion. The patterns must
 stay inline literals: Vite parses the call out of the AST and throws
 `Expected glob to be a string, but got dynamic template literal` if you hoist the
