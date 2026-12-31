@@ -12,12 +12,13 @@
  * | companion → table | `load`   | `game`: its name, `state`: a kept `GameSession`, or null for a new one |
  * | companion → table | `setup`  | a new game's `CompanionSetup`. Ignored by a game that has one |
  * | companion → table | `foe`    | a foe, the adversary or a token arrives: `CompanionFoe`. Its `id` tells a repeat |
+ * | companion → table | `gone`   | `id`: a foe's token, as in `state`: it was defeated, and leaves the board |
  * | companion → table | `monuments` | `states`: 0 not built, 1 built or 2 destroyed, by Monument id |
  * | companion → table | `quests` | `open`: the quest and dungeon tokens still in play, as [marker, space or null]. Others come off |
  * | companion → table | `status` | `levels`: 0 panicked to 4 lethal, by foe id |
  * | companion → table | `drops`  | `allowed`: whether the game would take a skull now. `battle`: a battle is on, and a skull that ended the turn would end it |
  * | companion → table | `battle` | a battle is on: `id`, `foe`, `traits` as they now are, `spent`, and what the companion counts: `left` (null until it can), `more`: whether a card would still add to it, and `hero` once it's settled who fights. Without an `id`, none is on |
- * | table → companion | `advantages` | `game`, `id`: the battle's, `hero` and `heroes` ([id, name]), `count`: what that hero has against the foe, null if not at it, `cap`: their limit |
+ * | table → companion | `advantages` | `game`, `id`: the battle's, `hero` and `heroes` ([id, name]), `count`: what that hero has against the foe, null if not at it, `cap`: their limit, `foes`: the tokens of its kind they can reach |
  * | table → companion | `extra`  | `game`, `id`, `count`: a card was spent for this many more, `instead`: of all others |
  * | companion → table | `over`   | `won`: the game has ended, and how |
  * | companion → table | `turn`   | `month`, `turn`: where the game is |
@@ -100,6 +101,7 @@ export interface LinkHost {
   /** Lays out a new game. Anything not known here is refused. */
   setup(setup: Partial<CompanionSetup>): void;
   foe(foe: CompanionFoe): void;
+  gone(tokenId: string): void;
   turn(month: number, turn: number): void;
   status(levels: Record<string, unknown>): void;
   monuments(states: Record<string, unknown>): void;
@@ -109,7 +111,13 @@ export interface LinkHost {
   /** The companion's battle, or null when it's over. */
   battle(fight: Fight | null): void;
   /** What the fighting hero has in it, or null while there's no board to read. */
-  advantages(): { hero: string; heroes: string[][]; count: number | null; cap: number } | null;
+  advantages(): {
+    hero: string;
+    heroes: string[][];
+    count: number | null;
+    cap: number;
+    foes: string[];
+  } | null;
 }
 
 export class CompanionLink {
@@ -238,6 +246,7 @@ export class CompanionLink {
       turn?: unknown;
       states?: unknown;
       levels?: unknown;
+      id?: unknown;
     };
     if (message?.rtdt !== 1) return;
     // A page's last message, sent as it reloads, can arrive with no sender.
@@ -247,6 +256,10 @@ export class CompanionLink {
     if (message.type === 'load') return this.load(message.game, message.state);
     if (message.type === 'setup') return this.host.setup(event.data as Partial<CompanionSetup>);
     if (message.type === 'foe') return this.foe(event.data as object);
+    if (message.type === 'gone' && typeof message.id === 'string') {
+      this.host.gone(message.id);
+      return this.share();
+    }
     if (message.type === 'turn') {
       const { month, turn } = message;
       if (

@@ -230,6 +230,8 @@ interface GameStore {
   chooseHeroes(heroes: GameConfig['heroes']): void;
   /** Place a foe, the adversary or a token that the companion says arrives. */
   foeFromCompanion(foe: CompanionFoe): void;
+  /** A foe the companion says was defeated leaves the board. */
+  foeGoneFromCompanion(tokenId: string): void;
   /** The last of those, until dismissed. The adversary has no `tokenId`, but maybe `from`: where it stood before. */
   arrival: { tokenId?: string; foe: string; location: string; from?: string } | null;
   /** Which Monuments the companion says are built (1) or destroyed (2). Each change is applied once. */
@@ -313,6 +315,7 @@ export const companionLink =
         },
         setup: (setup) => useGameStore.getState().setupFromCompanion(setup),
         foe: (foe) => useGameStore.getState().foeFromCompanion(foe),
+        gone: (id) => useGameStore.getState().foeGoneFromCompanion(id),
         turn: (month, turn) => useGameStore.getState().turnFromCompanion(month, turn),
         status: (levels) => useGameStore.getState().statusFromCompanion(levels),
         monuments: (states) => useGameStore.getState().monumentsFromCompanion(states),
@@ -712,6 +715,13 @@ export const useGameStore = create<GameStore>((set, get) => {
       boardSource.placeFoe(tokenId, foe, location, status?.[level]);
       set({ arrival: { tokenId, foe, location } });
       boardSelection?.set({ kind: 'foe', id: tokenId, location });
+    },
+    foeGoneFromCompanion(tokenId) {
+      const { arrival, boardSource, boardState, boardSelection } = get();
+      if (boardState?.tokens[tokenId]?.typeId !== 'foe') return;
+      if (boardSelection?.get()?.id === tokenId) boardSelection.set(null);
+      if (arrival?.tokenId === tokenId) set({ arrival: null });
+      boardSource?.removeFoe(tokenId);
     },
     dismissArrival: () => set({ arrival: null }),
     undoArrival() {
