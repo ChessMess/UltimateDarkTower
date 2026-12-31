@@ -1,4 +1,5 @@
 /** The page's elements pinned to places in the 3D scene, and clicks on places with no piece. */
+import { panelScale } from './phone';
 import { useEffect, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { TokenSelection } from 'ultimatedarktowerboard';
@@ -64,13 +65,26 @@ export function PlaceNames({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let sizes: number[] | null = null;
+    let foes: DOMRect | undefined;
+    const z = panelScale();
     const place = () => {
       const labels = [...(ref.current?.children ?? [])] as HTMLElement[];
       // A frame can come between their leaving the page and this stopping.
       if (labels.length !== names.length) return;
       sizes ??= labels.map((l) => l.offsetWidth);
+      foes ??= document.querySelector('.threats')?.getBoundingClientRect();
       const spots = names
-        .map((name, i) => ({ i, ...scene.project(scene.at(name) ?? new THREE.Vector3()) }))
+        .map((name, i) => {
+          const to = scene.project(scene.at(name) ?? new THREE.Vector3());
+          // Kept on the screen, and off the list of foes.
+          const half = sizes![i] / 2 + 8;
+          const left = foes && to.y < foes.bottom + 20 ? foes.right / z : 0;
+          return {
+            i,
+            x: Math.min(Math.max(to.x / z, left + half), innerWidth / z - half),
+            y: to.y / z,
+          };
+        })
         .sort((a, b) => a.y - b.y);
       const done: typeof spots = [];
       for (const s of spots) {

@@ -178,7 +178,7 @@
   position: fixed;
   inset: 74px 24px auto auto;
   width: 390px;
-  max-height: 74vh;
+  max-height: calc(74vh / var(--z));
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -200,7 +200,7 @@
   top: 24px;
   width: max-content;
   /* What the month on the left and the tools on the right leave. */
-  max-width: max(260px, calc(100vw - 930px));
+  max-width: max(260px, calc(100vw / var(--z) - 930px));
   display: grid;
   gap: 4px;
   justify-items: center;
@@ -1110,7 +1110,7 @@
 }
 .here {
   width: 350px;
-  max-height: calc(100vh - 340px);
+  max-height: calc(100vh / var(--z) - 340px);
   overflow: auto;
   scrollbar-width: thin;
   border-radius: 16px;
@@ -1250,7 +1250,7 @@
 .omen strong {
   display: block;
   /* A long one shrinks to stay on one line. */
-  font: 500 min(clamp(64px, 9.6vw, 152px), 165vw / var(--letters))/0.9 var(--display);
+  font: 500 min(clamp(64px, 9.6vw, 152px * var(--z)), 165vw / var(--letters))/0.9 var(--display);
   color: #fff1d8;
   text-shadow:
     0 0 44px #000,
@@ -1267,7 +1267,7 @@
   display: block;
   margin-top: 12px;
   font:
-    italic 500 clamp(22px, 2.2vw, 34px)/1.1 'Alegreya',
+    italic 500 clamp(22px, 2.2vw, 34px * var(--z))/1.1 'Alegreya',
     serif;
   color: #fff1d8;
   text-shadow:
@@ -1709,7 +1709,7 @@
   width: 460px;
   margin-bottom: 26px;
   text-align: left;
-  max-height: calc(100vh - 52px);
+  max-height: calc(100vh / var(--z) - 52px);
   overflow-y: auto;
 }
 
@@ -1977,6 +1977,13 @@
         transparent
       );
   }
+  .codex {
+    width: calc(100vw - 52px);
+  }
+  /* While a hero looks around, what's beside the board gives way to the names on it. */
+  .table:has(.names) :is(.threat > :not(.face, .against), .lord > span, .seal .notes) {
+    display: none;
+  }
   .table h1 {
     font-size: 46px;
   }
@@ -2022,4 +2029,78 @@
   font-size: 34px;
   font-weight: 700;
   background: #28584c;
+}
+
+/* ── Narrow cards: the place in two lines beside a smaller button ── */
+@container (max-width: 225px) {
+  .tablet .foot small {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .table .tablet .board {
+    padding: 0 7px;
+    font-size: 14px;
+  }
+  .tablet .do {
+    flex-wrap: wrap;
+  }
+  .table .tablet .marks:has(.glyph ~ .glyph) .glyph {
+    width: 16px;
+    height: 16px;
+  }
+  .table .tablet .marks:has(.glyph ~ .glyph) .kit {
+    padding: 0 2px;
+  }
+}
+/* Fingers need more than the letters. */
+@media (pointer: coarse) {
+  .whisper > p button,
+  .table .tablet .kit,
+  .seal .fell button {
+    position: relative;
+  }
+  :is(.whisper > p button, .table .tablet .kit, .seal .fell button)::after {
+    content: '';
+    position: absolute;
+    inset: -9px -7px;
+  }
+}
+
+/* ── Large screens: the panels grow, and the board has the rest ── */
+:root {
+  --z: 1;
+}
+@media (min-width: 2400px) and (min-height: 1300px) {
+  :root {
+    --z: 1.25;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1650px) {
+  :root {
+    --z: 1.6;
+  }
+}
+@media (min-width: 3600px) and (min-height: 1950px) {
+  :root {
+    --z: 1.9;
+  }
+}
+.table
+  > :is(
+    .when,
+    .tools,
+    .threats,
+    .whisper,
+    .stall,
+    .seal,
+    footer,
+    .codex,
+    .market,
+    .aside,
+    .deeds,
+    .names
+  ),
+.pin > *,
+.carry > * {
+  zoom: var(--z);
 }

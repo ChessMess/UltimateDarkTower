@@ -15,6 +15,10 @@ export const isPhone = (width: number, height: number) => Math.min(width, height
 /** The canvas is scaled down here, so it needs fewer dots per pixel. */
 export const isScaledDown = () => phoneCanvas(screen.width, screen.height, true) !== null;
 
+/** How much larger the panels are drawn on a large screen: `--z`, in table.css. */
+export const panelScale = () =>
+  Number(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
+
 /** Keeps the page's viewport right as a phone is turned. */
 export function fitPhone() {
   const meta = document.querySelector<HTMLMetaElement>('meta[name=viewport]');

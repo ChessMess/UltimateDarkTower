@@ -61,6 +61,11 @@
   filter: brightness(1.35);
 }
 
+/* The market's piles are there. */
+.is-buying .tablet .slab > .odds {
+  display: none;
+}
+
 /* Beside a foe, for the hero who is picked. */
 .against {
   --sun: 38px;
@@ -84,9 +89,9 @@
 
 /* Where they come from. */
 .pop.why {
-  inset: auto auto 290px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw - 406px));
+  inset: auto auto 290px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw / var(--z) - 406px));
   box-sizing: border-box;
-  max-height: calc(100vh - 306px);
+  max-height: calc(100vh / var(--z) - 306px);
   padding: 16px 18px 0;
 }
 /* Fades out what's still to come below. */

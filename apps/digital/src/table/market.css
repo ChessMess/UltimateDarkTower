@@ -290,7 +290,7 @@
   perspective: 1500px;
 }
 .market .row > li:not(.none) {
-  flex: 0 1 min(292px, calc((100vw - 60px) / var(--n) - 14px));
+  flex: 0 1 min(292px, calc((100vw / var(--z) - 60px) / var(--n) - 14px));
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -750,9 +750,9 @@
   color: #a294a4;
 }
 .pop.kit-list {
-  inset: auto auto 244px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw - 406px));
+  inset: auto auto 244px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw / var(--z) - 406px));
   box-sizing: border-box;
-  max-height: calc(100vh - 268px);
+  max-height: calc(100vh / var(--z) - 268px);
 }
 .kit-list .carrying {
   grid-template-columns: 1fr;
@@ -826,10 +826,25 @@
   display: inline-flex;
 }
 @container (max-width: 225px) {
-  .tablet .marks:has(.glyph) .held:not(.all) {
+  .tablet .held:not(.all) {
     display: none;
   }
-  .tablet .marks:has(.glyph) .held.all {
+  .tablet .held.all {
     display: inline-flex;
+  }
+}
+
+/* A short window has room for a card's words or its picture. */
+@media (max-height: 700px) {
+  .market .row .card .art {
+    display: none;
+  }
+  .market .row .card {
+    gap: 3px;
+    padding-block: 7px;
+  }
+  .market .row .card .rule {
+    font-size: 15px;
+    line-height: 1.1;
   }
 }

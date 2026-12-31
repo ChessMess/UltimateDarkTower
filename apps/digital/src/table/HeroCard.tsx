@@ -6,6 +6,7 @@ import {
   type PointerEvent as RPointerEvent,
   type ReactNode,
 } from 'react';
+import { panelScale } from './phone';
 import { heroName } from '@/features/board/boardData';
 import { cardText, heroSheet } from '@/features/player-board/cardText';
 import { PlayerBoardCard } from '@/features/player-board/PlayerBoardCard';
@@ -93,7 +94,7 @@ function Kit({ pb }: { pb: PlayerBoard }) {
         const card = e.currentTarget.closest('.tablet')!.getBoundingClientRect();
         document
           .getElementById(id)!
-          .style.setProperty('--at', `${Math.round(card.x + card.width / 2)}px`);
+          .style.setProperty('--at', `${Math.round((card.x + card.width / 2) / panelScale())}px`);
       }}
     >
       {ITEMS.map(([list, , d]) => (

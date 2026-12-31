@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type PointerEvent as RPointerEvent,
 } from 'react';
+import { panelScale } from './phone';
 import { heroName } from '@/features/board/boardData';
 import { cardText } from '@/features/player-board/cardText';
 import { DeckSection } from '@/features/player-board/DeckSection';
@@ -130,19 +131,21 @@ function fly(card: HTMLElement | null, hero: string) {
   const to = document.querySelector(`[data-hero="${hero}"]`)?.getBoundingClientRect();
   if (!card || !to || calm()) return;
   const from = card.getBoundingClientRect();
+  const z = panelScale();
   const ghost = card.cloneNode(true) as HTMLElement;
   ghost.inert = true;
   ghost.className += ' ghost';
   Object.assign(ghost.style, {
-    left: `${from.x}px`,
-    top: `${from.y}px`,
-    width: `${from.width}px`,
-    height: `${from.height}px`,
+    zoom: z,
+    left: `${from.x / z}px`,
+    top: `${from.y / z}px`,
+    width: `${from.width / z}px`,
+    height: `${from.height / z}px`,
     translate: 'none',
   });
   document.querySelector('.table')!.append(ghost);
-  const x = to.x + to.width / 2 - from.x - from.width / 2;
-  const y = to.y + to.height / 2 - from.y - from.height / 2;
+  const x = (to.x + to.width / 2 - from.x - from.width / 2) / z;
+  const y = (to.y + to.height / 2 - from.y - from.height / 2) / z;
   void ghost
     .animate(
       [
@@ -299,7 +302,7 @@ export function Market({
       if (!d.on && Math.hypot(dx, dy) < 6) return;
       d.on = true;
       d.el.classList.add('is-held');
-      d.el.style.translate = `${dx}px ${dy}px`;
+      d.el.style.translate = `${dx / panelScale()}px ${dy / panelScale()}px`;
       const hero = heroUnder(e.clientX, e.clientY);
       if (hero !== d.hero) onOver((d.hero = hero));
     },

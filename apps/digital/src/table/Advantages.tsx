@@ -9,6 +9,7 @@ import {
   type Tally,
 } from '@/lib/advantages';
 import type { AdvantageType } from '@/lib/udtData';
+import { panelScale } from './phone';
 import { heroName } from '@/features/board/boardData';
 import type { PlayerBoard } from '@/session';
 import { adversaryArt, foeArt } from './bits';
@@ -71,7 +72,10 @@ export function Odds({ pb, f }: { pb: PlayerBoard; f: Facts }) {
                 const card = e.currentTarget.closest('.tablet')!.getBoundingClientRect();
                 document
                   .getElementById(id)!
-                  .style.setProperty('--at', `${Math.round(card.x + card.width / 2)}px`);
+                  .style.setProperty(
+                    '--at',
+                    `${Math.round((card.x + card.width / 2) / panelScale())}px`,
+                  );
               }}
             >
               <img src={face(r)} alt="" />

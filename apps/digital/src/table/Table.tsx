@@ -30,6 +30,7 @@ import { Deeds, HeroDeeds, Wheel } from './Actions';
 import { Against, oddsAgainst, OddsAt } from './Advantages';
 import { adversaryArt, statusStep } from './bits';
 import { CARDS, HOME, useCamera } from './camera';
+import { panelScale } from './phone';
 import { useCarry, type Carried } from './carry';
 import { useFacts } from './facts';
 import { Here } from './Here';
@@ -271,13 +272,13 @@ export default function Table() {
     const location = f.where(id);
     if (!location || !scene || !world) return;
     unpick();
-    scene.setInset({ left: Math.min(860, innerWidth * 0.62), bottom: 0 });
+    scene.setInset({ left: Math.min(860 * panelScale(), innerWidth * 0.62), bottom: 0 });
     const shot = scene.close(location, 0.62);
     if (shot) void scene.fly({ ...shot, el: 0.3 }, 1.7);
   };
   function close() {
     morph(null);
-    scene?.setInset({ left: 0, bottom: CARDS });
+    scene?.setInset({ left: 0, bottom: CARDS * panelScale() });
     home(undefined, 1.4);
   }
 
@@ -324,7 +325,7 @@ export default function Table() {
         onReady={(stage) => {
           stage.setDisplayMode('3d');
           const s = new Scene(stage);
-          s.setInset({ bottom: CARDS });
+          s.setInset({ bottom: CARDS * panelScale() });
           s.whenReady(() => {
             s.view.applyLightingConfig({
               scene: {
