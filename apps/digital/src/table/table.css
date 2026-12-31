@@ -1841,7 +1841,7 @@
       transparent
     );
 }
-.table:has(.deeds, .pin-wheel, .whisper .panel) .shade::before {
+.table:has(.deeds, .do, .pin-wheel, .whisper .panel) .shade::before {
   opacity: 1;
 }
 .codex :is(h3, h4, small, label, .pb-section-title, .pb-label) {
@@ -1871,6 +1871,38 @@
 }
 .tablet:is(:hover, :has(:focus-visible)) :is(.foot, .banner) {
   opacity: 1;
+}
+/* A picked hero's card stays up, a row taller, with what they can do here. */
+.tablet:has(.do) .slab {
+  height: 284px;
+  grid-template-rows: auto auto auto auto 1fr;
+}
+.tablet:has(.do):is(:hover, :has(:focus-visible), .is-picked) .slab {
+  transform: translateY(-142px);
+}
+.tablet:has(.do):hover::before {
+  inset: -146px 0 0;
+}
+.tablet:has(.do) :is(.foot, .banner) {
+  opacity: 1;
+}
+.tablet .do {
+  display: flex;
+  gap: 6px;
+}
+.table .tablet .do button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #392c40;
+}
+.table .tablet .do .verd {
+  background: #28584c;
+}
+.table .tablet .do button:hover {
+  background: var(--bone);
+  color: #1c1421;
 }
 /* A token's name hangs below its piece, clear of the skull tag above the building. */
 .token-name {
