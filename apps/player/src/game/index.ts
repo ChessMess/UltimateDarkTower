@@ -16,7 +16,7 @@ import { init, step, deserialize, ENGINE_VERSION } from '@udtc/engine';
 import type { Input, Directive, StepResult, EngineState } from '@udtc/engine';
 import { makeTokenImageResolver } from 'ultimatedarktowerboard';
 import { tokenUrls, tokenArt } from '@udtc/assets/tokens';
-import { boardFullPng } from '@udtc/assets/board';
+import { boardWebp } from '@udtc/assets/board-webp';
 import { towerGlb } from '@udtc/assets/models';
 import { RelayClient } from '../relay';
 import { usePlayerStore } from '../store';
@@ -66,7 +66,7 @@ export type DisplayMode = 'lite' | 'emulator';
 
 // Board/tower art comes from @udtc/assets and is emitted by this app's own Vite build.
 const TOWER_MODEL_URL = towerGlb;
-const BOARD_IMAGE_URL = boardFullPng;
+const BOARD_IMAGE_URL = boardWebp;
 // Replaces the old `assetBaseUrl`: art is bundler-hashed, so the
 // `${base}${group}/${id}.png` convention can't build a working URL. The resolver runs the board
 // library's own tables against a sentinel base and maps onto the bundled URLs.

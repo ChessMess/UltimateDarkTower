@@ -102,10 +102,14 @@ export function useCamera(scene: Scene | null, world: World | null, still: boole
   useEffect(() => {
     window.addEventListener('pointerdown', stopTour, true);
     window.addEventListener('wheel', stopTour, { capture: true, passive: true });
+    // What was cut short is over by the next key: where you are now is your view.
+    const over = () => (cutShort.current = false);
+    window.addEventListener('keydown', over, true);
     return () => {
       stopTour();
       window.removeEventListener('pointerdown', stopTour, true);
       window.removeEventListener('wheel', stopTour, true);
+      window.removeEventListener('keydown', over, true);
     };
   }, [stopTour]);
 

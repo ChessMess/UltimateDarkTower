@@ -42,8 +42,6 @@ const resolveTokenImage: typeof sharedImage = (ref, view) =>
 
 /** How often auto-sweep checks the floor for skulls to collect. */
 const AUTO_SWEEP_INTERVAL_MS = 500;
-/** How long a fallen skull lies on the board before it's collected, so that you see where it fell. */
-const LIE_MS = 2600;
 
 export interface TowerBoardStageProps {
   /** Called once the stage instance exists (e.g. to drive the tower view in PRD-01). */
@@ -174,8 +172,8 @@ export function TowerBoardStage({
 
     // ponytail: 500ms poll — no frame hook is exposed to hosts; switch to one if it feels laggy.
     let lastPoses: SkullPose[] = [];
-    /** When each skull on the board landed: 0 for one that lay there already, in a game just opened. */
-    let landed = new Map<number, number>();
+    /** The skulls that have touched the board: one that bounces hasn't fallen twice. */
+    let landed: number[] = [];
     const sweepInterval = setInterval(() => {
       if (!physics) return;
       const out = [...physics.getSkullIds('inTransit'), ...physics.getSkullIds('onBoard')];
@@ -183,18 +181,16 @@ export function TowerBoardStage({
         // One falling in from the top is outside too, until it's in the tower.
         if (!out.includes(id)) cameOut.delete(id);
         else if (!cameOut.has(id)) cameOut.set(id, sideOf(position));
-      const now = performance.now();
       const lying = physics.getSkullIds('onBoard');
-      const fell = lying.filter((id) => !landed.has(id) && lastPoses.some((p) => p.id === id));
-      landed = new Map(lying.map((id) => [id, landed.get(id) ?? (fell.includes(id) ? now : 0)]));
+      // One that lay there already, in a game just opened, didn't fall now.
+      const fell = lying.filter((id) => !landed.includes(id) && lastPoses.some((p) => p.id === id));
+      landed = physics
+        .getSkullPoses()
+        .flatMap(({ id }) => (landed.includes(id) || lying.includes(id) ? id : []));
+      const { collectMode, skullsLieUntil } = useGameStore.getState();
       if (fell.length)
         useGameStore.setState({ skullsFell: fell.flatMap((id) => cameOut.get(id) ?? []) });
-      // All together, once the last has lain there long enough.
-      if (
-        useGameStore.getState().collectMode === 'auto' &&
-        [...landed.values()].every((at) => now - at >= LIE_MS)
-      )
-        collect(lying);
+      else if (collectMode === 'auto' && performance.now() >= skullsLieUntil) collect(lying);
       // Remember where the skulls lie once two looks agree, so the game saves them at rest.
       const poses = physics.getSkullPoses();
       const settled = samePoses(poses, lastPoses);
