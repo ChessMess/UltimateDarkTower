@@ -81,6 +81,12 @@
     visibility 0s 2600ms,
     translate 900ms 2600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* From then on they come straight back. */
+.table.is-settled > :is(.when, .tools, .threats, .whisper, footer, .seal) {
+  transition:
+    opacity 250ms,
+    translate 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 .table:not(.is-lit) > :is(.when, .tools, .threats, .whisper, footer, .seal) {
   opacity: 0;
   visibility: hidden;
@@ -1245,6 +1251,11 @@
 }
 
 /* ── A hero's whole board ── */
+.beyond {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+}
 .codex {
   position: absolute;
   left: 26px;

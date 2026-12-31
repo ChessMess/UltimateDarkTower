@@ -197,6 +197,18 @@ export function Tablet({
   );
 }
 
+/** Everything beside the open board: a click there puts the board away, or first whatever pop-up is over it. */
+export function Beyond({ onClick }: { onClick(): void }) {
+  const popup = useRef(false);
+  return (
+    <div
+      className="beyond"
+      onPointerDown={() => (popup.current = !!document.querySelector('[popover]:popover-open'))}
+      onClick={() => popup.current || onClick()}
+    />
+  );
+}
+
 export function Codex({ pb, f, onClose }: { pb: PlayerBoard; f: Facts; onClose(): void }) {
   const update = usePlayerBoardAction();
   const ref = useRef<HTMLElement>(null);
