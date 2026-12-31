@@ -1,0 +1,241 @@
+/* The sun is the battle cards' own: gold, and dark in the middle where the number is. */
+.sun {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--sun, 46px);
+  height: var(--sun, 46px);
+}
+.sun svg {
+  position: absolute;
+  inset: 0;
+  fill: #ffc861;
+  filter: drop-shadow(0 0 6px #ff9d2e9c);
+}
+.sun b {
+  position: relative;
+  font: 600 calc(var(--sun, 46px) * 0.56) / 1 var(--display);
+  color: #2a1606;
+}
+.sun b.is-long {
+  font-size: calc(var(--sun, 46px) * 0.4);
+}
+.sun.is-none svg {
+  fill: #6d5d70;
+  filter: none;
+}
+.sun.is-none b {
+  color: #f0e5d1;
+}
+
+/* On the top edge of a hero's card. */
+.tablet .slab > .odds {
+  position: absolute;
+  inset: auto 3px calc(100% - 5px) -3px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.table .odd {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0;
+  border-radius: 23px;
+  background: radial-gradient(circle at 24px 40%, #a08bab, #43324b 34px, #231829 60px);
+  box-shadow:
+    inset 0 0 0 1.5px #d99b45,
+    0 5px 16px #000b;
+}
+.table .odd:is(:hover, :focus-visible) {
+  background: radial-gradient(circle at 24px 40%, #c4aed0, #5d4668 34px, #33233c 60px);
+}
+.odd img {
+  width: 40px;
+  height: 40px;
+  margin: 0 -5px 0 5px;
+  object-fit: contain;
+  filter: brightness(1.35);
+}
+
+/* Beside a foe, for the hero who is picked. */
+.against {
+  --sun: 38px;
+  display: inline-flex;
+  font-style: normal;
+}
+.table .threats > * {
+  position: relative;
+}
+.threats .against {
+  position: absolute;
+  left: 47px;
+  top: -8px;
+  z-index: 1;
+}
+.names .step .against {
+  --sun: 32px;
+  margin: -6px -8px -6px 5px;
+  vertical-align: middle;
+}
+
+/* Where they come from. */
+.pop.why {
+  inset: auto auto 290px clamp(16px, calc(var(--at, 50vw) - 195px), calc(100vw - 406px));
+  box-sizing: border-box;
+  max-height: calc(100vh - 306px);
+  padding: 16px 18px 0;
+}
+/* Fades out what's still to come below. */
+.pop.why::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 30px;
+  background: linear-gradient(#0000, #1d1522 75%);
+  pointer-events: none;
+}
+.why header {
+  --sun: 78px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.why header > div {
+  flex: 1;
+}
+.why header img {
+  width: 62px;
+  height: 66px;
+  object-fit: contain;
+}
+.why h3 {
+  margin: 0;
+  font: 500 25px/1 var(--display);
+}
+.why .kinds {
+  display: flex;
+  gap: 14px;
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: #dccfdb;
+}
+.adv-sign {
+  width: 19px;
+  vertical-align: -4px;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.is-Melee {
+  --c: #ff8a68;
+}
+.is-Magic {
+  --c: #c69bff;
+}
+.is-Stealth {
+  --c: #8fb8f5;
+}
+.is-Beast {
+  --c: #b9d98c;
+}
+.is-Humanoid {
+  --c: #f0c9a0;
+}
+.is-Undead {
+  --c: #83d3bd;
+}
+.is-Wild {
+  --c: #ffc861;
+}
+:is(.why, .strengths) .limit {
+  margin: 12px 0 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #ff6a4526;
+  color: #ffc4b2;
+  font-size: 16px;
+}
+.why .note {
+  margin: 10px 0 0;
+  font:
+    italic 500 16px/1.25 'Alegreya',
+    serif;
+  color: #cbbccb;
+}
+.why .sum {
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.why .sum li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 0;
+  border-top: 1px solid #ffffff17;
+}
+.why .sum .adv-sign {
+  width: 23px;
+}
+.why .sum span {
+  flex: 1;
+  line-height: 1.15;
+}
+.why .sum strong {
+  margin-right: 7px;
+  font-size: 17px;
+}
+.why .sum small {
+  font-size: 15px;
+  color: #cbbccb;
+}
+.why .sum b {
+  font: 600 25px/1 var(--display);
+  color: #ffc861;
+}
+.why section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.why h4 {
+  margin: 0 0 4px;
+  font: 700 16px/1.2 var(--body);
+  color: var(--gild);
+}
+.why section p {
+  margin: 0 0 5px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.why .idle h4,
+.why .idle p {
+  color: #a99ba9;
+}
+
+/* By kind, over what a hero carries. */
+.strengths {
+  margin-bottom: 14px;
+}
+.strengths h3 {
+  margin: 0 0 5px;
+  font: 700 16px/1.2 var(--body);
+  color: var(--gild);
+}
+.strengths p:not(.limit) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 17px;
+  margin: 0;
+  font-size: 16px;
+}
+.strengths b {
+  font: 600 22px/1 var(--display);
+}

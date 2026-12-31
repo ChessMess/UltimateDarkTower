@@ -50,12 +50,15 @@ export function PlaceNames({
   scene,
   names,
   toll,
+  sign,
   onPick,
 }: {
   scene: Scene;
   names: readonly string[];
   /** What a step there costs, if anything. */
   toll(name: string): string;
+  /** What else to know before going there. */
+  sign(name: string): React.ReactNode;
   onPick(name: string): void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -92,6 +95,7 @@ export function PlaceNames({
         >
           {l}
           {toll(l) && <small>{toll(l)}</small>}
+          {sign(l)}
         </button>
       ))}
     </div>

@@ -42,8 +42,10 @@ export function loadDemo() {
   g.placeFoe('shadow-wolves-2', 'shadow-wolves', 'Pine Barrens');
   g.placeFoe('shadow-wolves-3', 'shadow-wolves', 'The Grass Sea');
   g.placeFoe('frost-trolls-1', 'frost-trolls', 'Rimeweald');
-  g.placeFoe('frost-trolls-2', 'frost-trolls', 'Lonelight Hills');
+  g.placeFoe('frost-trolls-2', 'frost-trolls', 'Upper Ice Fangs');
   g.placeFoe('dragons-1', 'dragons', 'Bone Hills');
+  g.placeFoe('dragons-2', 'dragons', 'The Emerald Expanse');
+  g.placeFoe('shadow-wolves-4', 'shadow-wolves', 'The Emerald Expanse');
   g.setAdversary('gravemaw', 'Bleak Wastes');
   g.setLevelStatus(2, 'savage');
   g.setLevelStatus(3, 'lethal');

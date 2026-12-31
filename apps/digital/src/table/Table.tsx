@@ -27,6 +27,7 @@ import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { activeHero } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
 import { Deeds, HeroDeeds, Wheel } from './Actions';
+import { Against, oddsAgainst, OddsAt } from './Advantages';
 import { adversaryArt, statusStep } from './bits';
 import { CARDS, HOME, useCamera } from './camera';
 import { useCarry, type Carried } from './carry';
@@ -108,6 +109,13 @@ export default function Table() {
 
   const at = picked && spot ? spot : null;
   const mover = picked && at && ['hero', 'foe', 'adversary'].includes(picked.kind) ? picked : null;
+  const fighter = f.session.playerBoards.find(
+    (pb) => mover?.kind === 'hero' && pb.heroId === mover.id,
+  );
+  const against = (id: string | null, spaces: string[]) => {
+    if (!id || !fighter || !spaces.length) return null;
+    return { n: oddsAgainst(f, fighter, id, spaces), hero: heroName(fighter.heroId) };
+  };
   const steps = useMemo(() => (mover && at ? neighborsOf(at) : []), [mover, at]);
 
   useEffect(() => {
@@ -357,6 +365,7 @@ export default function Table() {
               scene={scene}
               names={steps}
               toll={(l) => (mover.kind === 'hero' && f.board ? tollAt(f.board, l) : '')}
+              sign={(l) => fighter && <OddsAt f={f} pb={fighter} at={l} />}
               onPick={(l) => step(mover, l)}
             />
           )}
@@ -502,6 +511,10 @@ export default function Table() {
           <Threat
             key={t.level}
             t={t}
+            odds={against(
+              t.id,
+              t.foes.map((x) => x.location),
+            )}
             onFind={(id, location) => {
               select({ kind: 'foe', id, location });
               look(location);
@@ -518,6 +531,13 @@ export default function Table() {
             }}
           >
             <img src={adversaryArt(f.session.config.adversary)} alt="" />
+            <Against
+              odds={against(
+                f.session.config.adversary,
+                f.adversary?.location ? [f.adversary.location] : [],
+              )}
+              name={adversaryName(f.session.config.adversary)}
+            />
             <span>
               <strong>{adversaryName(f.session.config.adversary)}</strong>
               <small>{f.adversary?.location ?? 'not here yet'}</small>
