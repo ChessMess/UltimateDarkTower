@@ -27,8 +27,10 @@ import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { activeHero } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
 import { Deeds, HeroDeeds, Wheel } from './Actions';
+import { Against, oddsAgainst, OddsAt } from './Advantages';
 import { adversaryArt, statusStep } from './bits';
 import { CARDS, HOME, useCamera } from './camera';
+import { panelScale } from './phone';
 import { useCarry, type Carried } from './carry';
 import { useFacts } from './facts';
 import { Here } from './Here';
@@ -108,6 +110,13 @@ export default function Table() {
 
   const at = picked && spot ? spot : null;
   const mover = picked && at && ['hero', 'foe', 'adversary'].includes(picked.kind) ? picked : null;
+  const fighter = f.session.playerBoards.find(
+    (pb) => mover?.kind === 'hero' && pb.heroId === mover.id,
+  );
+  const against = (id: string | null, spaces: string[]) => {
+    if (!id || !fighter || !spaces.length) return null;
+    return { n: oddsAgainst(f, fighter, id, spaces), hero: heroName(fighter.heroId) };
+  };
   const steps = useMemo(() => (mover && at ? neighborsOf(at) : []), [mover, at]);
 
   useEffect(() => {
@@ -263,13 +272,13 @@ export default function Table() {
     const location = f.where(id);
     if (!location || !scene || !world) return;
     unpick();
-    scene.setInset({ left: Math.min(860, innerWidth * 0.62), bottom: 0 });
+    scene.setInset({ left: Math.min(860 * panelScale(), innerWidth * 0.62), bottom: 0 });
     const shot = scene.close(location, 0.62);
     if (shot) void scene.fly({ ...shot, el: 0.3 }, 1.7);
   };
   function close() {
     morph(null);
-    scene?.setInset({ left: 0, bottom: CARDS });
+    scene?.setInset({ left: 0, bottom: CARDS * panelScale() });
     home(undefined, 1.4);
   }
 
@@ -316,7 +325,7 @@ export default function Table() {
         onReady={(stage) => {
           stage.setDisplayMode('3d');
           const s = new Scene(stage);
-          s.setInset({ bottom: CARDS });
+          s.setInset({ bottom: CARDS * panelScale() });
           s.whenReady(() => {
             s.view.applyLightingConfig({
               scene: {
@@ -357,6 +366,7 @@ export default function Table() {
               scene={scene}
               names={steps}
               toll={(l) => (mover.kind === 'hero' && f.board ? tollAt(f.board, l) : '')}
+              sign={(l) => fighter && <OddsAt f={f} pb={fighter} at={l} />}
               onPick={(l) => step(mover, l)}
             />
           )}
@@ -502,6 +512,10 @@ export default function Table() {
           <Threat
             key={t.level}
             t={t}
+            odds={against(
+              t.id,
+              t.foes.map((x) => x.location),
+            )}
             onFind={(id, location) => {
               select({ kind: 'foe', id, location });
               look(location);
@@ -518,6 +532,13 @@ export default function Table() {
             }}
           >
             <img src={adversaryArt(f.session.config.adversary)} alt="" />
+            <Against
+              odds={against(
+                f.session.config.adversary,
+                f.adversary?.location ? [f.adversary.location] : [],
+              )}
+              name={adversaryName(f.session.config.adversary)}
+            />
             <span>
               <strong>{adversaryName(f.session.config.adversary)}</strong>
               <small>{f.adversary?.location ?? 'not here yet'}</small>

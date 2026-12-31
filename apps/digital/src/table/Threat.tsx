@@ -2,14 +2,18 @@
 import { useRef } from 'react';
 import { useBoardActions } from '@/lib/hooks';
 import { FOE_STATUSES } from '@/lib/udtData';
+import { Against, type Odd } from './Advantages';
 import { foeArt, statusStep } from './bits';
 import type { Facts } from './facts';
 
 export function Threat({
   t,
+  odds,
   onFind,
 }: {
   t: Facts['threats'][number];
+  /** What the picked hero would have against them. */
+  odds: Odd | null;
   onFind(id: string, location: string): void;
 }) {
   const { setLevelStatus } = useBoardActions();
@@ -44,6 +48,7 @@ export function Threat({
         {t.id && <img src={foeArt(t.id)} alt="" />}
         <b>{t.foes.length}</b>
       </button>
+      <Against odds={odds} name={t.name} />
       <span>
         <strong>{t.name}</strong>
         <select

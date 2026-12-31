@@ -30,12 +30,14 @@ export {
   ADVERSARY_ROSTER,
   FOE_STATUSES,
   type FoeLevel,
+  FOE_CARDS,
 
   // Box inventory (card names) — keyed by expansion name.
   EXPANSIONS,
   EXPANSION_PIECE_BY_ID,
 
   // What the cards and virtues say.
+  type AdvantageType,
   COMPANION_CARDS,
   DUNGEON_ADVANTAGE,
   CORRUPTIONS,

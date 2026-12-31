@@ -25,7 +25,15 @@ export const spellOut = (text: string): string =>
     return n ? `${n} ${word}` : at ? ` ${word}` : word;
   });
 
-const lines = (...parts: (string | undefined)[]) => spellOut(parts.filter(Boolean).join(' '));
+/** A card's lines as one text, each ended before the next begins. */
+const lines = (...parts: (string | undefined)[]) =>
+  spellOut(
+    parts
+      .filter((p) => p !== undefined && p !== '')
+      .join('\n')
+      .replace(/([^.!?)])\n/g, '$1. ')
+      .replace(/\n/g, ' '),
+  );
 
 type CardList = ListKey | DeckKey;
 const potionsAndGear = new Map(POTIONS_AND_GEAR.map((g) => [g.name, lines(g.effect)]));

@@ -6,11 +6,13 @@ import {
   type PointerEvent as RPointerEvent,
   type ReactNode,
 } from 'react';
+import { panelScale } from './phone';
 import { heroName } from '@/features/board/boardData';
 import { cardText, heroSheet } from '@/features/player-board/cardText';
 import { PlayerBoardCard } from '@/features/player-board/PlayerBoardCard';
 import { usePlayerBoardAction } from '@/lib/hooks';
 import type { PlayerBoard } from '@/session';
+import { Odds, Strengths } from './Advantages';
 import { Corruption, Glyph, Resource } from './bits';
 import type { Facts } from './facts';
 import { Sigil } from './sigils';
@@ -92,7 +94,7 @@ function Kit({ pb }: { pb: PlayerBoard }) {
         const card = e.currentTarget.closest('.tablet')!.getBoundingClientRect();
         document
           .getElementById(id)!
-          .style.setProperty('--at', `${Math.round(card.x + card.width / 2)}px`);
+          .style.setProperty('--at', `${Math.round((card.x + card.width / 2) / panelScale())}px`);
       }}
     >
       {ITEMS.map(([list, , d]) => (
@@ -140,6 +142,7 @@ export function Tablet({
       onPointerMove={tilt}
     >
       <div className="slab">
+        <Odds pb={pb} f={f} />
         <svg className="cracks" viewBox="0 0 236 190" preserveAspectRatio="none" aria-hidden="true">
           {CRACKS.slice(0, pb.corruptions.length).map((d) => (
             <path key={d} d={d} />
@@ -187,6 +190,7 @@ export function Tablet({
         role="group"
         aria-label={`What ${heroName(pb.heroId)} carries`}
       >
+        <Strengths pb={pb} f={f} />
         <Carrying pb={pb} />
       </div>
     </article>
@@ -217,6 +221,7 @@ export function Codex({ pb, f, onClose }: { pb: PlayerBoard; f: Facts; onClose()
           Back to the table <kbd>Esc</kbd>
         </button>
       </header>
+      <Strengths pb={pb} f={f} />
       <h3 className="carrying-title">Carrying</h3>
       <Carrying pb={pb} />
       <PlayerBoardCard key={pb.heroId} pb={pb} update={(fn) => update(pb.heroId, fn)} />
