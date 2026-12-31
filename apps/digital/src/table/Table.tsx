@@ -34,7 +34,7 @@ import { panelScale } from './phone';
 import { useCarry, type Carried } from './carry';
 import { useFacts } from './facts';
 import { Here } from './Here';
-import { Codex, Tablet } from './HeroCard';
+import { Beyond, Codex, Tablet } from './HeroCard';
 import { heroPiece, pieces, useHeroPieces } from './home';
 import { CarryLabel, TokenNames } from './Labels';
 import { Market, Stall, useSeats } from './Market';
@@ -231,6 +231,14 @@ export default function Table() {
     const t = window.setTimeout(() => setLate(true), 20000);
     return () => clearTimeout(t);
   }, [world]);
+  // The controls' slow entrance is for the page's arrival only.
+  const lit = !!world || late;
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!lit) return;
+    const t = window.setTimeout(() => setSettled(true), 3600);
+    return () => clearTimeout(t);
+  }, [lit]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -307,7 +315,7 @@ export default function Table() {
 
   return (
     <div
-      className={`table${bare ? ' is-bare' : ''}${world || late ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${market.shopped ? ' has-shopped' : ''}`}
+      className={`table${bare ? ' is-bare' : ''}${lit ? ' is-lit' : ''}${open ? ' is-reading' : ''}${buyer && !open ? ' is-buying' : ''}${settled ? ' is-settled' : ''}`}
       style={{ '--dread': dread } as CSSProperties}
     >
       <PhoneNotice />
@@ -592,7 +600,12 @@ export default function Table() {
       {/* For a form opened from inside a menu or a card, which would clip it. */}
       <div id="dialogs" />
       {assign && <SkullAssignDialog onClose={() => setAssign(false)} />}
-      {open && <Codex pb={open} f={f} onClose={close} />}
+      {open && (
+        <>
+          <Beyond onClick={close} />
+          <Codex pb={open} f={f} onClose={close} />
+        </>
+      )}
     </div>
   );
 }

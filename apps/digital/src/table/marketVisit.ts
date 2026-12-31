@@ -25,8 +25,6 @@ export function useMarketVisit({
   /** Who is at the market, and the hero a card is held over. */
   const [buyer, setBuyer] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  /** From the first visit on, the controls come straight back: their slow entrance is for the page's arrival. */
-  const [shopped, setShopped] = useState(false);
   /** Your view before the market. */
   const before = useRef<Shot | null>(null);
   // Known at once: a second press may come before the next drawing.
@@ -51,7 +49,6 @@ export function useMarketVisit({
     inside.current = true;
     camera.park(true);
     setBuyer(who);
-    setShopped(true);
     play('open', 0.6);
   };
   const leave = () => {
@@ -76,5 +73,5 @@ export function useMarketVisit({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [evicted]);
 
-  return { buyer, setBuyer, shopper, over, setOver, shopped, enter, leave };
+  return { buyer, setBuyer, shopper, over, setOver, enter, leave };
 }
