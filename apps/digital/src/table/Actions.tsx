@@ -14,12 +14,52 @@ import { foundationAt, OFFERINGS, offeringsFor } from '@/lib/monuments';
 import { FOE_BY_ID, FOE_STATUSES } from '@/lib/udtData';
 import { skullName } from '@/session';
 import { useGameStore } from '@/state/gameStore';
-import { foeArt, SkullMeter } from './bits';
+import { foeArt } from './bits';
 import { putSkull, type Facts } from './facts';
 import { occupants, Portrait } from './Here';
 import { bazaarOf } from './Market';
 import { Sigil } from './sigils';
 
+/** What a picked hero can do where they stand. It sits on their own card. */
+export function HeroDeeds({
+  f,
+  id,
+  at,
+  more,
+  onMore,
+  onMarket,
+}: {
+  f: Facts;
+  id: string;
+  at: string;
+  more: boolean;
+  onMore(): void;
+  onMarket(id: string): void;
+}) {
+  const a = useBoardActions();
+  const building = f.buildings.find((b) => b.name === at);
+  return (
+    <div className="do">
+      {building &&
+        building.skulls > 0 &&
+        building.kinds.map((k) => (
+          <button key={k} className="verd" onClick={() => a.removeSkull(at, 1, k)}>
+            Cleanse{k === 'plain' ? '' : ` ${k}`}
+          </button>
+        ))}
+      {bazaarOf(f, id) && (
+        <button className="gild" onClick={() => onMarket(id)}>
+          Market
+        </button>
+      )}
+      <button aria-expanded={more} onClick={onMore}>
+        More…
+      </button>
+    </div>
+  );
+}
+
+/** A picked foe's or adversary's bar. */
 export function Deeds({
   f,
   kind,
@@ -27,8 +67,6 @@ export function Deeds({
   at,
   more,
   onMore,
-  onBoard,
-  onMarket,
 }: {
   f: Facts;
   kind: string;
@@ -36,8 +74,6 @@ export function Deeds({
   at: string;
   more: boolean;
   onMore(): void;
-  onBoard(id: string): void;
-  onMarket(id: string): void;
 }) {
   const a = useBoardActions();
   const who = occupants(f, at).find((o) => o.id === id);
@@ -70,23 +106,6 @@ export function Deeds({
             </button>
           ))}
         </span>
-      )}
-      {kind === 'hero' && (
-        <>
-          {building &&
-            building.skulls > 0 &&
-            building.kinds.map((k) => (
-              <button key={k} className="verd" onClick={() => a.removeSkull(at, 1, k)}>
-                Cleanse {k === 'plain' ? <SkullMeter b={building} /> : k}
-              </button>
-            ))}
-          {bazaarOf(f, id) && (
-            <button className="gild" onClick={() => onMarket(id)}>
-              Market
-            </button>
-          )}
-          <button onClick={() => onBoard(id)}>Open board</button>
-        </>
       )}
       {level && (
         <button className="verd" onClick={() => a.removeFoe(id)}>

@@ -1,5 +1,11 @@
 /** The heroes' tablets, and the whole board that each one grows into. */
-import { useEffect, useRef, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type PointerEvent as RPointerEvent,
+  type ReactNode,
+} from 'react';
 import { heroName } from '@/features/board/boardData';
 import { cardText, heroSheet } from '@/features/player-board/cardText';
 import { PlayerBoardCard } from '@/features/player-board/PlayerBoardCard';
@@ -111,6 +117,7 @@ export function Tablet({
   over,
   onFind,
   onOpen,
+  deeds,
 }: {
   pb: PlayerBoard;
   f: Facts;
@@ -120,6 +127,8 @@ export function Tablet({
   over: boolean;
   onFind(): void;
   onOpen(): void;
+  /** What they can do where they stand, while they are picked. */
+  deeds?: ReactNode;
 }) {
   const sheet = heroSheet(pb.heroId, pb.homeKingdom);
   const glyphs = f.glyphs[pb.homeKingdom];
@@ -168,6 +177,7 @@ export function Tablet({
             Board
           </button>
         </div>
+        {deeds}
         <p className="banner">{sheet.bannerAction}</p>
       </div>
       <div

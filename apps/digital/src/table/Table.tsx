@@ -26,7 +26,7 @@ import { useBoardActions, useProgressActions, useSelectOnBoard } from '@/lib/hoo
 import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { activeHero } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
-import { Deeds, Wheel } from './Actions';
+import { Deeds, HeroDeeds, Wheel } from './Actions';
 import { adversaryArt, statusStep } from './bits';
 import { CARDS, HOME, useCamera } from './camera';
 import { useCarry, type Carried } from './carry';
@@ -360,7 +360,7 @@ export default function Table() {
               onPick={(l) => step(mover, l)}
             />
           )}
-          {mover ? (
+          {mover?.kind === 'hero' ? null : mover ? (
             <Deeds
               f={f}
               kind={mover.kind}
@@ -368,8 +368,6 @@ export default function Table() {
               at={at}
               more={more}
               onMore={() => setMore(!more)}
-              onBoard={openHero}
-              onMarket={market.enter}
             />
           ) : (
             <Pin
@@ -553,6 +551,18 @@ export default function Table() {
                   look(location);
                 }}
                 onOpen={() => openHero(pb.heroId)}
+                deeds={
+                  at && !buyer && !held && mover?.kind === 'hero' && mover.id === pb.heroId ? (
+                    <HeroDeeds
+                      f={f}
+                      id={pb.heroId}
+                      at={at}
+                      more={more}
+                      onMore={() => setMore(!more)}
+                      onMarket={market.enter}
+                    />
+                  ) : null
+                }
               />
             ),
           )}
