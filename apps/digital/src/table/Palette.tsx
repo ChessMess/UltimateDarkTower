@@ -1,4 +1,4 @@
-/** The command bar: ⌘K or /, then type to find an action and do it. */
+/** The command bar: ⌘K or /, then type to find an action and do it. Has no button: the board and cards do the same. */
 import { useEffect, useRef, useState } from 'react';
 import { allCommands, search, type Command } from './commands';
 
@@ -21,13 +21,8 @@ export function Palette({ onRun }: { onRun?: (c: Command) => void }) {
         if (!ref.current?.open) open();
       }
     };
-    const onOpen = () => open();
     window.addEventListener('keydown', onKey);
-    window.addEventListener('table:palette', onOpen);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('table:palette', onOpen);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
   const hits = search(all, q);
   const run = (c: Command | undefined) => {
@@ -85,4 +80,3 @@ export function Palette({ onRun }: { onRun?: (c: Command) => void }) {
     </dialog>
   );
 }
-export const openPalette = () => window.dispatchEvent(new Event('table:palette'));

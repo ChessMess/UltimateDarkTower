@@ -38,7 +38,7 @@ import { CarryLabel, TokenNames } from './Labels';
 import { Market, Stall, useSeats } from './Market';
 import { useMarketVisit } from './marketVisit';
 import { Omens, useAnnouncer, useOmens } from './omens';
-import { openPalette, Palette } from './Palette';
+import { Palette } from './Palette';
 import { calm, KINGDOM_AZ, Scene } from './scene';
 import { Seal } from './Seal';
 import { markToken } from './sigils';
@@ -441,9 +441,6 @@ export default function Table() {
       </div>
 
       <nav className="tools">
-        <button className="ask" onClick={openPalette}>
-          Find an action <kbd>/</kbd>
-        </button>
         <button
           aria-pressed={!quiet}
           onClick={() => {
