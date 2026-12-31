@@ -14,9 +14,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { ALL_FOES } from 'ultimatedarktowerdata';
 import App from './App';
 import { DATASETS, TOTAL_ROWS } from './datasets';
 import { ART_GROUPS } from './art';
+import { foeArt } from './FoeArt';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -136,6 +138,18 @@ describe('App renders', () => {
     ).not.toBeNull();
     renderAt('#/art/board-map/ulamels-hollow');
     expect(container.querySelector('.related a[href^="#/board-locations/Ulamel"]')).not.toBeNull();
+  });
+
+  it('shows every foe on its card, and links the card and the picture', () => {
+    for (const { id } of ALL_FOES) expect(foeArt(id).url, id).toBeTruthy();
+    renderAt('#/foe-cards');
+    expect(container.querySelectorAll('.card .foe-art img[src]')).toHaveLength(ALL_FOES.length);
+    renderAt('#/foe-cards/gravemaw');
+    expect(
+      container.querySelector('a.foe-portrait[href="#/art/adversaries/gravemaw"]'),
+    ).not.toBeNull();
+    renderAt('#/art/adversaries/gravemaw');
+    expect(container.querySelector('.related a[href="#/foe-cards/gravemaw"]')).not.toBeNull();
   });
 
   it('turns the room marks off, and keeps them off on the next map', () => {

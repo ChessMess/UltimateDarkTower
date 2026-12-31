@@ -20,7 +20,7 @@ import { towerGlb } from '@udtc/assets/models';
 import { glyphSvg, allGlyphsSvg, glyphsPng } from '@udtc/assets/glyphs';
 import { audioUrls } from '@udtc/assets/audio';
 import { calibrationSoundUrl, drumRotationSoundUrl } from '@udtc/assets/audio-effects';
-import { BOARD_MAP_PIECES } from 'ultimatedarktowerdata';
+import { BOARD_MAP_PIECES, FOE_CARDS_BY_ID } from 'ultimatedarktowerdata';
 import type { Link } from './datasets';
 import { AUDIO_SECONDS } from './audioDurations';
 
@@ -116,6 +116,9 @@ function tokenGroups(): ArtGroup[] {
       file: `tokens/${path}`,
       kind: ext === 'glb' ? 'model' : 'image',
       url,
+      related: FOE_CARDS_BY_ID[base] && [
+        { label: `${FOE_CARDS_BY_ID[base].name}, its card`, dataset: 'foe-cards', id: base },
+      ],
     };
     const list = byFolder.get(folder);
     if (list) list.push(asset);
