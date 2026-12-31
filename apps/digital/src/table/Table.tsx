@@ -33,7 +33,7 @@ import { useCarry, type Carried } from './carry';
 import { useFacts } from './facts';
 import { Here } from './Here';
 import { Codex, Tablet } from './HeroCard';
-import { homeOf, useHomeColours } from './home';
+import { heroPiece, pieces, useHeroPieces } from './home';
 import { CarryLabel, TokenNames } from './Labels';
 import { Market, Stall, useSeats } from './Market';
 import { useMarketVisit } from './marketVisit';
@@ -41,7 +41,7 @@ import { Omens, useAnnouncer, useOmens } from './omens';
 import { openPalette, Palette } from './Palette';
 import { calm, KINGDOM_AZ, Scene } from './scene';
 import { Seal } from './Seal';
-import { markToken, sigilToken } from './sigils';
+import { markToken } from './sigils';
 import { play, sound } from './sound';
 import { Pin, PlaceNames, usePicked, useSpaceClicks } from './spatial';
 import { Tags } from './Tags';
@@ -57,7 +57,6 @@ fitPhone();
 
 export default function Table() {
   const f = useFacts();
-  useHomeColours();
   const [scene, setScene] = useState<Scene | null>(null);
   const [world, setWorld] = useState<World | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
@@ -72,6 +71,8 @@ export default function Table() {
     return saved ? saved === 'off' : calm();
   });
   const [quiet, setQuiet] = useState(!sound.on);
+  const [pictures, setPictures] = useState(pieces.pictures);
+  useHeroPieces(pictures);
   const [bare, setBare] = useState(false);
   const [arrived, setArrived] = useState(false);
   const camera = useCamera(scene, world, still);
@@ -315,11 +316,7 @@ export default function Table() {
         // Always the 3D view: the classic screen keeps the layout chosen there.
         persist={false}
         tokenImage={(ref) =>
-          ref.kind === 'hero'
-            ? sigilToken(ref.id, homeOf(ref.id))
-            : ref.kind === 'marker'
-              ? markToken(ref.id)
-              : null
+          ref.kind === 'hero' ? heroPiece(ref.id) : ref.kind === 'marker' ? markToken(ref.id) : null
         }
         onReady={(stage) => {
           stage.setDisplayMode('3d');
@@ -474,6 +471,17 @@ export default function Table() {
         <div popover="auto" id="table-game" className="pop">
           <SessionBar />
           <p className="shakes">
+            <button
+              aria-pressed={pictures}
+              onClick={() => {
+                pieces.pictures = !pictures;
+                localStorage.setItem('table-heroes', pictures ? 'shields' : 'pictures');
+                setPictures(!pictures);
+              }}
+              title="Show heroes as pictures. Off, or without a picture, they’re coloured shields"
+            >
+              Hero pictures
+            </button>
             <button disabled={!world} onClick={() => scene!.shakeSkulls()}>
               Shake the skulls loose
             </button>

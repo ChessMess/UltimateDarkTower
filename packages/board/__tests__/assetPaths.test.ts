@@ -113,7 +113,7 @@ describe('resolveTokenImageFor', () => {
     ).toBe('/t/heros/orphaned-scion.png');
     // A roster hero with no shipped portrait yet → null (programmatic disc), no broken request.
     expect(
-      resolveTokenImageFor({ kind: 'hero', id: 'relic-hunter' }, '2d', { assetBaseUrl: '/t/' }),
+      resolveTokenImageFor({ kind: 'hero', id: 'jocular-druid' }, '2d', { assetBaseUrl: '/t/' }),
     ).toBeNull();
     // An instance/unknown id that isn't a roster hero → null too.
     expect(
@@ -186,8 +186,8 @@ describe('makeTokenImageResolver', () => {
   });
 
   it('returns null for roster entries the library marks as art-less', () => {
-    // `relic-hunter` is OFFICIAL_HERO_ART: null → programmatic disc, never a lookup.
-    expect(resolve({ kind: 'hero', id: 'relic-hunter' }, '2d')).toBeNull();
+    // `jocular-druid` is OFFICIAL_HERO_ART: null → programmatic disc, never a lookup.
+    expect(resolve({ kind: 'hero', id: 'jocular-druid' }, '2d')).toBeNull();
   });
 
   it('never leaks the sentinel base into a returned URL', () => {
