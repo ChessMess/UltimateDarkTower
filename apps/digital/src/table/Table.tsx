@@ -201,7 +201,7 @@ export default function Table() {
     // Asking the system for less motion isn't asking for a plainer picture: the button is.
     world.setLight(still && localStorage.getItem('table-storm') === 'off');
   }, [world, still]);
-  const standing = held || picked?.kind === 'building' ? null : at;
+  const standing = held ? null : at;
   useEffect(() => world?.light('picked', standing), [world, standing]);
   useEffect(() => world?.light('held', held?.over ?? null), [world, held?.over]);
   useOmens(
