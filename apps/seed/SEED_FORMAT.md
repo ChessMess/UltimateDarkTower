@@ -11,11 +11,12 @@ It has two sections:
   difficulty, expansions, source, player count — encoded via bitwise operations on
   per-character values.
 - **RNG seed (characters 6–11):** A base-34 integer used to seed C# `System.Random`,
-  which drives all procedural generation (timelines, quests, dungeons, spawns, etc.).
+  which drives most procedural generation (timelines, quests, dungeons, spawns, etc.).
 
 The seed enables **deterministic replay**: given the same seed, the game initializes
-identically. Players can share seeds to replay fun or challenging scenarios. The game
-diverges only when players make different decisions.
+identically. Players can share seeds to replay fun or challenging scenarios. Games then
+diverge when players make different decisions, and in the few things the seed
+[doesn't control](#what-the-seed-doesnt-control).
 
 ## Character Alphabet
 
@@ -105,8 +106,8 @@ Always 0. Reserved for future use.
 | ---- | ------------ | ---------------------- |
 | 0–1  | Player Count | 0=1P, 1=2P, 2=3P, 3=4P |
 
-> **Note:** Main Goal is **not** encoded in the setup section. It is either determined
-> by the RNG seed or selected independently of the seed.
+> **Note:** Main Goal has no field of its own. The ally decides it: each ally has one main
+> goal, and another for games with Monuments.
 
 ### RNG Seed Section (Characters 6–11)
 
@@ -126,7 +127,7 @@ This value populates a **SeedBank** with two derived seeds:
 | QuestSeed          | rng_seed - 1 | Seeds quest generation PRNG |
 
 The game creates two C# `System.Random` instances from these seeds. These two PRNG streams
-drive all procedural generation. The seed creator uses its own **unseeded** `Random` instance
+drive most procedural generation. The seed creator uses its own **unseeded** `Random` instance
 to generate this portion (i.e., the seeder itself is not seeded).
 
 ## What the Seed Controls
@@ -158,11 +159,29 @@ confirmed.
 - **Confirmed by developer** — stated by the developer
 - **Designer description** — stated by a game designer, not fully verified
 
+## What the Seed Doesn't Control
+
+The game picks these at random without the seed, so they can differ between two games with
+the same seed and the same decisions:
+
+- The space where the adversary arrives, and where it retreats to. (It arrives when the main
+  goal is finished, so the turn depends on the players.)
+- When the adversary attacks, once it's on the board.
+- Which companion Isa the Exile asks for.
+- Which guild appears in an event that doesn't name one.
+- The tower's sounds and lights, when they're picked at random.
+- The Random buttons during setup.
+
+Closing and resuming a game also matters. Everything already planned (months, events, quests
+and dungeons) is saved and stays the same, but some later choices, such as battle cards and
+where foes added by later events appear, no longer follow the seed.
+
 ## Determinism and Replication
 
 The seed generates the **entire initial game state** at startup. Identical seeds with
-identical player decisions produce identical games. Player choices cause divergence because
-the game tracks mutable state (e.g., foe counts) and acts accordingly.
+identical player decisions produce the same game, apart from
+[what the seed doesn't control](#what-the-seed-doesnt-control). Player choices cause
+divergence because the game tracks mutable state (e.g., foe counts) and acts accordingly.
 
 Replicating procedural generation externally requires:
 
@@ -230,8 +249,6 @@ timeline → quests → dungeons → spawns`) would let us scaffold the pipeline
   the ~1.5B seed space
 - **Mid-game state prediction** — the game diverges as players make decisions, so
   prediction is only meaningful for the initial state
-- **Main Goal selection** — not encoded in the seed setup section; handled by a
-  separate mechanism
 
 ## Character Stability (Empirical)
 
@@ -275,4 +292,3 @@ Dragons).
    section above. Currently blocked on obtaining the game's initialization call
    sequence from the developer.
 2. **Expansion testing** — verify Alliances/Covenant behavior with the confirmed encoding
-3. **Main Goal** — determine where/how Main Goal is selected (not in seed setup section)

@@ -176,7 +176,17 @@ export function DatasetView({
             : `${rows.length} of ${dataset.rows.length}`}
           {flagged > 0 ? <span className="count-flagged"> · {flagged} need review</span> : null}
         </p>
-        {dataset.note ? <p className="note">{dataset.note}</p> : null}
+        {dataset.note ? (
+          <p className="note">
+            {dataset.note}
+            {dataset.doc ? (
+              <>
+                {' '}
+                <a href={dataset.doc}>Read the full document</a>
+              </>
+            ) : null}
+          </p>
+        ) : null}
       </header>
 
       <div className="toolbar">

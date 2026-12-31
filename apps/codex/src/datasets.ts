@@ -50,6 +50,8 @@ export type Dataset = {
   view?: 'cards';
   /** One-line provenance or caveat, shown under the header. */
   note?: string;
+  /** The full document behind the table, linked after the note. */
+  doc?: string;
   /** Extra badges beyond the automatic `needsReview` stamp. */
   flags?: (r: Row) => string[];
   related?: (r: Row) => Link[];
@@ -780,6 +782,18 @@ export const DATASETS: Dataset[] = [
     columns: ['list', 'value'],
     facets: ['list'],
     note: 'Closed vocabularies used as field values elsewhere. Order is presentational here — unlike Seed constants, the index means nothing.',
+  },
+  {
+    id: 'seed-controls',
+    name: 'What a seed controls',
+    group: 'Reference',
+    exports: ['SEED_CONTROLS'],
+    rows: asRows(D.SEED_CONTROLS),
+    key: (r) => safeKey(s(r, 'name')),
+    columns: ['name', 'followsSeed', 'afterResuming', 'detail'],
+    facets: ['followsSeed', 'afterResuming'],
+    note: 'Two games from one seed match in everything marked setup or yes, as long as the players make the same decisions. To decode a seed, use the Seed Decoder app.',
+    doc: 'https://github.com/ChessMess/UltimateDarkTower/blob/main/packages/game-data/docs/SEED_FORMAT.md',
   },
   {
     id: 'seed-constants',
