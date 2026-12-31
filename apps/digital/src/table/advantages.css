@@ -81,11 +81,6 @@
   top: -8px;
   z-index: 1;
 }
-.names .step .against {
-  --sun: 32px;
-  margin: -6px -8px -6px 5px;
-  vertical-align: middle;
-}
 
 /* Where they come from. */
 .pop.why {
@@ -219,6 +214,31 @@
   margin: 0 0 5px;
   font-size: 16px;
   line-height: 1.25;
+}
+/* During the companion's battle, a card is spent here and counted there. */
+.why .offer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.why .offer p {
+  flex: 1;
+}
+.why .offer button {
+  flex: none;
+  min-width: 52px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: var(--gild);
+  color: #231829;
+  font: 700 17px/1 var(--body);
+}
+.table .odd.is-on {
+  box-shadow:
+    inset 0 0 0 2px #ffd98a,
+    0 0 18px #ffb84a99,
+    0 5px 16px #000b;
 }
 .why .idle h4,
 .why .idle p {

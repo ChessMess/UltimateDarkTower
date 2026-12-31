@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import {
   advantagesOf,
   rivalFrom,
-  rivalsOf,
+  fighting,
+  rivalsNow,
   type Grant,
+  type Offer,
   type Rival,
   type Tally,
 } from '@/lib/advantages';
@@ -12,6 +14,7 @@ import type { AdvantageType } from '@/lib/udtData';
 import { panelScale } from './phone';
 import { heroName } from '@/features/board/boardData';
 import type { PlayerBoard } from '@/session';
+import { useGameStore } from '@/state/gameStore';
 import { adversaryArt, foeArt } from './bits';
 import type { Facts } from './facts';
 import './advantages.css';
@@ -54,20 +57,32 @@ const plural = (n: number) => `${n} advantage${n === 1 ? '' : 's'}`;
 /** One sun for each kind of foe the hero could battle now, on the top edge of their card. */
 export function Odds({ pb, f }: { pb: PlayerBoard; f: Facts }) {
   const at = f.where(pb.heroId);
+  const fight = useGameStore((s) => s.fight);
+  const used = useGameStore((s) => s.used);
+  const spendOffer = useGameStore((s) => s.spendOffer);
   if (!at || !f.board || f.ended) return null;
-  const rivals = rivalsOf(f.board, pb, at);
+  const rivals = rivalsNow(f.board, pb, at, fight);
   if (!rivals.length) return null;
+  const fighter = fight && fighting(f.session, f.board, fight)?.hero === pb.heroId;
   return (
     <div className="odds">
       {rivals.map((r) => {
         const t = advantagesOf(f.session, f.board!, pb, at, r);
+        const on = fighter && fight.foe === r.id ? fight : null;
+        const left = on?.left ?? null;
+        const n = left ?? t.total;
+        const offers = on
+          ? t.offers.filter(
+              (o) => on.more && (used[o.name] ?? 0) < o.times && (!o.instead || on.fresh),
+            )
+          : t.offers;
         const id = `odds-${pb.heroId}-${r.id}-${r.location.replace(/\W/g, '')}`;
         return (
           <div key={id}>
             <button
-              className="odd"
+              className={`odd${on ? ' is-on' : ''}`}
               popoverTarget={id}
-              aria-label={`${heroName(pb.heroId)} has ${plural(t.total)} against ${r.name}. Show why`}
+              aria-label={`${heroName(pb.heroId)} has ${plural(n)}${left === null ? '' : ' left'} against ${r.name}. Show why`}
               onClick={(e) => {
                 const card = e.currentTarget.closest('.tablet')!.getBoundingClientRect();
                 document
@@ -79,10 +94,15 @@ export function Odds({ pb, f }: { pb: PlayerBoard; f: Facts }) {
               }}
             >
               <img src={face(r)} alt="" />
-              <Sun n={t.total} />
+              <Sun n={n} />
             </button>
             <div popover="auto" id={id} className="pop why" role="group" aria-label={r.name}>
-              <Why t={t} r={r} />
+              <Why
+                t={{ ...t, offers }}
+                r={r}
+                left={left}
+                use={on && left !== null ? (o) => spendOffer(pb.heroId, o) : undefined}
+              />
             </div>
           </div>
         );
@@ -107,14 +127,26 @@ function Row({ g }: { g: Grant }) {
   );
 }
 
-function Why({ t, r }: { t: Tally; r: Rival }) {
+function Why({
+  t,
+  r,
+  left,
+  use,
+}: {
+  t: Tally;
+  r: Rival;
+  /** In the companion's battle, what it says is left. */
+  left: number | null;
+  use?: (o: Offer) => void;
+}) {
+  const n = left ?? t.total;
   return (
     <>
       <header>
-        <Sun n={t.total} />
+        <Sun n={n} />
         <div>
           <h3>
-            {t.total === 1 ? 'advantage' : 'advantages'} against {r.name}
+            {n === 1 ? 'advantage' : 'advantages'} {left === null ? '' : 'left '}against {r.name}
           </h3>
           <p className="kinds">
             {r.traits.map((x) => (
@@ -144,9 +176,16 @@ function Why({ t, r }: { t: Tally; r: Rival }) {
         <section>
           <h4>You could also use</h4>
           {t.offers.map((o, i) => (
-            <p key={i}>
-              <strong>{o.name}</strong> {o.text}
-            </p>
+            <div className="offer" key={i}>
+              <p>
+                <strong>{o.name}</strong> {o.text}
+              </p>
+              {use && o.gives > 0 && (
+                <button aria-label={`Use ${o.name} for ${plural(o.gives)}`} onClick={() => use(o)}>
+                  {o.instead ? `Use ${o.gives}` : `+${o.gives}`}
+                </button>
+              )}
+            </div>
           ))}
         </section>
       )}
@@ -196,22 +235,6 @@ export function Strengths({ pb, f }: { pb: PlayerBoard; f: Facts }) {
       ))}
     </section>
   );
-}
-
-/** What a hero would have on another space, against each kind of foe there. */
-export function OddsAt({ pb, f, at }: { pb: PlayerBoard; f: Facts; at: string }) {
-  return rivalsOf(f.board!, pb, at)
-    .filter((r) => r.location === at)
-    .map((r) => (
-      <Against
-        key={r.id}
-        name={r.name}
-        odds={{
-          n: advantagesOf(f.session, f.board!, pb, at, r).total,
-          hero: heroName(pb.heroId),
-        }}
-      />
-    ));
 }
 
 export interface Odd {

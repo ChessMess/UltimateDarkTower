@@ -27,7 +27,7 @@ import { TowerBoardStage } from '@/lib/TowerBoardStage';
 import { activeHero } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
 import { Deeds, HeroDeeds, Wheel } from './Actions';
-import { Against, oddsAgainst, OddsAt } from './Advantages';
+import { Against, oddsAgainst } from './Advantages';
 import { adversaryArt, statusStep } from './bits';
 import { CARDS, HOME, useCamera } from './camera';
 import { panelScale } from './phone';
@@ -45,12 +45,11 @@ import { calm, KINGDOM_AZ, Scene } from './scene';
 import { Seal } from './Seal';
 import { markToken } from './sigils';
 import { play, sound } from './sound';
-import { Pin, PlaceNames, usePicked, useSpaceClicks } from './spatial';
+import { Pin, usePicked, useSpaceClicks } from './spatial';
 import { Tags } from './Tags';
 import { Threat } from './Threat';
 import { Welcome } from './Welcome';
 import { World } from './world';
-import { tollAt } from '@/lib/powerSkulls';
 import './table.css';
 import { fitPhone } from './phone';
 import { PhoneNotice } from './PhoneNotice';
@@ -360,16 +359,6 @@ export default function Table() {
       )}
       {world && scene && picked && at && !held && !open && !buyer && (
         <>
-          {mover && (
-            <PlaceNames
-              key={at}
-              scene={scene}
-              names={steps}
-              toll={(l) => (mover.kind === 'hero' && f.board ? tollAt(f.board, l) : '')}
-              sign={(l) => fighter && <OddsAt f={f} pb={fighter} at={l} />}
-              onPick={(l) => step(mover, l)}
-            />
-          )}
           {mover?.kind === 'hero' ? null : mover ? (
             <Deeds
               f={f}

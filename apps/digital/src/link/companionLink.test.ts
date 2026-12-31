@@ -22,6 +22,8 @@ function setup() {
     quests: vi.fn(),
     onDrops: vi.fn(),
     over: vi.fn(),
+    battle: vi.fn(),
+    advantages: vi.fn(),
   };
   const board = { turn: 1 };
   const link = new CompanionLink({
@@ -59,6 +61,39 @@ describe('companion link', () => {
     expect(companionOrigin('?companion=http%3A%2F%2Fcompanion.example', false)).toBeNull();
     expect(companionOrigin('', true)).toBeNull();
     expect(companionOrigin('?companion=nonsense', true)).toBeNull();
+  });
+
+  it('counts a battle’s advantages whenever they change, and names the battle', () => {
+    const { link, send, host, last, opener } = setup();
+    const posts = (type: string) =>
+      opener.postMessage.mock.calls.filter(([m]) => m.type === type).length;
+    link.start();
+    send({ type: 'load', game: 'g', state: null });
+    const now = { hero: 'spymaster', heroes: [['spymaster', 'Spymaster']], count: 3, cap: 10 };
+    host.advantages.mockImplementation(() => ({ ...now }));
+    link.changed();
+    expect(posts('advantages')).toBe(0);
+
+    const battle = { type: 'battle', id: 'b', foe: 'oreks', spent: 0, left: null, more: false };
+    send({ ...battle, traits: ['Beast', 'Nonsense'] });
+    expect(host.battle).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'b', traits: ['Beast'], left: null, fresh: true }),
+    );
+    expect(last()).toMatchObject({ type: 'advantages', game: 'g', id: 'b', count: 3 });
+    link.changed();
+    expect(posts('advantages')).toBe(1);
+    now.count = 4;
+    link.changed();
+    expect(last()).toMatchObject({ count: 4 });
+    link.extra(2);
+    expect(last()).toMatchObject({ type: 'extra', id: 'b', count: 2, instead: false });
+
+    send({ type: 'battle' });
+    expect(host.battle).toHaveBeenLastCalledWith(null);
+    now.count = 5;
+    link.changed();
+    link.extra(1);
+    expect(posts('extra')).toBe(1);
   });
 
   it('passes on the setup, foes and drops, and says which foe it placed', () => {
