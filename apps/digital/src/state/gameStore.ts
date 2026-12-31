@@ -94,6 +94,8 @@ interface GameStore {
   skullPoses: SkullPose[];
   /** The sides the last skulls to land on the board came out on. A new list each time. */
   skullsFell: Kingdom[];
+  /** They lie there until this time (`performance.now()`), for the view to visit them. */
+  skullsLieUntil: number;
   /** False from a game's loading until the stage has put `skullPoses` in the 3D tower. */
   skullsPlaced: boolean;
   drumPositions: [number, number, number];
@@ -430,6 +432,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     brokenSeals: towerSource.getBrokenSeals(),
     skullPoses: [],
     skullsFell: [],
+    skullsLieUntil: 0,
     skullsPlaced: false,
     gamesOpened: 0,
     drumPositions: [

@@ -24,9 +24,9 @@ type Announce = (
   then?: () => void,
   /** For a tour: how many stops the words stay up for. */
   stops?: number,
-) => void;
+) => number;
 
-/** The words on screen now, and how to say something. */
+/** The words on screen now, and how to say something, which tells how long until it's said. */
 export function useAnnouncer() {
   const [omens, setOmens] = useState<Omen[]>([]);
   const free = useRef(0);
@@ -47,6 +47,7 @@ export function useAnnouncer() {
       then?.();
     }, wait);
     window.setTimeout(() => setOmens((o) => o.filter((x) => x !== omen)), wait + omen.ms);
+    return wait;
   }, []);
   return [omens, announce] as const;
 }
@@ -82,19 +83,15 @@ export function useOmens(
   }, [ended, announce]);
   // Most drops have an outcome you can see. A skull that comes to rest inside says so.
   const dropped = useRef({ game: now.game, n: f.skullDropCount });
-  // Counts up only, so one that fell and was placed at once still shows.
-  const collected = () => useGameStore.getState().boardState?.meta?.skullsCollected ?? 0;
   useEffect(() => {
     const { game, n } = dropped.current;
     const more = game === now.game && f.skullDropCount === n + 1;
     dropped.current = { game: now.game, n: f.skullDropCount };
     // Collected by hand, it may well be lying on the board.
     if (!more || useGameStore.getState().collectMode !== 'auto') return;
-    const before = collected();
     const fell = useGameStore.getState().skullsFell;
     const t = window.setTimeout(
       () =>
-        collected() === before &&
         useGameStore.getState().skullsFell === fell &&
         announce('The tower keeps it', undefined, false, 'high'),
       4200,
@@ -110,7 +107,7 @@ export function useOmens(
     if (fell === seen.current) return;
     seen.current = fell;
     const from = [...new Set(fell)];
-    announce(
+    const wait = announce(
       fell.length > 1 ? `${fell.length} skulls fall` : 'A skull falls',
       `In the ${from.join(' and the ')}.`,
       true,
@@ -121,6 +118,9 @@ export function useOmens(
       },
       from.length,
     );
+    useGameStore.setState({
+      skullsLieUntil: performance.now() + wait + from.length * STOP_MS + 900,
+    });
     // Only a fall is news.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fell]);
