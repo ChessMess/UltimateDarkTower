@@ -289,6 +289,36 @@ describe('Board3DPlugin ↔ Tower3DView integration', () => {
     expect(ratioZ).toBeCloseTo(ratioX);
   });
 
+  it('keeps the shape of a picture that isn’t square, also while selected', async () => {
+    const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockImplementation(((
+      _url: string,
+      onLoad?: (texture: unknown) => void,
+    ) => {
+      const texture = { image: { width: 758, height: 1024 }, dispose() {} };
+      setTimeout(() => onLoad?.(texture));
+      return texture;
+    }) as never);
+    try {
+      view = new Tower3DView(container, { modelUrl: TEST_MODEL_URL });
+      handle = attachBoard3D(view, { boardState: makeState(), assetBaseUrl: './tokens/' });
+      await flushModelLoad();
+      const target = registeredTarget();
+      const foe = tokensOf(target).find(
+        (t) => (t.userData.selection as TokenSelection).kind === 'foe',
+      ) as THREE.Sprite;
+      const { y } = foe.scale;
+      await new Promise((loaded) => setTimeout(loaded, 5));
+      expect(foe.scale.y).toBe(y);
+      expect(foe.scale.x / foe.scale.y).toBeCloseTo(758 / 1024);
+
+      target.onPointerDown?.({ object: foe } as unknown as THREE.Intersection, {} as PointerEvent);
+      expect(foe.scale.y).toBeGreaterThan(y);
+      expect(foe.scale.x / foe.scale.y).toBeCloseTo(758 / 1024);
+    } finally {
+      load.mockRestore();
+    }
+  });
+
   it('restores Display’s board disc on dispose after hiding it for boardImageUrl', async () => {
     const discSpy = vi.spyOn(Tower3DView.prototype, 'setBoardDiscEnabled');
     view = new Tower3DView(container, { modelUrl: TEST_MODEL_URL });

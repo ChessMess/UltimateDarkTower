@@ -116,6 +116,7 @@ export function Tablet({
   f,
   lean,
   picked,
+  turn,
   over,
   onFind,
   onOpen,
@@ -125,6 +126,8 @@ export function Tablet({
   f: Facts;
   lean: number;
   picked: boolean;
+  /** It is their turn, among others. */
+  turn: boolean;
   /** A card is held over them. */
   over: boolean;
   onFind(): void;
@@ -136,8 +139,9 @@ export function Tablet({
   const glyphs = f.glyphs[pb.homeKingdom];
   return (
     <article
-      className={`tablet k-${pb.homeKingdom}${picked ? ' is-picked' : ''}${over ? ' is-over' : ''}`}
+      className={`tablet k-${pb.homeKingdom}${picked ? ' is-picked' : ''}${turn ? ' is-turn' : ''}${over ? ' is-over' : ''}`}
       data-hero={pb.heroId}
+      aria-current={turn || undefined}
       style={{ '--lean': lean, viewTransitionName: `hero-${pb.heroId}` } as CSSProperties}
       onPointerMove={tilt}
     >
