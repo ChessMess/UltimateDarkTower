@@ -38,7 +38,7 @@ Includes:
   Alliances add, and what each does
 - **Box inventory** — component/token counts per expansion
 - **Board** (`ultimatedarktowerdata/board`) — the 60 built-in locations, layout
-  anchors, and the movement adjacency graph (`neighborsOf`, `stepDistance`, `shortestPath`)
+  anchors, where each is on the official app's map (`BOARD_MAP_PIECES`), and the movement adjacency graph (`neighborsOf`, `stepDistance`, `shortestPath`)
 - **Seed** (`ultimatedarktowerdata/seed`) — scenario seed encode/decode and the
   deterministic `SystemRandom` RNG
 - **Glyphs & audio** — `GLYPHS`, `TOWER_LIGHT_SEQUENCES`, `TOWER_AUDIO_LIBRARY`

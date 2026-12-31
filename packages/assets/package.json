@@ -21,6 +21,10 @@
       "types": "./types/glyphs.d.ts",
       "default": "./src/glyphs/index.ts"
     },
+    "./board-map": {
+      "types": "./types/board-map.d.ts",
+      "default": "./src/board-map/index.ts"
+    },
     "./dungeon-maps": {
       "types": "./types/dungeon-maps.d.ts",
       "default": "./src/dungeon-maps/index.ts"

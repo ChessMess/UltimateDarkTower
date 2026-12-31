@@ -128,6 +128,16 @@ describe('App renders', () => {
     expect(container.querySelector('.related a[href="#/dungeon-layouts/cave-1"]')).not.toBeNull();
   });
 
+  it('lights a location on the board, and links the two', () => {
+    renderAt("#/board-locations/Ulamel's%20Hollow");
+    expect(container.querySelectorAll('.location-map img')).toHaveLength(2);
+    expect(
+      container.querySelector('.location-map a[href="#/art/board-map/ulamels-hollow"]'),
+    ).not.toBeNull();
+    renderAt('#/art/board-map/ulamels-hollow');
+    expect(container.querySelector('.related a[href^="#/board-locations/Ulamel"]')).not.toBeNull();
+  });
+
   it('turns the room marks off, and keeps them off on the next map', () => {
     renderAt('#/dungeon-layouts/cave-1');
     act(() => container.querySelector<HTMLInputElement>('.dungeon-map input')!.click());

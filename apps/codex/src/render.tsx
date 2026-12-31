@@ -8,6 +8,7 @@ import type { Dataset, Link, Row } from './datasets';
 import { DATASET_BY_ID } from './datasets';
 import { href, titleOf } from './search';
 import { DungeonMap } from './DungeonMap';
+import { LocationMap } from './LocationMap';
 
 /** Fields that are chrome, not content — already shown as the title or the card's header band. */
 const SUPPRESSED = new Set(['name', 'id', 'key', 'needsReview', 'sourceNote']);
@@ -204,6 +205,7 @@ export function Detail({ dataset, record }: { dataset: Dataset; record: Row }) {
       ) : null}
 
       {dataset.map ? <DungeonMap id={dataset.map(record)} /> : null}
+      {dataset.id === 'board-locations' ? <LocationMap name={dataset.key(record)} /> : null}
       <Fields record={record} />
       <Related links={links} />
 

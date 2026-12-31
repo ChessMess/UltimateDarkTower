@@ -67,11 +67,12 @@ a spot whose `id` is the old slot name, at the same coordinates; the `foe` spot 
 `adversary` and the `marker` spot additionally accepts `quest` (both previously hand-wired onto those
 anchors by the renderers, now expressed as data).
 
-| Export                 | Type                | Purpose                                                       |
-| ---------------------- | ------------------- | ------------------------------------------------------------- |
-| `BOARD_SPOTS`          | `BoardSpotMap`      | Per-location marked spots for token placement.                |
-| `RESERVED_TOKEN_TYPES` | `readonly string[]` | Built-in type ids usable in `accepts` with no registry entry. |
-| `BOARD_IMAGE_INFO`     | `BoardImageInfo`    | Board image dimensions + calibration metadata.                |
+| Export                 | Type                            | Purpose                                                       |
+| ---------------------- | ------------------------------- | ------------------------------------------------------------- |
+| `BOARD_SPOTS`          | `BoardSpotMap`                  | Per-location marked spots for token placement.                |
+| `RESERVED_TOKEN_TYPES` | `readonly string[]`             | Built-in type ids usable in `accepts` with no registry entry. |
+| `BOARD_IMAGE_INFO`     | `BoardImageInfo`                | Board image dimensions + calibration metadata.                |
+| `BOARD_MAP_PIECES`     | `Record<string, BoardMapPiece>` | Each location's piece of the official app's north-up map.     |
 
 Types: **`SpotPoint`** (`{ x: number; y: number }`, normalized 0–1), **`BoardSpot`**
 (`{ id: string; at: SpotPoint; accepts: readonly string[] }`), **`BoardSpotMap`**
