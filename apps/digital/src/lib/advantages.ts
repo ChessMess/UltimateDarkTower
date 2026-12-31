@@ -520,8 +520,8 @@ export function advantagesOf(
   };
 }
 
-/** The foes a hero could battle from their space, one of each kind. */
-export function rivalsOf(board: BoardState, pb: PlayerBoard, at: string): Rival[] {
+/** The spaces a hero could battle a foe on, their own first. */
+function reachOf(board: BoardState, pb: PlayerBoard, at: string): string[] {
   const sheet = heroSheet(pb.heroId, pb.homeKingdom);
   const reaches = (text = '') => /can Battle a foe on an adjacent space/.test(text);
   const far =
@@ -530,7 +530,13 @@ export function rivalsOf(board: BoardState, pb: PlayerBoard, at: string): Rival[
       pb.virtues.hero.some(
         (t, i) => t.active && !t.gone && reaches((swappedVirtue(t) ?? sheet.tiles[i])?.ability),
       ));
-  const spaces = far ? [at, ...neighborsOf(at)] : [at];
+  return far ? [at, ...neighborsOf(at)] : [at];
+}
+
+/** The foes a hero could battle from their space, one of each kind. */
+export function rivalsOf(board: BoardState, pb: PlayerBoard, at: string): Rival[] {
+  const sheet = heroSheet(pb.heroId, pb.homeKingdom);
+  const spaces = reachOf(board, pb, at);
   const hunts = sheet.printed.some((v) => /your quarry/.test(v.ability));
   const seen = new Map<string, Rival>();
   for (const l of spaces)
@@ -597,11 +603,17 @@ export function fighting(session: GameSession, board: BoardState, fight: Fight) 
     (turn && !near.includes(turn) && near.length === 1 ? near[0] : turn);
   if (!pb) return null;
   const tally = has(pb);
+  const at = board.tokens[pb.heroId]?.location;
+  const reach = at ? reachOf(board, pb, at) : [];
   return {
     hero: pb.heroId,
     heroes: boards.map((b) => [b.heroId, HERO_BY_ID[b.heroId]?.name ?? b.heroId]),
     count: tally?.total ?? null,
     cap: tally?.cap ?? MOST,
+    /** The foe is one of these. */
+    foes: Object.entries(board.tokens)
+      .filter(([, t]) => t.typeId === 'foe' && t.art === fight.foe && reach.includes(t.location))
+      .map(([id]) => id),
   };
 }
 

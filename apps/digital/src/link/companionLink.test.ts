@@ -16,6 +16,7 @@ function setup() {
   const host = {
     setup: vi.fn(),
     foe: vi.fn(),
+    gone: vi.fn(),
     turn: vi.fn(),
     status: vi.fn(),
     monuments: vi.fn(),
@@ -69,7 +70,13 @@ describe('companion link', () => {
       opener.postMessage.mock.calls.filter(([m]) => m.type === type).length;
     link.start();
     send({ type: 'load', game: 'g', state: null });
-    const now = { hero: 'spymaster', heroes: [['spymaster', 'Spymaster']], count: 3, cap: 10 };
+    const now = {
+      hero: 'spymaster',
+      heroes: [['spymaster', 'Spymaster']],
+      count: 3,
+      cap: 10,
+      foes: [],
+    };
     host.advantages.mockImplementation(() => ({ ...now }));
     link.changed();
     expect(posts('advantages')).toBe(0);
@@ -108,6 +115,9 @@ describe('companion link', () => {
     expect(last()).toMatchObject({ type: 'state', game: 'g', foe: 'a' });
     send({ type: 'foe', id: 'b', foe: 7 });
     expect(host.foe).toHaveBeenCalledOnce();
+    send({ type: 'gone', id: 'oreks-ca' });
+    send({ type: 'gone', id: 7 });
+    expect(host.gone.mock.calls).toEqual([['oreks-ca']]);
     send({ type: 'turn', month: 2, turn: 0 });
     send({ type: 'turn', month: '2', turn: 1 });
     send({ type: 'turn', month: 2, turn: 1 });

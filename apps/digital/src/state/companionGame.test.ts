@@ -5,13 +5,14 @@ import {
   buildingAt,
   markersAt,
   monumentAt,
+  neighborsOf,
   skullsAt,
   foesOf,
   heroesOf,
   skullTokenId,
 } from 'ultimatedarktowerboard';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BOARD_LOCATIONS } from '@/lib/udtData';
+import { BOARD_LOCATIONS, TREASURES } from '@/lib/udtData';
 import { advantagesOf, fighting, rivalFrom } from '@/lib/advantages';
 import { foundationAt } from '@/lib/monuments';
 import { deserializeSession, doomAt, powerCount, skullsLeft } from '@/session';
@@ -76,6 +77,18 @@ describe('a companion’s game', () => {
     // It's the Warlord's turn, but only the Spymaster is with the foe, and may still be told not to be the one.
     expect(now()).toMatchObject({ hero: 'spymaster', cap: 10 });
     expect(now({ hero: 'brutal-warlord' })).toMatchObject({ hero: 'brutal-warlord', count: null });
+    // Which foe it is: only one next door to a hero who can reach that far.
+    store().foeFromCompanion({ id: '2', foe: 'oreks', location: neighborsOf('Bone Hills')[0]! });
+    const [here, next] = foesOf(board()).map((f) => f.id);
+    expect(now()!.foes).toEqual([here]);
+    expect(now({ hero: 'brutal-warlord' })!.foes).not.toContain(here);
+    const reach = TREASURES.find((t) => /can Battle a foe on an adjacent/.test(t.text ?? ''))!.name;
+    const carry = (treasures: string[]) =>
+      store().updatePlayerBoard('spymaster', (pb) => ({ ...pb, treasures }));
+    carry([reach]);
+    expect(now()!.foes).toEqual([here, next]);
+    carry([]);
+    store().removeFoe(next!);
 
     const give = (list: 'potions' | 'treasures', name: string) =>
       store().updatePlayerBoard('spymaster', (pb) => ({ ...pb, [list]: [...pb[list], name] }));
@@ -298,6 +311,22 @@ describe('a companion’s game', () => {
     expect(skullsLeft(board(), 2)).toBe(left + 1);
     store().returnSkull('doom', 'east');
     expect(board().meta).toMatchObject({ skullsPending: 1 });
+  });
+
+  it('takes off the defeated foe it is told of, and nothing else', () => {
+    store().setupFromCompanion(SETUP);
+    store().placeHero('spymaster', 'Bone Hills');
+    store().foeFromCompanion({ id: '1', foe: 'oreks', location: 'Bone Hills' });
+    store().foeFromCompanion({ id: '2', foe: 'oreks', location: 'Rimeweald' });
+    const [first, second] = foesOf(board()).map((f) => f.id);
+    store().foeGoneFromCompanion('spymaster');
+    store().foeGoneFromCompanion('nobody');
+    expect(board().tokens.spymaster).toBeDefined();
+    store().foeGoneFromCompanion(second!);
+    store().foeGoneFromCompanion(second!);
+    expect(foesOf(board()).map((f) => f.id)).toEqual([first]);
+    // Its arrival was still being shown.
+    expect(store().arrival).toBeNull();
   });
 
   it('gives each level of foes the status it is told', () => {
