@@ -144,8 +144,8 @@ export function registerCreatorTools(server: McpServer): void {
       description:
         'Get a scenario-authoring reference document. example: a complete scenario that passes ' +
         'every validation layer, to copy and adapt. node-catalog: what each graph node kind does, ' +
-        'its props, and which kinds the engine runs (Creator-only kinds validate but fault in ' +
-        'simulation). schema: the full JSON Schema (large; prefer the example and catalog). Also ' +
+        'its props, and which kinds the engine runs (a scenario that uses any other kind ' +
+        'fails validation). schema: the full JSON Schema (large; prefer the example and catalog). Also ' +
         'available as udt-creator:// resources.',
       inputSchema: z.object({ name: z.enum(['example', 'node-catalog', 'schema']) }),
       annotations: { readOnlyHint: true },
@@ -177,7 +177,7 @@ export function registerCreatorTools(server: McpServer): void {
       title: 'Scenario Node Catalog',
       description:
         'What every graph node kind does, its props, and whether the engine runs it ' +
-        '(Creator-only kinds validate but fault in simulation).',
+        '(a scenario that uses any other kind fails validation).',
       mimeType: 'text/markdown',
       cacheHint: STATIC,
     },
@@ -224,7 +224,7 @@ export function registerCreatorPrompts(server: McpServer): void {
               'Work in small, checked steps:',
               '1. Read the node catalog (creator_get_doc "node-catalog") and the example ' +
                 '(creator_get_doc "example"). Build only with node kinds marked Implemented: ' +
-                'Creator-only kinds validate but make the simulation fault.',
+                'A scenario that uses a Creator-only kind fails validation.',
               '2. Look up real ids with creator_list_reference (adversaries, foes, heroes, ' +
                 'allies, locations) instead of inventing them.',
               '3. Start a draft with creator_new_scenario (from "scaffold" for a fresh ' +

@@ -81,6 +81,21 @@ describe('saveCurrent / saveCurrentAs', () => {
     expect(row.imageBytes).toBe(URL_A.length + URL_B.length);
   });
 
+  it('saves the art of a scenario that came with it, and of a copy of it', async () => {
+    store().loadScenario(scaffold(), false);
+    store().updateResourceImage('art-a', URL_A);
+    const imported = structuredClone(store().schemaDoc!);
+    store().clearScenario();
+    store().loadScenario(imported, false);
+    for (const save of [store().saveCurrent, () => store().saveCurrentAs('Copy')]) {
+      await save();
+      await store().refreshScenarioList();
+      const id = store().currentScenarioId!;
+      await store().openScenario(id);
+      expect(readImages(store().schemaDoc)).toEqual({ 'art-a': URL_A });
+    }
+  });
+
   it('is a no-op with no document', async () => {
     expect(await store().saveCurrent()).toBe(false);
   });

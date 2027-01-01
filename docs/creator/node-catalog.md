@@ -13,7 +13,7 @@ This document is reference-first:
 - `Implemented`: Executed by engine runtime in `packages/creator-engine/src/engine/nodes.ts`.
 - `Creator-only`: Available in schema/creator palette, but not interpreted by current engine runtime.
 - `Annotation`: Authoring/documentation node, never executed; special L3 validation rules.
-- `Partial`: Some contract exists, but runtime behavior is incomplete (currently `media.showImage`).
+- `Partial`: Some contract exists, but runtime behavior is incomplete (currently none).
 
 ## Sources Of Truth
 
@@ -77,76 +77,76 @@ Implemented nodes emit directives from this closed set:
 
 ## Quick Index
 
-| Kind                           | Category  | Status       | Await/Input            | Outputs                                                                     | Props                              |
-| ------------------------------ | --------- | ------------ | ---------------------- | --------------------------------------------------------------------------- | ---------------------------------- |
-| lifecycle.gameStart            | lifecycle | Implemented  | No                     | out                                                                         | Open                               |
-| lifecycle.importSeed           | lifecycle | Creator-only | No                     | out                                                                         | Open                               |
-| lifecycle.selectGameDifficulty | lifecycle | Creator-only | No                     | out                                                                         | Open                               |
-| lifecycle.selectAdversary      | lifecycle | Creator-only | No                     | out                                                                         | Open                               |
-| lifecycle.selectFoes           | lifecycle | Creator-only | No                     | out                                                                         | Open                               |
-| lifecycle.selectMainGoal       | lifecycle | Creator-only | No                     | out                                                                         | Open                               |
-| lifecycle.selectAlly           | lifecycle | Creator-only | No                     | out                                                                         | Open                               |
-| lifecycle.selectHero           | lifecycle | Implemented  | Yes (`heroSelect`)     | out                                                                         | Closed (heroIds)                   |
-| lifecycle.boardSetup           | lifecycle | Implemented  | No                     | out                                                                         | Closed (spawns)                    |
-| lifecycle.startMonth           | lifecycle | Implemented  | No                     | out                                                                         | Open                               |
-| lifecycle.playerTurn           | lifecycle | Implemented  | No                     | out                                                                         | Open                               |
-| lifecycle.actionStart          | lifecycle | Implemented  | No                     | out                                                                         | Open                               |
-| lifecycle.actionMiddle         | lifecycle | Implemented  | Yes (`action`)         | out,battle,dungeon,trade                                                    | Open                               |
-| lifecycle.actionEnd            | lifecycle | Implemented  | Yes (`skullCounter`)   | out                                                                         | Open                               |
-| lifecycle.newMonthCheck        | lifecycle | Implemented  | No                     | out                                                                         | Open                               |
-| lifecycle.newQuests            | lifecycle | Implemented  | No                     | out                                                                         | Open                               |
-| lifecycle.gameEnd              | lifecycle | Implemented  | No                     | won,lost (creator)                                                          | Open                               |
-| action.banner                  | action    | Implemented  | No                     | out                                                                         | Closed (title,body,splashResource) |
-| action.move                    | action    | Implemented  | Yes (`moveTarget`)     | out                                                                         | Open                               |
-| action.cleanse                 | action    | Implemented  | No                     | out                                                                         | Open                               |
-| action.battle                  | action    | Implemented  | Yes (`target`)         | out                                                                         | Open                               |
-| action.quest                   | action    | Implemented  | No                     | out                                                                         | Open                               |
-| action.reinforce               | action    | Implemented  | No                     | out                                                                         | Open                               |
-| action.skullDrop               | action    | Creator-only | No                     | out                                                                         | Open                               |
-| action.endTurn                 | action    | Creator-only | No                     | out                                                                         | Open                               |
-| action.trade                   | action    | Implemented  | Yes (`trade`)          | out                                                                         | Closed (from,to,give,receive)      |
-| battle.selectFoe               | battle    | Implemented  | Yes (`target`)         | out                                                                         | Open                               |
-| battle.cardSelect              | battle    | Creator-only | No                     | out                                                                         | Open                               |
-| battle.applyAdvantage          | battle    | Implemented  | Yes (`advantageSpend`) | out                                                                         | Open                               |
-| battle.retreat                 | battle    | Creator-only | No                     | out                                                                         | Open                               |
-| battle.end                     | battle    | Implemented  | No                     | out                                                                         | Open                               |
-| battle.removeFoeNoBattle       | battle    | Creator-only | No                     | out                                                                         | Open                               |
-| battle.foeStatus               | battle    | Creator-only | No                     | out                                                                         | Open                               |
-| dungeon.subflow                | dungeon   | Implemented  | No                     | enter,completed,left                                                        | Closed (dungeonId)                 |
-| dungeon.room                   | dungeon   | Implemented  | Depends on room        | dynamic (often N/E/S/W or out)                                              | Open                               |
-| dungeon.relicTower             | dungeon   | Creator-only | No                     | out                                                                         | Open                               |
-| event.router                   | event     | Implemented  | No                     | quest,foesStrike,foesSpawn,foesGrow,towerStirs,towerActs,companion,newWares | Open                               |
-| event.foesStrike               | event     | Implemented  | No                     | out                                                                         | Open                               |
-| event.foesSpawn                | event     | Implemented  | No                     | out                                                                         | Open                               |
-| event.foesGrow                 | event     | Implemented  | No                     | out                                                                         | Open                               |
-| event.towerStirs               | event     | Implemented  | No                     | out                                                                         | Open                               |
-| event.towerActs                | event     | Implemented  | No                     | out                                                                         | Open                               |
-| event.companion                | event     | Implemented  | No                     | out                                                                         | Closed (companionId,month)         |
-| event.newWares                 | event     | Implemented  | No                     | out                                                                         | Open                               |
-| event.readAloud                | event     | Implemented  | No                     | out                                                                         | Open                               |
-| trigger.schedule               | trigger   | Implemented  | No                     | out                                                                         | Closed (trigger)                   |
-| trigger.onState                | trigger   | Implemented  | No                     | out                                                                         | Closed (trigger)                   |
-| cond.check                     | cond      | Implemented  | No                     | pass,fail (creator)                                                         | Closed (condition)                 |
-| cond.branch                    | cond      | Implemented  | No                     | true,false                                                                  | Closed (condition)                 |
-| cond.glyphGate                 | cond      | Implemented  | No                     | match,nomatch (creator)                                                     | Open                               |
-| cond.random                    | cond      | Creator-only | No                     | out                                                                         | Open                               |
-| cond.setFlag                   | cond      | Creator-only | No                     | out                                                                         | Open                               |
-| effect.apply                   | effect    | Implemented  | No                     | out                                                                         | Closed (`effect` or `effects`)     |
-| tower.op                       | tower     | Implemented  | No                     | out                                                                         | Closed (towerOp)                   |
-| media.playVideo                | media     | Creator-only | No                     | out                                                                         | Open                               |
-| media.playSound                | media     | Creator-only | No                     | out                                                                         | Open                               |
-| media.showImage                | media     | Partial      | No                     | out                                                                         | Closed (imageRef)                  |
-| media.narration                | media     | Implemented  | No                     | out                                                                         | Closed (text)                      |
-| media.cutscene                 | media     | Creator-only | No                     | out                                                                         | Open                               |
-| winloss.mainGoal               | winloss   | Implemented  | No                     | out                                                                         | Closed (questId)                   |
-| winloss.winCondition           | winloss   | Implemented  | No                     | out                                                                         | Closed (condition)                 |
-| winloss.lossCondition          | winloss   | Implemented  | No                     | out                                                                         | Closed (condition)                 |
-| winloss.competitiveEnd         | winloss   | Creator-only | No                     | out                                                                         | Open                               |
-| util.linkOut                   | util      | Creator-only | No                     | out                                                                         | Open                               |
-| util.linkIn                    | util      | Creator-only | No                     | none                                                                        | Open                               |
-| util.group                     | util      | Annotation   | No                     | none                                                                        | Closed (nodeIds,color)             |
-| util.comment                   | util      | Annotation   | No                     | none                                                                        | Closed (empty object)              |
-| util.catch                     | util      | Creator-only | No                     | out                                                                         | Open                               |
+| Kind                           | Category  | Status       | Await/Input            | Outputs                                                                     | Props                                    |
+| ------------------------------ | --------- | ------------ | ---------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
+| lifecycle.gameStart            | lifecycle | Implemented  | No                     | out                                                                         | Open                                     |
+| lifecycle.importSeed           | lifecycle | Creator-only | No                     | out                                                                         | Open                                     |
+| lifecycle.selectGameDifficulty | lifecycle | Creator-only | No                     | out                                                                         | Open                                     |
+| lifecycle.selectAdversary      | lifecycle | Creator-only | No                     | out                                                                         | Open                                     |
+| lifecycle.selectFoes           | lifecycle | Creator-only | No                     | out                                                                         | Open                                     |
+| lifecycle.selectMainGoal       | lifecycle | Creator-only | No                     | out                                                                         | Open                                     |
+| lifecycle.selectAlly           | lifecycle | Creator-only | No                     | out                                                                         | Open                                     |
+| lifecycle.selectHero           | lifecycle | Implemented  | Yes (`heroSelect`)     | out                                                                         | Closed (heroIds)                         |
+| lifecycle.boardSetup           | lifecycle | Implemented  | No                     | out                                                                         | Closed (spawns)                          |
+| lifecycle.startMonth           | lifecycle | Implemented  | No                     | out                                                                         | Open                                     |
+| lifecycle.playerTurn           | lifecycle | Implemented  | No                     | out                                                                         | Open                                     |
+| lifecycle.actionStart          | lifecycle | Implemented  | No                     | out                                                                         | Open                                     |
+| lifecycle.actionMiddle         | lifecycle | Implemented  | Yes (`action`)         | out,battle,dungeon,trade                                                    | Open                                     |
+| lifecycle.actionEnd            | lifecycle | Implemented  | Yes (`skullCounter`)   | out                                                                         | Open                                     |
+| lifecycle.newMonthCheck        | lifecycle | Implemented  | No                     | out                                                                         | Open                                     |
+| lifecycle.newQuests            | lifecycle | Implemented  | No                     | out                                                                         | Open                                     |
+| lifecycle.gameEnd              | lifecycle | Implemented  | No                     | none                                                                        | Open                                     |
+| action.banner                  | action    | Implemented  | No                     | out                                                                         | Closed (title,body,splashResource)       |
+| action.move                    | action    | Implemented  | Yes (`moveTarget`)     | out                                                                         | Open                                     |
+| action.cleanse                 | action    | Implemented  | No                     | out                                                                         | Open                                     |
+| action.battle                  | action    | Implemented  | Yes (`target`)         | out                                                                         | Open                                     |
+| action.quest                   | action    | Implemented  | No                     | out                                                                         | Open                                     |
+| action.reinforce               | action    | Implemented  | No                     | out                                                                         | Open                                     |
+| action.skullDrop               | action    | Creator-only | No                     | out                                                                         | Open                                     |
+| action.endTurn                 | action    | Creator-only | No                     | out                                                                         | Open                                     |
+| action.trade                   | action    | Implemented  | Yes (`trade`)          | out                                                                         | Closed (from,to,give,receive)            |
+| battle.selectFoe               | battle    | Implemented  | Yes (`target`)         | out                                                                         | Open                                     |
+| battle.cardSelect              | battle    | Creator-only | No                     | out                                                                         | Open                                     |
+| battle.applyAdvantage          | battle    | Implemented  | Yes (`advantageSpend`) | out                                                                         | Open                                     |
+| battle.retreat                 | battle    | Creator-only | No                     | out                                                                         | Open                                     |
+| battle.end                     | battle    | Implemented  | No                     | out                                                                         | Open                                     |
+| battle.removeFoeNoBattle       | battle    | Creator-only | No                     | out                                                                         | Open                                     |
+| battle.foeStatus               | battle    | Creator-only | No                     | out                                                                         | Open                                     |
+| dungeon.subflow                | dungeon   | Implemented  | No                     | enter,completed,left                                                        | Closed (dungeonId)                       |
+| dungeon.room                   | dungeon   | Implemented  | Depends on room        | dynamic (often N/E/S/W or out)                                              | Open                                     |
+| dungeon.relicTower             | dungeon   | Creator-only | No                     | out                                                                         | Open                                     |
+| event.router                   | event     | Implemented  | No                     | quest,foesStrike,foesSpawn,foesGrow,towerStirs,towerActs,companion,newWares | Open                                     |
+| event.foesStrike               | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| event.foesSpawn                | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| event.foesGrow                 | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| event.towerStirs               | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| event.towerActs                | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| event.companion                | event     | Implemented  | No                     | out                                                                         | Closed (companionId,month)               |
+| event.newWares                 | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| event.readAloud                | event     | Implemented  | No                     | out                                                                         | Open                                     |
+| trigger.schedule               | trigger   | Implemented  | No                     | out                                                                         | Closed (trigger)                         |
+| trigger.onState                | trigger   | Implemented  | No                     | out                                                                         | Closed (trigger)                         |
+| cond.check                     | cond      | Implemented  | No                     | pass,fail (or out)                                                          | Closed (condition)                       |
+| cond.branch                    | cond      | Implemented  | No                     | true,false                                                                  | Closed (condition)                       |
+| cond.glyphGate                 | cond      | Implemented  | No                     | out,blocked                                                                 | Open                                     |
+| cond.random                    | cond      | Creator-only | No                     | out                                                                         | Open                                     |
+| cond.setFlag                   | cond      | Creator-only | No                     | out                                                                         | Open                                     |
+| effect.apply                   | effect    | Implemented  | No                     | out                                                                         | Closed (`effect` or `effects`)           |
+| tower.op                       | tower     | Implemented  | No                     | out                                                                         | Closed (towerOp)                         |
+| media.playVideo                | media     | Implemented  | No                     | out                                                                         | Closed (videoRef,text)                   |
+| media.playSound                | media     | Implemented  | No                     | out                                                                         | Closed (soundRef)                        |
+| media.showImage                | media     | Implemented  | No                     | out                                                                         | Closed (imageRef,text)                   |
+| media.narration                | media     | Implemented  | No                     | out                                                                         | Closed (text)                            |
+| media.cutscene                 | media     | Implemented  | No                     | out                                                                         | Closed (videoRef,imageRef,soundRef,text) |
+| winloss.mainGoal               | winloss   | Implemented  | No                     | out                                                                         | Closed (questId)                         |
+| winloss.winCondition           | winloss   | Implemented  | No                     | out                                                                         | Closed (condition)                       |
+| winloss.lossCondition          | winloss   | Implemented  | No                     | out                                                                         | Closed (condition)                       |
+| winloss.competitiveEnd         | winloss   | Creator-only | No                     | out                                                                         | Open                                     |
+| util.linkOut                   | util      | Creator-only | No                     | out                                                                         | Open                                     |
+| util.linkIn                    | util      | Creator-only | No                     | none                                                                        | Open                                     |
+| util.group                     | util      | Annotation   | No                     | none                                                                        | Closed (nodeIds,color)                   |
+| util.comment                   | util      | Annotation   | No                     | none                                                                        | Closed (empty object)                    |
+| util.catch                     | util      | Creator-only | No                     | out                                                                         | Open                                     |
 
 ## Lifecycle Nodes
 
@@ -229,13 +229,13 @@ Implemented nodes emit directives from this closed set:
 
 ## Condition Nodes
 
-| Node             | Purpose / Use                                      | Inputs | Outputs                       | Props                         | Runtime behavior                                                                       |
-| ---------------- | -------------------------------------------------- | ------ | ----------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| `cond.check`     | Assert condition must pass.                        | None   | creator exposes `pass`,`fail` | Closed: `condition` required  | Evaluates condition and throws if false.                                               |
-| `cond.branch`    | Branch on condition result.                        | None   | `true`,`false`                | Closed: `condition` required  | Evaluates condition and routes to matching port; faults if target is missing.          |
-| `cond.glyphGate` | Gate actions based on glyph facing and spirit tax. | None   | creator: `match`,`nomatch`    | Open (runtime reads `action`) | If gated and hero has spirit, consumes spirit and continues; else routes to `blocked`. |
-| `cond.random`    | Authoring random branch helper.                    | None   | `out`                         | Open                          | Creator-only; use `event.router` for runtime random routing.                           |
-| `cond.setFlag`   | Authoring helper for flag branching patterns.      | None   | `out`                         | Open                          | Creator-only; runtime flag mutation is typically via `effect.apply` + `flag.set`.      |
+| Node             | Purpose / Use                                      | Inputs | Outputs                  | Props                         | Runtime behavior                                                                       |
+| ---------------- | -------------------------------------------------- | ------ | ------------------------ | ----------------------------- | -------------------------------------------------------------------------------------- |
+| `cond.check`     | Assert condition must pass.                        | None   | `pass`,`fail` (or `out`) | Closed: `condition` required  | Takes `pass` or `fail`. Wired by `out` instead, a game stops if it's false.            |
+| `cond.branch`    | Branch on condition result.                        | None   | `true`,`false`           | Closed: `condition` required  | Evaluates condition and routes to matching port; faults if target is missing.          |
+| `cond.glyphGate` | Gate actions based on glyph facing and spirit tax. | None   | `out`,`blocked`          | Open (runtime reads `action`) | If gated and hero has spirit, consumes spirit and continues; else routes to `blocked`. |
+| `cond.random`    | Authoring random branch helper.                    | None   | `out`                    | Open                          | Creator-only; use `event.router` for runtime random routing.                           |
+| `cond.setFlag`   | Authoring helper for flag branching patterns.      | None   | `out`                    | Open                          | Creator-only; runtime flag mutation is typically via `effect.apply` + `flag.set`.      |
 
 ## Effect Nodes
 
@@ -251,13 +251,13 @@ Implemented nodes emit directives from this closed set:
 
 ## Media Nodes
 
-| Node              | Purpose / Use                       | Inputs | Outputs | Props                       | Runtime behavior                                                                          |
-| ----------------- | ----------------------------------- | ------ | ------- | --------------------------- | ----------------------------------------------------------------------------------------- |
-| `media.playVideo` | Authoring-time video playback node. | None   | `out`   | Open                        | Creator-only node.                                                                        |
-| `media.playSound` | Authoring-time sound playback node. | None   | `out`   | Open                        | Creator-only node.                                                                        |
-| `media.showImage` | Show image media in flow.           | None   | `out`   | Closed: `imageRef` required | Partial: schema has closed props, runtime implementation is not present in engine switch. |
-| `media.narration` | Narration media output.             | None   | `out`   | Closed: `text` required     | Implemented: emits `media.play` narration directive.                                      |
-| `media.cutscene`  | Composite cutscene authoring node.  | None   | `out`   | Open                        | Creator-only node.                                                                        |
+| Node              | Purpose / Use                                                      | Inputs | Outputs | Props                                                              | Runtime behavior                                                          |
+| ----------------- | ------------------------------------------------------------------ | ------ | ------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `media.playVideo` | Play a video from the scenario, or from a link.                    | None   | `out`   | Closed: `videoRef` required, `text`                                | Emits `media.play` (`video`). The game goes on; the app shows it in turn. |
+| `media.playSound` | Play a sound from the app (the tower's own sounds are `tower.op`). | None   | `out`   | Closed: `soundRef` required                                        | Emits `media.play` (`sound`).                                             |
+| `media.showImage` | Show a picture, with words under it.                               | None   | `out`   | Closed: `imageRef` required, `text`                                | Emits `media.play` (`image`).                                             |
+| `media.narration` | Narration media output.                                            | None   | `out`   | Closed: `text` required                                            | Implemented: emits `media.play` narration directive.                      |
+| `media.cutscene`  | A video, or a picture with words and sound, filling the screen.    | None   | `out`   | Closed: at least one of `videoRef`, `imageRef`, `soundRef`, `text` | Emits `media.play` (`cutscene`).                                          |
 
 ## Winloss Nodes
 
@@ -322,23 +322,10 @@ Use `util.comment` and `util.group` for in-canvas documentation. Do not wire to 
 
 ## Known Gaps And Mismatches
 
-Current known contract mismatches worth tracking:
-
-1. `media.showImage`
-
-- Schema defines closed props (`imageRef`), but runtime switch does not implement this kind.
-- Result: valid schema node can still fault at runtime (`node kind not implemented in MVP slice`).
-
-2. `cond.glyphGate` output naming
-
-- Creator handle map advertises `match`/`nomatch`.
-- Runtime logic uses `out` and `blocked` when gated behavior is evaluated.
-- Authors should treat this node carefully until naming is unified.
-
-3. `lifecycle.gameEnd` creator outputs vs runtime
-
-- Creator exposes `won`/`lost` outputs.
-- Runtime implementation terminates directly and does not route by wire.
+- The `Creator-only` kinds above have no engine behavior. The Creator leaves them out of its palette, and L3
+  rejects a scenario that uses one, because a game would stop there. The list is `UNSUPPORTED_KINDS` in
+  `packages/creator-adapters/src/validate-graph.ts`.
+- `cond.glyphGate` is the only thing that charges for a glyph. The full-turn action list doesn't on its own.
 
 ## Maintenance Checklist
 

@@ -46,10 +46,15 @@ export function defaultInputFor(awaiting: InputRequest, state: EngineState): Inp
     }
     case 'target': {
       const adv = state.adversary;
-      if (adv?.spawned && !adv.defeated) {
+      // the full turn refuses a battle with anyone who isn't on the hero's space
+      const here = state.heroes[state.clock.activeHero]?.location;
+      const full = state._setup?.fullTurn;
+      if (adv?.spawned && !adv.defeated && (!full || adv.location === here)) {
         return { requestId: 'target', value: { adversary: true }, kind: 'decision' };
       }
-      const foe = state.foes.find((f) => f.location != null) ?? state.foes[0];
+      const foe = full
+        ? state.foes.find((f) => f.location != null && f.location === here)
+        : (state.foes.find((f) => f.location != null) ?? state.foes[0]);
       return { requestId: 'target', value: foe ? { foeId: foe.foeId } : {}, kind: 'decision' };
     }
     case 'advantageSpend':

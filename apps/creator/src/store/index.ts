@@ -27,6 +27,7 @@ import {
   NODE_H,
   type CreatorNode,
 } from '../utils/serializer';
+import { asObj } from '../utils/objectHelpers';
 import { slugify } from '../utils/scaffold';
 import { isSupportedSchemaVersion } from '../utils/schemaVersion';
 import { runValidation } from '../utils/validation';
@@ -40,6 +41,9 @@ import { activeBoardId } from '../boards/shared';
 
 // The center workspace view. The deck-builder-first-class switcher accommodates the dungeon builder.
 export type CenterView = 'canvas' | 'decks' | 'dungeons' | 'boards';
+
+/** The kinds of file a media step can use, as library.resources names them. */
+export type ResourceKind = 'images' | 'sounds' | 'videos';
 
 interface CreatorStore {
   schemaDoc: ScenarioDoc | null;
@@ -164,6 +168,8 @@ interface CreatorStore {
   updateLibraryCards: (cards: Record<string, unknown>) => void;
   updateLibraryDecks: (decks: Record<string, unknown>) => void;
   updateResourceImage: (id: string, dataUrlOrNull: string | null) => void;
+  /** Adds a picture, sound or video to the scenario: a data URL, or a link to one. Null removes it. */
+  setResource: (kind: ResourceKind, id: string, uri: string | null) => void;
   // Bulk image write — one revalidate for the whole patch. Prefer this over looping
   // updateResourceImage, which is O(N²) in bytes (see the implementation).
   updateResourceImages: (patch: Record<string, string | null>) => void;
@@ -251,7 +257,14 @@ interface CreatorStore {
   applyAgentDoc: (doc: ScenarioDoc) => void;
 }
 
-let _nodeCounter = 0;
+/** An id for a new node: lower case, as the schema asks, and not one the document has already. */
+const newNodeId = (kind: string, doc: ScenarioDoc): string => {
+  const base = `n-${kind.replace('.', '-').toLowerCase()}`;
+  const taken = new Set(doc.graph.nodes.map((n) => n.id));
+  let k = 1;
+  while (taken.has(`${base}-${k}`)) k += 1;
+  return `${base}-${k}`;
+};
 
 function deriveRF(doc: ScenarioDoc): { nodes: CreatorNode[]; edges: Edge[] } {
   return schemaToFlow(doc);
@@ -600,7 +613,14 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
     const id = newScenarioId();
     // Retitle before the write so the stored document and its meta row agree.
     const retitled: ScenarioDoc = { ...schemaDoc, meta: { ...schemaDoc.meta, title } };
-    set({ schemaDoc: retitled, rfNodes, rfEdges, currentScenarioId: id });
+    // The new entry has no images on disk yet, whatever was loaded or saved under another id.
+    set({
+      schemaDoc: retitled,
+      rfNodes,
+      rfEdges,
+      currentScenarioId: id,
+      lastSavedImages: undefined,
+    });
     // A brand-new library entry is the moment to ask for durable storage. Ignore the answer:
     // a denial is not an error, it just means Export stays the only durable copy.
     void requestPersistence();
@@ -688,8 +708,7 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
   addNode(kind, position) {
     const { schemaDoc } = get();
     if (!schemaDoc) return;
-    _nodeCounter += 1;
-    const id = `n-${kind.replace('.', '-')}-${_nodeCounter}`;
+    const id = newNodeId(kind, schemaDoc);
     const newNode: SchemaNode =
       kind === 'util.group' ? { id, kind, props: { nodeIds: [] } } : { id, kind };
     const updated: ScenarioDoc = {
@@ -699,7 +718,7 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
     const { nodes: derivedNodes, edges } = deriveRF(updated);
     // Set position for the new node
     const nodes = derivedNodes.map((n) => (n.id === id ? { ...n, position } : n));
-    commitDoc(get, set, updated, { nodes, edges });
+    commitDoc(get, set, updated, { nodes, edges, extra: { selectedNodeId: id } });
   },
 
   deleteNode(id) {
@@ -743,12 +762,14 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
   updateNodeProps(id, props) {
     const { schemaDoc } = get();
     if (!schemaDoc) return;
+    const merged = (old: SchemaNode['props']) =>
+      Object.fromEntries(Object.entries({ ...old, ...props }).filter(([, v]) => v !== undefined));
     const updated: ScenarioDoc = {
       ...schemaDoc,
       graph: {
         ...schemaDoc.graph,
         nodes: schemaDoc.graph.nodes.map((n) =>
-          n.id === id ? { ...n, props: { ...n.props, ...props } } : n,
+          n.id === id ? { ...n, props: merged(n.props) } : n,
         ),
       },
     };
@@ -1070,6 +1091,18 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
     });
   },
 
+  setResource(kind, id, uri) {
+    if (kind === 'images') return get().updateResourceImage(id, uri);
+    commitLibrary(get, set, (library) => {
+      const resources = { ...asObj(library.resources) };
+      const files = { ...asObj(resources[kind]) };
+      if (uri) files[id] = uri;
+      else delete files[id];
+      setOrDeleteKey(resources, kind, files);
+      setOrDeleteKey(library, 'resources', resources);
+    });
+  },
+
   // library.dungeons is scenario-wide (schema 0.4.4). Unlike the deck mutators, this also re-syncs
   // the dungeon.room graph nodes — but subflow-gated (syncDungeonNodes): only a dungeon a
   // dungeon.subflow references materializes room nodes, so defining a dungeon never orphans nodes.
@@ -1233,8 +1266,7 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
   createGroup(nodeIds) {
     const { schemaDoc } = get();
     if (!schemaDoc || nodeIds.length === 0) return;
-    _nodeCounter += 1;
-    const id = `n-util-group-${_nodeCounter}`;
+    const id = newNodeId('util.group', schemaDoc);
     const newNode: SchemaNode = {
       id,
       kind: 'util.group',

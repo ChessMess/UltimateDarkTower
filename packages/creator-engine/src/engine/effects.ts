@@ -5,6 +5,7 @@
 
 import pcg32 from '../pcg32';
 import { dir, fault } from './core';
+import { SEALS, recomputeGlyphFacing } from './glyph';
 import type {
   EngineState,
   Effect,
@@ -239,7 +240,7 @@ export function applyEffect(
         args: { foeId: state.adversary.foeId, location: state.adversary.location },
       });
       dir(directives, 'tower.program', {
-        ops: [{ channel: 'light.named', sequenceId: 'adversaryReveal' }],
+        ops: [{ channel: 'light.named', sequenceId: 'gloat01' }],
       });
       ui({ adversarySpawned: true, adversaryLocation: state.adversary.location });
       raiseEvent(state, directives, 'adversarySpawned');
@@ -362,9 +363,24 @@ export function applyEffect(
     }
     case 'skull.remove': {
       const e = eff;
-      state.skulls.supply += e.count;
-      state.skulls.onBoard = Math.max(0, state.skulls.onBoard - e.count);
-      dir(directives, 'board.mutate', { command: 'removeSkull', args: { count: e.count } });
+      if (state.buildings) {
+        // registry model: they come off the buildings, the fullest first, and no more than are there
+        for (let i = 0; i < e.count; i++) {
+          const b = state.buildings.reduce((m, x) => (x.skulls > m.skulls ? x : m));
+          if (!b.skulls) break;
+          b.skulls -= 1;
+          state.skulls.supply += 1;
+          state.skulls.onBoard = Math.max(0, state.skulls.onBoard - 1);
+          dir(directives, 'board.mutate', {
+            command: 'removeSkull',
+            args: { count: 1, location: b.location },
+          });
+        }
+      } else {
+        state.skulls.supply += e.count;
+        state.skulls.onBoard = Math.max(0, state.skulls.onBoard - e.count);
+        dir(directives, 'board.mutate', { command: 'removeSkull', args: { count: e.count } });
+      }
       ui({ supply: state.skulls.supply });
       break;
     }
@@ -500,9 +516,20 @@ export function applyEffect(
     }
     case 'seal.remove': {
       const e = eff;
-      const seal = e.seal || state.sealsRemoved + 1 + '-north'; // engine/scenario/player-chosen (not observed, §3.4)
+      // the scenario's choice, or any seal still on the tower (not observed, §3.4)
+      let seal = e.seal;
+      if (!seal) {
+        const left = SEALS.filter((s) => !state.brokenSeals.includes(s));
+        if (!left.length) break;
+        const rng = pcg32.deserialize(state.rng);
+        seal = left[pcg32.nextRange(rng, 0, left.length - 1)];
+        state.rng = pcg32.serialize(rng);
+      }
+      // one that's already off can't come off again
+      if (state.brokenSeals.includes(seal)) break;
       state.sealsRemoved += 1;
-      if (!state.brokenSeals.includes(seal)) state.brokenSeals.push(seal);
+      state.brokenSeals.push(seal);
+      recomputeGlyphFacing(state);
       raiseEvent(state, directives, 'sealRemoved');
       dir(directives, 'tower.program', { ops: [{ channel: 'seal.break', seal }] });
       dir(directives, 'tower.program', {
@@ -518,8 +545,12 @@ export function applyEffect(
     case 'seal.replace': {
       const e = eff;
       const seal = e.seal;
+      // one that's still on can't be put back
+      if (!state.brokenSeals.includes(seal)) break;
       state.brokenSeals = state.brokenSeals.filter((s) => s !== seal);
       state.sealsRemoved = Math.max(0, state.sealsRemoved - 1);
+      recomputeGlyphFacing(state);
+      dir(directives, 'tower.program', { ops: [{ channel: 'seal.replace', seal }] });
       dir(directives, 'tower.program', {
         brokenSeals: state.brokenSeals.slice(),
         target: 'display',

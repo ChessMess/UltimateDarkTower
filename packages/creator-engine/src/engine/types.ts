@@ -228,7 +228,8 @@ export interface RngState {
 
 export interface TowerMirror {
   drums: [number, number, number];
-  glyphFacing: Record<string, string | null>;
+  /** the revealed glyphs facing each kingdom; a bare string is a save from before 0.8.0 */
+  glyphFacing: Record<string, string | string[] | null>;
   calibrated: boolean;
 }
 
@@ -569,6 +570,10 @@ export type EngineNode =
   | PropslessNode<'battle.applyAdvantage'>
   | PropslessNode<'battle.end'>
   | (NodeBase & { kind: 'media.narration'; props: { text: string } })
+  | (NodeBase & { kind: 'media.playVideo'; props: MediaProps })
+  | (NodeBase & { kind: 'media.playSound'; props: MediaProps })
+  | (NodeBase & { kind: 'media.showImage'; props: MediaProps })
+  | (NodeBase & { kind: 'media.cutscene'; props: MediaProps })
   | (NodeBase & { kind: 'dungeon.subflow'; props: { dungeonId: string } })
   // roomId read defensively in dungeon.ts (faults if absent); golden always authors it
   | (NodeBase & { kind: 'dungeon.room'; props?: { roomId: string } })
@@ -716,10 +721,18 @@ export interface LogEntryDirective {
   [k: string]: unknown;
 }
 
-export interface MediaPlayDirective {
+/** What a media node shows or plays: keys of library.resources.videos / images / sounds, and words. */
+export interface MediaProps {
+  videoRef?: string;
+  imageRef?: string;
+  soundRef?: string;
+  text?: string;
+}
+
+/** `media`: narration, video, sound, image or cutscene. Carries resource keys; the app resolves them. */
+export interface MediaPlayDirective extends MediaProps {
   type: 'media.play';
   media: string;
-  text?: string;
 }
 
 export type Directive =

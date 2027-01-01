@@ -546,7 +546,7 @@ const goldenAuthoredLossResource = cloneAuthoredLossResource();
 // A FOURTH authored-loss clone (engine-notes v0.8 / corpus task 2) on the `sealsRemoved` subject —
 // completing the schema-valid ∩ engine-supported condition set (resource/flag/counter/sealsRemoved).
 // evalCondition's `sealsRemoved` branch reads the engine-owned `state.sealsRemoved` mirror, which the
-// `seal.remove` EFFECT advances (engine.js: state.sealsRemoved += 1, pushes a default seal id "(n)-north"
+// `seal.remove` EFFECT advances (engine.js: state.sealsRemoved += 1, pushes a seal drawn from those left
 // into state.brokenSeals, raises a `sealRemoved` event). The golden slice authors NO native seal-break
 // (no action choice and no quest/room/building effect touches a seal), so — unlike the flag clone, which
 // reused an existing room's flag.set — this clone must SUPPLY the driver. It does so the minimal,

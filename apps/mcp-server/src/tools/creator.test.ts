@@ -93,7 +93,7 @@ describe('creator tools over MCP', () => {
   const orphan = broken((d) =>
     d.graph.nodes.push({ id: 'n-orphan', kind: 'action.banner', wires: { out: [] } }),
   );
-  // A Creator-only kind (validates, but the engine has no implementation) on the start path.
+  // A Creator-only kind (fails validation: the engine has no implementation) on the start path.
   const creatorOnly = broken((d) => {
     d.graph.nodes[0].wires = { out: ['n-ally'] };
     d.graph.nodes.push({

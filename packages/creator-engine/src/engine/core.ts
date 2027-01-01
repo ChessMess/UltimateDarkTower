@@ -4,7 +4,7 @@
 
 import type { EngineState, Directive, Kingdom } from './types';
 
-export const ENGINE_VERSION = '0.7.0';
+export const ENGINE_VERSION = '0.8.0';
 
 // The four board kingdoms in canonical clockwise order (schema $defs/kingdom). Seating, home-kingdom
 // ownership, and the dormant-kingdom complement (§3.1) are all derived from this order so that two

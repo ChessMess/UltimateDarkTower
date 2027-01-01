@@ -753,7 +753,7 @@ ok(
 // goldenAuthoredLossSeal is the last of the four schema-valid ∩ engine-supported subjects. The golden
 // slice authors no native seal-break, so this clone SUPPLIES the driver the minimal way: it splices an
 // `effect.apply` node carrying [{op:"seal.remove"}] just ahead of the guard, so each plain action breaks
-// one seal (state.sealsRemoved += 1, a default "(n)-north" id into state.brokenSeals, a `sealRemoved`
+// one seal (state.sealsRemoved += 1, a seal drawn from those left into state.brokenSeals, a `sealRemoved`
 // event). The guard reads `sealsRemoved gte 2` and fires on the SECOND break. The hardware face of seals
 // is adapter-deferred (the seal.remove tower.program/ui.prompt directives are merely QUEUED headless),
 // but the state.sealsRemoved field is engine-owned and lockstep-deterministic — so the path is fully
@@ -777,8 +777,9 @@ ok(
   asF.state.sealsRemoved === 2,
 );
 ok(
-  'authored loss (sealsRemoved): brokenSeals tracks the two engine-defaulted seal ids',
-  JSON.stringify(asF.state.brokenSeals) === JSON.stringify(['1-north', '2-north']),
+  'authored loss (sealsRemoved): brokenSeals tracks two different seals, by ids the tower can show',
+  new Set(asF.state.brokenSeals).size === 2 &&
+    asF.state.brokenSeals.every((s) => /^(north|east|south|west):(top|middle|bottom)$/.test(s)),
 );
 ok(
   'authored loss (sealsRemoved): a gameLost directive carries the authored reason',

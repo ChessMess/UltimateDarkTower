@@ -1,0 +1,120 @@
+{
+  "beat the adversary": {
+    "ends": "adversary-defeated",
+    "seed": "everything",
+    "answers": {
+      "moveTarget": [
+        {
+          "to": "Egan's End"
+        },
+        {
+          "to": "Dayside"
+        },
+        {
+          "to": "the-tower"
+        }
+      ],
+      "target": [
+        {
+          "foeId": "brigands"
+        },
+        {
+          "adversary": true
+        }
+      ],
+      "action": [
+        "banner",
+        "move",
+        {
+          "choice": "reinforce",
+          "enhanced": true
+        },
+        "dungeon",
+        "trade",
+        "endTurn",
+        {
+          "choice": "quest",
+          "questId": "recover-azkols-treasures"
+        },
+        "endTurn",
+        "move",
+        "battle"
+      ],
+      "battleCard": [
+        {
+          "reveal": true
+        },
+        {
+          "improve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "dungeonRoomAdvantage": [
+        {
+          "improve": true
+        }
+      ],
+      "dungeonMove": [
+        {
+          "direction": "E"
+        },
+        {
+          "direction": "E"
+        }
+      ],
+      "skullCounter": [
+        {
+          "count": 2,
+          "placements": [
+            {
+              "kingdom": "north",
+              "type": "citadel"
+            },
+            {
+              "kingdom": "west",
+              "type": "village"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "placements": [
+            {
+              "kingdom": "north",
+              "type": "citadel"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "win the test": {
+    "ends": "win-condition",
+    "seed": "won",
+    "answers": {
+      "moveTarget": [
+        {
+          "to": "Egan's End"
+        }
+      ],
+      "target": [
+        {
+          "foeId": "brigands"
+        }
+      ],
+      "action": [
+        {
+          "choice": "quest",
+          "questId": "win-the-test"
+        }
+      ]
+    }
+  },
+  "run out of time": {
+    "ends": "out-of-time",
+    "seed": "plain",
+    "answers": {}
+  }
+}

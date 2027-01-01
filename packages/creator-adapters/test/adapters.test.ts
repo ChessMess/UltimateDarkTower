@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { validateRefs } from '../src/validate-refs';
 import { validateGraph } from '../src/validate-graph';
 import { createResolver } from '../src/resolver';
+import { createDisplayAdapter } from '../src/display';
 
 // Minimal golden fixture (matches packages/creator-schema/test/fixtures.js `base`)
 const golden = {
@@ -80,8 +81,8 @@ const golden = {
   graph: {
     entry: 'n-start',
     nodes: [
-      { id: 'n-start', kind: 'lifecycle.gameStart', wires: { out: ['n-import'] } },
-      { id: 'n-import', kind: 'lifecycle.importSeed', wires: { out: ['n-eff'] } },
+      { id: 'n-start', kind: 'lifecycle.gameStart', wires: { out: ['n-month'] } },
+      { id: 'n-month', kind: 'lifecycle.startMonth', wires: { out: ['n-eff'] } },
       {
         id: 'n-eff',
         kind: 'effect.apply',
@@ -262,6 +263,30 @@ describe('validateRefs (L2)', () => {
 });
 
 // ---- L3 tests ----
+
+describe('steps a game would stop at', () => {
+  const withNode = (node: object) => {
+    const doc = structuredClone(golden) as unknown as {
+      graph: { nodes: { wires?: object }[] };
+      library: { resources?: object };
+    };
+    doc.graph.nodes.at(-1)!.wires = { out: ['n-x'] };
+    doc.graph.nodes.push({ id: 'n-x', ...node } as object);
+    return doc;
+  };
+
+  it('rejects a kind the engine cannot run', () => {
+    const { errors } = validateGraph(withNode({ kind: 'cond.random' }));
+    expect(errors).toEqual([expect.stringContaining('cond.random')]);
+  });
+
+  it('rejects media that is not in the scenario, and accepts media that is', () => {
+    const doc = withNode({ kind: 'media.playVideo', props: { videoRef: 'intro' } });
+    expect(validateRefs(doc).errors).toEqual([expect.stringContaining('"intro"')]);
+    doc.library.resources = { videos: { intro: 'https://example.com/intro.mp4' } };
+    expect(validateRefs(doc).ok).toBe(true);
+  });
+});
 
 describe('validateGraph (L3)', () => {
   it('accepts the golden fixture', () => {
@@ -585,8 +610,25 @@ describe('dungeon L3 structural + graph checks', () => {
 
 // ---- resolver tests ----
 
+describe('tower steps', () => {
+  it('turns the named drum to its side, and plays a chosen clip', () => {
+    const display = createDisplayAdapter({ resolver: createResolver() });
+    display.program([{ channel: 'drum.rotate', level: 'middle', to: 'east' }]);
+    expect(display.getTowerState().drum.map((d) => d.position)).toEqual([0, 1, 0]);
+    // byte 0 is the command; the clip is packed after the drums and lights
+    const [{ data }] = display.program([{ channel: 'sound', clipIndex: 7 } as never]).snapshots;
+    const [{ data: none }] = display.program([]).snapshots;
+    expect(data).not.toEqual(none);
+  });
+});
+
 describe('createResolver', () => {
   const resolver = createResolver();
+
+  it('finds any clip of a category the engine asks for', () => {
+    for (const c of ['Battle', 'Dungeon']) expect(resolver.resolveAudio(c)?.category).toBe(c);
+    expect(resolver.resolveAudio('nothing')).toBeNull();
+  });
 
   it('resolves a known foe', () => {
     const foe = resolver.resolveFoe('brigands');

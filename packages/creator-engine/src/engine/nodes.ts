@@ -6,11 +6,35 @@ import pcg32 from '../pcg32';
 import { dir, fault } from './core';
 import { evalCondition } from './conditions';
 import { FOE_LADDER, applyEffect, completeQuest, loseGame, winGame } from './effects';
-import { homeKingdomOf, deriveGlyphFacing, recomputeGlyphFacing } from './glyph';
+import { homeKingdomOf, deriveGlyphFacing, turnDrums } from './glyph';
 import { resetLatches } from './turn';
 import { dungeonState, resolveRoomEntry } from './dungeon';
 import { emitBattlePrompt } from './battle';
-import type { EngineState, Directive, EngineNode, NodeResult } from './types';
+import type { EngineState, Directive, EngineNode, NodeResult, TowerChannelOp } from './types';
+
+const MEDIA = {
+  'media.playVideo': 'video',
+  'media.playSound': 'sound',
+  'media.showImage': 'image',
+  'media.cutscene': 'cutscene',
+} as const;
+
+/** An authored tower step. Seals and drums go through the rules, so the engine knows how the tower stands. */
+function towerOp(
+  op: TowerChannelOp,
+  state: EngineState,
+  directives: Directive[],
+  next: string | undefined,
+): NodeResult {
+  if (op.channel === 'drum.rotate' || op.channel === 'rotationBundle')
+    turnDrums(state, directives, op.level as string | undefined);
+  else if (op.channel === 'seal.break')
+    applyEffect({ op: 'seal.remove', seal: op.seal }, state, directives);
+  else if (op.channel === 'seal.replace')
+    applyEffect({ op: 'seal.replace', seal: op.seal }, state, directives);
+  else dir(directives, 'tower.program', { ops: [op] });
+  return { goto: next };
+}
 
 // ---------- node interpretation (§4.2) ----------
 // Returns {goto} | {await:{request,ctx}} | {terminal} | {end}.
@@ -265,8 +289,7 @@ export function interpretNode(
       return { goto: next };
     }
     case 'tower.op':
-      dir(directives, 'tower.program', { ops: [node.props.towerOp] });
-      return { goto: next };
+      return towerOp(node.props.towerOp, state, directives, next);
     case 'cond.branch': {
       const truthy = evalCondition(node.props.condition, state);
       const port = truthy ? 'true' : 'false';
@@ -274,10 +297,13 @@ export function interpretNode(
       if (!tgt) throw fault("cond.branch missing '" + port + "' port at " + node.id);
       return { goto: tgt };
     }
-    case 'cond.check':
-      if (!evalCondition(node.props.condition, state))
-        throw fault('cond.check failed at ' + node.id);
-      return { goto: next };
+    case 'cond.check': {
+      // `pass`/`fail` ports; a bare `out` is a guard that faults when the condition doesn't hold
+      const pass = evalCondition(node.props.condition, state);
+      const tgt = node.wires?.[pass ? 'pass' : 'fail']?.[0] ?? (pass ? next : undefined);
+      if (!pass && !tgt) throw fault('cond.check failed at ' + node.id);
+      return { goto: tgt };
+    }
     case 'winloss.mainGoal':
       return { goto: next };
     case 'winloss.winCondition':
@@ -333,6 +359,15 @@ export function interpretNode(
     case 'media.narration':
       dir(directives, 'media.play', { media: 'narration', text: node.props.text });
       return { goto: next };
+    case 'media.playVideo':
+    case 'media.playSound':
+    case 'media.showImage':
+    case 'media.cutscene': {
+      const { videoRef, imageRef, soundRef, text } = node.props;
+      const media = MEDIA[node.kind];
+      dir(directives, 'media.play', { media, videoRef, imageRef, soundRef, text });
+      return { goto: next };
+    }
     // ----- dungeon subflow (§4 row 157; catalog §5) -----
     case 'dungeon.subflow': {
       const dId = node.props.dungeonId;
@@ -369,7 +404,7 @@ export function interpretNode(
       const action = node.props.action; // banner|quest|battle|reinforce|cleanse ($defs/glyph)
       const heroId = state.clock.activeHero;
       const home = homeKingdomOf(state, heroId);
-      const gated = home && deriveGlyphFacing(state)[home] === action;
+      const gated = home && [deriveGlyphFacing(state)[home]].flat().includes(action);
       if (!gated) return { goto: (node.wires!.out || [])[0] };
       const hero = state.heroes[heroId];
       if ((hero.spirit || 0) >= 1) {
@@ -434,10 +469,7 @@ export function interpretNode(
       return { goto: next };
     }
     case 'event.towerStirs': {
-      dir(directives, 'tower.program', {
-        ops: [{ channel: 'drum.rotate', level: (node.props || {}).level || 'top' }],
-      });
-      recomputeGlyphFacing(state);
+      turnDrums(state, directives, (node.props || {}).level);
       if ((node.props || {}).removeSeal) applyEffect({ op: 'seal.remove' }, state, directives);
       dir(directives, 'log.entry', { event: 'towerStirs' });
       return { goto: next };
@@ -471,7 +503,8 @@ export function interpretNode(
       dir(directives, 'media.play', { media: 'narration', text: (node.props || {}).text });
       return { goto: next };
     case 'event.router': {
-      const outs = (node.wires && node.wires.out) || [];
+      // every wired port, as the Creator names one for each kind of event
+      const outs = Object.values(node.wires || {}).flat();
       if (!outs.length) return {};
       const rng = pcg32.deserialize(state.rng);
       const pick = pcg32.nextRange(rng, 0, outs.length - 1);

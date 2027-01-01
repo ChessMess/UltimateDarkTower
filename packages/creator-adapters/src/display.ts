@@ -8,7 +8,7 @@ import {
   TOWER_COMMAND_PACKET_SIZE,
   STATE_DATA_LENGTH,
   TOWER_COMMANDS,
-  drumPositionCmds,
+  TOWER_SIDES,
 } from 'ultimatedarktower';
 import type { TowerState, SealIdentifier, TowerSide, TowerLevels } from 'ultimatedarktower';
 import type { TowerRenderView } from 'ultimatedarktowerdisplay';
@@ -37,9 +37,11 @@ export interface DisplayAdapter {
 }
 
 const DRUM_INDEX: Record<string, number> = { top: 0, middle: 1, bottom: 2 };
+const SIDES: readonly string[] = TOWER_SIDES;
+/** A side as the tower counts it: 0 north, 1 east, 2 south, 3 west. */
+const drumPosition = (side = 'north') => Math.max(0, SIDES.indexOf(side));
 const TICKS_TO_MS = 20; // 50 Hz tower update rate
 
-const TOWER_SIDES = new Set<string>(['north', 'south', 'east', 'west']);
 const TOWER_LEVELS = new Set<string>(['top', 'middle', 'bottom']);
 
 // Parses seal identifiers in "side:level" format (e.g. "north:top").
@@ -49,7 +51,7 @@ function parseSealId(id: string): SealIdentifier | null {
   if (colon === -1) return null;
   const side = id.slice(0, colon);
   const level = id.slice(colon + 1);
-  if (TOWER_SIDES.has(side) && TOWER_LEVELS.has(level)) {
+  if (SIDES.includes(side) && TOWER_LEVELS.has(level)) {
     return { side: side as TowerSide, level: level as TowerLevels };
   }
   return null;
@@ -90,7 +92,11 @@ export function createDisplayAdapter(opts: {
         }
 
         case 'sound': {
-          const audio = opts.resolver.resolveAudio(op.category);
+          const { category, clipIndex } = op as { category?: string; clipIndex?: number };
+          const audio =
+            clipIndex !== undefined
+              ? { value: clipIndex }
+              : opts.resolver.resolveAudio(category ?? '');
           if (audio !== null) {
             current.audio = { sample: audio.value, loop: false, volume: 0 };
             view?.playSample(audio.value);
@@ -99,16 +105,17 @@ export function createDisplayAdapter(opts: {
         }
 
         case 'drum.rotate': {
-          const o = op as { channel: 'drum.rotate'; drum?: string; to?: string; reverse?: boolean };
-          const level = o.drum ?? 'top';
-          const side = (o.to ?? 'north') as 'north' | 'east' | 'south' | 'west';
+          const o = op as {
+            channel: 'drum.rotate';
+            level?: string;
+            to?: string;
+            reverse?: boolean;
+          };
+          const level = o.level ?? 'top';
           const idx = DRUM_INDEX[level] ?? 0;
-          const tbl = drumPositionCmds[level as keyof typeof drumPositionCmds];
-          if (tbl) {
-            current.drum[idx].position = tbl[side] ?? 0;
-            current.drum[idx].playSound = true;
-            if (o.reverse !== undefined) current.drum[idx].reverse = o.reverse;
-          }
+          current.drum[idx].position = drumPosition(o.to);
+          current.drum[idx].playSound = true;
+          if (o.reverse !== undefined) current.drum[idx].reverse = o.reverse;
           break;
         }
 
@@ -120,11 +127,9 @@ export function createDisplayAdapter(opts: {
             bottom?: string;
           };
           for (const level of ['top', 'middle', 'bottom'] as const) {
-            const side = o[level] as 'north' | 'east' | 'south' | 'west' | undefined;
-            if (!side) continue;
+            if (!o[level]) continue;
             const idx = DRUM_INDEX[level];
-            const tbl = drumPositionCmds[level];
-            current.drum[idx].position = tbl[side] ?? 0;
+            current.drum[idx].position = drumPosition(o[level]);
             current.drum[idx].playSound = true;
           }
           break;
@@ -179,6 +184,7 @@ export function createDisplayAdapter(opts: {
     snapshots.push({ data: packFullState(), delayMs: pendingDelayMs });
     current.audio = { sample: 0, loop: false, volume: 0 };
     current.led_sequence = 0;
+    for (const drum of current.drum) drum.playSound = false;
     return { snapshots };
   }
 

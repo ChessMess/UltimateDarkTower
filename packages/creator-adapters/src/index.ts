@@ -29,7 +29,7 @@ export type {
 export { validateRefs } from './validate-refs';
 export type { L2Result } from './validate-refs';
 
-export { validateGraph } from './validate-graph';
+export { validateGraph, UNSUPPORTED_KINDS } from './validate-graph';
 export type { L3Result } from './validate-graph';
 
 export { runScenarioValidation } from './validate-scenario';
