@@ -224,12 +224,14 @@ it('keeps what was logged before a slow database opened', async () => {
     return t;
   };
   const r: { result: object; onsuccess?: () => void } = { result: { transaction } };
-  vi.stubGlobal('indexedDB', { open: () => r });
+  const open = vi.fn((_name: string) => r);
+  vi.stubGlobal('indexedDB', { open });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   const { log, readLog } = await import('@/log');
   log('move', 'early');
   await vi.advanceTimersByTimeAsync(2500);
   expect(kept).toEqual([]);
+  expect(open.mock.calls[0][0]).toBe('rtdt-log-table'); // a companion app's is rtdt-log
   r.onsuccess!();
   await vi.advanceTimersByTimeAsync(1);
   expect(kept).toMatchObject([{ what: 'early' }]);
@@ -255,4 +257,20 @@ it('shows only whose lines are asked for, and finds text in any case', () => {
   expect(at('Everything')).toEqual([0, 1, 2, 3]);
   expect(finds('A skull wasn’t dropped', " WASN'T ")).toBe(true);
   expect(finds('A skull wasn’t dropped', 'battle')).toBe(false);
+});
+
+it('gives a fault that repeats one line, and stops at a thousand', async () => {
+  vi.resetModules();
+  vi.stubGlobal('window', { addEventListener: () => {} });
+  const { warn, error } = console;
+  const { catchErrors, log, readLog } = await import('@/log');
+  catchErrors();
+  for (let i = 0; i < 50; i++) console.warn('again');
+  log('move', 'fight');
+  console.warn('again');
+  expect((await readLog()).map((e) => e.what)).toEqual(['console warn', 'fight', 'console warn']);
+  for (let i = 0; i < 1500; i++) console.warn(i);
+  expect(await readLog()).toHaveLength(1001);
+  Object.assign(console, { warn, error });
+  vi.unstubAllGlobals();
 });

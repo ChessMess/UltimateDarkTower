@@ -51,7 +51,7 @@ out the board without heroes; `chooseHeroes` adds them to the live game, as foes
 
 ## The log
 
-`src/log.ts` keeps what was done in a database of its own (`rtdt-log`), to read under Game → Log and to export. It never
+`src/log.ts` keeps what was done in a database of its own (`rtdt-log-table`), to read under Game → Log and to export. It never
 throws into a move. `gameLog.ts` watches the store and logs what differs, as `updatePlayerBoard` and `updateCards` are
 handed functions, which don't say what they do. `logWords.ts` puts the lines in words as they're shown. Traps:
 

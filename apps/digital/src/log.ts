@@ -62,14 +62,17 @@ function unsaved(error: unknown) {
   warned = true;
 }
 
-/** A database of its own, as a full `localStorage` would cost the player their saved game. */
+/**
+ * A database of its own, as a full `localStorage` would cost the player their saved game. A companion app's is
+ * `rtdt-log`, and on a computer it can have this page's address.
+ */
 let open: Promise<IDBDatabase> | undefined;
 const db = () =>
   (open ??= new Promise<IDBDatabase>((resolve, reject) => {
     if (!('indexedDB' in globalThis)) return reject(new Error('no IndexedDB'));
     // A stuck database never answers. The lines then stay in memory.
     setTimeout(() => reject(new Error('timed out')), 2000);
-    const r = indexedDB.open('rtdt-log', 1);
+    const r = indexedDB.open('rtdt-log-table', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('entries', { autoIncrement: true });
     r.onsuccess = () => {
       resolve(r.result);
@@ -114,12 +117,18 @@ const flush = () =>
     },
   );
 
+const MAX_FAULTS = 1000;
+let faults = 0;
+/** The fault on the last line, if it is one. */
+let lastFault = '';
+
 /** Adds a line. Never throws: a move goes on whatever becomes of its line. `turn`: if it isn't the game's by now. */
 export function log(kind: Kind, what: string, data?: Record<string, unknown>, turn?: string) {
   try {
     const entry: Entry = { at: Date.now(), sitting, ...where(), ...(turn && { turn }), kind, what };
     // As it is now: what it's made from may change before it's written.
     if (data) entry.data = JSON.parse(JSON.stringify(data));
+    lastFault = '';
     waiting = capped([...waiting, entry]);
     writing = flush();
   } catch (e) {
@@ -228,8 +237,14 @@ const words = (x: unknown) => {
     return String(x);
   }
 };
-const fault = (what: string, ...said: unknown[]) =>
-  log('error', what, { text: said.map(words).join(' ').slice(0, 2000) });
+/** One that comes back on every frame would push the game out of the log: it gets one line until something else is
+ * logged, and a page's faults stop at MAX_FAULTS. */
+const fault = (what: string, ...said: unknown[]) => {
+  const text = said.map(words).join(' ').slice(0, 2000);
+  if (lastFault === what + text || ++faults > MAX_FAULTS) return;
+  log('error', what, { text });
+  lastFault = what + text;
+};
 
 /** Errors nobody caught, and what this page and its libraries say on the console, which still says it. */
 export function catchErrors() {
