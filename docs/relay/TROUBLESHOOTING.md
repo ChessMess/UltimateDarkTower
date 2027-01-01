@@ -112,7 +112,8 @@ terminal too (e.g. to pipe into `tee` or grep it live).
 ### Which address do I put in the client's connect box?
 
 The board's RELAY panel prints both `ws://localhost:8765` (same machine) and a `ws://<lan-ip>:8765`
-line (LAN address, for a phone or another device) whenever it can detect one. If no LAN line
+line (LAN address, for your own client on another device) whenever it can detect one. The hosted
+[UTDD](https://chessmess.github.io/UltimateDarkTower/digital/) page is meant for the same machine, with `localhost`. If no LAN line
 appears, the host has no non-internal IPv4 interface up — fall back to `ws://<host-ip>:8765` as
 described above, using whatever your OS reports for that interface.
 

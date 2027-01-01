@@ -66,7 +66,7 @@ the firmware screen **without** a real-tower handoff — ideal for an always-on 
 # Debian/Ubuntu/Raspberry Pi OS
 sudo apt-get update
 sudo apt-get install -y bluetooth bluez libbluetooth-dev libudev-dev
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs
 ```
 
