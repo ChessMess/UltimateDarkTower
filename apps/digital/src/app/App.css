@@ -829,6 +829,14 @@ label {
   gap: 0.4rem 1rem;
   margin: 0.5rem 0;
 }
+.log-options {
+  flex-wrap: wrap;
+}
+.log-options input[type='search'] {
+  flex: 1;
+  min-width: 11rem;
+  padding: 0.35rem 0.5rem;
+}
 .log ol {
   list-style: none;
   margin: 0;

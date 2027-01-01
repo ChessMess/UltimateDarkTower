@@ -108,3 +108,24 @@ export function logWords({ kind, what, data = {} }: Entry): string {
   const by = BY[String(data.by)] ?? '';
   return by + (by ? said(what, data) : sentence(said(what, data)));
 }
+
+const played = ({ kind }: Entry) => kind === 'move' || kind === 'event';
+const made = (by: string) => (e: Entry) => played(e) && (e.data?.by ?? 'player') === by;
+/** What the log's page can show. */
+export const SHOWS: Record<string, (e: Entry) => boolean> = {
+  'The game': (e) => played(e) || e.kind === 'ignored',
+  'By players': made('player'),
+  'By the companion app': made('companion'),
+  'By the official app': made('app'),
+  'By the table': made('table'),
+  Ignored: (e) => e.kind === 'ignored',
+  Messages: (e) => e.kind === 'link',
+  Errors: (e) => e.kind === 'error',
+  Everything: (e) => e.kind !== 'save',
+};
+
+/** Whether a line has the text looked for, in any case and with either apostrophe. */
+export const finds = (line: string, text: string) => {
+  const plain = (s: string) => s.toLowerCase().replaceAll('’', "'");
+  return plain(line).includes(plain(text.trim()));
+};

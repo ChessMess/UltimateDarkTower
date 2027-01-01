@@ -3,7 +3,7 @@ import { BoardStateController } from 'ultimatedarktowerboard';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { changes, watchGame } from '@/gameLog';
 import { by, clearLog, exportText, readLog, stale, thisGame, type Entry } from '@/log';
-import { logWords } from '@/logWords';
+import { finds, logWords, SHOWS } from '@/logWords';
 import { createDefaultConfig } from '@/session';
 import { ManualBoardSource } from '@/sources/ManualBoardSource';
 import { useGameStore } from '@/state/gameStore';
@@ -237,4 +237,22 @@ it('keeps what was logged before a slow database opened', async () => {
   expect((await readLog()).map((e) => e.what)).toEqual(['early', 'later']);
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it('shows only whose lines are asked for, and finds text in any case', () => {
+  const line = (kind: string, by?: string) => ({ kind, what: 'x', data: { by } }) as never as Entry;
+  const all = [
+    line('move'),
+    line('move', 'companion'),
+    line('ignored'),
+    line('link'),
+    line('save'),
+  ];
+  const at = (show: string) => all.flatMap((e, i) => (SHOWS[show](e) ? [i] : []));
+  expect(at('The game')).toEqual([0, 1, 2]);
+  expect(at('By players')).toEqual([0]);
+  expect(at('By the companion app')).toEqual([1]);
+  expect(at('Everything')).toEqual([0, 1, 2, 3]);
+  expect(finds('A skull wasn’t dropped', " WASN'T ")).toBe(true);
+  expect(finds('A skull wasn’t dropped', 'battle')).toBe(false);
 });
