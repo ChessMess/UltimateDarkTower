@@ -1,5 +1,22 @@
 # @udtc/assets
 
+## 0.6.0
+
+### Minor Changes
+
+- e22f3d5: Pictures for four more heroes: Relic Hunter, Spymaster, Archwright and Haunted Recluse. If you host the board's art
+  yourself, add `heros/relic-hunter.png`, `heros/spymaster.png`, `heros/archwright.png` and `heros/haunted-recluse.png`.
+
+  On the digital table, the new Hero pictures button in the Game menu shows heroes as pictures instead of coloured shields. A hero without
+  a picture keeps the shield.
+
+- e009050: The official app's board map, whole and cut into its 60 locations. `BOARD_MAP_PIECES` says where each piece goes, and the
+  codex lights a location on the board on its page.
+
+### Patch Changes
+
+- bc27816: The board's WebP keeps more of the paint's detail, at 4 MB rather than 2 MB.
+
 ## 0.5.0
 
 ### Minor Changes

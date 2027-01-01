@@ -1,5 +1,13 @@
 # ultimatedarktowerdata
 
+## 3.4.0
+
+### Minor Changes
+
+- e009050: The official app's board map, whole and cut into its 60 locations. `BOARD_MAP_PIECES` says where each piece goes, and the
+  codex lights a location on the board on its page.
+- 9c95d1d: `SEED_CONTROLS`: what a game seed decides, what it doesn't, and what changes when a game is resumed. The codex shows it as "What a seed controls".
+
 ## 3.3.0
 
 ### Minor Changes

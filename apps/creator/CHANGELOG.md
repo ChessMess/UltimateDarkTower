@@ -1,5 +1,16 @@
 # @udtc/creator
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies [bc27816]
+- Updated dependencies [e22f3d5]
+- Updated dependencies [e009050]
+- Updated dependencies [595bae3]
+  - @udtc/assets@0.6.0
+  - ultimatedarktowerboard@3.3.0
+
 ## 0.3.4
 
 ### Patch Changes
