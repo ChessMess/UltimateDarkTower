@@ -40,3 +40,15 @@ export type {
   L4Runner,
   RunValidationOptions,
 } from './validate-scenario';
+
+export {
+  HOMEBREW_FORMAT,
+  HOMEBREW_LIMITS,
+  HOMEBREW_PICTURES,
+  articleOf,
+  checkHomebrewFoe,
+  homebrewLabel,
+  homebrewSound,
+  officialFoe,
+} from './homebrew';
+export type { HomebrewFoe } from './homebrew';

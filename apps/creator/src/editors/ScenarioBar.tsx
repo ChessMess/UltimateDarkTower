@@ -30,7 +30,7 @@ function loadCollapsed(): boolean {
   }
 }
 
-export function ScenarioBar() {
+export function ScenarioBar({ onNew }: { onNew: () => void }) {
   // Narrow selectors (one field each) instead of a whole-store subscription.
   const schemaDoc = useCreatorStore((s) => s.schemaDoc);
   const validationResults = useCreatorStore((s) => s.validationResults);
@@ -76,11 +76,6 @@ export function ScenarioBar() {
     setTimeout(() => fitView({ padding: 0.2 }), 100);
   }, [setCenterView, fitView]);
 
-  const handleNew = useCallback(() => {
-    if (isDirty && !window.confirm('Discard unsaved changes and start a new scenario?')) return;
-    setScenarioDialog('new');
-  }, [isDirty, setScenarioDialog]);
-
   const handleLoadSampleScenario = useCallback(() => {
     if (isDirty && !window.confirm('Discard unsaved changes and load the sample scenario?')) return;
     clearScenario();
@@ -99,7 +94,11 @@ export function ScenarioBar() {
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const doc = JSON.parse(ev.target?.result as string) as ScenarioDoc;
+          const doc = JSON.parse(ev.target?.result as string) as ScenarioDoc & { kind?: string };
+          if (doc.kind === 'foe') {
+            alert('That file is a foe. Choose New, then “Open a foe file”.');
+            return;
+          }
           // clearScenario first so the import can never inherit the previous scenario's id (which
           // would make Save silently overwrite it) or its priorSetupBoard stash. A file carries no
           // id — the schema forbids one — so an import is always a NEW scenario, and Save prompts.
@@ -201,8 +200,8 @@ export function ScenarioBar() {
             <button
               className="toolbar-btn"
               style={grow}
-              onClick={handleNew}
-              title="Create a new scenario from scratch"
+              onClick={onNew}
+              title="Make a scenario or a foe"
             >
               New
             </button>
