@@ -13,6 +13,7 @@ import {
   ScenarioBar,
   StaleScenarioDialog,
 } from './editors';
+import { HomebrewPages } from './homebrew/HomebrewPages';
 import { SimulatorPanel } from './simulator';
 import { useCreatorStore } from './store';
 import {
@@ -43,6 +44,8 @@ function loadBottomCollapsed(): boolean {
 export default function App() {
   const [activeTab, setActiveTab] = useState<BottomTab>('problems');
   const [focusMode, setFocusMode] = useState(false);
+  // "What do you want to make?" lies over the editor, which keeps its scenario underneath.
+  const [choosing, setChoosing] = useState(true);
   const [bottomCollapsed, setBottomCollapsed] = useState<boolean>(loadBottomCollapsed);
   // schemaDoc is always null on first mount (the store's initial state), so a lazy
   // initializer is sufficient to offer a recovered draft — no effect needed.
@@ -58,6 +61,14 @@ export default function App() {
   const dismissStaleScenario = useCreatorStore((s) => s.dismissStaleScenario);
 
   useDraftPersistence();
+  // A scenario was opened, here or by a browser agent: show it.
+  useEffect(
+    () =>
+      useCreatorStore.subscribe((now, before) => {
+        if (now.schemaDoc && now.schemaDoc !== before.schemaDoc) setChoosing(false);
+      }),
+    [],
+  );
 
   // WebMCP: expose the creator_* tools to a browser agent, when the browser supports it. The
   // cleanup unregisters them (StrictMode mounts twice in dev; a duplicate name is rejected).
@@ -90,9 +101,10 @@ export default function App() {
       }
     }
 
+    if (choosing) return; // they'd change a scenario nobody can see
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [choosing]);
 
   // Migrate the legacy localStorage draft into the IndexedDB library, once. Adopting it writes a
   // real library entry and drops the old key, so this path runs at most one more time ever.
@@ -181,7 +193,20 @@ export default function App() {
 
   return (
     <ReactFlowProvider>
+      {choosing && (
+        <HomebrewPages
+          onEditor={() => setChoosing(false)}
+          onNewScenario={() => {
+            const { isDirty, setScenarioDialog } = useCreatorStore.getState();
+            if (isDirty && !window.confirm('Discard unsaved changes and start a new scenario?'))
+              return;
+            setChoosing(false);
+            setScenarioDialog('new');
+          }}
+        />
+      )}
       <div
+        inert={choosing}
         className={`creator-layout${focusMode ? ' creator-layout--focus' : ''}${
           centerView === 'decks' ? ' creator-layout--decks' : ''
         }${centerView === 'dungeons' ? ' creator-layout--dungeons' : ''}${
@@ -239,7 +264,7 @@ export default function App() {
 
         {/* Left: scenario actions above the node palette */}
         <div className="creator-palette">
-          <ScenarioBar />
+          <ScenarioBar onNew={() => setChoosing(true)} />
           <PalettePanel />
         </div>
 
@@ -275,6 +300,7 @@ export default function App() {
             {centerView === 'canvas' ? (
               <CreatorCanvas
                 focusMode={focusMode}
+                covered={choosing}
                 onToggleFocusMode={() => setFocusMode((f) => !f)}
               />
             ) : centerView === 'decks' ? (

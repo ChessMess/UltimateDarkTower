@@ -75,10 +75,12 @@ function RedoIcon() {
 
 type CreatorCanvasProps = {
   focusMode: boolean;
+  /** Another page lies over the canvas, so its keys are off. */
+  covered: boolean;
   onToggleFocusMode: () => void;
 };
 
-export function CreatorCanvas({ focusMode, onToggleFocusMode }: CreatorCanvasProps) {
+export function CreatorCanvas({ focusMode, covered, onToggleFocusMode }: CreatorCanvasProps) {
   // Narrow selectors (one field each) instead of subscribing to the whole store — this is the most
   // expensive subscriber in the app (the React Flow canvas), and a whole-store subscription re-ran
   // it on every unrelated write.
@@ -276,7 +278,7 @@ export function CreatorCanvas({ focusMode, onToggleFocusMode }: CreatorCanvasPro
         onDrop={onDrop}
         onDragOver={onDragOver}
         onMoveEnd={onMoveEnd}
-        deleteKeyCode="Delete"
+        deleteKeyCode={covered ? null : 'Delete'}
         fitView={!initialViewport}
         defaultViewport={initialViewport ?? undefined}
         minZoom={0.05}
