@@ -14,7 +14,7 @@ import {
   withResource,
 } from '@/session';
 import { skullsOf } from '@/sources/ManualBoardSource';
-import { isWaiting, putSkull } from './facts';
+import { isWaiting, putSkull, skullRefused } from './facts';
 import { openMarket } from './Market';
 import { Scene } from './scene';
 import { companionLink, useGameStore } from '@/state/gameStore';
@@ -43,7 +43,7 @@ export function allCommands(): Command[] {
     out.push({
       label: 'Drop a skull into the tower',
       hint: 'ends the turn',
-      run: () => void (isWaiting() || s.dropSkull()),
+      run: () => (isWaiting() ? skullRefused() : s.dropSkull()),
     });
   if (!companionLink) {
     out.push({ label: 'Next turn', hint: 'time', run: s.advanceTurn });

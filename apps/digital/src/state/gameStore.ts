@@ -24,6 +24,7 @@ import {
   type CompanionSetup,
   type CompanionStatus,
 } from '@/link/companionLink';
+import { by, log } from '@/log';
 import { fighting, paid, type Fight, type Offer } from '@/lib/advantages';
 import { POWER_SKULLS_IN_BOX } from '@/lib/powerSkulls';
 import { builtAt, foundationAt, foundationId, OFFERINGS, takesSkulls } from '@/lib/monuments';
@@ -474,7 +475,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         sides[kind] = [...(sides[kind] ?? []), ...out];
       const power: PowerCount = {};
       for (const kind of POWER_SKULLS) if (from[kind]) power[kind] = from[kind].length;
-      source.load({
+      const next = {
         ...board,
         meta: {
           ...board.meta,
@@ -490,7 +491,8 @@ export const useGameStore = create<GameStore>((set, get) => {
             powerCollected: plusPower(powerCount(board, 'powerCollected'), power),
           }),
         },
-      });
+      };
+      by(get().collectMode === 'auto' ? 'table' : 'player', () => source.load(next));
     },
     placeSkulls(assignments, kind = 'plain') {
       const source = get().boardSource;
@@ -592,24 +594,29 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
 
     dropSkull: () => {
+      log('move', 'skull', { drop: 'turn' });
       companionLink?.share(); // as it stands before the drop
       dropDrawn();
       // Off until the companion has seen to this one, and says so. What arrived last turn is old news.
       set({ dropsAllowed: false, arrival: null });
       companionLink?.skull();
     },
-    dropExtraSkull: () => dropDrawn(),
+    dropExtraSkull() {
+      log('move', 'skull', { drop: 'extra' });
+      dropDrawn();
+    },
     dropDoomSkull() {
       const source = get().boardSource;
       if (!source) return;
+      log('move', 'skull', { drop: 'doom' });
       const board = source.getState();
       // Counted first: the 3D tower asks which kind it is as the skull appears.
       const doomDropped = metaCount(board, 'doomDropped') + 1;
       source.load({ ...board, meta: { ...board.meta, doomDropped } });
       towerSource.dropSkull();
     },
-    breakSeal: (seal) => towerSource.breakSeal(seal),
-    restoreSeal: (seal) => towerSource.restoreSeal(seal),
+    breakSeal: (seal) => by('player', () => towerSource.breakSeal(seal)),
+    restoreSeal: (seal) => by('player', () => towerSource.restoreSeal(seal)),
     rotateDrum: (drumIndex, position) => towerSource.rotateDrum(drumIndex, position),
 
     relayStatus: towerSource.status,
@@ -630,7 +637,9 @@ export const useGameStore = create<GameStore>((set, get) => {
       set({ arrival: null });
     },
     setupFromCompanion({ seed, difficulty, players, adversary, foes, skulls, monuments, power }) {
-      if (typeof seed !== 'string' || !seed || get().session.config.seed) return;
+      if (typeof seed !== 'string' || !seed) return;
+      // It comes again each time this page reloads.
+      if (get().session.config.seed) return log('link', 'setup not needed');
       const foe = (i: number) => (Array.isArray(foes) && FOE_BY_ID[foes[i]] ? foes[i] : null);
       const each = Number(skulls?.each);
       const session = createNewGameSession({

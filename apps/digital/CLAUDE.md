@@ -49,6 +49,20 @@ out the board without heroes; `chooseHeroes` adds them to the live game, as foes
   `/audio/assets/…`, which this app doesn't serve.
 - **Play a packet's sound with `playSample`, never through `applyState`** — the next packet would cut it off.
 
+## The log
+
+`src/log.ts` keeps what was done in a database of its own (`rtdt-log-table`), to read under Game → Log and to export. It never
+throws into a move. `gameLog.ts` watches the store and logs what differs, as `updatePlayerBoard` and `updateCards` are
+handed functions, which don't say what they do. `logWords.ts` puts the lines in words as they're shown. Traps:
+
+- **Say whose a change is** with `by('companion', () => …)`. It lasts only until `fn` returns, so not past an `await`.
+  Unmarked changes are the player's.
+- **A game opens in several store writes**, and its board can come later, or be rebuilt. `watchGame` waits for a
+  microtask with a board before it compares. Load a game only through `applySession`, or its pieces look like moves.
+- **Show nothing face down.** A new part of the session needs a place in `gameFacts` or `heroFacts` to be logged, and a
+  deck may only give its length. Text that players typed stays out, of the saves too (`logSave`).
+- **`console.warn` and `console.error` are logged.** The log's own faults go through the unwrapped ones.
+
 ## Framing: display, not a rules engine
 
 UTDD is a **display, not a rules engine.** In the full game the official companion app is the

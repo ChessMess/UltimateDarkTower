@@ -1,3 +1,4 @@
+import { exportLog, readLog } from '@/log';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
@@ -22,16 +23,19 @@ export class ErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     if (this.state.error) {
       return (
-        <pre
-          style={{
-            color: '#ff8080',
-            whiteSpace: 'pre-wrap',
-            padding: '1rem',
-            fontSize: '0.85rem',
-          }}
-        >
-          {`UTDD render error:\n${this.state.error.message}\n\n${this.state.error.stack ?? ''}`}
-        </pre>
+        <>
+          <button onClick={() => void readLog().then(exportLog)}>Export log</button>
+          <pre
+            style={{
+              color: '#ff8080',
+              whiteSpace: 'pre-wrap',
+              padding: '1rem',
+              fontSize: '0.85rem',
+            }}
+          >
+            {`UTDD render error:\n${this.state.error.message}\n\n${this.state.error.stack ?? ''}`}
+          </pre>
+        </>
       );
     }
     return this.props.children;

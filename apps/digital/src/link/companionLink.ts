@@ -33,6 +33,7 @@
  */
 import { TOWER_COMMANDS, rtdt_unpack_state, type TowerState } from 'ultimatedarktower';
 import type { TowerRenderView } from 'ultimatedarktowerdisplay';
+import { log } from '@/log';
 import type { Fight } from '@/lib/advantages';
 import { FOE_CARDS, type AdvantageType } from '@/lib/udtData';
 import type { ExpansionId, GameSession, PowerCount } from '@/session';
@@ -120,6 +121,12 @@ export interface LinkHost {
   } | null;
 }
 
+/** Without the games and packets in it: the saves are logged apart, and the companion knows its packets. */
+function logMessage(way: 'sent' | 'heard', message: object): void {
+  const { rtdt: _, type, state: _state, data: _data, ...rest } = message as Record<string, unknown>;
+  log('link', `${way} ${String(type)}`, rest);
+}
+
 export class CompanionLink {
   private view: TowerRenderView | null = null;
   private audioView: TowerRenderView | null = null;
@@ -137,7 +144,15 @@ export class CompanionLink {
   private fight: string | null = null;
   private counted = '';
 
+  /** So that `ready`, said each second, is logged once. */
+  private said = '';
+
   constructor(private readonly host: LinkHost) {}
+
+  /** The companion's name for the game. */
+  get name(): string | null {
+    return this.game;
+  }
 
   /** Call from a click: browsers keep a page silent until one. */
   start(): void {
@@ -231,7 +246,7 @@ export class CompanionLink {
   }
 
   receive(event: Pick<MessageEvent, 'data' | 'origin' | 'source'>): void {
-    if (!this.sound || event.origin !== this.host.origin) return;
+    if (event.origin !== this.host.origin) return;
     const message = event.data as {
       rtdt?: unknown;
       type?: unknown;
@@ -252,6 +267,8 @@ export class CompanionLink {
     // A page's last message, sent as it reloads, can arrive with no sender.
     if (event.source !== this.host.opener && !(event.source === null && message.type === 'closed'))
       return;
+    if (!this.sound) return log('ignored', `heard ${message.type}`, { why: 'not started yet' });
+    logMessage('heard', message);
     if (message.type === 'closed') return this.ready();
     if (message.type === 'load') return this.load(message.game, message.state);
     if (message.type === 'setup') return this.host.setup(event.data as Partial<CompanionSetup>);
@@ -360,6 +377,8 @@ export class CompanionLink {
   }
 
   private post(message: { type: string; [data: string]: unknown }): void {
+    if (message.type !== 'ready' || this.said !== 'ready') logMessage('sent', message);
+    this.said = message.type;
     this.host.opener.postMessage({ rtdt: 1, ...message }, this.host.origin);
   }
 

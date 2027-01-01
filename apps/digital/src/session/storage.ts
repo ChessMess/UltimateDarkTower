@@ -32,7 +32,9 @@ export function sessionFileName(session: GameSession): string {
 
 /** Trigger a browser download of arbitrary JSON text — the shared half of `downloadSession`. */
 export function downloadJson(text: string, fileName: string): void {
-  const blob = new Blob([text], { type: 'application/json' });
+  download(new Blob([text], { type: 'application/json' }), fileName);
+}
+export function download(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
