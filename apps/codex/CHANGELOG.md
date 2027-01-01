@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- 9c95d1d: Foe and adversary cards show their painting, in the list and on their own pages, and each painting links back to its card.
+- e009050: The official app's board map, whole and cut into its 60 locations. `BOARD_MAP_PIECES` says where each piece goes, and the
+  codex lights a location on the board on its page.
+- 9c95d1d: `SEED_CONTROLS`: what a game seed decides, what it doesn't, and what changes when a game is resumed. The codex shows it as "What a seed controls".
+
+### Patch Changes
+
+- e22f3d5: Pictures for four more heroes: Relic Hunter, Spymaster, Archwright and Haunted Recluse. If you host the board's art
+  yourself, add `heros/relic-hunter.png`, `heros/spymaster.png`, `heros/archwright.png` and `heros/haunted-recluse.png`.
+
+  On the digital table, the new Hero pictures button in the Game menu shows heroes as pictures instead of coloured shields. A hero without
+  a picture keeps the shield.
+
+- Updated dependencies [bc27816]
+- Updated dependencies [e22f3d5]
+- Updated dependencies [e009050]
+- Updated dependencies [9c95d1d]
+  - @udtc/assets@0.6.0
+  - ultimatedarktowerdata@3.4.0
+
 ## 0.5.0
 
 ### Minor Changes

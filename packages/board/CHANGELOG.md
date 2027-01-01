@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.3.0
+
+### Minor Changes
+
+- e22f3d5: Pictures for four more heroes: Relic Hunter, Spymaster, Archwright and Haunted Recluse. If you host the board's art
+  yourself, add `heros/relic-hunter.png`, `heros/spymaster.png`, `heros/archwright.png` and `heros/haunted-recluse.png`.
+
+  On the digital table, the new Hero pictures button in the Game menu shows heroes as pictures instead of coloured shields. A hero without
+  a picture keeps the shield.
+
+### Patch Changes
+
+- 595bae3: Flat pieces on the 3D board keep their picture's shape. Pictures that aren't square, such as most heroes and some foes,
+  were stretched to a square.
+- Updated dependencies [e009050]
+- Updated dependencies [9c95d1d]
+  - ultimatedarktowerdata@3.4.0
+
 ## 3.2.0
 
 ### Minor Changes

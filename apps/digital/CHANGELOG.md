@@ -1,5 +1,57 @@
 # ultimatedarktowerdigital
 
+## 0.6.0
+
+### Minor Changes
+
+- 8f449c6: During a battle in a companion app, the table tells it how many advantages the hero has against that foe. The hero's sun then shows how many are left, and a potion, scroll or other card can be spent for more right there.
+- fed0806: The table counts advantages. A hero who shares a space with a foe shows a sun with their number against it, and pressing it says where each one comes from, what else they could spend, and what is no use there. While a hero is picked, the foe list and the spaces next door show their number too. What a hero carries now ends each of a card's lines before the next begins.
+- 1201145: A companion app can now take a defeated foe off the board.
+- e22f3d5: Pictures for four more heroes: Relic Hunter, Spymaster, Archwright and Haunted Recluse. If you host the board's art
+  yourself, add `heros/relic-hunter.png`, `heros/spymaster.png`, `heros/archwright.png` and `heros/haunted-recluse.png`.
+
+  On the digital table, the new Hero pictures button in the Game menu shows heroes as pictures instead of coloured shields. A hero without
+  a picture keeps the shield.
+
+- 9476d76: Picking a hero, foe or marker lights the whole space it's on, in its true shape, and dragging one lights the space it's
+  over. The circles on the spaces next door are gone. Clicking near a border now picks the space you clicked, not the one
+  whose middle is nearest.
+- e500e6f: The table keeps a log of each game: what you moved, gained and spent, what a companion app changed, and when each turn began. Read, filter and search it under Game, then Log, or export it to help find out what went wrong. It stays on your computer unless you export it.
+- 595bae3: On the digital table, the hero cards are wide enough to show everything, location and banner action included, without
+  sliding up. The skull and its compass moved up to make room. Where the window is too small for them, the cards are the
+  small ones as before. With
+  several heroes, the card of the one whose turn it is stands a little higher and glows.
+
+### Patch Changes
+
+- bc27816: The board's WebP keeps more of the paint's detail, at 4 MB rather than 2 MB.
+- be32c01: The guide to connecting the official app is rewritten for today's table. Pick your computer and it shows only your steps, with pictures of the table, a diagram of what connects to what, and the Mac steps in the right order. It also fits a phone. The official app can be on a tablet or another computer.
+- 981a582: Picking a hero no longer opens a second bar beside their card. Cleanse, Market and More are on the card itself.
+- 40e9dd9: Picking a location on the board lights its whole space, as picking a piece does.
+- 3b35dcc: While the table loads, the tower lights up out of the dark, with embers rising around it.
+- 75eebc2: The "Find an action" button is gone from the top of the table. The / key still opens it.
+- 595bae3: Flat pieces on the 3D board keep their picture's shape. Pictures that aren't square, such as most heroes and some foes,
+  were stretched to a square.
+- b88b427: The foes, market and other controls come straight back after you close a hero's board, instead of waiting a few seconds.
+  Clicking beside the open board now closes it too.
+- bc27816: Skulls that fall on different sides all lie on the board until the view has visited them, one that bounces is announced once, "The tower keeps it" always shows,
+  and M goes back from the map after a skull falls.
+- d056553: The table's sound and storm buttons are icons, a speaker and a storm cloud, crossed out when off.
+- fed0806: The table fits more screens. On large ones, 2560x1440 and up, the panels grow with the screen. Held upright, a hero's
+  board uses the whole width, and the names of the spaces next door stay on the screen and clear of the foes and the
+  skull. Narrow hero cards and short windows no longer cut off or overlap their text.
+- 8f449c6: Clicking a space or piece that's already selected on the board now unselects it. Picking a hero or a foe no longer covers the board with the names of the spaces next door: those spaces still glow, and clicking one moves there.
+- 3f6ec5d: On the digital table, a short window, such as a tablet held sideways, shows the wide hero cards too wherever they fit
+  between the threats and the skull: one hero's always does on a usual tablet.
+- Updated dependencies [bc27816]
+- Updated dependencies [e22f3d5]
+- Updated dependencies [e009050]
+- Updated dependencies [595bae3]
+- Updated dependencies [9c95d1d]
+  - @udtc/assets@0.6.0
+  - ultimatedarktowerboard@3.3.0
+  - ultimatedarktowerdata@3.4.0
+
 ## 0.5.0
 
 ### Minor Changes

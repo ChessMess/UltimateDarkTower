@@ -1,5 +1,17 @@
 # @udtc/player
 
+## 0.2.9
+
+### Patch Changes
+
+- bc27816: The 3D board loads a 4 MB picture rather than a 22 MB one.
+- Updated dependencies [bc27816]
+- Updated dependencies [e22f3d5]
+- Updated dependencies [e009050]
+- Updated dependencies [595bae3]
+  - @udtc/assets@0.6.0
+  - ultimatedarktowerboard@3.3.0
+
 ## 0.2.8
 
 ### Patch Changes
