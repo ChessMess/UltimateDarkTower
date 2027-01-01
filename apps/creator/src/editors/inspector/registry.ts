@@ -5,6 +5,7 @@ import { TowerOpEditor } from './TowerOpEditor';
 import { BoardSetupEditor } from './BoardSetupEditor';
 import { SelectHeroEditor } from './SelectHeroEditor';
 import { DungeonSubflowEditor } from './DungeonSubflowEditor';
+import { MediaEditor } from './MediaEditor';
 
 /**
  * Shared prop shape for the per-node-kind props editors rendered in InspectorPanel's single "kind
@@ -27,4 +28,9 @@ export const NODE_EDITORS: Partial<Record<NodeKind, ComponentType<NodeEditorProp
   'lifecycle.boardSetup': BoardSetupEditor,
   'lifecycle.selectHero': SelectHeroEditor,
   'dungeon.subflow': DungeonSubflowEditor,
+  'media.playVideo': MediaEditor,
+  'media.playSound': MediaEditor,
+  'media.showImage': MediaEditor,
+  'media.cutscene': MediaEditor,
+  'media.narration': MediaEditor,
 };

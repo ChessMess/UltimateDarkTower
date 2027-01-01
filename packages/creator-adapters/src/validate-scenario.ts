@@ -41,6 +41,9 @@ function getL1Validator(): ReturnType<Ajv['compile']> {
   if (!_l1Validate) {
     const ajv = new Ajv({ strict: true, allErrors: true });
     addFormats(ajv);
+    // The library's check is one regular expression, which overflows the stack on a large file held in the scenario.
+    const uri = ajv.formats.uri as (s: string) => boolean;
+    ajv.addFormat('uri', (s) => /^data:[\w.+-]+\/[\w.+-]+[;,]/.test(s) || uri(s));
     _l1Validate = ajv.compile(scenarioSchema);
   }
   return _l1Validate;

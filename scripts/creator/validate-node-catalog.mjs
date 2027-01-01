@@ -89,31 +89,12 @@ const catalogPath = 'docs/creator/node-catalog.md';
 // When a kind here gains an engine implementation, remove it from this set (the hygiene checks below
 // fail if an allowlisted kind ever appears in the engine union, so the set can't silently go stale).
 const ENGINE_ABSENT_KINDS = new Set([
-  'lifecycle.importSeed',
-  'lifecycle.selectGameDifficulty',
-  'lifecycle.selectAdversary',
-  'lifecycle.selectFoes',
-  'lifecycle.selectMainGoal',
-  'lifecycle.selectAlly',
-  'action.skullDrop',
-  'action.endTurn',
-  'battle.cardSelect',
-  'battle.retreat',
-  'battle.removeFoeNoBattle',
-  'battle.foeStatus',
-  'dungeon.relicTower',
-  'cond.random',
-  'cond.setFlag',
-  'media.playVideo',
-  'media.playSound',
-  'media.showImage',
-  'media.cutscene',
-  'winloss.competitiveEnd',
-  'util.linkOut',
-  'util.linkIn',
+  ...extractQuotedArrayByMarker(
+    read('packages/creator-adapters/src/validate-graph.ts'),
+    'UNSUPPORTED_KINDS: ReadonlySet',
+  ),
   'util.group',
   'util.comment',
-  'util.catch',
 ]);
 
 const creatorSource = read(creatorTypesPath);

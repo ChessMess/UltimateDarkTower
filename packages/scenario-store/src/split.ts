@@ -77,8 +77,9 @@ export function splitImages<T extends ScenarioDocLike>(doc: T): { doc: T; images
  * Reattach an images map onto a document produced by splitImages.
  *
  * MERGES into any existing `resources` rather than replacing it — the schema defines
- * resources.sounds / .videos / .documents alongside images. Nothing writes them today, so a
- * replace would look correct until the day someone does, then silently destroy their data.
+ * resources.sounds / .videos / .documents alongside images, and a replace would silently destroy them.
+ * ponytail: sounds and videos stay in the document, so every autosave writes them again. Split them
+ * off as the images are if that proves slow.
  *
  * An empty map is a no-op: reattaching `{}` would resurrect `library.resources = {images:{}}` and
  * break both the "exports stay clean" invariant and byte-identical round-tripping.

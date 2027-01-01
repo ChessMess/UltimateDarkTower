@@ -86,8 +86,8 @@ function validBase(): Record<string, unknown> {
     graph: {
       entry: 'n-start',
       nodes: [
-        { id: 'n-start', kind: 'lifecycle.gameStart', wires: { out: ['n-import'] } },
-        { id: 'n-import', kind: 'lifecycle.importSeed', wires: { out: ['n-eff'] } },
+        { id: 'n-start', kind: 'lifecycle.gameStart', wires: { out: ['n-month'] } },
+        { id: 'n-month', kind: 'lifecycle.startMonth', wires: { out: ['n-eff'] } },
         {
           id: 'n-eff',
           kind: 'effect.apply',
@@ -159,5 +159,65 @@ describe('runScenarioValidation — merged pipeline (item 1 de-fork)', () => {
     expect(failing).toHaveBeenCalledTimes(1);
     expect(rBad.l4.ok).toBe(false);
     expect(rBad.allOk).toBe(false);
+  });
+
+  it('says which steps have nothing set', () => {
+    const doc = validBase();
+    (doc.graph as { nodes: object[] }).nodes.push({ id: 'n-pic', kind: 'media.showImage' });
+    const r = runScenarioValidation(doc);
+    expect(r.l1.ok).toBe(true);
+    expect(r.l3.errors.some((e) => e.startsWith('node "n-pic" has nothing set yet'))).toBe(true);
+  });
+
+  it('takes a large video held in the scenario, and still no nonsense address', () => {
+    const at = (uri: string) => {
+      const doc = validBase();
+      doc.library = { ...(doc.library as object), resources: { videos: { v: uri } } };
+      return runScenarioValidation(doc).l1.ok;
+    };
+    expect(at('data:video/mp4;base64,' + 'A'.repeat(33_000_000))).toBe(true);
+    expect(at('https://example.com/v.mp4')).toBe(true);
+    expect(at('not an address')).toBe(false);
+  });
+
+  it('says which steps have an exit that leads nowhere, and which name no real seal', () => {
+    const errors = (node: object) => {
+      const doc = validBase();
+      (doc.graph as { nodes: object[] }).nodes.push({ id: 'n-x', ...node });
+      return runScenarioValidation(doc).l3.errors.filter((e) => !e.includes('unreachable'));
+    };
+    const props = { condition: { subject: 'flag', comparator: 'eq', value: true, key: 'f' } };
+    const entry = [String((validBase().graph as { entry: string }).entry)];
+    expect(errors({ kind: 'cond.branch', props, wires: { true: entry } })).toEqual([
+      'node "n-x" has nothing connected to its "false" exit',
+    ]);
+    expect(errors({ kind: 'cond.check', props, wires: { pass: entry } })).toEqual([
+      'node "n-x" has nothing connected to its "fail" exit',
+    ]);
+    expect(errors({ kind: 'cond.check', props, wires: { out: entry } })).toEqual([]);
+    const seal = (id: string) => ({
+      kind: 'tower.op',
+      props: { towerOp: { channel: 'seal.break', seal: id } },
+    });
+    expect(errors(seal('north:top'))).toEqual([]);
+    expect(errors(seal('nonsense'))[0]).toContain("a seal the tower doesn't have");
+  });
+
+  it('says which effects are unfinished, wherever they are', () => {
+    const errors = (effect: object) => {
+      const doc = validBase() as unknown as { graph: { nodes: object[] } };
+      doc.graph.nodes.push({ id: 'n-x', kind: 'effect.apply', props: { effects: [effect] } });
+      return runScenarioValidation(doc).l2.errors;
+    };
+    // as the Creator starts them
+    const move = errors({ op: 'foe.move', foeId: '', to: '' });
+    expect(move).toContain('node "n-x" foe.move has no foeId yet');
+    expect(move).toContain('node "n-x" foe.move has no to yet');
+    expect(errors({ op: 'deck.draw', deck: '' })[0]).toContain('has no deck yet');
+    expect(errors({ op: 'deck.draw', deck: 'nope' })[0]).toContain('library.decks');
+    expect(errors({ op: 'hero.scope', scope: 'self', effects: [{ op: 'skull.remove' }] })).toEqual([
+      'node "n-x" skull.remove has no count yet',
+    ]);
+    expect(errors({ op: 'counter.set', name: 'c', value: 0 })).toEqual([]);
   });
 });

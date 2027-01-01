@@ -1626,7 +1626,7 @@
           }
         },
         {
-          "$comment": "v0.4 — media.showImage",
+          "$comment": "media.showImage — text is its caption",
           "if": { "properties": { "kind": { "const": "media.showImage" } }, "required": ["kind"] },
           "then": {
             "properties": {
@@ -1634,7 +1634,62 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["imageRef"],
-                "properties": { "imageRef": { "$ref": "#/$defs/resourceKey" } }
+                "properties": {
+                  "imageRef": { "$ref": "#/$defs/resourceKey" },
+                  "text": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "media.playVideo",
+          "if": { "properties": { "kind": { "const": "media.playVideo" } }, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["videoRef"],
+                "properties": {
+                  "videoRef": { "$ref": "#/$defs/resourceKey" },
+                  "text": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "media.playSound — from the app, not the tower",
+          "if": { "properties": { "kind": { "const": "media.playSound" } }, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["soundRef"],
+                "properties": {
+                  "soundRef": { "$ref": "#/$defs/resourceKey" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "media.cutscene — a video, or a picture with words and sound, filling the screen",
+          "if": { "properties": { "kind": { "const": "media.cutscene" } }, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "videoRef": { "$ref": "#/$defs/resourceKey" },
+                  "imageRef": { "$ref": "#/$defs/resourceKey" },
+                  "soundRef": { "$ref": "#/$defs/resourceKey" },
+                  "text": { "type": "string" }
+                }
               }
             }
           }

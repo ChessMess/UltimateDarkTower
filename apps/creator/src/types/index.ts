@@ -203,10 +203,10 @@ export function categoryFor(kind: string): NodeCategory {
 // Named output handles per node kind — any kind not listed defaults to ['out']
 export const OUTPUT_HANDLES: Partial<Record<NodeKind, string[]>> = {
   'lifecycle.actionMiddle': ['out', 'battle', 'dungeon', 'trade'],
-  'lifecycle.gameEnd': ['won', 'lost'],
+  'lifecycle.gameEnd': [],
   'cond.branch': ['true', 'false'],
   'cond.check': ['pass', 'fail'],
-  'cond.glyphGate': ['match', 'nomatch'],
+  'cond.glyphGate': ['out', 'blocked'],
   'cond.random': ['out'],
   'dungeon.subflow': ['enter', 'completed', 'left'],
   'event.router': [

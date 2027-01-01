@@ -203,6 +203,16 @@ check('skull.remove returns skulls to supply', () => {
   const r = applyOne(s, { op: 'skull.remove', count: 2 });
   return r.state.skulls.supply === 26 && r.state.skulls.onBoard === 1;
 });
+check('skull.remove takes them off the buildings, and no more than are there', () => {
+  const s = makeTestState();
+  s.buildings = [
+    { kingdom: 'north', type: 'citadel', location: 'A', skulls: 1, destroyed: false },
+    { kingdom: 'east', type: 'village', location: 'B', skulls: 2, destroyed: false },
+  ];
+  s.skulls.onBoard = 3;
+  const r = applyOne(s, { op: 'skull.remove', count: 9 }).state;
+  return r.skulls.supply === 27 && !r.skulls.onBoard && r.buildings.every((b) => !b.skulls);
+});
 check('building.destroy (non-dormant) → no skull back to supply + owner corruption', () => {
   const r = applyOne(makeTestState(), {
     op: 'building.destroy',

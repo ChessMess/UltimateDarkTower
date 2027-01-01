@@ -344,8 +344,8 @@ for (const [name, fx] of [
   );
 }
 ok(
-  'D3: ENGINE_VERSION bumped for generic decks + reveal/resolve (0.7.0)',
-  engine.ENGINE_VERSION === '0.7.0',
+  'D3: ENGINE_VERSION bumped for turning drums, glyph facing and media (0.8.0)',
+  engine.ENGINE_VERSION === '0.8.0',
 );
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

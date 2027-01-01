@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { UNSUPPORTED_KINDS } from '@udtc/adapters';
 import { NODE_CATEGORIES, NODE_KINDS, type NodeKind } from '../types';
 import { useCreatorStore } from '../store';
 import { useReactFlow } from '@xyflow/react';
 
 const KINDS_BY_PREFIX: Record<string, NodeKind[]> = {};
 for (const kind of NODE_KINDS) {
+  if (UNSUPPORTED_KINDS.has(kind)) continue;
   const prefix = kind.split('.')[0];
   KINDS_BY_PREFIX[prefix] ??= [];
   KINDS_BY_PREFIX[prefix].push(kind);

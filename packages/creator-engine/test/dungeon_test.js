@@ -241,6 +241,97 @@ expectFault("glyph gate: a block with no 'blocked' port is a fault", () => {
   );
 });
 
+// ============================== UNIT: DRUMS, SEALS, OUTPUTS & MEDIA ==============================
+const node = (kind, props, wires = { out: ['o'] }) => ({ id: 'x', kind, props, wires });
+check(
+  'glyphs: breaking a seal shows the glyph behind it, and the gate then asks for spirit',
+  () => {
+    const s = makeTestState();
+    interpretNode(
+      node('tower.op', { towerOp: { channel: 'seal.break', seal: 'north:top' } }),
+      s,
+      [],
+    );
+    const r = interpretNode(glyphNode('cleanse'), s, []); // at the start, cleanse faces north
+    return s.sealsRemoved === 1 && r.goto === 'o' && s.heroes.hero1.spirit === 2;
+  },
+);
+check('glyphs: two can face one kingdom', () => {
+  const s = makeTestState();
+  for (const seal of ['north:top', 'north:middle'])
+    interpretNode(node('tower.op', { towerOp: { channel: 'seal.break', seal } }), s, []);
+  return JSON.stringify(s.tower.glyphFacing) === '{"north":["cleanse","battle"]}';
+});
+check(
+  'drums: the tower stirring turns the drum elsewhere, says where, and moves its glyphs',
+  () => {
+    const s = makeTestState();
+    s.brokenSeals = ['north:top'];
+    const ds = [];
+    interpretNode(node('event.towerStirs', { level: 'top' }), s, ds);
+    const op = ds.find((d) => d.type === 'tower.program').ops[0];
+    const at = ['north', 'east', 'south', 'west'][s.tower.drums[0]];
+    const shows = at === 'south' ? '{"north":["quest"]}' : '{}';
+    return s.tower.drums[0] !== 0 && op.to === at && JSON.stringify(s.tower.glyphFacing) === shows;
+  },
+);
+check('drums: all three turn together', () => {
+  const s = makeTestState();
+  const ds = [];
+  interpretNode(node('tower.op', { towerOp: { channel: 'drum.rotate', level: 'all' } }), s, ds);
+  const op = ds[0].ops[0];
+  return s.tower.drums.every((d) => d !== 0) && op.top && op.middle && op.bottom;
+});
+check(
+  'seals: a thirteenth has none left to break, and one already off is not counted twice',
+  () => {
+    const s = makeTestState();
+    for (let i = 0; i < 13; i++)
+      interpretNode(node('effect.apply', { effect: { op: 'seal.remove' } }), s, []);
+    interpretNode(
+      node('tower.op', { towerOp: { channel: 'seal.break', seal: 'north:top' } }),
+      s,
+      [],
+    );
+    return s.sealsRemoved === 12 && new Set(s.brokenSeals).size === 12;
+  },
+);
+check('cond.check: follows its pass and fail outputs', () => {
+  const s = makeTestState();
+  const at = (value) =>
+    interpretNode(
+      node(
+        'cond.check',
+        { condition: { subject: 'month', comparator: 'eq', value } },
+        { pass: ['p'], fail: ['f'] },
+      ),
+      s,
+      [],
+    ).goto;
+  return at(s.clock.month) === 'p' && at(99) === 'f';
+});
+check('event.router: picks among its named outputs', () =>
+  ['a', 'b'].includes(
+    interpretNode(node('event.router', {}, { quest: ['a'], foesGrow: ['b'] }), makeTestState(), [])
+      .goto,
+  ),
+);
+check('media: each step hands the app what to show, and the game goes on', () =>
+  [
+    ['media.playVideo', { videoRef: 'v' }, 'video'],
+    ['media.playSound', { soundRef: 's' }, 'sound'],
+    ['media.showImage', { imageRef: 'i', text: 'hi' }, 'image'],
+    ['media.cutscene', { imageRef: 'i', soundRef: 's' }, 'cutscene'],
+  ].every(([kind, props, media]) => {
+    const ds = [];
+    const r = interpretNode(node(kind, props), makeTestState(), ds);
+    const d = ds[0];
+    return (
+      r.goto === 'o' && d.media === media && Object.entries(props).every(([k, v]) => d[k] === v)
+    );
+  }),
+);
+
 // ============================== UNIT: ENTER-REQUIREMENT BLOCK & CROSS-HERO PERSISTENCE ==============================
 // A small in-state dungeon for direct resolveRoomEntry() calls.
 function dungeonState() {

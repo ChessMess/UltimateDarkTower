@@ -11,6 +11,7 @@ export interface Resolver {
   resolveLocation: (name: string) => BoardLocation | null;
   resolveHero: (id: string) => Hero | null;
   resolveLightSequence: (key: string) => number | null;
+  /** A clip by its name, or any clip of a category (the engine asks for 'Battle', 'Dungeon'…). */
   resolveAudio: (key: string) => { name: string; value: number; category: string } | null;
 }
 
@@ -37,7 +38,8 @@ export function createResolver(): Resolver {
       return val !== undefined ? val : null;
     },
     resolveAudio(key) {
-      return udt.audioLibrary[key] ?? null;
+      const clips = Object.values(udt.audioLibrary).filter((a) => a.category === key);
+      return udt.audioLibrary[key] ?? clips[Math.floor(Math.random() * clips.length)] ?? null;
     },
   };
 }

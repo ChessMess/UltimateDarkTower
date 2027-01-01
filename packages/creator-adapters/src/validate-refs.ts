@@ -4,6 +4,36 @@
 import { getUDTReferenceLayer } from './udt';
 import { resolveActiveBoardDef } from './board-def';
 
+/** the registry each media prop names a key of */
+const MEDIA_REFS = { videoRef: 'videos', imageRef: 'images', soundRef: 'sounds' };
+
+/** What an effect can't do without: the schema leaves these open. One of several: 'a|b'. */
+const EFFECT_NEEDS: Record<string, string[]> = {
+  'resource.spend': ['resource', 'amount'],
+  'virtue.grant': ['virtue'],
+  'foe.spawn': ['foeId', 'location'],
+  'foe.move': ['foeId', 'to'],
+  'foe.remove': ['foeId|instanceId'],
+  'foe.escalateStatus': ['foeId|instanceId'],
+  'token.place': ['tokenTypeId', 'target'],
+  'token.counterIncrement': ['tokenTypeId'],
+  'token.remove': ['tokenTypeId', 'target'],
+  'hero.placeOrMove': ['to'],
+  'board.placeMonument': ['location'],
+  'board.placeMarker': ['location', 'markerType'],
+  'skull.remove': ['count'],
+  'building.destroy': ['location|kingdom'],
+  'deck.draw': ['deck'],
+  'deck.discard': ['deck'],
+  'deck.reshuffle': ['deck'],
+  'quest.complete': ['questId'],
+  'quest.spawnDungeon': ['dungeon'],
+  'quest.placeMarker': ['location'],
+  'seal.replace': ['seal'],
+  'flag.set': ['name'],
+  'counter.set': ['name', 'value'],
+};
+
 export type L2Result = { ok: boolean; errors: string[] };
 
 function str(v: unknown): string | undefined {
@@ -270,6 +300,19 @@ export function validateRefs(scenario: unknown): L2Result {
       const id = str(n['id']) ?? '?';
       const props = obj(n['props']);
 
+      // media nodes: what they show or play must be in the scenario, or the players would miss it
+      if (kind?.startsWith('media.')) {
+        const resources = obj(library?.['resources']);
+        for (const [prop, registry] of Object.entries(MEDIA_REFS)) {
+          const ref = str(props?.[prop]);
+          if (ref !== undefined && !(ref in (obj(resources?.[registry]) ?? {})))
+            errors.push(
+              `node "${id}" ${kind} ${prop} "${ref}" is not a key in library.resources.${registry}`,
+            );
+        }
+        continue;
+      }
+
       // tower.op: light.named sequenceId must be a key in TOWER_LIGHT_SEQUENCES
       if (kind === 'tower.op') {
         const towerOp = props ? obj(props['towerOp']) : undefined;
@@ -345,6 +388,30 @@ export function validateRefs(scenario: unknown): L2Result {
       }
     }
   }
+
+  // Effects sit in steps, cards, quests, buildings and dungeon rooms: look at each, wherever it is.
+  const decks = obj(library?.['decks']) ?? {};
+  const look = (v: unknown, where: string): void => {
+    if (Array.isArray(v)) return v.forEach((x) => look(x, where));
+    const o = obj(v);
+    if (!o) return;
+    const op = str(o['op']);
+    for (const need of EFFECT_NEEDS[op ?? ''] ?? [])
+      if (need.split('|').every((k) => o[k] === undefined || o[k] === null || o[k] === ''))
+        errors.push(`${where} ${op} has no ${need.replace('|', ' or ')} yet`);
+    const deck = op === 'deck.draw' && str(o['deck']);
+    if (deck && !(deck in decks))
+      errors.push(`${where} deck.draw deck "${deck}" is not a key in library.decks`);
+    const questId = op === 'quest.complete' && str(o['questId']);
+    if (questId && !(quests && questId in quests))
+      errors.push(`${where} quest.complete questId "${questId}" is not a key in library.quests`);
+    for (const x of Object.values(o)) look(x, where);
+  };
+  for (const node of nodes ?? []) look(node, `node "${str(obj(node)?.['id']) ?? '?'}"`);
+  for (const [part, entries] of Object.entries(library ?? {}))
+    if (part !== 'resources')
+      for (const [id, entry] of Object.entries(obj(entries) ?? {}))
+        look(entry, `library.${part} "${id}"`);
 
   return { ok: errors.length === 0, errors };
 }

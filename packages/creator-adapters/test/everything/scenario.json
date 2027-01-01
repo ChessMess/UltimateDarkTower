@@ -1,0 +1,3773 @@
+{
+  "schemaVersion": "0.5.0",
+  "meta": {
+    "title": "Everything Test",
+    "description": "Uses every step, effect, tower action and condition once. The tests play it; played by hand on a real tower, each part says what to expect.",
+    "scenarioVersion": "0.1.0",
+    "designer": {
+      "name": "ChessMess"
+    },
+    "pins": {
+      "udt": "5.0.0"
+    }
+  },
+  "setup": {
+    "mode": "coop",
+    "difficulty": {
+      "profile": "heroic",
+      "skullSupply": 24
+    },
+    "playerCountScaling": {
+      "turnsPerMonth": {
+        "1": 6,
+        "2": 7,
+        "3": 8,
+        "4": 9
+      }
+    },
+    "monthEnd": {
+      "resolution": "randomInRange",
+      "default": {
+        "minTurn": 1,
+        "maxTurn": 1
+      }
+    },
+    "selections": {
+      "adversaryId": "ashstrider",
+      "foes": {
+        "tier1": "brigands",
+        "tier2": "frost-trolls",
+        "tier3": "dragons"
+      },
+      "mainGoalId": "recover-azkols-treasures",
+      "allyId": "zaida"
+    },
+    "board": {
+      "boardState": {
+        "home": {
+          "north": "Radiant Mountains",
+          "east": "Inner Kinghills",
+          "west": "Hissing Groves",
+          "south": "Howling Desert"
+        },
+        "buildings": [
+          {
+            "kingdom": "north",
+            "type": "citadel",
+            "location": "Radiant Mountains"
+          },
+          {
+            "kingdom": "north",
+            "type": "sanctuary",
+            "location": "Upper Ice Fangs"
+          },
+          {
+            "kingdom": "north",
+            "type": "village",
+            "location": "Egan's End"
+          },
+          {
+            "kingdom": "north",
+            "type": "bazaar",
+            "location": "Dayside"
+          },
+          {
+            "kingdom": "east",
+            "type": "citadel",
+            "location": "Inner Kinghills"
+          },
+          {
+            "kingdom": "east",
+            "type": "sanctuary",
+            "location": "Greater Tombstones"
+          },
+          {
+            "kingdom": "east",
+            "type": "village",
+            "location": "Duwani"
+          },
+          {
+            "kingdom": "east",
+            "type": "bazaar",
+            "location": "Three Rivers"
+          },
+          {
+            "kingdom": "west",
+            "type": "citadel",
+            "location": "Hissing Groves"
+          },
+          {
+            "kingdom": "west",
+            "type": "sanctuary",
+            "location": "Arkartus"
+          },
+          {
+            "kingdom": "west",
+            "type": "village",
+            "location": "Anza"
+          },
+          {
+            "kingdom": "west",
+            "type": "bazaar",
+            "location": "Plains of Plovo"
+          },
+          {
+            "kingdom": "south",
+            "type": "citadel",
+            "location": "Howling Desert"
+          },
+          {
+            "kingdom": "south",
+            "type": "sanctuary",
+            "location": "Sands of Madness"
+          },
+          {
+            "kingdom": "south",
+            "type": "village",
+            "location": "Southern Wastes"
+          },
+          {
+            "kingdom": "south",
+            "type": "bazaar",
+            "location": "The Emerald Expanse"
+          }
+        ]
+      }
+    }
+  },
+  "library": {
+    "buildingTypes": {
+      "citadel": {
+        "free": [
+          {
+            "op": "item.gain",
+            "itemType": "potion"
+          }
+        ],
+        "enhanced": {
+          "cost": {
+            "resource": "spirit",
+            "amount": 5
+          },
+          "effects": [
+            {
+              "op": "virtue.activate"
+            }
+          ]
+        },
+        "skullCapacity": 3,
+        "destroyOnSkull": 4
+      },
+      "sanctuary": {
+        "free": [
+          {
+            "op": "resource.gain",
+            "resource": "spirit",
+            "amount": 1
+          }
+        ],
+        "enhanced": {
+          "cost": {
+            "resource": "spirit",
+            "amount": 5
+          },
+          "effects": [
+            {
+              "op": "corruption.remove",
+              "all": true
+            }
+          ]
+        },
+        "skullCapacity": 3,
+        "destroyOnSkull": 4
+      },
+      "village": {
+        "free": [
+          {
+            "op": "resource.gain",
+            "resource": "warriors",
+            "amount": 6
+          }
+        ],
+        "enhanced": {
+          "cost": {
+            "resource": "spirit",
+            "amount": 1
+          },
+          "effects": [
+            {
+              "op": "resource.gain",
+              "resource": "warriors",
+              "amount": 12
+            }
+          ]
+        },
+        "skullCapacity": 3,
+        "destroyOnSkull": 4
+      },
+      "bazaar": {
+        "free": [
+          {
+            "op": "item.gain",
+            "itemType": "gear"
+          }
+        ],
+        "enhanced": {
+          "cost": {
+            "resource": "spirit",
+            "amount": 2
+          },
+          "effects": [
+            {
+              "op": "item.gain",
+              "itemType": "treasure",
+              "from": "market"
+            }
+          ]
+        },
+        "skullCapacity": 3,
+        "destroyOnSkull": 4
+      }
+    },
+    "foes": {
+      "brigands": {
+        "foeId": "brigands",
+        "startingStatus": "ready",
+        "traits": ["Humanoid", "Melee"],
+        "strike": {
+          "cadence": "monthly",
+          "effects": [
+            {
+              "op": "resource.lose",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ]
+        },
+        "movement": {
+          "pattern": "stationary",
+          "note": "board adjacency deferred to the Board adapter"
+        }
+      },
+      "frost-trolls": {
+        "foeId": "frost-trolls",
+        "startingStatus": "ready",
+        "traits": ["Beast", "Melee"],
+        "strike": {
+          "cadence": "monthly",
+          "effects": [
+            {
+              "op": "resource.lose",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ]
+        },
+        "movement": {
+          "pattern": "stationary",
+          "note": "board adjacency deferred to the Board adapter"
+        }
+      },
+      "dragons": {
+        "foeId": "dragons",
+        "startingStatus": "ready",
+        "traits": ["Beast", "Magic"],
+        "strike": {
+          "cadence": "monthly",
+          "effects": [
+            {
+              "op": "resource.lose",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ]
+        },
+        "movement": {
+          "pattern": "stationary",
+          "note": "board adjacency deferred to the Board adapter"
+        }
+      }
+    },
+    "companions": {
+      "zaida": {
+        "id": "zaida",
+        "name": "Zaida",
+        "abilities": [
+          {
+            "op": "resource.gain",
+            "resource": "spirit",
+            "amount": 1
+          }
+        ],
+        "grantedByQuestId": "zaida-escort"
+      }
+    },
+    "quests": {
+      "recover-azkols-treasures": {
+        "id": "recover-azkols-treasures",
+        "name": "Recover Azkol's Treasures",
+        "isMainGoal": true,
+        "requirements": [],
+        "outcomes": {
+          "success": [
+            {
+              "op": "flag.set",
+              "name": "goalDone",
+              "value": true
+            }
+          ],
+          "failure": [
+            {
+              "op": "corruption.gain"
+            }
+          ]
+        }
+      },
+      "azkol-vault": {
+        "id": "azkol-vault",
+        "name": "Plunder the Azkol Vault",
+        "spawnsDungeonId": "azkol-vault-dungeon",
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.gain",
+              "resource": "spirit",
+              "amount": 1
+            }
+          ],
+          "failure": []
+        }
+      },
+      "azkol-shrine": {
+        "id": "azkol-shrine",
+        "name": "Cleanse Azkol's Shrine",
+        "requirements": [
+          {
+            "label": "At Azkol's Bane",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "Azkol's Bane"
+            }
+          },
+          {
+            "label": "2 warriors to spend",
+            "condition": {
+              "subject": "resource",
+              "comparator": "gte",
+              "value": 2,
+              "key": "warriors"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 2
+            },
+            {
+              "op": "flag.set",
+              "name": "shrineRelicFound",
+              "value": true
+            },
+            {
+              "op": "item.gain",
+              "itemType": "questItem"
+            }
+          ],
+          "failure": []
+        }
+      },
+      "zaida-escort": {
+        "id": "zaida-escort",
+        "name": "Escort Zaida through the Great Woods",
+        "requirements": [
+          {
+            "label": "Reach Delmsmire",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "Delmsmire"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.gain",
+              "resource": "spirit",
+              "amount": 1
+            }
+          ],
+          "failure": []
+        }
+      },
+      "adv-quest-m2": {
+        "id": "adv-quest-m2",
+        "name": "Disrupt the Ashstrider's Scouts",
+        "requirements": [
+          {
+            "label": "Reach The Tundra",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "The Tundra"
+            }
+          },
+          {
+            "label": "1 warrior to spend",
+            "condition": {
+              "subject": "resource",
+              "comparator": "gte",
+              "value": 1,
+              "key": "warriors"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ],
+          "failure": [
+            {
+              "op": "skull.place",
+              "count": 1,
+              "kingdom": "north"
+            }
+          ]
+        }
+      },
+      "adv-quest-m3": {
+        "id": "adv-quest-m3",
+        "name": "Burn the Ashstrider's Totems",
+        "requirements": [
+          {
+            "label": "Reach Broken Lands",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "Broken Lands"
+            }
+          },
+          {
+            "label": "1 warrior to spend",
+            "condition": {
+              "subject": "resource",
+              "comparator": "gte",
+              "value": 1,
+              "key": "warriors"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ],
+          "failure": [
+            {
+              "op": "skull.place",
+              "count": 1,
+              "kingdom": "north"
+            }
+          ]
+        }
+      },
+      "adv-quest-m4": {
+        "id": "adv-quest-m4",
+        "name": "Scatter the Ash Cults",
+        "requirements": [
+          {
+            "label": "Reach Muted Forest",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "Muted Forest"
+            }
+          },
+          {
+            "label": "1 warrior to spend",
+            "condition": {
+              "subject": "resource",
+              "comparator": "gte",
+              "value": 1,
+              "key": "warriors"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ],
+          "failure": [
+            {
+              "op": "skull.place",
+              "count": 1,
+              "kingdom": "north"
+            }
+          ]
+        }
+      },
+      "adv-quest-m5": {
+        "id": "adv-quest-m5",
+        "name": "Break the Siege Lines",
+        "requirements": [
+          {
+            "label": "Reach Green Bridge",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "Green Bridge"
+            }
+          },
+          {
+            "label": "1 warrior to spend",
+            "condition": {
+              "subject": "resource",
+              "comparator": "gte",
+              "value": 1,
+              "key": "warriors"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ],
+          "failure": [
+            {
+              "op": "skull.place",
+              "count": 1,
+              "kingdom": "north"
+            }
+          ]
+        }
+      },
+      "adv-quest-m6": {
+        "id": "adv-quest-m6",
+        "name": "Hold the Last Road",
+        "requirements": [
+          {
+            "label": "Reach Pearl of the North",
+            "condition": {
+              "subject": "heroAtLocation",
+              "comparator": "gte",
+              "value": 1,
+              "key": "Pearl of the North"
+            }
+          },
+          {
+            "label": "1 warrior to spend",
+            "condition": {
+              "subject": "resource",
+              "comparator": "gte",
+              "value": 1,
+              "key": "warriors"
+            }
+          }
+        ],
+        "outcomes": {
+          "success": [
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ],
+          "failure": [
+            {
+              "op": "skull.place",
+              "count": 1,
+              "kingdom": "north"
+            }
+          ]
+        }
+      },
+      "errand": {
+        "id": "errand",
+        "name": "The Errand",
+        "requirements": [],
+        "outcomes": {
+          "success": [],
+          "failure": []
+        }
+      },
+      "favor": {
+        "id": "favor",
+        "name": "The Favor",
+        "requirements": [],
+        "outcomes": {
+          "success": [],
+          "failure": []
+        }
+      },
+      "win-the-test": {
+        "id": "win-the-test",
+        "name": "Win the Test",
+        "requirements": [],
+        "outcomes": {
+          "success": [
+            {
+              "op": "flag.set",
+              "name": "won",
+              "value": true
+            }
+          ],
+          "failure": []
+        }
+      }
+    },
+    "dungeons": {
+      "azkol-vault-dungeon": {
+        "id": "azkol-vault-dungeon",
+        "name": "The Azkol Vault",
+        "trait": "Magic",
+        "grid": {
+          "cols": 3,
+          "rows": 2
+        },
+        "masterBitmap": "picture",
+        "spawningQuestId": "azkol-vault",
+        "rooms": [
+          {
+            "id": "vault-entry",
+            "name": "Antechamber",
+            "cell": {
+              "col": 0,
+              "row": 0
+            },
+            "exits": {
+              "N": "wall",
+              "E": "door",
+              "S": "wall",
+              "W": "wall"
+            },
+            "isEntrance": true,
+            "displayText": "A cold antechamber.",
+            "insideEvent": [
+              {
+                "op": "resource.gain",
+                "resource": "spirit",
+                "amount": 1
+              }
+            ],
+            "improveOnce": {
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "warriors",
+                  "amount": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "vault-hall",
+            "name": "Warded Hall",
+            "cell": {
+              "col": 1,
+              "row": 0
+            },
+            "exits": {
+              "N": "wall",
+              "E": "door",
+              "S": "door",
+              "W": "door"
+            },
+            "displayText": "A warded hall hums with spirit-magic.",
+            "enterRequirement": {
+              "spiritCost": 1,
+              "onFail": [
+                {
+                  "op": "corruption.gain"
+                }
+              ]
+            },
+            "insideEvent": [
+              {
+                "op": "resource.gain",
+                "resource": "warriors",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "vault-target",
+            "name": "Reliquary",
+            "cell": {
+              "col": 2,
+              "row": 0
+            },
+            "exits": {
+              "N": "wall",
+              "E": "wall",
+              "S": "wall",
+              "W": "door"
+            },
+            "isTarget": true,
+            "displayText": "Azkol's reliquary.",
+            "insideEvent": [
+              {
+                "op": "flag.set",
+                "name": "vaultCleared",
+                "value": true
+              }
+            ]
+          },
+          {
+            "id": "vault-treasury",
+            "name": "Treasury",
+            "cell": {
+              "col": 1,
+              "row": 1
+            },
+            "exits": {
+              "N": "door",
+              "E": "wall",
+              "S": "wall",
+              "W": "wall"
+            },
+            "displayText": "A treasury of Azkol's plundered hoard.",
+            "insideEvent": [
+              {
+                "op": "deck.reshuffle",
+                "deck": "azkol-treasures"
+              },
+              {
+                "op": "deck.draw",
+                "deck": "azkol-treasures",
+                "reveal": true,
+                "resolve": true
+              },
+              {
+                "op": "deck.discard",
+                "deck": "azkol-treasures"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "battleDefs": {
+      "brigands": {
+        "cards": [
+          {
+            "name": "Highway Raid",
+            "advantage": "Melee",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Ridden down — lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "You hold the road — no losses"
+              },
+              {
+                "text": "You rout them — gain 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "artRef": "picture"
+          },
+          {
+            "name": "Shakedown",
+            "advantage": "Humanoid",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Robbed blind — lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "You keep your nerve — gain 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ambush",
+            "advantage": "Stealth",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Cut off — lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "You slip the trap — no losses"
+              },
+              {
+                "text": "Turn the tables — gain 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Skirmish",
+            "advantage": "Melee",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Overrun — lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Push them back — gain 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Cutthroat",
+            "advantage": "Melee",
+            "critical": true,
+            "note": "critical hit",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Blindsided — lose 6 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 6
+                  }
+                ]
+              },
+              {
+                "text": "Lose 5 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "text": "Lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "artRef": "picture"
+          }
+        ],
+        "appearance": {
+          "backRef": "picture",
+          "template": "classic",
+          "accent": "#c0392b"
+        }
+      },
+      "frost-trolls": {
+        "cards": [
+          {
+            "name": "Frozen Maul",
+            "advantage": "Beast",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Crushed — lose 5 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "text": "Lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Rimewind",
+            "advantage": "Magic",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Chilled to the bone — lose 3 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Avalanche",
+            "advantage": "Melee",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Buried — lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Thick Hide",
+            "advantage": "Beast",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Glacial Slam",
+            "advantage": "Beast",
+            "critical": true,
+            "note": "critical hit",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Shattered — lose 7 warriors and 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 7
+                  },
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "Lose 6 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 6
+                  }
+                ]
+              },
+              {
+                "text": "Lose 5 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "text": "Lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "dragons": {
+        "cards": [
+          {
+            "name": "Tail Sweep",
+            "advantage": "Beast",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Knocked flat — lose 6 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 6
+                  }
+                ]
+              },
+              {
+                "text": "Lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wing Buffet",
+            "advantage": "Melee",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Hurled back — lose 5 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Terrifying Roar",
+            "advantage": "Magic",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Your nerve breaks — lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Scorched Earth",
+            "advantage": "Beast",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 2 warriors",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Dragonfire",
+            "advantage": "Magic",
+            "critical": true,
+            "note": "dragonfire",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Engulfed in flame — lose 8 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 8
+                  }
+                ]
+              },
+              {
+                "text": "Lose 6 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 6
+                  }
+                ]
+              },
+              {
+                "text": "Lose 5 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "text": "Lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ashstrider": {
+        "cards": [
+          {
+            "name": "Ashen Bolt",
+            "advantage": "Magic",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Seared — lose 3 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Cinder Claws",
+            "advantage": "Beast",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Raked — lose 4 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 4
+                  }
+                ]
+              },
+              {
+                "text": "Lose 3 warriors",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 warrior",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "warriors",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Choking Shroud",
+            "advantage": "Undead",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Smothered — lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "Gain 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.gain",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Plague Wind",
+            "advantage": "Undead",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "The plague spreads — each hero in this kingdom loses 1 warrior",
+                "effects": [
+                  {
+                    "op": "hero.scope",
+                    "scope": "all",
+                    "effects": [
+                      {
+                        "op": "resource.lose",
+                        "resource": "warriors",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "The wind dies down — no losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              },
+              {
+                "text": "No losses"
+              }
+            ]
+          },
+          {
+            "name": "Strider's Lash",
+            "advantage": "Melee",
+            "critical": true,
+            "note": "critical hit",
+            "copies": 2,
+            "steps": [
+              {
+                "text": "Flayed — lose 3 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 2 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "text": "Lose 1 spirit",
+                "effects": [
+                  {
+                    "op": "resource.lose",
+                    "resource": "spirit",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "heroes": {
+      "brutal-warlord": {
+        "heroId": "brutal-warlord",
+        "source": "base"
+      },
+      "orphaned-scion": {
+        "heroId": "orphaned-scion",
+        "source": "base"
+      },
+      "relic-hunter": {
+        "heroId": "relic-hunter",
+        "source": "base"
+      },
+      "spymaster": {
+        "heroId": "spymaster",
+        "source": "base"
+      }
+    },
+    "resources": {
+      "images": {
+        "picture": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%3E%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22%23241826%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2245%22%20r%3D%2230%22%20fill%3D%22%23e5cb80%22%2F%3E%3C%2Fsvg%3E"
+      },
+      "sounds": {
+        "beep": "data:audio/wav;base64,UklGRuQSAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YcASAACBh42PjoiAeHJwcXd/h42PjomBeXNwcXZ9hoyPjoqCenNwcHV9hYyPj4qDe3RwcHR8hIuPj4uEfHVwcHR7g4qPj4yFfXVxcHN6gomOj4yGfnZxcHJ5gYiOj42Hf3dxcHJ4gIiNj42IgHhycHF3f4eNj46IgXlycHF2foaMj46JgnpzcHF1fYWMj4+Kg3t0cHB1fISLj4+LhHx0cHB0e4OKj4+MhX11cHBzeoKKjo+Mhn12cXBzeYGJjo+Nh353cXByeICIjo+Nh4B4cnBxd3+HjY+OiIF4cnBxdn6GjI+OiYJ5c3BxdX2FjI+PioN6dHBwdXyEi4+Pi4N7dHBwdHuDio+Pi4R8dXBwc3qCio6PjIV9dnFwc3mBiY6PjYZ+d3FwcniAiI6PjYd/d3Jwcnd/h42PjoiAeHJwcXd+ho2PjomBeXNwcXZ9hYyPjoqCenNwcHV8hIuPj4qDe3RwcHR7g4uPj4uEfHVwcHN6goqPj4yFfXZxcHN5gomOj4yGfnZxcHJ4gYiOj42Hf3dxcHJ4gIeNj46IgHhycHF3foeNj46JgXlzcHF2fYaMj46KgnpzcHB1fYWMj4+Kg3t0cHB0fISLj4+LhHx1cHB0e4OKj4+MhX11cXBzeoKJjo+Mhn52cXByeYGIjo+Nh393cXByeICIjY+NiIB4cnBxd3+HjY+OiIF5cnBxdn6GjI+OiYJ6c3BxdX2FjI+PioN7dHBwdXyEi4+Pi4R8dHBwdHuDio+PjIV9dXBwc3qCio6PjIZ9dnFwc3mBiY6PjYd+d3FwcniAiI6PjYeAeHJwcXd/h42PjoiBeHJwcXZ+hoyPjomCeXNwcXV9hYyPj4qDenRwcHV8hIuPj4uDe3RwcHR7g4qPj4uEfHVwcHN6goqOj4yFfXZxcHN5gYmOj42GfndxcHJ4gIiOj42Hf3dycHJ3f4eNj46IgHhycHF3foaNj46JgXlzcHF2fYWMj46KgnpzcHB1fISLj4+Kg3t0cHB0e4OLj4+LhHx1cHBzeoKKj4+MhX12cXBzeYKJjo+Mhn52cXByeIGIjo+Nh393cXByeICHjY+OiIB4cnBxd36HjY+OiYF5c3Bxdn2GjI+OioJ6c3BwdX2FjI+PioN7dHBwdHyEi4+Pi4R8dXBwdHuDio+PjIV9dXFwc3qCiY6PjIZ+dnFwcnmBiI6PjYd/d3FwcniAiI2PjYiAeHJwcXd/h42PjoiBeXJwcXZ+hoyPjomCenNwcXV9hYyPj4qDe3RwcHV8hIuPj4uEfHRwcHR7g4qPj4yFfXVwcHN6goqOj4yGfXZxcHN5gYmOj42HfndxcHJ4gIiOj42HgHhycHF3f4eNj46IgXhycHF2foaMj46JgnlzcHF1fYWMj4+Kg3p0cHB1fISLj4+Lg3t0cHB0e4OKj4+LhHx1cHBzeoKKjo+MhX12cXBzeYGJjo+Nhn53cXByeICIjo+Nh393cnByd3+HjY+OiIB4cnBxd36GjY+OiYF5c3Bxdn2FjI+OioJ6c3BwdXyEi4+PioN7dHBwdHuDi4+Pi4R8dXBwc3qCio+PjIV9dnFwc3mCiY6PjIZ+dnFwcniBiI6PjYd/d3FwcniAh42PjoiAeHJwcXd+h42PjomBeXNwcXZ9hoyPjoqCenNwcHV9hYyPj4qDe3RwcHR8hIuPj4uEfHVwcHR7g4qPj4yFfXVxcHN6gomOj4yGfnZxcHJ5gYiOj42Hf3dxcHJ4gIiNj42IgHhycHF3f4eNj46IgXlycHF2foaMj46JgnpzcHF1fYWMj4+Kg3t0cHB1fISLj4+LhHx0cHB0e4OKj4+MhX11cHBzeoKKjo+Mhn12cXBzeYGJjo+Nh353cXByeICIjo+Nh4B4cnBxd3+HjY+OiIF4cnBxdn6GjI+OiYJ5c3BxdX2FjI+PioN6dHBwdXyEi4+Pi4N7dHBwdHuDio+Pi4R8dXBwc3qCio6PjIV9dnFwc3mBiY6PjYZ+d3FwcniAiI6PjYd/d3Jwcnd/h42PjoiAeHJwcXd+ho2PjomBeXNwcXZ9hYyPjoqCenNwcHV8hIuPj4qDe3RwcHR7g4uPj4uEfHVwcHN6goqPj4yFfXZxcHN5gomOj4yGfnZxcHJ4gYiOj42Hf3dxcHJ4gIeNj46IgHhycHF3foeNj46JgXlzcHF2fYaMj46KgnpzcHB1fYWMj4+Kg3t0cHB0fISLj4+LhHx1cHB0e4OKj4+MhX11cXBzeoKJjo+Mhn52cXByeYGIjo+Nh393cXByeICIjY+NiIB4cnBxd3+HjY+OiIF5cnBxdn6GjI+OiYJ6c3BxdX2FjI+PioN7dHBwdXyEi4+Pi4R8dHBwdHuDio+PjIV9dXBwc3qCio6PjIZ9dnFwc3mBiY6PjYd+d3FwcniAiI6PjYeAeHJwcXd/h42PjoiBeHJwcXZ+hoyPjomCeXNwcXV9hYyPj4qDenRwcHV8hIuPj4uDe3RwcHR7g4qPj4uEfHVwcHN6goqOj4yFfXZxcHN5gYmOj42GfndxcHJ4gIiOj42Hf3dycHJ3f4eNj46IgHhycHF3foaNj46JgXlzcHF2fYWMj46KgnpzcHB1fISLj4+Kg3t0cHB0e4OLj4+LhHx1cHBzeoKKj4+MhX12cXBzeYKJjo+Mhn52cXByeIGIjo+Nh393cXByeICHjY+OiIB4cnBxd36HjY+OiYF5c3Bxdn2GjI+OioJ6c3BwdX2FjI+PioN7dHBwdHyEi4+Pi4R8dXBwdHuDio+PjIV9dXFwc3qCiY6PjIZ+dnFwcnmBiI6PjYd/d3FwcniAiI2PjYiAeHJwcXd/h42PjoiBeXJwcXZ+hoyPjomCenNwcXV9hYyPj4qDe3RwcHV8hIuPj4uEfHRwcHR7g4qPj4yFfXVwcHN6goqOj4yGfXZxcHN5gYmOj42HfndxcHJ4gIiOj42HgHhycHF3f4eNj46IgXhycHF2foaMj46JgnlzcHF1fYWMj4+Kg3p0cHB1fISLj4+Lg3t0cHB0e4OKj4+LhHx1cHBzeoKKjo+MhX12cXBzeYGJjo+Nhn53cXByeICIjo+Nh393cnByd3+HjY+OiIB4cnBxd36GjY+OiYF5c3Bxdn2FjI+OioJ6c3BwdXyEi4+PioN7dHBwdHuDi4+Pi4R8dXBwc3qCio+PjIV9dnFwc3mCiY6PjIZ+dnFwcniBiI6PjYd/d3FwcniAh42PjoiAeHJwcXd+h42PjomBeXNwcXZ9hoyPjoqCenNwcHV9hYyPj4qDe3RwcHR8hIuPj4uEfHVwcHR7g4qPj4yFfXVxcHN6gomOj4yGfnZxcHJ5gYiOj42Hf3dxcHJ4gIiNj42IgHhycHF3f4eNj46IgXlycHF2foaMj46JgnpzcHF1fYWMj4+Kg3t0cHB1fISLj4+LhHx0cHB0e4OKj4+MhX11cHBzeoKKjo+Mhn12cXBzeYGJjo+Nh353cXByeICIjo+Nh4B4cnBxd3+HjY+OiIF4cnBxdn6GjI+OiYJ5c3BxdX2FjI+PioN6dHBwdXyEi4+Pi4N7dHBwdHuDio+Pi4R8dXBwc3qCio6PjIV9dnFwc3mBiY6PjYZ+d3FwcniAiI6PjYd/d3Jwcnd/h42PjoiAeHJwcXd+ho2PjomBeXNwcXZ9hYyPjoqCenNwcHV8hIuPj4qDe3RwcHR7g4uPj4uEfHVwcHN6goqPj4yFfXZxcHN5gomOj4yGfnZxcHJ4gYiOj42Hf3dxcHJ4gIeNj46IgHhycHF3foeNj46JgXlzcHF2fYaMj46KgnpzcHB1fYWMj4+Kg3t0cHB0fISLj4+LhHx1cHB0e4OKj4+MhX11cXBzeoKJjo+Mhn52cXByeYGIjo+Nh393cXByeICIjY+NiIB4cnBxd3+HjY+OiIF5cnBxdn6GjI+OiYJ6c3BxdX2FjI+PioN7dHBwdXyEi4+Pi4R8dHBwdHuDio+PjIV9dXBwc3qCio6PjIZ9dnFwc3mBiY6PjYd+d3FwcniAiI6PjYeAeHJwcXd/h42PjoiBeHJwcXZ+hoyPjomCeXNwcXV9hYyPj4qDenRwcHV8hIuPj4uDe3RwcHR7g4qPj4uEfHVwcHN6goqOj4yFfXZxcHN5gYmOj42GfndxcHJ4gIiOj42Hf3dycHJ3f4eNj46IgHhycHF3foaNj46JgXlzcHF2fYWMj46KgnpzcHB1fISLj4+Kg3t0cHB0e4OLj4+LhHx1cHBzeoKKj4+MhX12cXBzeYKJjo+Mhn52cXByeIGIjo+Nh393cXByeICHjY+OiIB4cnBxd36HjY+OiYF5c3Bxdn2GjI+OioJ6c3BwdX2FjI+PioN7dHBwdHyEi4+Pi4R8dXBwdHuDio+PjIV9dXFwc3qCiY6PjIZ+dnFwcnmBiI6PjYd/d3FwcniAiI2PjYiAeHJwcXd/h42PjoiBeXJwcXZ+hoyPjomCenNwcXV9hYyPj4qDe3RwcHV8hIuPj4uEfHRwcHR7g4qPj4yFfXVwcHN6goqOj4yGfXZxcHN5gYmOj42HfndxcHJ4gIiOj42HgHhycHF3f4eNj46IgXhycHF2foaMj46JgnlzcHF1fYWMj4+Kg3p0cHB1fISLj4+Lg3t0cHB0e4OKj4+LhHx1cHBzeoKKjo+MhX12cXBzeYGJjo+Nhn53cXByeICIjo+Nh393cnByd3+HjY+OiIB4cnBxd36GjY+OiYF5c3Bxdn2FjI+OioJ6c3BwdXyEi4+PioN7dHBwdHuDi4+Pi4R8dXBwc3qCio+PjIV9dnFwc3mCiY6PjIZ+dnFwcniBiI6PjYd/d3FwcniAh42PjoiAeHJwcXd+h42PjomBeXNwcXZ9hoyPjoqCenNwcHV9hYyPj4qDe3RwcHR8hIuPj4uEfHVwcHR7g4qPj4yFfXVxcHN6gomOj4yGfnZxcHJ5gYiOj42Hf3dxcHJ4gIiNj42IgHhycHF3f4eNj46IgXlycHF2foaMj46JgnpzcHF1fYWMj4+Kg3t0cHB1fISLj4+LhHx0cHB0e4OKj4+MhX11cHBzeoKKjo+Mhn12cXBzeYGJjo+Nh353cXByeICIjo+Nh4B4cnBxd3+HjY+OiIF4cnBxdn6GjI+OiYJ5c3BxdX2FjI+PioN6dHBwdXyEi4+Pi4N7dHBwdHuDio+Pi4R8dXBwc3qCio6PjIV9dnFwc3mBiY6PjYZ+d3FwcniAiI6PjYd/d3Jwcnd/h42PjoiAeHJwcXd+ho2PjomBeXNwcXZ9hYyPjoqCenNwcHV8hIuPj4qDe3RwcHR7g4uPj4uEfHVwcHN6goqPj4yFfXZxcHN5gomOj4yGfnZxcHJ4gYiOj42Hf3dxcHJ4gIeNj46IgHhycHF3foeNj46JgXlzcHF2fYaMj46KgnpzcHB1fYWMj4+Kg3t0cHB0fISLj4+LhHx1cHB0e4OKj4+MhX11cXBzeoKJjo+Mhn52cXByeYGIjo+Nh393cXByeICIjY+NiIB4cnBxd3+HjY+OiIF5cnBxdn6GjI+OiYJ6c3BxdX2FjI+PioN7dHBwdXyEi4+Pi4R8dHBwdHuDio+PjIV9dXBwc3qCio6PjIZ9dnFwc3mBiY6PjYd+d3FwcniAiI6PjYeAeHJwcXd/h42PjoiBeHJwcXZ+hoyPjomCeXNwcXV9hYyPj4qDenRwcHV8hIuPj4uDe3RwcHR7g4qPj4uEfHVwcHN6goqOj4yFfXZxcHN5gYmOj42GfndxcHJ4gIiOj42Hf3dycHJ3f4eNj46IgHhycHF3foaNj46JgXlzcHF2fYWMj46KgnpzcHB1fISLj4+Kg3t0cHB0e4OLj4+LhHx1cHBzeoKKj4+MhX12cXBzeYKJjo+Mhn52cXByeIGIjo+Nh393cXByeICHjY+OiIB4cnBxd36HjY+OiYF5c3Bxdn2GjI+OioJ6c3BwdX2FjI+PioN7dHBwdHyEi4+Pi4R8dXBwdHuDio+PjIV9dXFwc3qCiY6PjIZ+dnFwcnmBiI6PjYd/d3FwcniAiI2PjYiAeHJwcXd/h42PjoiBeXJwcXZ+hoyPjomCenNwcXV9hYyPj4qDe3RwcHV8hIuPj4uEfHRwcHR7g4qPj4yFfXVwcHN6goqOj4yGfXZxcHN5gYmOj42HfndxcHJ4gIiOj42HgHhycHF3f4eNj46IgXhycHF2foaMj46JgnlzcHF1fYWMj4+Kg3p0cHB1fISLj4+Lg3t0cHB0e4OKj4+LhHx1cHBzeoKKjo+MhX12cXBzeYGJjo+Nhn53cXByeICIjo+Nh393cnByd3+HjY+OiIB4cnBxd36GjY+OiYF5c3Bxdn2FjI+OioJ6c3BwdXyEi4+PioN7dHBwdHuDi4+Pi4R8dXBwc3qCio+PjIV9dnFwc3mCiY6PjIZ+dnFwcniBiI6PjYd/d3Fwcng="
+      },
+      "videos": {
+        "clip": "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOzbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAt10cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAKAAAABaAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAQAAABAAAAAAJVbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAACAG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAcBzdGJsAAAAwHN0c2QAAAAAAAAAAQAAALBhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAKAAWgBIAAAASAAAAAAAAAABFUxhdmM2My4yNC4xMDAgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANmF2Y0MBZAAK/+EAGWdkAAqs2UKN+TARAAADAAEAAAMACg8SJZYBAAZo6+Dksiz9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAIogAAAAAAAAAGHN0dHMAAAAAAAAAAQAAAAoAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAABgY3R0cwAAAAAAAAAKAAAAAQAAEAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAEAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAoAAAABAAAAPHN0c3oAAAAAAAAAAAAAAAoAAAXWAAAA5AAAADUAAAAVAAAAFwAAANEAAAA9AAAAEwAAABUAAABRAAAAFHN0Y28AAAAAAAAAAQAAA+MAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYzLjE2LjEwMAAAAAhmcmVlAAAIqm1kYXQAAAKtBgX//6ncRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY1IHIzMjIyIGIzNTYwNWEgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDI1IC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MTEzIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0xIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MyBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTMgYl9weXJhbWlkPTIgYl9hZGFwdD0xIGJfYmlhcz0wIGRpcmVjdD0xIHdlaWdodGI9MSBvcGVuX2dvcD0wIHdlaWdodHA9MiBrZXlpbnQ9MjUwIGtleWludF9taW49NSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9NDAuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAyFliIQAE//+5UXmWR1Z6UAKgBnYEjQQMe6hgd3N76s++w0x3rA1PF1Vk3tB9YHHg12CnhzpWiKQ7D8XMhx74PJQFf/1I/fMti3SpgiQiRVqijKZLrTs8NEfEyiMdfNE6V3Zs3c79UuK3EJbFLSPeRtMpEZCCQRowcxE3AQyny1ts+7wkGOnBVmcpDeyNr0udPGeH0Kqf7dKqUsDMgwcgNBGufXvPpwouPCQtoep89W4qcG+zHhy2XB2WE+0S/asJhjs7Uu3n306O6CnowjsqTNTgGyaLqRUUdKTa/bgU27dBqNc699PzaanUUsShNp7psOVZk1qeiikiGC8doXyAuzgP1jr86SaIBGDjcEMs/pL9tuK6IWKzFj4tMPEakvlnoACAj8oMcxTUYl1xQP1bIxIacK58NoQakQqUQX9L289RsWu62wNB2xhYlDbZ2p0hWv9p2zlH3+SgYotwhkFR4wLZfW5W9CIcCeb5L/SZULT+lIT5KdO7h285h01tFh/le3M9VOsvyeXOWriLW/cLhvzlLAhd+xtjrsOwkUG18LiiVDlbZXwX4aIR9oVi54wTRTSJFVuZ3LCC10DxCNmEiIkXcN2ri4GFgd+ZNx/uZqy7kiS8tbnwh8T9mBbtJSa7d7Am3IAt7vfFxrNzb5CFnZ5S2ba7ifbenr2VS7dZscBWdUwoKgXGb8BSYZ4G4ngUyb9Fp1KUTr95JCKT7MQnteET32akaNwevOlbIYyAD2x76OiCREtY9ipB3RfvzBCr9e2d1AhZ7uFOBLRP9rvHBEthIjS9GUlcsKyE/I5FSDRIFfrs0v+6d2P4HSmHmR8nOB4557bFlxIjGmrt+3AffvB2Qnrwbuz2RufjDY0MKeKdExdoZfJv57pbtCWOKohjRuTQwE852r1iPIvwXuNrS0ZvW/9/tYSDffjfFIahLyT8e2rsGa4KtBDXndQQCvUegGPnmy9PWaAzJvQebFyAilDeOxi6DMNDPuYaFJorA+LE7deKzuqKzrR3Q+fwUuIQ3Xfqh725oNgjfKQUYc/1NT11FletfNM9nMegU8gRWKuqHkAAADgQZokbEEvxyFmKHsRJDPPdifgxvjqrQFZ2AAMijXnbF38XWQeYmEJyXsnoXromDYPODIa1uWOdW10chiQLha/BCOw+ZUnJZ3gQxRR2eN4twiQTeK1+K5/K12/vltDJHCpP0dc6jDRiYC68eX9OG1CRr6X2BMurq5B/EKa3Kr8ncTj9tC0MUHy32TmZV5cTELD8ucvQZvu3yy8S4BDtgJAf4sv1KtseUbdfviKEXvqog2Er9WwAwNqb73s3lRk3jqqjanBCEGgBtZ46+EKbf5sBo/OwxVX+lq64k66U70oLrAAAAAxQZ5CeIIfVy+rKQ++GhNuxhVH+fqAFWqQ1AA21UCXLHQjv837288ALfz42/zX1irGIQAAABEBnmF0Q/8fwbsqi2h75Q5KBgAAABMBnmNqQ/8fwbspZaFBL+YAjpmJAAAAzUGaaEmoQWiZTAgh/wAcr5CxghgA7n2Vzx15DmvmRK9ASW0YcI7Gn8VVpjlY1TlQQ7++XGQXSG0Nx35m9UWCiGeUvyjYbBEylQXgXTDDkm+q5Gs50iOlkNKocCLCLh4yl42/UGos0KYakwty69NVSSKvCxVfgecf2hElZCiDDK9S1we394xeO3Z8uTvzNQwwtIEp9JiAYWr1nwulKzHwIpTRnaI3u5ds1HHSmVoMDcAFaRBuZ7MLgHLQP28hg8ArSVY7a1Ua8o3W2anRqMcAAAA5QZ6GRREsEP9XMvtd4/K+qVfITX+HKAFd+JX2QEowUUo9VzCndJzSw6s+TKBRutBB39d3xJ0d2rXdAAAADwGepXRD/yGILaJFQ0ZFKQAAABEBnqdqQ/8fwbrt63Bk/CrIkAAAAE1BmqlJqEFsmUwIf/8AKSlj6dH/8oANfi630AAloRMXvwRRqmnMjJTxCceUe/cnU/CFjKbg+t/2xVjSunD/3u+zqZcyy4FrZKdO/Whe+A=="
+      }
+    },
+    "cards": {
+      "azkol-crown": {
+        "id": "azkol-crown",
+        "name": "Crown of Azkol",
+        "type": "treasure",
+        "description": "Gain 2 spirit.",
+        "flavor": "Cold gold, colder history.",
+        "artRef": "picture",
+        "effects": [
+          {
+            "op": "resource.gain",
+            "resource": "spirit",
+            "amount": 2
+          }
+        ]
+      },
+      "azkol-scepter": {
+        "id": "azkol-scepter",
+        "name": "Scepter of Azkol",
+        "type": "treasure",
+        "description": "Gain 2 warriors.",
+        "flavor": "It still commands.",
+        "artRef": "picture",
+        "effects": [
+          {
+            "op": "resource.gain",
+            "resource": "warriors",
+            "amount": 2
+          }
+        ]
+      },
+      "azkol-chalice": {
+        "id": "azkol-chalice",
+        "name": "Chalice of Azkol",
+        "type": "treasure",
+        "description": "Gain 1 warrior and 1 spirit.",
+        "flavor": "Drink deep.",
+        "effects": [
+          {
+            "op": "resource.gain",
+            "resource": "warriors",
+            "amount": 1
+          },
+          {
+            "op": "resource.gain",
+            "resource": "spirit",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "decks": {
+      "azkol-treasures": {
+        "category": "treasure",
+        "cards": [
+          {
+            "cardId": "azkol-crown",
+            "copies": 1
+          },
+          {
+            "cardId": "azkol-scepter",
+            "copies": 1
+          },
+          {
+            "cardId": "azkol-chalice",
+            "copies": 1
+          }
+        ],
+        "appearance": {
+          "backRef": "picture",
+          "template": "classic",
+          "accent": "#c77dff"
+        }
+      }
+    },
+    "tokenTypes": {
+      "wound": {
+        "id": "wound",
+        "name": "Wound",
+        "kind": "perHeroCounter",
+        "placement": "heroBoard",
+        "removable": true,
+        "threshold": {
+          "at": 2,
+          "onReach": [
+            {
+              "op": "flag.set",
+              "name": "wounded",
+              "value": true
+            }
+          ]
+        }
+      },
+      "camp": {
+        "id": "camp",
+        "name": "Camp",
+        "kind": "boardToken",
+        "placement": "space",
+        "removable": true
+      }
+    }
+  },
+  "graph": {
+    "entry": "n-start",
+    "nodes": [
+      {
+        "id": "n-start",
+        "kind": "lifecycle.gameStart",
+        "wires": {
+          "out": ["n-selecthero"]
+        }
+      },
+      {
+        "id": "n-selecthero",
+        "kind": "lifecycle.selectHero",
+        "props": {
+          "heroIds": ["brutal-warlord", "orphaned-scion", "relic-hunter", "spymaster"]
+        },
+        "wires": {
+          "out": ["n-setup"]
+        }
+      },
+      {
+        "id": "n-setup",
+        "kind": "lifecycle.boardSetup",
+        "props": {
+          "spawns": [
+            {
+              "foeId": "brigands",
+              "location": "Delmsmire"
+            },
+            {
+              "foeId": "frost-trolls",
+              "location": "The Tundra"
+            },
+            {
+              "foeId": "dragons",
+              "location": "Dragontooth Lake"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t01-narration"]
+        }
+      },
+      {
+        "id": "n-banner",
+        "kind": "action.banner",
+        "props": {
+          "title": "Recover Azkol's Treasures"
+        },
+        "wires": {
+          "out": ["n-month"]
+        }
+      },
+      {
+        "id": "n-month",
+        "kind": "lifecycle.startMonth",
+        "wires": {
+          "out": ["n-turn"]
+        }
+      },
+      {
+        "id": "n-turn",
+        "kind": "lifecycle.playerTurn",
+        "wires": {
+          "out": ["n-astart"]
+        }
+      },
+      {
+        "id": "n-astart",
+        "kind": "lifecycle.actionStart",
+        "wires": {
+          "out": ["n-amid"]
+        }
+      },
+      {
+        "id": "n-amid",
+        "kind": "lifecycle.actionMiddle",
+        "wires": {
+          "out": ["n-aend"],
+          "battle": ["n-bsel"],
+          "dungeon": ["n-dsub"],
+          "trade": ["n-trade"],
+          "move": ["n-move"]
+        },
+        "props": {
+          "turn": "full"
+        }
+      },
+      {
+        "id": "n-bsel",
+        "kind": "battle.selectFoe",
+        "wires": {
+          "out": ["n-badv"]
+        }
+      },
+      {
+        "id": "n-badv",
+        "kind": "battle.applyAdvantage",
+        "wires": {
+          "out": ["n-bend"]
+        }
+      },
+      {
+        "id": "n-bend",
+        "kind": "battle.end",
+        "wires": {
+          "out": ["n-amid"]
+        }
+      },
+      {
+        "id": "n-dsub",
+        "kind": "dungeon.subflow",
+        "props": {
+          "dungeonId": "azkol-vault-dungeon"
+        },
+        "wires": {
+          "enter": ["n-room-a"],
+          "completed": ["n-amid"],
+          "left": ["n-amid"]
+        }
+      },
+      {
+        "id": "n-room-a",
+        "kind": "dungeon.room",
+        "props": {
+          "roomId": "vault-entry"
+        },
+        "wires": {
+          "E": ["n-room-b"]
+        }
+      },
+      {
+        "id": "n-room-b",
+        "kind": "dungeon.room",
+        "props": {
+          "roomId": "vault-hall"
+        },
+        "wires": {
+          "W": ["n-room-a"],
+          "E": ["n-room-c"],
+          "S": ["n-room-t"]
+        }
+      },
+      {
+        "id": "n-room-c",
+        "kind": "dungeon.room",
+        "props": {
+          "roomId": "vault-target"
+        },
+        "wires": {
+          "W": ["n-room-b"]
+        }
+      },
+      {
+        "id": "n-trade",
+        "kind": "action.trade",
+        "props": {
+          "from": "hero1",
+          "to": "hero2",
+          "give": [
+            {
+              "asset": "warriors",
+              "amount": 1
+            }
+          ]
+        },
+        "wires": {
+          "out": ["n-amid"]
+        }
+      },
+      {
+        "id": "n-move",
+        "kind": "action.move",
+        "wires": {
+          "out": ["n-amid"]
+        }
+      },
+      {
+        "id": "n-aend",
+        "kind": "lifecycle.actionEnd",
+        "wires": {
+          "out": ["n-nmc"]
+        }
+      },
+      {
+        "id": "n-nmc",
+        "kind": "lifecycle.newMonthCheck",
+        "wires": {
+          "out": ["n-endeval"]
+        }
+      },
+      {
+        "id": "n-endeval",
+        "kind": "winloss.winCondition",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "eq",
+            "value": true,
+            "key": "won"
+          }
+        },
+        "wires": {
+          "out": ["n-end"]
+        }
+      },
+      {
+        "id": "n-end",
+        "kind": "lifecycle.gameEnd"
+      },
+      {
+        "id": "n-newq",
+        "kind": "lifecycle.newQuests",
+        "props": {
+          "monthly": {
+            "2": {
+              "companion": "zaida-escort",
+              "adversary": "adv-quest-m2"
+            },
+            "3": {
+              "adversary": "adv-quest-m3"
+            },
+            "4": {
+              "adversary": "adv-quest-m4"
+            },
+            "5": {
+              "adversary": "adv-quest-m5"
+            },
+            "6": {
+              "adversary": "adv-quest-m6"
+            }
+          }
+        },
+        "wires": {
+          "out": ["n-month"]
+        }
+      },
+      {
+        "id": "n-room-t",
+        "kind": "dungeon.room",
+        "props": {
+          "roomId": "vault-treasury"
+        },
+        "wires": {
+          "N": ["n-room-b"]
+        }
+      },
+      {
+        "id": "t01-narration",
+        "kind": "media.narration",
+        "label": "Pictures, sounds and videos",
+        "props": {
+          "text": "Pictures, sounds and videos. Next: a gold circle, a beep, a test card, then all of it with words."
+        },
+        "wires": {
+          "out": ["t02-showimage"]
+        }
+      },
+      {
+        "id": "t02-showimage",
+        "kind": "media.showImage",
+        "label": "Picture",
+        "props": {
+          "imageRef": "picture",
+          "text": "A gold circle."
+        },
+        "wires": {
+          "out": ["t03-playsound"]
+        }
+      },
+      {
+        "id": "t03-playsound",
+        "kind": "media.playSound",
+        "label": "Sound",
+        "props": {
+          "soundRef": "beep"
+        },
+        "wires": {
+          "out": ["t04-playvideo"]
+        }
+      },
+      {
+        "id": "t04-playvideo",
+        "kind": "media.playVideo",
+        "label": "Video",
+        "props": {
+          "videoRef": "clip"
+        },
+        "wires": {
+          "out": ["t05-cutscene"]
+        }
+      },
+      {
+        "id": "t05-cutscene",
+        "kind": "media.cutscene",
+        "label": "Cutscene",
+        "props": {
+          "imageRef": "picture",
+          "soundRef": "beep",
+          "text": "The gold circle, with a beep."
+        },
+        "wires": {
+          "out": ["t06-narration"]
+        }
+      },
+      {
+        "id": "t06-narration",
+        "kind": "media.narration",
+        "label": "The tower",
+        "props": {
+          "text": "The tower. Next: the victory lights, a battle sound, a drum sound, then each drum turns, then all three."
+        },
+        "wires": {
+          "out": ["t07-op"]
+        }
+      },
+      {
+        "id": "t07-op",
+        "kind": "tower.op",
+        "label": "Victory lights",
+        "props": {
+          "towerOp": {
+            "channel": "light.named",
+            "sequenceId": "victory"
+          }
+        },
+        "wires": {
+          "out": ["t08-op"]
+        }
+      },
+      {
+        "id": "t08-op",
+        "kind": "tower.op",
+        "label": "A sound of a kind",
+        "props": {
+          "towerOp": {
+            "channel": "sound",
+            "category": "Battle"
+          }
+        },
+        "wires": {
+          "out": ["t09-op"]
+        }
+      },
+      {
+        "id": "t09-op",
+        "kind": "tower.op",
+        "label": "One certain sound",
+        "props": {
+          "towerOp": {
+            "channel": "sound",
+            "clipIndex": 1
+          }
+        },
+        "wires": {
+          "out": ["t10-op"]
+        }
+      },
+      {
+        "id": "t10-op",
+        "kind": "tower.op",
+        "label": "Turn: top",
+        "props": {
+          "towerOp": {
+            "channel": "drum.rotate",
+            "level": "top"
+          }
+        },
+        "wires": {
+          "out": ["t11-op"]
+        }
+      },
+      {
+        "id": "t11-op",
+        "kind": "tower.op",
+        "label": "Turn: middle",
+        "props": {
+          "towerOp": {
+            "channel": "drum.rotate",
+            "level": "middle"
+          }
+        },
+        "wires": {
+          "out": ["t12-op"]
+        }
+      },
+      {
+        "id": "t12-op",
+        "kind": "tower.op",
+        "label": "Turn: bottom",
+        "props": {
+          "towerOp": {
+            "channel": "drum.rotate",
+            "level": "bottom"
+          }
+        },
+        "wires": {
+          "out": ["t13-op"]
+        }
+      },
+      {
+        "id": "t13-op",
+        "kind": "tower.op",
+        "label": "Turn: all",
+        "props": {
+          "towerOp": {
+            "channel": "drum.rotate",
+            "level": "all"
+          }
+        },
+        "wires": {
+          "out": ["t14-narration"]
+        }
+      },
+      {
+        "id": "t14-narration",
+        "kind": "media.narration",
+        "label": "The seals",
+        "props": {
+          "text": "The seals. Next: the top north seal comes off and goes back on, then one picked by chance comes off."
+        },
+        "wires": {
+          "out": ["t15-op"]
+        }
+      },
+      {
+        "id": "t15-op",
+        "kind": "tower.op",
+        "label": "Break a seal",
+        "props": {
+          "towerOp": {
+            "channel": "seal.break",
+            "seal": "north:top"
+          }
+        },
+        "wires": {
+          "out": ["t16-op"]
+        }
+      },
+      {
+        "id": "t16-op",
+        "kind": "tower.op",
+        "label": "Put it back",
+        "props": {
+          "towerOp": {
+            "channel": "seal.replace",
+            "seal": "north:top"
+          }
+        },
+        "wires": {
+          "out": ["t17-apply"]
+        }
+      },
+      {
+        "id": "t17-apply",
+        "kind": "effect.apply",
+        "label": "The same, as effects",
+        "props": {
+          "effects": [
+            {
+              "op": "seal.remove",
+              "seal": "east:top"
+            },
+            {
+              "op": "seal.replace",
+              "seal": "east:top"
+            },
+            {
+              "op": "seal.remove"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t18-narration"]
+        }
+      },
+      {
+        "id": "t18-narration",
+        "kind": "media.narration",
+        "label": "Your hero",
+        "props": {
+          "text": "Your hero. Next: two corruptions that go away again, a virtue, and one gear too many."
+        },
+        "wires": {
+          "out": ["t19-apply"]
+        }
+      },
+      {
+        "id": "t19-apply",
+        "kind": "effect.apply",
+        "label": "Warriors and spirit",
+        "props": {
+          "effects": [
+            {
+              "op": "resource.gain",
+              "resource": "warriors",
+              "amount": 4
+            },
+            {
+              "op": "resource.lose",
+              "resource": "warriors",
+              "amount": 1
+            },
+            {
+              "op": "resource.spend",
+              "resource": "warriors",
+              "amount": 1
+            },
+            {
+              "op": "resource.gain",
+              "resource": "spirit",
+              "amount": 4
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t20-apply"]
+        }
+      },
+      {
+        "id": "t20-apply",
+        "kind": "effect.apply",
+        "label": "Corruption comes and goes",
+        "props": {
+          "effects": [
+            {
+              "op": "corruption.gain"
+            },
+            {
+              "op": "corruption.remove",
+              "count": 1
+            },
+            {
+              "op": "corruption.gain"
+            },
+            {
+              "op": "corruption.remove",
+              "all": true
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t21-apply"]
+        }
+      },
+      {
+        "id": "t21-apply",
+        "kind": "effect.apply",
+        "label": "Virtues",
+        "props": {
+          "effects": [
+            {
+              "op": "virtue.activate"
+            },
+            {
+              "op": "virtue.activate",
+              "virtue": "virtue-4"
+            },
+            {
+              "op": "virtue.grant",
+              "virtue": "virtue-7"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t22-apply"]
+        }
+      },
+      {
+        "id": "t22-apply",
+        "kind": "effect.apply",
+        "label": "Items, one gear too many",
+        "props": {
+          "effects": [
+            {
+              "op": "item.gain",
+              "itemType": "treasure"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "potion"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "questItem"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.gain",
+              "itemType": "gear"
+            },
+            {
+              "op": "item.enforceLimits"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t23-apply"]
+        }
+      },
+      {
+        "id": "t23-apply",
+        "kind": "effect.apply",
+        "label": "Counters",
+        "props": {
+          "effects": [
+            {
+              "op": "token.counterIncrement",
+              "tokenTypeId": "wound"
+            },
+            {
+              "op": "token.counterIncrement",
+              "tokenTypeId": "wound"
+            },
+            {
+              "op": "flag.set",
+              "name": "ready",
+              "value": true
+            },
+            {
+              "op": "counter.set",
+              "name": "score",
+              "value": 3
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t24-apply"]
+        }
+      },
+      {
+        "id": "t24-apply",
+        "kind": "effect.apply",
+        "label": "For each kind of hero",
+        "props": {
+          "effects": [
+            {
+              "op": "hero.scope",
+              "scope": "self",
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "spirit",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "op": "hero.scope",
+              "scope": "selfAndOther",
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "spirit",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "op": "hero.scope",
+              "scope": "all",
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "spirit",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "op": "hero.scope",
+              "scope": "kingdom",
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "spirit",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "op": "hero.scope",
+              "scope": "other",
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "spirit",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "op": "hero.scope",
+              "scope": "allOthers",
+              "effects": [
+                {
+                  "op": "resource.gain",
+                  "resource": "spirit",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t25-branch"]
+        }
+      },
+      {
+        "id": "t25-branch",
+        "kind": "cond.branch",
+        "label": "Nine warriors, nine spirit, no corruption",
+        "props": {
+          "condition": {
+            "allOf": [
+              {
+                "subject": "resource",
+                "comparator": "eq",
+                "value": 9,
+                "key": "warriors"
+              },
+              {
+                "subject": "resource",
+                "comparator": "eq",
+                "value": 9,
+                "key": "spirit"
+              },
+              {
+                "subject": "resource",
+                "comparator": "eq",
+                "value": 0,
+                "key": "corruption"
+              }
+            ]
+          }
+        },
+        "wires": {
+          "true": ["t26-narration"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t26-narration",
+        "kind": "media.narration",
+        "label": "The board",
+        "props": {
+          "text": "The board. Next: foes, tokens, skulls and a building. At the end Brigands stand on your space."
+        },
+        "wires": {
+          "out": ["t27-apply"]
+        }
+      },
+      {
+        "id": "t27-apply",
+        "kind": "effect.apply",
+        "label": "A foe",
+        "props": {
+          "effects": [
+            {
+              "op": "foe.spawn",
+              "foeId": "striga",
+              "location": "Egan's End"
+            },
+            {
+              "op": "foe.move",
+              "foeId": "striga",
+              "to": "Dayside"
+            },
+            {
+              "op": "foe.escalateStatus",
+              "foeId": "striga"
+            },
+            {
+              "op": "foe.remove",
+              "foeId": "striga"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t28-apply"]
+        }
+      },
+      {
+        "id": "t28-apply",
+        "kind": "effect.apply",
+        "label": "Tokens",
+        "props": {
+          "effects": [
+            {
+              "op": "token.place",
+              "tokenTypeId": "camp",
+              "target": "Egan's End"
+            },
+            {
+              "op": "token.remove",
+              "tokenTypeId": "camp",
+              "target": "Egan's End"
+            },
+            {
+              "op": "board.placeMonument",
+              "location": "Egan's End"
+            },
+            {
+              "op": "board.placeMarker",
+              "location": "Dayside",
+              "markerType": "wasteland"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t29-apply"]
+        }
+      },
+      {
+        "id": "t29-apply",
+        "kind": "effect.apply",
+        "label": "Skulls",
+        "props": {
+          "effects": [
+            {
+              "op": "skull.place",
+              "count": 2,
+              "kingdom": "north"
+            },
+            {
+              "op": "skull.remove",
+              "count": 1
+            },
+            {
+              "op": "skull.modifySupply",
+              "delta": 2
+            },
+            {
+              "op": "building.destroy",
+              "location": "Duwani",
+              "kingdom": "east"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t30-apply"]
+        }
+      },
+      {
+        "id": "t30-apply",
+        "kind": "effect.apply",
+        "label": "Your hero moves, and Brigands come",
+        "props": {
+          "effects": [
+            {
+              "op": "hero.placeOrMove",
+              "to": "Egan's End"
+            },
+            {
+              "op": "foe.move",
+              "foeId": "brigands",
+              "to": "Egan's End"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t31-narration"]
+        }
+      },
+      {
+        "id": "t31-narration",
+        "kind": "media.narration",
+        "label": "Cards and quests",
+        "props": {
+          "text": "Cards and quests. Next: one card is drawn and shown, and The Errand is complete."
+        },
+        "wires": {
+          "out": ["t32-apply"]
+        }
+      },
+      {
+        "id": "t32-apply",
+        "kind": "effect.apply",
+        "label": "Cards",
+        "props": {
+          "effects": [
+            {
+              "op": "deck.reshuffle",
+              "deck": "azkol-treasures"
+            },
+            {
+              "op": "deck.draw",
+              "deck": "azkol-treasures",
+              "reveal": true,
+              "resolve": true
+            },
+            {
+              "op": "deck.discard",
+              "deck": "azkol-treasures"
+            },
+            {
+              "op": "market.refresh",
+              "cards": ["azkol-crown"]
+            },
+            {
+              "op": "market.acquireReplace"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t33-apply"]
+        }
+      },
+      {
+        "id": "t33-apply",
+        "kind": "effect.apply",
+        "label": "Quests",
+        "props": {
+          "effects": [
+            {
+              "op": "quest.complete",
+              "questId": "errand"
+            },
+            {
+              "op": "quest.spawnDungeon",
+              "quest": "azkol-vault",
+              "dungeon": "azkol-vault-dungeon"
+            },
+            {
+              "op": "quest.placeMarker",
+              "quest": "azkol-vault",
+              "location": "Dayside"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t34-foesspawn"]
+        }
+      },
+      {
+        "id": "t34-foesspawn",
+        "kind": "event.foesSpawn",
+        "label": "Event: foes spawn",
+        "props": {
+          "spawns": [
+            {
+              "foeId": "striga",
+              "location": "Dayside"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t35-foesgrow"]
+        }
+      },
+      {
+        "id": "t35-foesgrow",
+        "kind": "event.foesGrow",
+        "label": "Event: foes grow",
+        "wires": {
+          "out": ["t36-foesstrike"]
+        }
+      },
+      {
+        "id": "t36-foesstrike",
+        "kind": "event.foesStrike",
+        "label": "Event: foes strike",
+        "wires": {
+          "out": ["t37-towerstirs"]
+        }
+      },
+      {
+        "id": "t37-towerstirs",
+        "kind": "event.towerStirs",
+        "label": "Event: the tower stirs",
+        "props": {
+          "level": "top",
+          "removeSeal": true
+        },
+        "wires": {
+          "out": ["t38-toweracts"]
+        }
+      },
+      {
+        "id": "t38-toweracts",
+        "kind": "event.towerActs",
+        "label": "Event: the tower acts",
+        "props": {
+          "effects": [
+            {
+              "op": "resource.gain",
+              "resource": "warriors",
+              "amount": 1
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t39-newwares"]
+        }
+      },
+      {
+        "id": "t39-newwares",
+        "kind": "event.newWares",
+        "label": "Event: new wares",
+        "props": {
+          "cards": ["azkol-crown", "azkol-scepter"]
+        },
+        "wires": {
+          "out": ["t40-companion"]
+        }
+      },
+      {
+        "id": "t40-companion",
+        "kind": "event.companion",
+        "label": "Event: a companion",
+        "props": {
+          "companionId": "zaida"
+        },
+        "wires": {
+          "out": ["t41-readaloud"]
+        }
+      },
+      {
+        "id": "t41-readaloud",
+        "kind": "event.readAloud",
+        "label": "Event: read aloud",
+        "props": {
+          "text": "Read this aloud."
+        },
+        "wires": {
+          "out": ["t42-narration"]
+        }
+      },
+      {
+        "id": "t42-narration",
+        "kind": "media.narration",
+        "label": "Conditions",
+        "props": {
+          "text": "Conditions. You should see nothing here. A message that starts with WRONG is a fault."
+        },
+        "wires": {
+          "out": ["t43-branch"]
+        }
+      },
+      {
+        "id": "t43-branch",
+        "kind": "cond.branch",
+        "label": "True: Flag",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "eq",
+            "value": true,
+            "key": "ready"
+          }
+        },
+        "wires": {
+          "true": ["t44-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t44-branch",
+        "kind": "cond.branch",
+        "label": "True: Counter reached",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "ne",
+            "value": false,
+            "key": "wounded"
+          }
+        },
+        "wires": {
+          "true": ["t45-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t45-branch",
+        "kind": "cond.branch",
+        "label": "True: Counter",
+        "props": {
+          "condition": {
+            "allOf": [
+              {
+                "subject": "counter",
+                "comparator": "gt",
+                "value": 2,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "lt",
+                "value": 4,
+                "key": "score"
+              }
+            ]
+          }
+        },
+        "wires": {
+          "true": ["t46-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t46-branch",
+        "kind": "cond.branch",
+        "label": "True: Resource",
+        "props": {
+          "condition": {
+            "allOf": [
+              {
+                "subject": "resource",
+                "comparator": "gte",
+                "value": 1,
+                "key": "warriors"
+              },
+              {
+                "subject": "resource",
+                "comparator": "has",
+                "value": "zaida",
+                "key": "companions"
+              }
+            ]
+          }
+        },
+        "wires": {
+          "true": ["t47-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t47-branch",
+        "kind": "cond.branch",
+        "label": "True: Seals",
+        "props": {
+          "condition": {
+            "anyOf": [
+              {
+                "subject": "sealsRemoved",
+                "comparator": "eq",
+                "value": 9
+              },
+              {
+                "subject": "sealsRemoved",
+                "comparator": "in",
+                "value": [2]
+              }
+            ]
+          }
+        },
+        "wires": {
+          "true": ["t48-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t48-branch",
+        "kind": "cond.branch",
+        "label": "True: Foe and hero here",
+        "props": {
+          "condition": {
+            "allOf": [
+              {
+                "subject": "foeOnSpace",
+                "comparator": "gte",
+                "value": 1,
+                "key": "Egan's End"
+              },
+              {
+                "subject": "heroAtLocation",
+                "comparator": "lte",
+                "value": 1,
+                "key": "Egan's End"
+              }
+            ]
+          }
+        },
+        "wires": {
+          "true": ["t49-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t49-branch",
+        "kind": "cond.branch",
+        "label": "True: Not",
+        "props": {
+          "condition": {
+            "not": {
+              "subject": "flag",
+              "comparator": "eq",
+              "value": true,
+              "key": "never"
+            }
+          }
+        },
+        "wires": {
+          "true": ["t50-branch"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t50-branch",
+        "kind": "cond.branch",
+        "label": "False: flag",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "eq",
+            "value": true,
+            "key": "never"
+          }
+        },
+        "wires": {
+          "false": ["t51-branch"],
+          "true": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t51-branch",
+        "kind": "cond.branch",
+        "label": "False: three, at the edges",
+        "props": {
+          "condition": {
+            "anyOf": [
+              {
+                "subject": "counter",
+                "comparator": "gt",
+                "value": 3,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "lt",
+                "value": 3,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "gte",
+                "value": 4,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "lte",
+                "value": 2,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "ne",
+                "value": 3,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "eq",
+                "value": 2,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "in",
+                "value": [2, 4],
+                "key": "score"
+              }
+            ]
+          }
+        },
+        "wires": {
+          "false": ["t52-branch"],
+          "true": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t52-branch",
+        "kind": "cond.branch",
+        "label": "True: three, at the edges",
+        "props": {
+          "condition": {
+            "allOf": [
+              {
+                "subject": "counter",
+                "comparator": "gte",
+                "value": 3,
+                "key": "score"
+              },
+              {
+                "subject": "counter",
+                "comparator": "lte",
+                "value": 3,
+                "key": "score"
+              }
+            ]
+          }
+        },
+        "wires": {
+          "true": ["t53-check"],
+          "false": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t53-check",
+        "kind": "cond.check",
+        "label": "Passes",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "eq",
+            "value": true,
+            "key": "ready"
+          }
+        },
+        "wires": {
+          "pass": ["t54-check"],
+          "fail": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t54-check",
+        "kind": "cond.check",
+        "label": "Fails",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "eq",
+            "value": true,
+            "key": "never"
+          }
+        },
+        "wires": {
+          "fail": ["t55-glyphgate"],
+          "pass": ["t-wrong"]
+        }
+      },
+      {
+        "id": "t55-glyphgate",
+        "kind": "cond.glyphGate",
+        "label": "Glyph",
+        "props": {
+          "action": "battle"
+        },
+        "wires": {
+          "out": ["t56-losscondition"],
+          "blocked": ["t56-losscondition"]
+        }
+      },
+      {
+        "id": "t56-losscondition",
+        "kind": "winloss.lossCondition",
+        "label": "Not lost",
+        "props": {
+          "condition": {
+            "subject": "flag",
+            "comparator": "eq",
+            "value": true,
+            "key": "never"
+          }
+        },
+        "wires": {
+          "out": ["t57-maingoal"]
+        }
+      },
+      {
+        "id": "t57-maingoal",
+        "kind": "winloss.mainGoal",
+        "label": "The goal",
+        "props": {
+          "questId": "recover-azkols-treasures"
+        },
+        "wires": {
+          "out": ["t58-router"]
+        }
+      },
+      {
+        "id": "t58-router",
+        "kind": "event.router",
+        "label": "One of two, by chance",
+        "wires": {
+          "foes": ["t59-narration"],
+          "quests": ["t60-narration"]
+        }
+      },
+      {
+        "id": "t59-narration",
+        "kind": "media.narration",
+        "label": "Path 1",
+        "props": {
+          "text": "Chance picked path 1."
+        },
+        "wires": {
+          "out": ["t61-narration"]
+        }
+      },
+      {
+        "id": "t60-narration",
+        "kind": "media.narration",
+        "label": "Path 2",
+        "props": {
+          "text": "Chance picked path 2."
+        },
+        "wires": {
+          "out": ["t61-narration"]
+        }
+      },
+      {
+        "id": "t61-narration",
+        "kind": "media.narration",
+        "label": "What a player does",
+        "props": {
+          "text": "What a player does. Next: move where you like but stay on this space, then battle the Brigands."
+        },
+        "wires": {
+          "out": ["t62-cleanse"]
+        }
+      },
+      {
+        "id": "t62-cleanse",
+        "kind": "action.cleanse",
+        "label": "Cleanse",
+        "wires": {
+          "out": ["t63-reinforce"]
+        }
+      },
+      {
+        "id": "t63-reinforce",
+        "kind": "action.reinforce",
+        "label": "Reinforce",
+        "wires": {
+          "out": ["t64-quest"]
+        }
+      },
+      {
+        "id": "t64-quest",
+        "kind": "action.quest",
+        "label": "Quest",
+        "props": {
+          "questId": "favor"
+        },
+        "wires": {
+          "out": ["t65-move"]
+        }
+      },
+      {
+        "id": "t65-move",
+        "kind": "action.move",
+        "label": "Move",
+        "wires": {
+          "out": ["t66-battle"]
+        }
+      },
+      {
+        "id": "t66-battle",
+        "kind": "action.battle",
+        "label": "Battle",
+        "wires": {
+          "out": ["t67-applyadvantage"]
+        }
+      },
+      {
+        "id": "t67-applyadvantage",
+        "kind": "battle.applyAdvantage",
+        "label": "Battle: cards",
+        "wires": {
+          "out": ["t68-end"]
+        }
+      },
+      {
+        "id": "t68-end",
+        "kind": "battle.end",
+        "label": "Battle: over",
+        "wires": {
+          "out": ["t69-apply"]
+        }
+      },
+      {
+        "id": "t69-apply",
+        "kind": "effect.apply",
+        "label": "The adversary arrives",
+        "props": {
+          "effects": [
+            {
+              "op": "adversary.spawn",
+              "location": "Egan's End"
+            }
+          ]
+        },
+        "wires": {
+          "out": ["t70-narration"]
+        }
+      },
+      {
+        "id": "t70-narration",
+        "kind": "media.narration",
+        "label": "Now a game of six months with one turn i",
+        "props": {
+          "text": "Now a game of six months with one turn in each. Every kind of action works: try them all. Finish Win the Test to win."
+        },
+        "wires": {
+          "out": ["n-banner"]
+        }
+      },
+      {
+        "id": "t-wrong",
+        "kind": "media.narration",
+        "label": "WRONG",
+        "props": {
+          "text": "WRONG: a condition gave the wrong answer."
+        },
+        "wires": {
+          "out": ["t55-glyphgate"]
+        }
+      },
+      {
+        "id": "on-foedefeated",
+        "kind": "trigger.onState",
+        "label": "Heard: foeDefeated.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "foeDefeated"
+          }
+        },
+        "wires": {
+          "out": ["on-foedefeated-says"]
+        }
+      },
+      {
+        "id": "on-foedefeated-says",
+        "kind": "event.readAloud",
+        "label": "Heard: foeDefeated.",
+        "props": {
+          "text": "Heard: foeDefeated."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-corruptiongained",
+        "kind": "trigger.onState",
+        "label": "Heard: corruptionGained.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "corruptionGained"
+          }
+        },
+        "wires": {
+          "out": ["on-corruptiongained-says"]
+        }
+      },
+      {
+        "id": "on-corruptiongained-says",
+        "kind": "event.readAloud",
+        "label": "Heard: corruptionGained.",
+        "props": {
+          "text": "Heard: corruptionGained."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-buildingdestroyed",
+        "kind": "trigger.onState",
+        "label": "Heard: buildingDestroyed.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "buildingDestroyed"
+          }
+        },
+        "wires": {
+          "out": ["on-buildingdestroyed-says"]
+        }
+      },
+      {
+        "id": "on-buildingdestroyed-says",
+        "kind": "event.readAloud",
+        "label": "Heard: buildingDestroyed.",
+        "props": {
+          "text": "Heard: buildingDestroyed."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-sealremoved",
+        "kind": "trigger.onState",
+        "label": "Heard: sealRemoved.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "sealRemoved"
+          }
+        },
+        "wires": {
+          "out": ["on-sealremoved-says"]
+        }
+      },
+      {
+        "id": "on-sealremoved-says",
+        "kind": "event.readAloud",
+        "label": "Heard: sealRemoved.",
+        "props": {
+          "text": "Heard: sealRemoved."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-questcomplete",
+        "kind": "trigger.onState",
+        "label": "Heard: questComplete.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "questComplete"
+          }
+        },
+        "wires": {
+          "out": ["on-questcomplete-says"]
+        }
+      },
+      {
+        "id": "on-questcomplete-says",
+        "kind": "event.readAloud",
+        "label": "Heard: questComplete.",
+        "props": {
+          "text": "Heard: questComplete."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-maingoalcomplete",
+        "kind": "trigger.onState",
+        "label": "Heard: mainGoalComplete.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "mainGoalComplete"
+          }
+        },
+        "wires": {
+          "out": ["on-maingoalcomplete-says"]
+        }
+      },
+      {
+        "id": "on-maingoalcomplete-says",
+        "kind": "event.readAloud",
+        "label": "Heard: mainGoalComplete.",
+        "props": {
+          "text": "Heard: mainGoalComplete."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-adversaryspawned",
+        "kind": "trigger.onState",
+        "label": "Heard: adversarySpawned.",
+        "props": {
+          "trigger": {
+            "on": "onState",
+            "event": "adversarySpawned"
+          }
+        },
+        "wires": {
+          "out": ["on-adversaryspawned-says"]
+        }
+      },
+      {
+        "id": "on-adversaryspawned-says",
+        "kind": "event.readAloud",
+        "label": "Heard: adversarySpawned.",
+        "props": {
+          "text": "Heard: adversarySpawned."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-month",
+        "kind": "trigger.schedule",
+        "label": "The second month.",
+        "props": {
+          "trigger": {
+            "on": "schedule",
+            "month": 2
+          }
+        },
+        "wires": {
+          "out": ["on-month-says"]
+        }
+      },
+      {
+        "id": "on-month-says",
+        "kind": "event.readAloud",
+        "label": "The second month.",
+        "props": {
+          "text": "The second month."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-turn",
+        "kind": "trigger.schedule",
+        "label": "The first turn of the third month.",
+        "props": {
+          "trigger": {
+            "on": "schedule",
+            "month": 3,
+            "turn": 1
+          }
+        },
+        "wires": {
+          "out": ["on-turn-says"]
+        }
+      },
+      {
+        "id": "on-turn-says",
+        "kind": "event.readAloud",
+        "label": "The first turn of the third month.",
+        "props": {
+          "text": "The first turn of the third month."
+        },
+        "wires": {}
+      },
+      {
+        "id": "on-every",
+        "kind": "trigger.schedule",
+        "label": "Every second turn.",
+        "props": {
+          "trigger": {
+            "on": "schedule",
+            "everyNTurns": 2
+          }
+        },
+        "wires": {
+          "out": ["on-every-says"]
+        }
+      },
+      {
+        "id": "on-every-says",
+        "kind": "event.readAloud",
+        "label": "Every second turn.",
+        "props": {
+          "text": "Every second turn."
+        },
+        "wires": {}
+      },
+      {
+        "id": "about",
+        "kind": "util.comment",
+        "label": "What this is",
+        "description": "packages/creator-adapters/test/everything.test.ts plays this. Add a step here for anything new a game can do."
+      },
+      {
+        "id": "all-tests",
+        "kind": "util.group",
+        "label": "One of everything",
+        "props": {
+          "nodeIds": [
+            "t01-narration",
+            "t02-showimage",
+            "t03-playsound",
+            "t04-playvideo",
+            "t05-cutscene",
+            "t06-narration",
+            "t07-op",
+            "t08-op",
+            "t09-op",
+            "t10-op",
+            "t11-op",
+            "t12-op",
+            "t13-op",
+            "t14-narration",
+            "t15-op",
+            "t16-op",
+            "t17-apply",
+            "t18-narration",
+            "t19-apply",
+            "t20-apply",
+            "t21-apply",
+            "t22-apply",
+            "t23-apply",
+            "t24-apply",
+            "t25-branch",
+            "t26-narration",
+            "t27-apply",
+            "t28-apply",
+            "t29-apply",
+            "t30-apply",
+            "t31-narration",
+            "t32-apply",
+            "t33-apply",
+            "t34-foesspawn",
+            "t35-foesgrow",
+            "t36-foesstrike",
+            "t37-towerstirs",
+            "t38-toweracts",
+            "t39-newwares",
+            "t40-companion",
+            "t41-readaloud",
+            "t42-narration",
+            "t43-branch",
+            "t44-branch",
+            "t45-branch",
+            "t46-branch",
+            "t47-branch",
+            "t48-branch",
+            "t49-branch",
+            "t50-branch",
+            "t51-branch",
+            "t52-branch",
+            "t53-check",
+            "t54-check",
+            "t55-glyphgate",
+            "t56-losscondition",
+            "t57-maingoal",
+            "t58-router",
+            "t59-narration",
+            "t60-narration",
+            "t61-narration",
+            "t62-cleanse",
+            "t63-reinforce",
+            "t64-quest",
+            "t65-move",
+            "t66-battle",
+            "t67-applyadvantage",
+            "t68-end",
+            "t69-apply",
+            "t70-narration"
+          ]
+        }
+      }
+    ]
+  }
+}

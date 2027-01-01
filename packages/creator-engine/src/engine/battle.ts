@@ -192,6 +192,7 @@ export function resolveBattle(
         state,
         directives,
       );
+      raiseEvent(state, directives, 'foeDefeated');
     }
   } else if (state.outcome.status === 'running') {
     applyEffect(
@@ -428,6 +429,7 @@ function defeatFoe(state: EngineState, directives: Directive[], b: BattleCursor)
     winGame(state, directives, 'adversary-defeated');
   } else {
     applyEffect({ op: 'foe.remove', foeId: b.foeId, instanceId: b.instanceId }, state, directives);
+    raiseEvent(state, directives, 'foeDefeated');
   }
   if (state._setup && state._setup.fullTurn && state.outcome.status === 'running')
     awardHeroic(state, directives);

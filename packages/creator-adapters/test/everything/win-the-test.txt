@@ -1,0 +1,287 @@
+  log.entry {"event":"gameStart"}
+  ui.prompt {"kind":"choice","requestId":"heroSelect","text":"Choose your hero","options":["brutal-warlord","orphaned-scion","relic-hunter","spymaster"]}
+  = month 0 turn 0 {"hero":{"warriors":7,"spirit":1,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3"],"inactive":["virtue-4","virtue-5","virtue-6"]},"items":{"gear":[],"treasure":[],"potions":[],"questItems":[]},"companions":[],"counters":{},"location":"Radiant Mountains","heroRef":null},"foes":[],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":24,"onBoard":0},"buildings":[],"flags":{},"counters":{},"tower":{"drums":[0,0,0],"glyphFacing":{},"calibrated":true},"brokenSeals":[]}
+> heroSelect {"heroId":"brutal-warlord"}
+  log.entry {"event":"heroSelected","hero":"hero1","heroId":"brutal-warlord"}
+  ui.update {"delta":{"hero":"hero1","heroRef":"brutal-warlord"}}
+  board.mutate {"command":"setupBoard","args":{}}
+  board.mutate {"command":"placeHero","args":{"hero":"hero1","to":"Radiant Mountains"}}
+  board.mutate {"command":"spawnFoe","args":{"foeId":"brigands","location":"Delmsmire"}}
+  ui.update {"delta":{"foe":"brigands"}}
+  board.mutate {"command":"spawnFoe","args":{"foeId":"frost-trolls","location":"The Tundra"}}
+  ui.update {"delta":{"foe":"frost-trolls"}}
+  board.mutate {"command":"spawnFoe","args":{"foeId":"dragons","location":"Dragontooth Lake"}}
+  ui.update {"delta":{"foe":"dragons"}}
+  ui.update {"delta":{"phase":"setup"}}
+  media.play {"media":"narration","text":"Pictures, sounds and videos. Next: a gold circle, a beep, a test card, then all of it with words."}
+  media.play {"media":"image","imageRef":"picture","text":"A gold circle."}
+  media.play {"media":"sound","soundRef":"beep"}
+  media.play {"media":"video","videoRef":"clip"}
+  media.play {"media":"cutscene","imageRef":"picture","soundRef":"beep","text":"The gold circle, with a beep."}
+  media.play {"media":"narration","text":"The tower. Next: the victory lights, a battle sound, a drum sound, then each drum turns, then all three."}
+  tower.program {"ops":[{"channel":"light.named","sequenceId":"victory"}]}
+  tower.program {"ops":[{"channel":"sound","category":"Battle"}]}
+  tower.program {"ops":[{"channel":"sound","clipIndex":1}]}
+  tower.program {"ops":[{"channel":"drum.rotate","level":"top","to":"west"}]}
+  tower.program {"ops":[{"channel":"drum.rotate","level":"middle","to":"south"}]}
+  tower.program {"ops":[{"channel":"drum.rotate","level":"bottom","to":"south"}]}
+  tower.program {"ops":[{"channel":"rotationBundle","level":"all","top":"south","middle":"north","bottom":"north"}]}
+  media.play {"media":"narration","text":"The seals. Next: the top north seal comes off and goes back on, then one picked by chance comes off."}
+  log.entry {"event":"sealRemoved"}
+  tower.program {"ops":[{"channel":"seal.break","seal":"north:top"}]}
+  tower.program {"brokenSeals":["north:top"],"target":"display"}
+  ui.prompt {"kind":"confirm","text":"Physically remove the indicated seal"}
+  tower.program {"ops":[{"channel":"seal.replace","seal":"north:top"}]}
+  tower.program {"brokenSeals":[],"target":"display"}
+  log.entry {"event":"sealRemoved"}
+  tower.program {"ops":[{"channel":"seal.break","seal":"east:top"}]}
+  tower.program {"brokenSeals":["east:top"],"target":"display"}
+  ui.prompt {"kind":"confirm","text":"Physically remove the indicated seal"}
+  tower.program {"ops":[{"channel":"seal.replace","seal":"east:top"}]}
+  tower.program {"brokenSeals":[],"target":"display"}
+  log.entry {"event":"sealRemoved"}
+  tower.program {"ops":[{"channel":"seal.break","seal":"south:top"}]}
+  tower.program {"brokenSeals":["south:top"],"target":"display"}
+  ui.prompt {"kind":"confirm","text":"Physically remove the indicated seal"}
+  media.play {"media":"narration","text":"Your hero. Next: two corruptions that go away again, a virtue, and one gear too many."}
+  ui.update {"delta":{"hero":"hero1","warriors":11}}
+  ui.update {"delta":{"hero":"hero1","warriors":10}}
+  ui.update {"delta":{"hero":"hero1","warriors":9}}
+  ui.update {"delta":{"hero":"hero1","spirit":5}}
+  ui.prompt {"kind":"reveal","text":"Corruption drawn (effect)"}
+  ui.update {"delta":{"hero":"hero1","corruption":1}}
+  log.entry {"event":"corruptionGained"}
+  ui.update {"delta":{"hero":"hero1","corruption":0}}
+  ui.prompt {"kind":"reveal","text":"Corruption drawn (effect)"}
+  ui.update {"delta":{"hero":"hero1","corruption":1}}
+  log.entry {"event":"corruptionGained"}
+  ui.update {"delta":{"hero":"hero1","corruption":0}}
+  ui.prompt {"kind":"choice","text":"Activate which virtue?"}
+  ui.update {"delta":{"hero":"hero1","virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]}}}
+  ui.update {"delta":{"hero":"hero1","virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]}}}
+  ui.update {"delta":{"hero":"hero1","virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.prompt {"kind":"choice","text":"Discard to satisfy carry limits"}
+  ui.update {"delta":{"hero":"hero1","items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]}}}
+  ui.update {"delta":{"hero":"hero1","counter":"wound","value":1}}
+  ui.update {"delta":{"hero":"hero1","counter":"wound","value":2}}
+  ui.update {"delta":{"hero":"hero1","spirit":6}}
+  ui.update {"delta":{"hero":"hero1","spirit":7}}
+  ui.update {"delta":{"hero":"hero1","spirit":8}}
+  ui.update {"delta":{"hero":"hero1","spirit":9}}
+  media.play {"media":"narration","text":"The board. Next: foes, tokens, skulls and a building. At the end Brigands stand on your space."}
+  board.mutate {"command":"spawnFoe","args":{"foeId":"striga","location":"Egan's End"}}
+  ui.update {"delta":{"foe":"striga"}}
+  board.mutate {"command":"moveFoe","args":{"foeId":"striga","to":"Dayside"}}
+  ui.update {"delta":{"foe":"striga"}}
+  board.mutate {"command":"removeFoe","args":{"foeId":"striga"}}
+  board.mutate {"command":"placeToken","args":{"tokenTypeId":"camp","target":"Egan's End"}}
+  board.mutate {"command":"removeToken","args":{"tokenTypeId":"camp","target":"Egan's End"}}
+  board.mutate {"command":"placeMonument","args":{"location":"Egan's End"}}
+  board.mutate {"command":"placeMarker","args":{"location":"Dayside","markerType":"wasteland"}}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"citadel","location":"Radiant Mountains"}}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"citadel","location":"Radiant Mountains"}}
+  board.mutate {"command":"removeSkull","args":{"count":1,"location":"Radiant Mountains"}}
+  ui.update {"delta":{"supply":23}}
+  ui.update {"delta":{"supply":25}}
+  board.mutate {"command":"removeBuilding","args":{"location":"Duwani"}}
+  log.entry {"event":"buildingDestroyed"}
+  board.mutate {"command":"placeHero","args":{"hero":"hero1","to":"Egan's End"}}
+  board.mutate {"command":"moveFoe","args":{"foeId":"brigands","to":"Egan's End"}}
+  media.play {"media":"narration","text":"Cards and quests. Next: one card is drawn and shown, and The Errand is complete."}
+  ui.update {"delta":{"deck":"azkol-treasures","drew":"azkol-chalice"}}
+  ui.prompt {"kind":"cardDraw","card":{"deckId":"azkol-treasures","cardId":"azkol-chalice","name":"Chalice of Azkol","type":"treasure","description":"Gain 1 warrior and 1 spirit.","flavor":"Drink deep.","appearance":{"backRef":"picture","template":"classic","accent":"#c77dff"}}}
+  ui.update {"delta":{"hero":"hero1","warriors":10}}
+  ui.update {"delta":{"hero":"hero1","spirit":10}}
+  ui.update {"delta":{"market":["azkol-crown"]}}
+  ui.prompt {"kind":"choice","text":"Acquire / replace a market card"}
+  ui.update {"delta":{"market":["azkol-crown"]}}
+  log.entry {"event":"questComplete","questId":"errand"}
+  log.entry {"event":"questComplete"}
+  board.mutate {"command":"spawnDungeon","args":{"quest":"azkol-vault","dungeon":"azkol-vault-dungeon"}}
+  board.mutate {"command":"placeMarker","args":{"location":"Dayside","markerType":"quest"}}
+  board.mutate {"command":"spawnFoe","args":{"foeId":"striga","location":"Dayside"}}
+  ui.update {"delta":{"foe":"striga"}}
+  log.entry {"event":"foesGrow","foes":[{"foeId":"brigands","status":"savage"},{"foeId":"frost-trolls","status":"savage"},{"foeId":"dragons","status":"savage"},{"foeId":"striga","status":"savage"}]}
+  log.entry {"event":"foeStrike","foeId":"brigands","location":"Egan's End","status":"savage"}
+  ui.update {"delta":{"hero":"hero1","warriors":9}}
+  log.entry {"event":"foeStrike","foeId":"frost-trolls","location":"The Tundra","status":"savage"}
+  ui.update {"delta":{"hero":"hero1","warriors":8}}
+  log.entry {"event":"foeStrike","foeId":"dragons","location":"Dragontooth Lake","status":"savage"}
+  ui.update {"delta":{"hero":"hero1","warriors":7}}
+  log.entry {"event":"foeStrike","foeId":"striga","location":"Dayside","status":"savage"}
+  tower.program {"ops":[{"channel":"drum.rotate","level":"top","to":"east"}]}
+  log.entry {"event":"sealRemoved"}
+  tower.program {"ops":[{"channel":"seal.break","seal":"north:bottom"}]}
+  tower.program {"brokenSeals":["south:top","north:bottom"],"target":"display"}
+  ui.prompt {"kind":"confirm","text":"Physically remove the indicated seal"}
+  log.entry {"event":"towerStirs"}
+  log.entry {"event":"towerActs"}
+  ui.update {"delta":{"hero":"hero1","warriors":8}}
+  ui.update {"delta":{"market":["azkol-crown","azkol-scepter"]}}
+  log.entry {"event":"newWares"}
+  ui.update {"delta":{"hero":"hero1","companions":["zaida"]}}
+  log.entry {"event":"companionEvent","companion":"zaida"}
+  media.play {"media":"narration","text":"Read this aloud."}
+  media.play {"media":"narration","text":"Conditions. You should see nothing here. A message that starts with WRONG is a fault."}
+  media.play {"media":"narration","text":"Chance picked path 2."}
+  media.play {"media":"narration","text":"What a player does. Next: move where you like but stay on this space, then battle the Brigands."}
+  ui.update {"delta":{"hero":"hero1","corruption":0}}
+  ui.update {"delta":{"hero":"hero1","warriors":10}}
+  log.entry {"event":"questComplete","questId":"favor"}
+  log.entry {"event":"questComplete"}
+  ui.prompt {"kind":"target","requestId":"moveTarget","text":"Move to…"}
+  = month 0 turn 0 {"hero":{"warriors":10,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-1","foeId":"brigands","status":"savage","location":"Egan's End"},{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> moveTarget {"to":"Egan's End"}
+  board.mutate {"command":"moveHero","args":{"hero":"hero1","to":"Egan's End"}}
+  ui.prompt {"kind":"target","requestId":"target","text":"Select a foe to battle"}
+  = month 0 turn 0 {"hero":{"warriors":10,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-1","foeId":"brigands","status":"savage","location":"Egan's End"},{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> target {"foeId":"brigands"}
+  tower.program {"ops":[{"channel":"sound","category":"Battle"}]}
+  ui.prompt {"kind":"battleCard","requestId":"battleCard","text":"Reveal, improve, or resolve battle cards","battle":{"foeId":"brigands","isAdversary":false,"deckSize":10,"handSize":2,"cards":[{"name":"Highway Raid","advantage":"Melee","critical":false,"revealed":false,"resolved":false,"step":0,"stepCount":5,"artRef":"picture"},{"name":"Shakedown","advantage":"Humanoid","critical":false,"revealed":false,"resolved":false,"step":0,"stepCount":5}],"revealedCount":0,"resolvedCount":0,"advantagesSpent":0,"advantagesMax":10,"canReveal":true,"canImprove":false,"canResolve":false,"canRetreat":false,"appearance":{"backRef":"picture","template":"classic","accent":"#c0392b"}}}
+  ui.prompt {"kind":"battleCard","requestId":"battleCard","text":"Reveal, improve, or resolve battle cards","battle":{"foeId":"brigands","isAdversary":false,"deckSize":10,"handSize":2,"cards":[{"name":"Highway Raid","advantage":"Melee","critical":false,"revealed":false,"resolved":false,"step":0,"stepCount":5,"artRef":"picture"},{"name":"Shakedown","advantage":"Humanoid","critical":false,"revealed":false,"resolved":false,"step":0,"stepCount":5}],"revealedCount":0,"resolvedCount":0,"advantagesSpent":0,"advantagesMax":10,"canReveal":true,"canImprove":false,"canResolve":false,"canRetreat":false,"appearance":{"backRef":"picture","template":"classic","accent":"#c0392b"}}}
+  = month 0 turn 0 {"hero":{"warriors":10,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-1","foeId":"brigands","status":"savage","location":"Egan's End"},{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> battleCard {"reveal":true}
+  log.entry {"event":"battleCardRevealed","foeId":"brigands","card":"Highway Raid","step":0}
+  ui.prompt {"kind":"battleCard","requestId":"battleCard","text":"Reveal, improve, or resolve battle cards","battle":{"foeId":"brigands","isAdversary":false,"deckSize":10,"handSize":2,"cards":[{"name":"Highway Raid","advantage":"Melee","critical":false,"revealed":true,"resolved":false,"step":0,"stepCount":5,"text":"Ridden down — lose 4 warriors","nextText":"Lose 3 warriors","artRef":"picture"},{"name":"Shakedown","advantage":"Humanoid","critical":false,"revealed":false,"resolved":false,"step":0,"stepCount":5}],"revealedCount":1,"resolvedCount":0,"advantagesSpent":0,"advantagesMax":10,"canReveal":false,"canImprove":true,"canResolve":true,"canRetreat":false,"appearance":{"backRef":"picture","template":"classic","accent":"#c0392b"}}}
+  = month 0 turn 0 {"hero":{"warriors":10,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-1","foeId":"brigands","status":"savage","location":"Egan's End"},{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> battleCard {"resolve":true}
+  ui.update {"delta":{"hero":"hero1","warriors":6}}
+  ui.prompt {"kind":"battleCard","requestId":"battleCard","text":"Reveal, improve, or resolve battle cards","battle":{"foeId":"brigands","isAdversary":false,"deckSize":10,"handSize":2,"cards":[{"name":"Highway Raid","advantage":"Melee","critical":false,"revealed":true,"resolved":true,"step":0,"stepCount":5,"text":"Ridden down — lose 4 warriors","nextText":"Lose 3 warriors","artRef":"picture"},{"name":"Shakedown","advantage":"Humanoid","critical":false,"revealed":false,"resolved":false,"step":0,"stepCount":5}],"revealedCount":1,"resolvedCount":1,"advantagesSpent":0,"advantagesMax":10,"canReveal":true,"canImprove":false,"canResolve":false,"canRetreat":false,"appearance":{"backRef":"picture","template":"classic","accent":"#c0392b"}}}
+  = month 0 turn 0 {"hero":{"warriors":6,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-1","foeId":"brigands","status":"savage","location":"Egan's End"},{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> battleCard {"reveal":true}
+  log.entry {"event":"battleCardRevealed","foeId":"brigands","card":"Shakedown","step":0}
+  ui.prompt {"kind":"battleCard","requestId":"battleCard","text":"Reveal, improve, or resolve battle cards","battle":{"foeId":"brigands","isAdversary":false,"deckSize":10,"handSize":2,"cards":[{"name":"Highway Raid","advantage":"Melee","critical":false,"revealed":true,"resolved":true,"step":0,"stepCount":5,"text":"Ridden down — lose 4 warriors","nextText":"Lose 3 warriors","artRef":"picture"},{"name":"Shakedown","advantage":"Humanoid","critical":false,"revealed":true,"resolved":false,"step":0,"stepCount":5,"text":"Robbed blind — lose 2 spirit","nextText":"Lose 1 spirit"}],"revealedCount":2,"resolvedCount":1,"advantagesSpent":0,"advantagesMax":10,"canReveal":false,"canImprove":true,"canResolve":true,"canRetreat":false,"appearance":{"backRef":"picture","template":"classic","accent":"#c0392b"}}}
+  = month 0 turn 0 {"hero":{"warriors":6,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-1","foeId":"brigands","status":"savage","location":"Egan's End"},{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":false,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> battleCard {"resolve":true}
+  ui.update {"delta":{"hero":"hero1","spirit":8}}
+  ui.update {"delta":{"battle":{"foeId":"brigands","cleared":2,"remainingStrikes":0,"defeated":true}}}
+  board.mutate {"command":"removeFoe","args":{"foeId":"brigands"}}
+  log.entry {"event":"foeDefeated"}
+  ui.update {"delta":{"hero":"hero1","spirit":10}}
+  log.entry {"event":"heroicActionComplete","hero":"hero1"}
+  board.mutate {"command":"spawnAdversary","args":{"foeId":"ashstrider","location":"Egan's End"}}
+  tower.program {"ops":[{"channel":"light.named","sequenceId":"gloat01"}]}
+  ui.update {"delta":{"adversarySpawned":true,"adversaryLocation":"Egan's End"}}
+  log.entry {"event":"adversarySpawned"}
+  media.play {"media":"narration","text":"Now a game of six months with one turn in each. Every kind of action works: try them all. Finish Win the Test to win."}
+  ui.prompt {"kind":"banner","text":"Recover Azkol's Treasures"}
+  log.entry {"event":"startMonth","month":1,"turns":1}
+  log.entry {"event":"playerTurn","month":1,"turn":1}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","quest","cleanse","battle","dungeon","reinforce","trade","endTurn"]}
+  = month 1 turn 1 {"hero":{"warriors":6,"spirit":10,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action {"choice":"quest","questId":"win-the-test"}
+  log.entry {"event":"questComplete","questId":"win-the-test"}
+  log.entry {"event":"questComplete"}
+  ui.update {"delta":{"hero":"hero1","spirit":12}}
+  log.entry {"event":"heroicActionComplete","hero":"hero1"}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","reinforce","trade","endTurn"]}
+  = month 1 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":25,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action "endTurn"
+  tower.program {"ops":[{"channel":"skull.dropTrigger"}]}
+  ui.update {"delta":{"supply":24}}
+  = month 1 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":24,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> skullCounter 0
+  log.entry {"event":"emergence","count":0}
+  media.play {"media":"narration","text":"Heard: foeDefeated."}
+  media.play {"media":"narration","text":"Heard: corruptionGained."}
+  media.play {"media":"narration","text":"Heard: buildingDestroyed."}
+  media.play {"media":"narration","text":"Heard: sealRemoved."}
+  media.play {"media":"narration","text":"Heard: questComplete."}
+  media.play {"media":"narration","text":"Heard: adversarySpawned."}
+  log.entry {"event":"newQuest","kind":"companion","questId":"zaida-escort","month":2}
+  ui.update {"delta":{"activeQuests":[{"questId":"zaida-escort","kind":"companion","expiresMonth":2}]}}
+  log.entry {"event":"newQuest","kind":"adversary","questId":"adv-quest-m2","month":2}
+  ui.update {"delta":{"activeQuests":[{"questId":"zaida-escort","kind":"companion","expiresMonth":2},{"questId":"adv-quest-m2","kind":"adversary","expiresMonth":2}]}}
+  log.entry {"event":"startMonth","month":2,"turns":1}
+  log.entry {"event":"playerTurn","month":2,"turn":1}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","quest","cleanse","battle","dungeon","reinforce","trade","endTurn"]}
+  = month 2 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":24,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action "endTurn"
+  tower.program {"ops":[{"channel":"skull.dropTrigger"}]}
+  ui.update {"delta":{"supply":23}}
+  = month 2 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":23,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> skullCounter 0
+  log.entry {"event":"emergence","count":0}
+  media.play {"media":"narration","text":"The second month."}
+  media.play {"media":"narration","text":"Every second turn."}
+  log.entry {"event":"questFailed","questId":"zaida-escort","kind":"companion"}
+  log.entry {"event":"questFailed","questId":"adv-quest-m2","kind":"adversary"}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"citadel","location":"Radiant Mountains"}}
+  log.entry {"event":"newQuest","kind":"adversary","questId":"adv-quest-m3","month":3}
+  ui.update {"delta":{"activeQuests":[{"questId":"adv-quest-m3","kind":"adversary","expiresMonth":3}]}}
+  log.entry {"event":"startMonth","month":3,"turns":1}
+  log.entry {"event":"playerTurn","month":3,"turn":1}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","quest","cleanse","battle","dungeon","reinforce","trade","endTurn"]}
+  = month 3 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":22,"onBoard":2},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":2,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action "endTurn"
+  tower.program {"ops":[{"channel":"skull.dropTrigger"}]}
+  ui.update {"delta":{"supply":21}}
+  = month 3 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":21,"onBoard":2},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":2,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> skullCounter 0
+  log.entry {"event":"emergence","count":0}
+  media.play {"media":"narration","text":"The first turn of the third month."}
+  log.entry {"event":"questFailed","questId":"adv-quest-m3","kind":"adversary"}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"citadel","location":"Radiant Mountains"}}
+  log.entry {"event":"newQuest","kind":"adversary","questId":"adv-quest-m4","month":4}
+  ui.update {"delta":{"activeQuests":[{"questId":"adv-quest-m4","kind":"adversary","expiresMonth":4}]}}
+  log.entry {"event":"startMonth","month":4,"turns":1}
+  log.entry {"event":"playerTurn","month":4,"turn":1}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","quest","cleanse","battle","dungeon","reinforce","trade","endTurn"]}
+  = month 4 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":20,"onBoard":3},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":3,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action "endTurn"
+  tower.program {"ops":[{"channel":"skull.dropTrigger"}]}
+  ui.update {"delta":{"supply":19}}
+  = month 4 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":0,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":19,"onBoard":3},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":3,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> skullCounter 0
+  log.entry {"event":"emergence","count":0}
+  media.play {"media":"narration","text":"Every second turn."}
+  log.entry {"event":"questFailed","questId":"adv-quest-m4","kind":"adversary"}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"citadel","location":"Radiant Mountains"}}
+  board.mutate {"command":"removeBuilding","args":{"location":"Radiant Mountains"}}
+  log.entry {"event":"buildingDestroyed"}
+  ui.prompt {"kind":"reveal","text":"Corruption drawn (building-destroyed)"}
+  ui.update {"delta":{"hero":"hero1","corruption":1}}
+  log.entry {"event":"corruptionGained"}
+  log.entry {"event":"newQuest","kind":"adversary","questId":"adv-quest-m5","month":5}
+  ui.update {"delta":{"activeQuests":[{"questId":"adv-quest-m5","kind":"adversary","expiresMonth":5}]}}
+  log.entry {"event":"startMonth","month":5,"turns":1}
+  log.entry {"event":"playerTurn","month":5,"turn":1}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","quest","cleanse","battle","dungeon","reinforce","trade","endTurn"]}
+  = month 5 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":1,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":18,"onBoard":0},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":0,"destroyed":true},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action "endTurn"
+  tower.program {"ops":[{"channel":"skull.dropTrigger"}]}
+  ui.update {"delta":{"supply":17}}
+  = month 5 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":1,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":17,"onBoard":0},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":0,"destroyed":true},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> skullCounter 0
+  log.entry {"event":"emergence","count":0}
+  media.play {"media":"narration","text":"Heard: corruptionGained."}
+  media.play {"media":"narration","text":"Heard: buildingDestroyed."}
+  log.entry {"event":"questFailed","questId":"adv-quest-m5","kind":"adversary"}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"sanctuary","location":"Upper Ice Fangs"}}
+  log.entry {"event":"newQuest","kind":"adversary","questId":"adv-quest-m6","month":6}
+  ui.update {"delta":{"activeQuests":[{"questId":"adv-quest-m6","kind":"adversary","expiresMonth":6}]}}
+  log.entry {"event":"startMonth","month":6,"turns":1}
+  log.entry {"event":"playerTurn","month":6,"turn":1}
+  ui.prompt {"kind":"choice","requestId":"action","text":"Take your turn","options":["banner","move","quest","cleanse","battle","dungeon","reinforce","trade","endTurn"]}
+  = month 6 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":1,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":16,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":0,"destroyed":true},{"kingdom":"north","type":"sanctuary","location":"Upper Ice Fangs","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> action "endTurn"
+  tower.program {"ops":[{"channel":"skull.dropTrigger"}]}
+  ui.update {"delta":{"supply":15}}
+  = month 6 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":1,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":15,"onBoard":1},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":0,"destroyed":true},{"kingdom":"north","type":"sanctuary","location":"Upper Ice Fangs","skulls":1,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}
+> skullCounter 0
+  log.entry {"event":"emergence","count":0}
+  media.play {"media":"narration","text":"Every second turn."}
+  log.entry {"event":"questFailed","questId":"adv-quest-m6","kind":"adversary"}
+  board.mutate {"command":"placeSkull","args":{"source":"effect","kingdom":"north","type":"sanctuary","location":"Upper Ice Fangs"}}
+  log.entry {"event":"gameWon","reason":"win-condition"}
+  = month 6 turn 1 {"hero":{"warriors":6,"spirit":12,"corruption":1,"advantages":6,"virtues":{"active":["virtue-1","virtue-2","virtue-3","virtue-4","virtue-5","virtue-7"],"inactive":["virtue-6"]},"items":{"gear":["gear:1","gear:2","gear:3","gear:4","gear:5","gear:6","gear:7"],"treasure":["treasure:1"],"potions":["potion:1"],"questItems":["questItem:1"]},"companions":["zaida"],"counters":{"wound":0},"location":"Egan's End","heroRef":"brutal-warlord"},"foes":[{"instanceId":"foe-2","foeId":"frost-trolls","status":"savage","location":"The Tundra"},{"instanceId":"foe-3","foeId":"dragons","status":"savage","location":"Dragontooth Lake"},{"instanceId":"foe-4","foeId":"striga","status":"savage","location":"Dayside"}],"adversary":{"foeId":"ashstrider","spawned":true,"defeated":false,"advantages":[],"advantagesBanked":0,"questProgress":0,"battleProgress":0,"location":"Egan's End"},"skulls":{"supply":14,"onBoard":2},"buildings":[{"kingdom":"north","type":"citadel","location":"Radiant Mountains","skulls":0,"destroyed":true},{"kingdom":"north","type":"sanctuary","location":"Upper Ice Fangs","skulls":2,"destroyed":false},{"kingdom":"east","type":"village","location":"Duwani","skulls":0,"destroyed":true}],"flags":{"wounded":true,"ready":true,"won":true},"counters":{"score":3},"tower":{"drums":[1,0,0],"glyphFacing":{"north":["banner"]},"calibrated":true},"brokenSeals":["south:top","north:bottom"]}

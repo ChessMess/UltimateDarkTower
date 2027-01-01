@@ -9,10 +9,65 @@
 //   - annotation nodes (util.comment / util.group) are documentation-only: exempt from
 //     reachability, must not carry wires, must not be a wire target, and (for util.group)
 //     props.nodeIds must reference existing non-group nodes
+//   - no node of a kind the engine can't run (UNSUPPORTED_KINDS)
 //   - skull supply > 0
 //   - no skull.dropTrigger op carries a count (skull invariant, belt-and-suspenders)
 //   - dungeon structural rules (one entrance/target, cells in grid, door reciprocity, target
 //     reachable) + subflow-gated room-node/wiring rules (see validateDungeons)
+
+/**
+ * Node kinds the schema names but the engine can't run: a game that reached one would stop there.
+ * The Creator leaves them out of its palette. scripts/creator/validate-node-catalog.mjs keeps this in
+ * step with the engine.
+ */
+export const UNSUPPORTED_KINDS: ReadonlySet<string> = new Set([
+  'lifecycle.importSeed',
+  'lifecycle.selectGameDifficulty',
+  'lifecycle.selectAdversary',
+  'lifecycle.selectFoes',
+  'lifecycle.selectMainGoal',
+  'lifecycle.selectAlly',
+  'action.skullDrop',
+  'action.endTurn',
+  'battle.cardSelect',
+  'battle.retreat',
+  'battle.removeFoeNoBattle',
+  'battle.foeStatus',
+  'dungeon.relicTower',
+  'cond.random',
+  'cond.setFlag',
+  'winloss.competitiveEnd',
+  'util.linkOut',
+  'util.linkIn',
+  'util.catch',
+]);
+
+/** Steps the engine can't run without settings; the schema only checks the settings that are there. */
+const NEEDS_PROPS: ReadonlySet<string> = new Set([
+  'lifecycle.selectHero',
+  'effect.apply',
+  'tower.op',
+  'cond.branch',
+  'cond.check',
+  'cond.glyphGate',
+  'winloss.winCondition',
+  'winloss.lossCondition',
+  'action.banner',
+  'media.narration',
+  'media.playVideo',
+  'media.playSound',
+  'media.showImage',
+  'media.cutscene',
+  'dungeon.subflow',
+]);
+
+/** Exits the engine stops at when they lead nowhere. */
+const NEEDS_EXITS: Record<string, string[]> = {
+  'cond.branch': ['true', 'false'],
+  'cond.check': ['pass', 'fail'],
+  'cond.glyphGate': ['out', 'blocked'],
+};
+const SEAL = /^(north|east|south|west):(top|middle|bottom)$/;
 
 export type L3Result = { ok: boolean; errors: string[] };
 
@@ -53,6 +108,19 @@ export function validateGraph(scenario: unknown): L3Result {
     nodeIds.add(id);
     const kind = str(node?.['kind']);
     if (kind) kindById.set(id, kind);
+    if (kind && UNSUPPORTED_KINDS.has(kind))
+      errors.push(`node "${id}" is a ${kind} step, which games can't run yet`);
+    if (kind && NEEDS_PROPS.has(kind) && !obj(node?.['props']))
+      errors.push(`node "${id}" has nothing set yet: choose what it does in the inspector`);
+    const wires = obj(node?.['wires']) ?? {};
+    // a cond.check wired by its bare `out` is a guard: it's meant to stop a game that fails it
+    if (kind && !(kind === 'cond.check' && arr(wires['out'])?.length))
+      for (const port of NEEDS_EXITS[kind] ?? [])
+        if (!arr(wires[port])?.length)
+          errors.push(`node "${id}" has nothing connected to its "${port}" exit`);
+    const seal = str(obj(obj(node?.['props'])?.['towerOp'])?.['seal']);
+    if (seal !== undefined && !SEAL.test(seal))
+      errors.push(`node "${id}" names a seal the tower doesn't have: "${seal}"`);
     if (kind && ENGINE_ROOT_KINDS.has(kind)) engineRoots.push(id);
   }
 
