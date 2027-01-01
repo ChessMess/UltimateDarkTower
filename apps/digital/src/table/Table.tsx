@@ -78,8 +78,11 @@ export default function Table() {
   const [pictures, setPictures] = useState(pieces.pictures);
   useHeroPieces(pictures);
   const seated = f.session.playerBoards.length;
-  // On a short window they would cover the threats.
-  const fits = useMedia(`(min-width: ${wideCardsNeed(seated)}px) and (min-height: 760px)`);
+  // On a short window they have to fit between the threats and the skull.
+  const need = wideCardsNeed(seated);
+  const fits = useMedia(
+    `(min-width: ${need}px) and (min-height: 760px), (min-width: ${need + 468}px)`,
+  );
   const isWide = fits && seated > 0;
   // Wide cards stand taller.
   const foot = (isWide ? CARDS + 70 : CARDS) * panelScale();

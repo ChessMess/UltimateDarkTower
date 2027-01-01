@@ -2027,8 +2027,17 @@
 .table.has-wide :is(.deeds, .cards) {
   bottom: 242px;
 }
+/* A short window, such as a tablet's held sideways: between the threats and the skull, 250px each. */
+@media not all and (min-height: 760px) {
+  .table.has-wide > footer {
+    --w: min(360px, (100vw / var(--z) - 500px - 9px * (var(--n) - 1)) / var(--n));
+  }
+  .table.has-wide:not(.is-buying) > footer {
+    padding-right: 0;
+  }
+}
 /* What you can do with a piece reaches the skull here, which makes way. */
-@media (max-width: 1180px) {
+@media (max-width: 1180px) and (min-height: 760px) {
   .table.has-wide:has(.deeds) > .seal {
     translate: 0 -84px;
   }
