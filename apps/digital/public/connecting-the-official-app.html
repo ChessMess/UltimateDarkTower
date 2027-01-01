@@ -6,7 +6,7 @@
     <title>Connecting the Official App — UltimateDarkTowerDigital</title>
     <meta
       name="description"
-      content="Step-by-step guide to driving UTDD's tower from the official Return to Dark Tower companion app."
+      content="How to play with the official Return to Dark Tower app and a digital tower and board on your computer, step by step."
     />
     <style>
       /* ─────────────────────────────────────────────────────────────
@@ -131,6 +131,18 @@
         max-width: var(--shell);
         margin: 0 auto;
         padding: 3.5rem 2rem 2.75rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 3rem;
+        align-items: center;
+      }
+
+      .masthead-inner img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--edge-bright);
+        border-radius: 8px;
       }
 
       .eyebrow {
@@ -154,17 +166,11 @@
 
       h1 {
         font-family: var(--display);
-        font-size: clamp(2.1rem, 5.5vw, 3.9rem);
+        font-size: clamp(2.1rem, 4.4vw, 3.3rem);
         line-height: 1.03;
         margin: 0 0 1rem;
         letter-spacing: -0.02em;
         font-weight: 700;
-      }
-
-      h1 .flame {
-        color: var(--ember);
-        display: block;
-        font-style: italic;
       }
 
       .standfirst {
@@ -309,6 +315,7 @@
       main {
         padding-top: 2.75rem;
         max-width: 74ch;
+        overflow-wrap: break-word;
       }
 
       section {
@@ -398,6 +405,10 @@
         color: var(--gold);
       }
 
+      [data-theme='light'] :not(pre) > code {
+        color: #7a5410;
+      }
+
       kbd {
         font-family: var(--mono);
         font-size: 0.8em;
@@ -410,72 +421,347 @@
         white-space: nowrap;
       }
 
-      /* ── the tower diagram ────────────────────────────────────────── */
-      .diagram {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr auto 1fr;
-        align-items: center;
-        gap: 0.5rem;
+      /* ── illustrations ────────────────────────────────────────────── */
+      symbol :is(path, rect, ellipse) {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+
+      figure {
         margin: 2rem 0;
-        padding: 1.75rem 1.25rem;
-        background: var(--panel);
-        border: 1px solid var(--edge);
-        border-radius: 3px;
       }
 
-      .node {
+      figcaption {
+        margin-top: 0.9rem;
+        font-size: 0.9rem;
+        color: var(--ink-dim);
+      }
+
+      .map-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 2.6fr);
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .map-row .map-row {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      }
+
+      .part {
         text-align: center;
-        padding: 0.9rem 0.6rem;
-        border: 1px solid var(--edge-bright);
-        border-radius: 3px;
-        background: var(--panel-2);
+        line-height: 1.35;
       }
 
-      .node .icon {
-        font-size: 1.5rem;
+      .part svg {
         display: block;
-        margin-bottom: 0.35rem;
-        filter: saturate(0.85);
-      }
-
-      .node .name {
-        font-family: var(--display);
-        font-weight: 700;
-        font-size: 0.95rem;
-        display: block;
-      }
-
-      .node .role {
-        font-size: 0.76rem;
-        color: var(--ink-faint);
-        display: block;
-        line-height: 1.4;
-        margin-top: 0.2rem;
-      }
-
-      .link-label {
-        text-align: center;
-        font-family: var(--mono);
-        font-size: 0.6rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+        width: 64px;
+        margin: 0 auto 0.5rem;
         color: var(--ember);
       }
 
-      .link-label span {
+      .part strong {
         display: block;
-        font-size: 1.1rem;
-        letter-spacing: 0;
+        font-family: var(--display);
+        font-size: 0.95rem;
+      }
+
+      .part span {
+        font-size: 0.82rem;
+        color: var(--ink-dim);
+      }
+
+      .computer {
+        border: 1px solid var(--edge-bright);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 0.8rem 1rem 1.2rem;
+      }
+
+      .computer-name {
+        margin: 0 0 0.9rem;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--ink-dim);
+      }
+
+      .wire {
+        font-size: 0.78rem;
+        color: var(--ink-dim);
+        padding: 0 0.2rem 0.3rem;
+        border-bottom: 2px dashed var(--ember);
+        margin-bottom: 1.4rem;
+      }
+
+      .swap {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+
+      .swap > div {
+        border: 1px solid var(--edge);
+        border-radius: 6px;
+        background: var(--panel);
+        padding: 0.6rem 0.8rem 0.9rem;
+      }
+
+      .swap svg {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+        color: var(--ember);
+      }
+
+      .swap path.on,
+      .swap path.off {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+      }
+
+      .swap path.off {
+        stroke: var(--edge-bright);
+        stroke-dasharray: 2 5;
+      }
+
+      .swap use.dim {
+        color: var(--ink-faint);
+        opacity: 0.55;
+      }
+
+      .swap text {
+        fill: var(--ink);
+        font-size: 13px;
+        text-anchor: middle;
+      }
+
+      .swap text.dim {
+        fill: var(--ink-dim);
+      }
+
+      .swap p {
+        margin: 0.4rem 0 0;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: var(--ink-dim);
+      }
+
+      .swap p strong {
+        display: block;
+        color: var(--ink);
+      }
+
+      .swap figcaption {
+        grid-column: 1 / -1;
+        margin-top: 0;
+      }
+
+      .shot {
+        margin: 1.2rem 0;
+      }
+
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--edge-bright);
+        border-radius: 6px;
+      }
+
+      .shot.menu {
+        max-width: 340px;
+      }
+
+      .marked {
+        position: relative;
+      }
+
+      .marked .ref {
+        position: absolute;
+        translate: -50% -50%;
+      }
+
+      .ref {
+        display: inline-grid;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #0e0c0b;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        font-weight: 700;
         line-height: 1;
-        color: var(--edge-bright);
+      }
+
+      /* MN, on the picture of the seals */
+      .ring {
+        position: absolute;
+        left: 4.9%;
+        top: 58.9%;
+        width: 21.7%;
+        height: 17.7%;
+        border: 2px solid var(--gold);
+        border-radius: 7px;
+      }
+
+      .shot.pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        max-width: 560px;
+      }
+
+      .shot.pair.seals {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+        max-width: 680px;
+      }
+
+      .shot.pair p {
+        margin: 0.5rem 0 0;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: var(--ink-dim);
+      }
+
+      /* Drawn, as the browser's own can't be pictured. */
+      .prompt-box {
+        max-width: 360px;
+        margin: 1rem 0;
+        padding: 1rem 1.2rem;
+        border: 1px solid var(--edge-bright);
+        border-radius: 12px;
+        background: var(--panel-2);
+        font-family: system-ui, sans-serif;
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+
+      .prompt-box p {
+        margin: 0 0 0.5rem;
+      }
+
+      .prompt-box .who {
+        font-weight: 600;
+      }
+
+      .prompt-box .buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        margin: 1rem 0 0;
+      }
+
+      .prompt-box .buttons span {
+        padding: 0.3rem 1rem;
+        border: 1px solid var(--edge-bright);
+        border-radius: 99px;
+      }
+
+      .prompt-box .yes {
+        outline: 2px solid var(--ember);
+        outline-offset: 2px;
+      }
+
+      /* ── which computer ───────────────────────────────────────────── */
+      .chooser {
+        margin: 1.5rem 0 2rem;
+        padding: 1rem 1.2rem 1.1rem;
+        border: 1px solid var(--edge-bright);
+        border-radius: 6px;
+        background: var(--panel);
+      }
+
+      .chooser:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .chooser legend {
+        padding: 0 0.4rem;
+        font-family: var(--display);
+        font-weight: 700;
+      }
+
+      .chooser label {
+        position: relative;
+        cursor: pointer;
+      }
+
+      .chooser input {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .chooser label span {
+        display: block;
+        padding: 0.45rem 1rem;
+        border: 1px solid var(--edge-bright);
+        border-radius: 99px;
+        line-height: 1.4;
+      }
+
+      .chooser label:hover span {
+        border-color: var(--ember);
+      }
+
+      .chooser input:checked + span {
+        background: var(--ember-deep);
+        border-color: var(--ember-deep);
+        color: #fff;
+      }
+
+      .chooser input:focus-visible + span {
+        outline: 2px solid var(--ember);
+        outline-offset: 2px;
+      }
+
+      .chooser p {
+        flex-basis: 100%;
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--ink-dim);
+      }
+
+      .os-name {
+        margin: 1.6rem 0 0.5rem;
+        font-weight: 700;
+        color: var(--ember);
+      }
+
+      /* Without a script, or on paper, every computer's steps show. */
+      @media screen {
+        html[data-os='mac'] .os:not([data-for~='mac']),
+        html[data-os='windows'] .os:not([data-for~='windows']),
+        html[data-os='linux'] .os:not([data-for~='linux']) {
+          display: none;
+        }
+      }
+
+      .auto {
+        color: var(--verdigris);
       }
 
       @media (max-width: 720px) {
-        .diagram {
-          grid-template-columns: 1fr;
+        .map-row,
+        .map-row .map-row,
+        .swap {
+          grid-template-columns: minmax(0, 1fr);
         }
-        .link-label span {
-          transform: rotate(90deg);
+        .wire {
+          justify-self: center;
+          margin: 0.3rem 0;
+        }
+        .shot.pair.seals {
+          grid-template-columns: minmax(0, 1fr);
+          max-width: 340px;
         }
       }
 
@@ -759,7 +1045,7 @@
       }
 
       /* ── faults (troubleshooting) ─────────────────────────────────── */
-      details.fault {
+      details:is(.fault, .more) {
         border: 1px solid var(--edge);
         border-radius: 3px;
         margin-bottom: 0.6rem;
@@ -767,11 +1053,11 @@
         overflow: hidden;
       }
 
-      details.fault[open] {
+      details:is(.fault, .more)[open] {
         border-color: var(--edge-bright);
       }
 
-      details.fault summary {
+      details:is(.fault, .more) summary {
         padding: 0.85rem 1.1rem 0.85rem 2.4rem;
         cursor: pointer;
         font-weight: 700;
@@ -781,11 +1067,11 @@
         transition: color 0.15s;
       }
 
-      details.fault summary::-webkit-details-marker {
+      details:is(.fault, .more) summary::-webkit-details-marker {
         display: none;
       }
 
-      details.fault summary::before {
+      details:is(.fault, .more) summary::before {
         content: '▸';
         position: absolute;
         left: 1.1rem;
@@ -794,21 +1080,21 @@
         display: inline-block;
       }
 
-      details.fault[open] summary::before {
+      details:is(.fault, .more)[open] summary::before {
         transform: rotate(90deg);
       }
 
-      details.fault summary:hover {
+      details:is(.fault, .more) summary:hover {
         color: var(--ember);
       }
 
-      details.fault .body {
+      details:is(.fault, .more) .body {
         padding: 0 1.1rem 0.9rem;
         border-top: 1px solid var(--edge);
         padding-top: 0.9rem;
       }
 
-      details.fault .body > :last-child {
+      details:is(.fault, .more) .body > :last-child {
         margin-bottom: 0;
       }
 
@@ -854,7 +1140,7 @@
       /* ── responsive ───────────────────────────────────────────────── */
       @media (max-width: 940px) {
         .shell {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           gap: 0;
           padding: 0 1.25rem 4rem;
         }
@@ -870,6 +1156,8 @@
           column-gap: 1.5rem;
         }
         .masthead-inner {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 2rem;
           padding: 2.5rem 1.25rem 2rem;
         }
         main {
@@ -878,6 +1166,9 @@
       }
 
       @media (max-width: 560px) {
+        .eyebrow {
+          padding-right: 3.5rem;
+        }
         body {
           font-size: 16px;
         }
@@ -899,11 +1190,11 @@
           display: block;
           max-width: none;
         }
-        details.fault {
+        details:is(.fault, .more) {
           break-inside: avoid;
         }
-        details.fault[open] summary::before,
-        details.fault summary::before {
+        details:is(.fault, .more)[open] summary::before,
+        details:is(.fault, .more) summary::before {
           content: '';
         }
         .copy {
@@ -932,21 +1223,49 @@
       ☾
     </button>
 
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-phone" viewBox="0 0 48 48">
+        <rect x="14" y="5" width="20" height="38" rx="3.5" />
+        <path d="M21 38h6M19 11h10v16H19z" />
+      </symbol>
+      <symbol id="i-tower" viewBox="0 0 48 48">
+        <path d="M13 43l3-24h-2V4l6 5v6h8V9l6-5v15h-2l3 24zM9 43h30M15.5 27h17M14.5 35h19" />
+        <path d="M22 20h4v4h-4zM22 29h4v3h-4zM22 38h4v5h-4z" />
+      </symbol>
+      <symbol id="i-relay" viewBox="0 0 48 48">
+        <rect x="5" y="9" width="38" height="30" rx="3" />
+        <path d="M5 16h38M12 23l5 4-5 4M21 31h9" />
+      </symbol>
+      <symbol id="i-table" viewBox="0 0 48 48">
+        <rect x="5" y="9" width="38" height="30" rx="3" />
+        <path d="M5 16h38" />
+        <ellipse cx="24" cy="32" rx="13" ry="4" />
+        <path d="M21 31V20l3 2 3-2v11" />
+      </symbol>
+    </svg>
+
     <header class="masthead">
       <div class="masthead-inner">
-        <p class="eyebrow">UltimateDarkTowerDigital · Player Guide</p>
-        <h1>Connecting the<br />Official App <span class="flame">to your digital tower</span></h1>
-        <p class="standfirst">
-          You know the board game. You have never touched this software. This guide takes you from
-          nothing to a working setup where Restoration Games' companion app drives the tower on your
-          screen. There is one program to install and one command to run.
-        </p>
-        <div class="facts">
-          <span class="fact"><strong>~5 min</strong> first time</span>
-          <span class="fact"><strong>~1 min</strong> every time after</span>
-          <span class="fact"><strong>1</strong> terminal window</span>
-          <span class="fact">macOS needs a <strong>real tower</strong></span>
+        <div>
+          <p class="eyebrow">Return to Dark Tower · Digital table</p>
+          <h1>Connecting the official app</h1>
+          <p class="standfirst">
+            Play with the official Return to Dark Tower app on your phone, and a digital tower and
+            board on your computer. This guide assumes you know the game and nothing about the
+            software.
+          </p>
+          <div class="facts">
+            <span class="fact"><strong>1</strong> program to install</span>
+            <span class="fact"><strong>1</strong> command to run</span>
+            <span class="fact">On a Mac, you also need your <strong>real tower</strong></span>
+          </div>
         </div>
+        <img
+          src="./connecting/table.webp"
+          width="1440"
+          height="900"
+          alt="The digital table during a game: a glowing 3D tower in the middle of the board, with four heroes' cards below it."
+        />
       </div>
     </header>
 
@@ -957,12 +1276,12 @@
           <li><a href="#what">What you're setting up</a></li>
           <li><a href="#before">Before you start</a></li>
           <li><a href="#relay">Start the relay</a></li>
-          <li><a href="#connect-app">Connect the official app</a></li>
-          <li><a href="#connect-utdd">Open &amp; connect UTDD</a></li>
+          <li><a href="#connect-app">Connect the app</a></li>
+          <li><a href="#connect-utdd">Connect the table</a></li>
           <li><a href="#playing">Playing a game</a></li>
           <li><a href="#again">Next time</a></li>
-          <li><a href="#faults">When something breaks</a></li>
-          <li><a href="#glossary">Glossary</a></li>
+          <li><a href="#faults">When something goes wrong</a></li>
+          <li><a href="#glossary">Words you may meet</a></li>
         </ol>
       </nav>
 
@@ -972,209 +1291,223 @@
           <h2><span class="num">Section One</span>What you are setting up</h2>
 
           <p>
-            In a normal game of <em>Return to Dark Tower</em>, your phone app talks to the plastic
-            tower over Bluetooth. The app is the brain: it decides what happens, then tells the
-            tower to spin its drums, light up, and make noise.
+            In a normal game of <em>Return to Dark Tower</em>, the app on your phone talks to the
+            plastic tower over Bluetooth. The app is the brain: it tells the tower when to turn its
+            drums and light up.
           </p>
-
           <p>
-            UTDD replaces the plastic tower with a picture of one on your screen. To make that work,
-            three programs have to talk to each other.
+            Here, a digital tower on your computer takes the plastic tower's place. A small program
+            called <strong>the relay</strong> sits between them, and your phone believes it is a
+            real tower.
           </p>
 
-          <div class="diagram">
-            <div class="node">
-              <span class="icon">📱</span>
-              <span class="name">Official app</span>
-              <span class="role">the brain — owns all the rules</span>
+          <figure class="map">
+            <div class="map-row">
+              <div class="part">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-phone" /></svg>
+                <strong>Official app</strong>
+                <span>on your phone or tablet</span>
+              </div>
+              <div class="wire">Bluetooth</div>
+              <div class="computer">
+                <p class="computer-name">Your computer</p>
+                <div class="map-row">
+                  <div class="part">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-relay" /></svg>
+                    <strong>The relay</strong>
+                    <span>runs in a terminal window</span>
+                  </div>
+                  <div class="wire">Connect</div>
+                  <div class="part">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-table" /></svg>
+                    <strong>The digital table</strong>
+                    <span>a page in Chrome or Edge</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="link-label">Bluetooth<span>▸</span></div>
-            <div class="node">
-              <span class="icon">🗼</span>
-              <span class="name">The relay</span>
-              <span class="role">pretends to be a real tower</span>
-            </div>
-            <div class="link-label">Network<span>▸</span></div>
-            <div class="node">
-              <span class="icon">🖥️</span>
-              <span class="name">UTDD</span>
-              <span class="role">shows the tower and board</span>
-            </div>
-          </div>
+            <figcaption>
+              The relay and the digital table run on the same computer. Your phone only needs to be
+              nearby.
+            </figcaption>
+          </figure>
 
           <ul>
             <li>
-              The <strong>relay</strong> is a small program that runs on your computer. To your
-              phone, it looks and behaves exactly like a real Dark Tower. It has no window — it just
-              prints text in a terminal.
+              <strong>One thing to run:</strong> the relay. You start it with a single command.
             </li>
             <li>
-              <strong>UTDD</strong> is the web page with the 3D tower and the game board. It is
-              already online — there is nothing to install for it, you just open a link.
-            </li>
-            <li>
-              So there is exactly <strong>one thing to run</strong> (the relay) and
-              <strong>one link to open</strong> (UTDD).
+              <strong>One page to open:</strong> the digital table. It is already online, so there
+              is nothing to install for it.
             </li>
           </ul>
 
-          <div class="callout note">
-            <span class="tag">Why so convoluted?</span>
-            <p>
-              A web browser is not allowed to pretend to be a Bluetooth device — the standard only
-              lets a browser <em>connect to</em> one. That single restriction is the entire reason
-              the relay exists as a separate program instead of living inside the web page.
-            </p>
-          </div>
+          <details class="more">
+            <summary>Why is a separate program needed?</summary>
+            <div class="body">
+              <p>
+                A web page can connect <em>to</em> a Bluetooth device, but browsers don't let it
+                pretend to <em>be</em> one. The relay does that part.
+              </p>
+            </div>
+          </details>
         </section>
 
         <!-- ── 2 ────────────────────────────────────────────────────── -->
         <section id="before">
           <h2><span class="num">Section Two</span>Before you start</h2>
 
-          <h3>The macOS problem — read this even if you don't use a Mac</h3>
+          <fieldset class="chooser" id="os" hidden>
+            <legend>Which computer will you use?</legend>
+            <label><input type="radio" name="os" value="mac" /><span>Mac</span></label>
+            <label><input type="radio" name="os" value="windows" /><span>Windows</span></label>
+            <label
+              ><input type="radio" name="os" value="linux" /><span
+                >Linux or Raspberry Pi</span
+              ></label
+            >
+            <label><input type="radio" name="os" value="all" /><span>Show all</span></label>
+            <p>The rest of this guide shows only the steps for your choice.</p>
+          </fieldset>
 
-          <p>
-            Before the official app will talk to any tower, it checks the tower's firmware version.
-            It asks over Bluetooth: <em>"what firmware are you running?"</em>
-          </p>
-
-          <div class="callout danger">
-            <span class="tag">⚠ Hard limitation</span>
-            <p>
-              <strong>On macOS, the relay is not allowed to answer that question.</strong> Apple's
-              Bluetooth stack blocks it. This is a limitation of macOS itself — nothing in this
-              software can fix it. The result is that the app
-              <strong>gets stuck forever on the "checking firmware" screen.</strong>
-            </p>
-          </div>
-
-          <p>You have three ways around it:</p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Option</th>
-                  <th>What you need</th>
-                  <th>Verdict</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>A.</strong> Real-tower handoff <em>(Mac)</em></td>
-                  <td>Your actual physical Dark Tower</td>
-                  <td>Easy — but repeat it every session</td>
-                </tr>
-                <tr>
-                  <td><strong>B.</strong> Run the relay on Windows</td>
-                  <td>Any Windows PC with Bluetooth</td>
-                  <td>Easy, works permanently</td>
-                </tr>
-                <tr>
-                  <td><strong>C.</strong> Run the relay on Linux / Pi</td>
-                  <td>A Raspberry Pi (even a Zero W)</td>
-                  <td>More setup, works permanently</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>
-            <strong>Option A is covered in full below</strong> (Section 4b), since it needs no
-            hardware beyond the tower you already own. Options B and C follow this guide exactly,
-            except you skip 4b entirely — the app clears the firmware screen by itself. The gory
-            technical detail is in
-            <a
-              href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md"
-              >the macOS BLE limitation note</a
-            >.
-          </p>
-
-          <div class="callout note">
-            <span class="tag">If the relay is on a different computer</span>
-            <p>
-              Options B and C put the relay on a <em>second</em> machine, and that changes one
-              thing: <strong>open UTDD in a browser on that same machine.</strong> For security
-              reasons a web page may only reach a relay running on the computer it is displayed on —
-              so a Pi in the cupboard works fine if you view UTDD on the Pi, but not if you view it
-              on your laptop.
-            </p>
-            <p>
-              If you would rather keep the relay headless and watch on your laptop, forward the port
-              first and everything behaves as if it were local:
-            </p>
-            <div class="cmd">
-              <div class="cmd-head">
-                <span class="label">on your laptop, in its own terminal</span>
-                <button class="copy">Copy</button>
-              </div>
-              <pre><span class="prompt">$ </span>ssh -L 8765:localhost:8765 pi@raspberrypi.local</pre>
+          <div class="os" data-for="mac">
+            <p class="os-name">On a Mac</p>
+            <div class="callout danger">
+              <span class="tag">You need your real tower, briefly</span>
+              <p>
+                At the start of every session, the app has to meet your <strong>real</strong> tower
+                before it will accept the digital one. It takes about a minute, and Section 4 walks
+                you through it. Without a real tower, use a Windows PC or a Raspberry Pi instead.
+              </p>
             </div>
-            <p style="font-size: 0.85rem; color: var(--ink-faint)">
-              Comfortable with Tailscale? <code>tailscale serve</code> in front of the relay gives
-              it a real certificate and works too. The Tailscale <code>100.x</code> address on its
-              own does not — it has to be the <code>https</code> name.
-            </p>
+            <details class="more">
+              <summary>Why does a Mac need the real tower?</summary>
+              <div class="body">
+                <p>
+                  Before the app uses a tower, it asks which firmware the tower is running. macOS
+                  doesn't let the relay answer that question, so the app waits on "checking
+                  firmware" forever. Once a real tower has answered, the app stops asking. The
+                  details are in
+                  <a
+                    href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md"
+                    >the macOS Bluetooth note</a
+                  >.
+                </p>
+              </div>
+            </details>
           </div>
 
-          <h3>What you need to hand</h3>
+          <div class="os" data-for="windows">
+            <p class="os-name">On Windows</p>
+            <div class="callout">
+              <span class="tag">You don't need a real tower</span>
+              <p>
+                Windows can answer the app's questions by itself. The catch is Bluetooth: the one
+                built into some PCs can't act as a tower. If the app never finds yours, a USB
+                Bluetooth adapter may be needed.
+              </p>
+              <p>
+                On a PC with an <strong>ARM processor</strong>, such as a Snapdragon-based Surface,
+                the relay usually won't install without developer tools.
+              </p>
+            </div>
+          </div>
+
+          <div class="os" data-for="linux">
+            <p class="os-name">On Linux or a Raspberry Pi</p>
+            <div class="callout">
+              <span class="tag">You don't need a real tower</span>
+              <p>
+                Linux can answer the app's questions by itself. Even a Raspberry Pi Zero W can run
+                the relay, though you will want a faster computer to show the digital table.
+              </p>
+            </div>
+            <details class="more">
+              <summary>Relay on a Pi, digital table on your laptop?</summary>
+              <div class="body">
+                <p>
+                  The digital table looks for the relay on its own computer. To keep the relay on
+                  the Pi and play on your laptop, pass the connection along with this command, and
+                  leave it running:
+                </p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span class="label">on your laptop, in its own terminal</span>
+                    <button class="copy">Copy</button>
+                  </div>
+                  <pre><span class="prompt">$ </span>ssh -L 8765:localhost:8765 pi@raspberrypi.local</pre>
+                </div>
+                <p>
+                  If you use Tailscale, <code>tailscale serve</code> in front of the relay works
+                  too. Use the <code>https</code> name it gives you, not the <code>100.x</code>
+                  address.
+                </p>
+              </div>
+            </details>
+          </div>
+
+          <h3>What you need</h3>
 
           <ul class="checklist" id="kit">
             <li>
               <label
                 ><input type="checkbox" /><span
-                  >A computer (Mac, Windows, or Linux) with <strong>Bluetooth</strong></span
+                  >A computer with <strong>Bluetooth</strong>, and Chrome or Edge</span
                 ></label
               >
             </li>
             <li>
               <label
                 ><input type="checkbox" /><span
-                  >Your phone or tablet with the
+                  >A phone or tablet with the
                   <a href="https://restorationgames.com/return-to-dark-tower/"
                     >official Return to Dark Tower app</a
-                  >
-                  installed</span
+                  >, within about 10 metres (30 feet)</span
+                ></label
+              >
+            </li>
+            <li class="os" data-for="mac">
+              <label
+                ><input type="checkbox" /><span
+                  ><strong>Mac only:</strong> your real Dark Tower, with batteries</span
                 ></label
               >
             </li>
             <li>
               <label
                 ><input type="checkbox" /><span
-                  >Your physical Dark Tower — <strong>only if you're on a Mac</strong> (for the
-                  handoff)</span
-                ></label
-              >
-            </li>
-            <li>
-              <label
-                ><input type="checkbox" /><span
-                  >Phone and computer within about 10 metres of each other</span
-                ></label
-              >
-            </li>
-            <li>
-              <label
-                ><input type="checkbox" /><span
-                  >Your board, cards and figures — <strong>you still play with these</strong> (see
-                  Section 7)</span
+                  >Your board and cards, <strong>only if you want them</strong>. The digital table
+                  has its own</span
                 ></label
               >
             </li>
           </ul>
 
-          <p style="font-size: 0.85rem; color: var(--ink-faint)">
-            Ticks are saved in this browser, so the list survives a reload.
-          </p>
-
-          <h3>Software to install, once</h3>
+          <h3>Install Node.js, once</h3>
 
           <p>
-            <strong>Node.js</strong> — version <strong>22.13 or newer</strong>. Download it from
-            <a href="https://nodejs.org">nodejs.org</a> and run the installer. To check what you
-            already have, open a terminal and type:
+            The relay needs a free program called <strong>Node.js</strong>, version
+            <strong>22.13 or newer</strong>. Download it from
+            <a href="https://nodejs.org">nodejs.org</a> and run the installer.
           </p>
+
+          <p>Then open a terminal, the window where you type commands:</p>
+
+          <ul>
+            <li class="os" data-for="mac">
+              <strong>Mac:</strong> press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <em>Terminal</em>,
+              and press <kbd>Enter</kbd>.
+            </li>
+            <li class="os" data-for="windows">
+              <strong>Windows:</strong> press the Windows key, type <em>Command Prompt</em>, and
+              press <kbd>Enter</kbd>.
+            </li>
+            <li class="os" data-for="linux">
+              <strong>Linux:</strong> open your usual terminal app.
+            </li>
+          </ul>
+
+          <p>Type this to check that Node.js is ready:</p>
 
           <div class="cmd">
             <div class="cmd-head">
@@ -1185,34 +1518,25 @@
           </div>
 
           <p>
-            If it prints <code>v22.13.0</code> or higher, you're set. If it says "command not
-            found", Node isn't installed yet.
+            <code>v22.13.0</code> or higher is fine. If the command isn't found, close the terminal,
+            open a new one and try again. The <code>$</code> only marks the start of a line, so
+            don't type it.
           </p>
 
-          <div class="callout">
-            <span class="tag">Opening a terminal</span>
+          <div class="os" data-for="linux">
+            <p class="os-name">On Linux or a Raspberry Pi</p>
             <p>
-              <strong>Mac:</strong> press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type "Terminal", press
-              Enter.<br />
-              <strong>Windows:</strong> press Start and type "PowerShell".<br />
-              <strong>Linux:</strong> you already know.
+              Install the Bluetooth packages, then give Node.js permission to use Bluetooth. These
+              commands are for Debian, Ubuntu and Raspberry Pi OS:
             </p>
-          </div>
-
-          <p>
-            <strong>That is the only thing you install.</strong> The relay itself is fetched by the
-            command in the next section, and UTDD runs in your browser from a web address. There is
-            nothing to download from GitHub and nothing to build.
-          </p>
-
-          <div class="callout note">
-            <span class="tag">One exception</span>
-            <p>
-              On a <strong>Windows PC with an ARM processor</strong> (a Snapdragon-based Surface,
-              for example) the relay has no ready-made Bluetooth component and will try to build
-              one, which usually fails without developer tools installed. Intel and AMD Windows PCs,
-              Macs, and Raspberry Pis are all fine.
-            </p>
+            <div class="cmd">
+              <div class="cmd-head">
+                <span class="label">once</span>
+                <button class="copy">Copy</button>
+              </div>
+              <pre><span class="prompt">$ </span>sudo apt-get install -y bluetooth bluez libbluetooth-dev libudev-dev
+<span class="prompt">$ </span>sudo setcap cap_net_raw,cap_net_admin+eip $(readlink -f $(which node))</pre>
+            </div>
           </div>
         </section>
 
@@ -1220,7 +1544,7 @@
         <section id="relay">
           <h2><span class="num">Section Three</span>Start the relay</h2>
 
-          <p>Open a terminal and run this. It works from any folder:</p>
+          <p>Type this in the terminal. It works from any folder:</p>
 
           <div class="cmd">
             <div class="cmd-head">
@@ -1231,42 +1555,32 @@
           </div>
 
           <p>
-            The first time, this downloads the relay — that takes a minute or so, and you may be
-            asked to confirm the install by typing <kbd>y</kbd>. Every time after that it starts
-            immediately.
+            The first time, it asks to download the relay. Type <kbd>y</kbd>, press
+            <kbd>Enter</kbd>, and give it a minute. After that it starts right away.
           </p>
 
-          <div class="callout danger">
-            <span class="tag">⚠ On a Mac: allow Bluetooth</span>
+          <div class="os" data-for="mac">
+            <p class="os-name">On a Mac</p>
+            <div class="callout danger">
+              <span class="tag">Allow Bluetooth</span>
+              <p>
+                The first time, your Mac asks whether Terminal may use Bluetooth.
+                <strong>Say yes.</strong> Without it, your phone will never find the relay. If you
+                said no, turn it on in System Settings → Privacy &amp; Security → Bluetooth.
+              </p>
+            </div>
             <p>
-              The first run pops up
-              <strong>"Terminal would like to use Bluetooth"</strong> (or the name of whichever
-              terminal app you opened). <strong>Click OK.</strong> The relay pretends to be a
-              Bluetooth tower, so if you refuse this it can never advertise and the official app
-              will never find it.
-            </p>
-            <p style="font-size: 0.85rem">
-              Said no by accident? System Settings → Privacy &amp; Security → Bluetooth, and switch
-              your terminal app on.
+              This first run gets the download and the permission out of the way. You will stop the
+              relay again in Section 4, while the app meets your real tower.
             </p>
           </div>
-
-          <div class="callout">
-            <span class="tag">You may also be asked about the firewall</span>
-            <p>
-              Some machines also ask "do you want to allow incoming network connections?" —
-              <strong>click Allow</strong>. The relay has to listen for a connection from the web
-              page. If you never see this, nothing is wrong; macOS ships with its firewall switched
-              off.
-            </p>
-          </div>
-
-          <h4>What you should see</h4>
 
           <p>
-            The relay opens on a live status board instead of a wall of scrolling text. It looks
-            roughly like this:
+            If your computer asks about <strong>incoming network connections</strong>, allow those
+            too.
           </p>
+
+          <h3>What you should see</h3>
 
           <pre class="out">
  Ultimate Dark Tower Relay — v0.2.0 · emulator · up 00:03
@@ -1274,7 +1588,7 @@
  RELAY
   ws://localhost:8765
   ws://192.168.1.42:8765 (LAN)
-  Open  <b>https://chessmess.github.io/UltimateDarkTower/digital/</b>
+  Open  https://chessmess.github.io/UltimateDarkTower/digital/
 
  TOWER
   <b>● advertising</b>    app: disconnected    BLE: poweredOn
@@ -1286,34 +1600,17 @@
  CLIENTS (0)
   none connected
 
- COUNTERS  commands 0   skulls 0   last never
-
- q quit   r resend   l logging (on)</pre>
+ COUNTERS  commands 0   skulls 0   last never</pre>
 
           <p>
-            The line that matters is <strong>TOWER: <code>● advertising</code></strong>. Your
-            computer is now broadcasting itself as a Dark Tower named <code>ReturnToDarkTower</code>.
-            The <strong>RELAY</strong> panel is your next step — Sections 4 and 5 below just walk
-            through it slowly. That panel also prints a <code>ws://192.168.x.x:8765</code> address
-            when it can detect your LAN IP — that's the one to use if you're connecting from a
-            phone instead of the same machine.
+            Look for <code>● advertising</code> under <strong>TOWER</strong>. It means your computer
+            is now announcing itself as a Dark Tower, and your phone can find it. You can ignore the
+            rest, including the <code>(LAN)</code> address.
           </p>
 
-          <p>
-            On a Mac you will also see a line like this in the <strong>activity</strong> feed near
-            the bottom of the board, which is expected — it's the problem from Section 2:
-          </p>
-
-          <pre
-            class="out"
-          ><i>12:03:50 event [TowerEmulator] macOS detected — skipping Device Information Service (0x180A).</i></pre>
-
-          <div class="callout danger">
-            <span class="tag">Leave it running</span>
-            <p>
-              Keep this window open for the whole game session. Closing it, or pressing
-              <kbd>Ctrl</kbd> + <kbd>C</kbd> in it, shuts the fake tower down.
-            </p>
+          <div class="callout">
+            <span class="tag">Keep this window open</span>
+            <p>The digital tower only exists while the relay is running.</p>
           </div>
         </section>
 
@@ -1321,314 +1618,383 @@
         <section id="connect-app">
           <h2><span class="num">Section Four</span>Connect the official app</h2>
 
-          <h3>4a · On Windows or Linux / Raspberry Pi</h3>
-
-          <p>
-            Open the official app and connect to the tower exactly as you always do. It finds
-            <code>ReturnToDarkTower</code>, clears the firmware check on its own, and calibrates.
-            <strong>Skip to Section 5.</strong>
-          </p>
-
-          <h3>4b · On a Mac — the real-tower handoff</h3>
-
-          <p>
-            The app refuses to move past "checking firmware" when talking to the relay, but it will
-            happily accept a <strong>real</strong> tower. So we let it check a real tower first,
-            then swap.
-          </p>
-
-          <ol class="steps">
-            <li>
-              <p><strong>Turn on your physical Dark Tower</strong> and put it within reach.</p>
-            </li>
-            <li>
-              <p>
-                <strong>Stop the relay</strong> — press <kbd>Ctrl</kbd> + <kbd>C</kbd> in its
-                terminal. Two Bluetooth towers with the same name at once will only confuse the app.
-              </p>
-            </li>
-            <li>
-              <p>
-                <strong>Connect the app to your real tower</strong>, the ordinary way you always do.
-              </p>
-            </li>
-            <li>
-              <p>
-                <strong>Wait until the app is fully past the firmware check</strong> — you should be
-                at the app's normal game screen, and the real tower should have calibrated (you'll
-                hear the drums spin).
-              </p>
-            </li>
-            <li>
-              <p>
-                <strong>Turn the physical tower off.</strong> The app notices the tower vanish and
-                offers to reconnect.
-              </p>
-            </li>
-            <li>
-              <p><strong>Restart the relay</strong> and wait for <code>tower ready</code> again.</p>
-              <div class="cmd">
-                <div class="cmd-head">
-                  <span class="label">start the relay again</span>
-                  <button class="copy">Copy</button>
-                </div>
-                <pre><span class="prompt">$ </span>npx ultimatedarktowerrelay-cli</pre>
-              </div>
-            </li>
-            <li>
-              <p>
-                <strong>Tell the app to reconnect.</strong> It finds
-                <code>ReturnToDarkTower</code> — the relay — and connects. Having already satisfied
-                itself about the firmware, it goes straight through.
-              </p>
-            </li>
-          </ol>
-
-          <h4>How you know it worked</h4>
-
-          <p>
-            The <strong>TOWER</strong> panel switches to <code>● connected</code>, and lines like
-            these start appearing in the <strong>activity</strong> feed near the bottom of the
-            board:
-          </p>
-
-          <pre class="out">
-<b>12:04:09 event [TowerEmulator] companion subscribed to state notifications</b>
-12:04:11 event [TowerEmulator] command received: 000000000000…</pre>
-
-          <p>
-            Every <code>command received:</code> line is the app telling the tower to do something.
-            They should appear as you tap around in the app.
-          </p>
-
-          <div class="callout">
-            <span class="tag">Tired of this already?</span>
+          <div class="os" data-for="windows linux">
+            <p class="os-name">On Windows, Linux or a Raspberry Pi</p>
             <p>
-              You have to repeat 4b every session on a Mac. A cheap Raspberry Pi running the relay
-              removes the problem permanently — see the
-              <a href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md"
-                >relay setup guide</a
-              >.
+              Open the official app and connect to the tower the way you always do. It finds the
+              relay, checks it, and calibrates it like a real tower.
             </p>
           </div>
+
+          <div class="os" data-for="mac">
+            <p class="os-name">On a Mac</p>
+            <p>
+              The app checks your real tower first. Then you swap the relay in, and the app carries
+              on as if nothing happened.
+            </p>
+
+            <figure class="swap">
+              <div>
+                <svg viewBox="0 0 240 104" aria-hidden="true">
+                  <path class="on" d="M68 46h32" />
+                  <path class="off" d="M140 46h32" />
+                  <use href="#i-tower" x="20" y="22" width="48" height="48" />
+                  <use href="#i-phone" x="96" y="22" width="48" height="48" />
+                  <use class="dim" href="#i-relay" x="172" y="22" width="48" height="48" />
+                  <text x="44" y="94">tower on</text>
+                  <text x="120" y="94">app</text>
+                  <text class="dim" x="196" y="94">relay off</text>
+                </svg>
+                <p><strong>1. Check</strong>The app connects to your real tower.</p>
+              </div>
+              <div>
+                <svg viewBox="0 0 240 104" aria-hidden="true">
+                  <path class="off" d="M68 46h32M140 46h32" />
+                  <use class="dim" href="#i-tower" x="20" y="22" width="48" height="48" />
+                  <use href="#i-phone" x="96" y="22" width="48" height="48" />
+                  <use class="dim" href="#i-relay" x="172" y="22" width="48" height="48" />
+                  <text class="dim" x="44" y="94">tower off</text>
+                  <text x="120" y="94">app</text>
+                  <text class="dim" x="196" y="94">relay off</text>
+                </svg>
+                <p><strong>2. Switch off</strong>The app offers to reconnect.</p>
+              </div>
+              <div>
+                <svg viewBox="0 0 240 104" aria-hidden="true">
+                  <path class="off" d="M68 46h32" />
+                  <path class="on" d="M140 46h32" />
+                  <use class="dim" href="#i-tower" x="20" y="22" width="48" height="48" />
+                  <use href="#i-phone" x="96" y="22" width="48" height="48" />
+                  <use href="#i-relay" x="172" y="22" width="48" height="48" />
+                  <text class="dim" x="44" y="94">tower off</text>
+                  <text x="120" y="94">app</text>
+                  <text x="196" y="94">relay on</text>
+                </svg>
+                <p><strong>3. Swap</strong>The app reconnects, to the relay.</p>
+              </div>
+              <figcaption>Your real tower and the relay are never on at the same time.</figcaption>
+            </figure>
+
+            <ol class="steps">
+              <li>
+                <p>
+                  <strong>Stop the relay.</strong> Press <kbd>q</kbd> in its window. With two towers
+                  on at once, the app can pick the wrong one.
+                </p>
+              </li>
+              <li>
+                <p><strong>Turn on your real tower</strong> and connect the app to it as usual.</p>
+              </li>
+              <li>
+                <p>
+                  <strong>Wait for it to finish.</strong> The tower turns its drums to calibrate,
+                  and the app goes past the firmware check to its normal screen.
+                </p>
+              </li>
+              <li>
+                <p>
+                  <strong>Turn the real tower off.</strong> The app notices it has gone and offers
+                  to reconnect. Don't tap that yet.
+                </p>
+              </li>
+              <li>
+                <p>
+                  <strong>Start the relay again</strong>, and wait for <code>● advertising</code>.
+                </p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span class="label">start the relay again</span>
+                    <button class="copy">Copy</button>
+                  </div>
+                  <pre><span class="prompt">$ </span>npx ultimatedarktowerrelay-cli</pre>
+                </div>
+              </li>
+              <li>
+                <p><strong>Now reconnect in the app.</strong> This time it finds the relay.</p>
+              </li>
+            </ol>
+          </div>
+
+          <h3>Check that it worked</h3>
+
+          <p>Under <strong>TOWER</strong>, the relay now says <code>app: connected</code>:</p>
+
+          <pre class="out">
+ TOWER
+  <b>● connected</b>    <b>app: connected</b>    BLE: poweredOn</pre>
         </section>
 
         <!-- ── 5 ────────────────────────────────────────────────────── -->
         <section id="connect-utdd">
-          <h2><span class="num">Section Five</span>Open UTDD and connect it</h2>
+          <h2><span class="num">Section Five</span>Connect the digital table</h2>
 
-          <p>
-            Leave the relay running in its terminal. Everything from here happens in your browser —
-            there is nothing else to start.
-          </p>
+          <p>Leave the relay running. The rest happens in your browser, on the same computer.</p>
 
           <ol class="steps">
             <li>
-              <p>
-                <strong>Open UTDD in Chrome or Edge</strong> — it is a normal web page, already
-                online:
-              </p>
+              <p><strong>Open the digital table</strong> in Chrome or Edge, and bookmark it:</p>
               <p>
                 <a href="https://chessmess.github.io/UltimateDarkTower/digital/"
                   >https://chessmess.github.io/UltimateDarkTower/digital/</a
                 >
               </p>
-              <p>Bookmark it — this is the same link every session.</p>
             </li>
             <li>
               <p>
-                <strong>Find the "Official app" panel</strong> in the left-hand column of the page,
-                just under the Tower panel.
+                <strong>Open the Game menu</strong> <span class="ref">1</span> at the top right, and
+                scroll to the bottom. Under <strong>Official app</strong>, click
+                <strong>Connect</strong> <span class="ref">2</span>. Leave the address as it is.
               </p>
+              <figure class="shot menu">
+                <div class="marked">
+                  <img
+                    src="./connecting/menu.webp"
+                    width="480"
+                    height="760"
+                    loading="lazy"
+                    alt="The Game menu, open at the top right of the digital table. At its bottom, under Official app, are the relay's address and the Connect button."
+                  />
+                  <span class="ref" style="left: 96%; top: 5.7%" aria-hidden="true">1</span>
+                  <span class="ref" style="left: 43%; top: 86.9%" aria-hidden="true">2</span>
+                </div>
+              </figure>
             </li>
             <li>
               <p>
-                <strong>The box should already say <code>ws://localhost:8765</code></strong> — the
-                address of the relay from Section 3. Leave it alone.
+                <strong>Click Allow</strong> when the browser asks. It looks roughly like this, and
+                the "other app" it mentions is the relay:
               </p>
-            </li>
-            <li>
-              <p><strong>Click "Connect".</strong></p>
-            </li>
-            <li>
-              <p>
-                <strong>Chrome will ask permission — click "Allow".</strong> The dialog looks like
-                this:
-              </p>
-              <pre class="out">
-<b>chessmess.github.io wants to:</b>
-Access other apps and services on this device
-
-                              [ Block ]   [ <b>Allow</b> ]</pre>
-              <p>
-                The "other app" is the relay on your own computer. Chrome asks once and then
-                remembers your answer.
-              </p>
-              <div class="callout danger">
-                <span class="tag">⚠ It may still go red — that's expected</span>
-                <p>
-                  Chrome <strong>cancels the attempt that made it ask</strong>, so the panel can
-                  flash <strong>"Could not connect"</strong> even though you clicked Allow. UTDD
-                  notices the permission and retries on its own, so just wait a moment — and if it
-                  doesn't go green, <strong>click Connect once more</strong>. Nothing is broken.
-                </p>
-                <p>
-                  If you clicked <em>Block</em>, Chrome remembers that too and will not ask again —
-                  Section 8 has how to undo it.
-                </p>
+              <div
+                class="prompt-box"
+                role="img"
+                aria-label="A browser message: chessmess.github.io wants to access other apps and services on this device, with the buttons Block and Allow."
+              >
+                <p class="who">chessmess.github.io wants to</p>
+                <p>Access other apps and services on this device</p>
+                <p class="buttons"><span>Block</span><span class="yes">Allow</span></p>
               </div>
+              <p>
+                You may see <strong>"Could not connect"</strong> for a moment, because the browser
+                cancels the attempt that made it ask. The table tries again by itself. If nothing
+                changes after a few seconds, click <strong>Connect</strong> once more.
+              </p>
+            </li>
+            <li>
+              <p>
+                <strong>Look for the green line</strong> under the button: "Connected — the official
+                app is driving the tower."
+              </p>
             </li>
           </ol>
 
-          <div class="callout note">
-            <span class="tag">Why a web page can talk to your computer at all</span>
-            <p>
-              <code>localhost</code> means "this machine". Browsers allow a secure web page to talk
-              to a program on your own computer — but, since Chrome 142, only after you say yes.
-              Nothing about your game leaves your machine: the relay and the web page talk directly
-              to each other, and the connection never goes near the internet.
-            </p>
-          </div>
-
           <div class="callout win">
-            <span class="tag">✓ Success looks like</span>
+            <span class="tag">Now the real test</span>
             <p>
-              The status line under the button turns green and reads
-              <strong>"Connected — the official app is driving the tower."</strong>
-            </p>
-            <p>
-              That green line is your confirmation. You can also check the relay's
-              <strong>CLIENTS</strong> panel — your browser should now show up there as one
-              connected client.
+              The green line only proves that the table has found the <em>relay</em>. To be sure
+              your phone is connected too, do something in the official app that turns the drums or
+              lights the tower. The tower on screen should do the same.
             </p>
           </div>
 
           <p>
-            <strong>Now try it.</strong> Tap something in the official app that makes the tower do
-            something — a drum rotation, a seal reveal. The 3D tower in your browser should move and
-            light up to match.
+            The digital tower turns and lights up, but it doesn't play the tower's sounds yet. The
+            app's own sound still comes from your phone.
           </p>
+
+          <details class="more">
+            <summary>Is it safe to let a web page reach my computer?</summary>
+            <div class="body">
+              <p>
+                The permission lets this one site talk to programs on your own computer, and it only
+                ever talks to the relay. Nothing about your game goes over the internet. You can
+                take the permission back at any time in the browser's site settings.
+              </p>
+            </div>
+          </details>
         </section>
 
         <!-- ── 6 ────────────────────────────────────────────────────── -->
         <section id="playing">
           <h2><span class="num">Section Six</span>Playing a game</h2>
 
-          <p>This is the important part, and the part that surprises people.</p>
-
-          <h3>The tower is automatic</h3>
-
           <p>
-            Everything the app tells the tower to do now happens on your screen: drum rotations, the
-            glowing seal lights, the light patterns. You don't touch the tower controls in UTDD.
+            Start your game in the official app. Then click <strong>Game → New</strong> on the
+            digital table and enter the same setup. If you have the game's seed, paste it in and
+            click <strong>Apply seed</strong>, then check what it filled in.
           </p>
 
-          <h3>Dropping a skull — you press the button</h3>
+          <h3>Who does what</h3>
 
-          <p>
-            In a real game you physically drop a skull into the tower and its sensor tells the app.
-            There is no sensor here, so
-            <strong>the "Drop skull" button in UTDD is your skull drop.</strong>
-          </p>
-
-          <p>
-            When you press it, UTDD tells the relay, and the relay tells the app "a skull just fell"
-            in exactly the way a real tower would. Press it <strong>once per skull</strong>, at the
-            point in your turn where you'd normally drop one.
-          </p>
-
-          <div class="callout">
-            <span class="tag">Don't double up</span>
-            <p>
-              Do not also do something in the app to register the skull. The button is the whole
-              action.
-            </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>In the game</th>
+                  <th>Who does it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Drums turn, lights glow</td>
+                  <td><strong class="auto">Automatic</strong></td>
+                </tr>
+                <tr>
+                  <td>Seals break</td>
+                  <td><strong class="auto">Automatic</strong>, and you can correct them</td>
+                </tr>
+                <tr>
+                  <td>Skulls drop into the tower</td>
+                  <td><strong>You</strong>, on the digital table</td>
+                </tr>
+                <tr>
+                  <td>Heroes, foes and skulls on the board</td>
+                  <td><strong>You</strong>, on the digital table or your real board</td>
+                </tr>
+                <tr>
+                  <td>Cards, warriors, spirit, corruption</td>
+                  <td><strong>You</strong>, on the digital table or your real hero board</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          <h3>Seals — usually automatic, always correctable</h3>
-
           <p>
-            When the app reveals a seal, UTDD works out <strong>which</strong> seal from the lights
-            and marks it broken for you.
+            When the app says to place a foe, it tells only you, just as in a normal game. The tower
+            never hears about it, so nothing appears on the board until you put it there.
           </p>
 
-          <p>
-            This is the least-proven part of the bridge. If UTDD marks the wrong seal, or misses
-            one,
-            <strong>just tap the seal squares in the Tower panel</strong> — tap once to break, tap
-            again to undo. Your taps always win.
-          </p>
-
-          <h3>The board is <em>not</em> automatic</h3>
-
-          <div class="callout danger">
-            <span class="tag">⚠ The big one</span>
-            <p>
-              When the app says <em>"place a foe at the Ruined Village"</em>, that instruction
-              <strong>does not travel over Bluetooth.</strong> The tower connection only ever
-              carried tower state; it never carried board instructions, not even with a real tower.
-            </p>
-          </div>
-
-          <p>So, exactly as in a normal game:</p>
-
-          <ul>
-            <li>Read the placement instructions off the app</li>
-            <li>Move your figures, foes, and skulls yourself</li>
-            <li>Do it on the digital board in UTDD, on your physical board, or both</li>
-          </ul>
+          <h3>Dropping a skull</h3>
 
           <p>
-            The same goes for cards, items, corruption, and everything else on your player board.
+            <strong>Hold down the red skull</strong> beside the board for about a second, until the
+            ring around it fills. That is the whole action: the app hears it just as if a skull had
+            fallen into a real tower. Do it once for each skull.
           </p>
 
-          <div class="callout win">
-            <span class="tag">In short</span>
-            <p>
-              <strong
-                >UTDD replaces your tower. It does not replace your board, your cards, or your
-                table.</strong
-              >
-            </p>
-          </div>
+          <figure class="shot pair">
+            <div>
+              <img
+                src="./connecting/hold.webp"
+                width="250"
+                height="230"
+                loading="lazy"
+                alt="The red skull button, held down, with the ring around it partly filled."
+              />
+              <p>Hold until the ring fills.</p>
+            </div>
+            <div>
+              <img
+                src="./connecting/place.webp"
+                width="250"
+                height="230"
+                loading="lazy"
+                alt="Buildings on the board, each with a plus sign for placing a skull."
+              />
+              <p>If it falls out, click a building's <strong>+</strong>.</p>
+            </div>
+          </figure>
+
+          <p>
+            A skull can stay in the tower, as it can in the real one. If it falls out through an
+            open seal, click the <strong>+</strong> on a building in that kingdom to place it.
+          </p>
+
+          <h3>Correcting a seal</h3>
+
+          <p>
+            The table works out which seal broke from the tower's lights, and it can get it wrong.
+            To fix one, open <strong>Game → Seals</strong> and click its square. Click again to
+            undo.
+          </p>
+
+          <figure class="shot pair seals">
+            <div>
+              <img
+                src="./connecting/break.webp"
+                width="600"
+                height="650"
+                loading="lazy"
+                alt="A seal breaking on the digital tower. The opening shows a glowing battle glyph."
+              />
+              <p>The middle seal on the north side breaks.</p>
+            </div>
+            <div>
+              <div class="marked">
+                <img
+                  src="./connecting/seals.webp"
+                  width="390"
+                  height="204"
+                  loading="lazy"
+                  alt="The Seals list: twelve squares in three rows, for the top, middle and bottom of the tower, and four columns, for north, east, south and west."
+                />
+                <span class="ring" aria-hidden="true"></span>
+              </div>
+              <p>
+                That one is <strong>MN</strong>: <strong>M</strong>iddle level,
+                <strong>N</strong>orth side.
+              </p>
+            </div>
+          </figure>
         </section>
 
         <!-- ── 7 ────────────────────────────────────────────────────── -->
         <section id="again">
-          <h2><span class="num">Section Seven</span>Finishing up, and next time</h2>
+          <h2><span class="num">Section Seven</span>Next time</h2>
 
           <p>
-            To stop: press <kbd>q</kbd> or <kbd>Ctrl</kbd> + <kbd>C</kbd> in the relay's terminal,
-            and close the browser tab.
+            To finish a session, press <kbd>q</kbd> in the relay's window and close the browser tab.
+            The next one is much shorter:
           </p>
 
-          <p>Next session, the whole routine is:</p>
-
-          <ol class="steps">
-            <li>
-              <p>Start the relay:</p>
-              <div class="cmd">
-                <div class="cmd-head">
-                  <span class="label">one terminal, any folder</span>
-                  <button class="copy">Copy</button>
+          <div class="os" data-for="mac">
+            <p class="os-name">On a Mac</p>
+            <ol class="steps">
+              <li>
+                <p>
+                  With the relay stopped, connect the app to your <strong>real tower</strong>. Once
+                  it is past the firmware check, turn the tower off.
+                </p>
+              </li>
+              <li>
+                <p>Start the relay, and wait for <code>● advertising</code>.</p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span class="label">start the relay</span>
+                    <button class="copy">Copy</button>
+                  </div>
+                  <pre><span class="prompt">$ </span>npx ultimatedarktowerrelay-cli</pre>
                 </div>
-                <pre><span class="prompt">$ </span>npx ultimatedarktowerrelay-cli</pre>
-              </div>
-            </li>
-            <li>
-              <p><strong>Mac only:</strong> the real-tower handoff (Section 4b).</p>
-            </li>
-            <li>
-              <p>Connect the official app to <code>ReturnToDarkTower</code>.</p>
-            </li>
-            <li>
-              <p>Open your UTDD bookmark and click <strong>Connect</strong>.</p>
-            </li>
-          </ol>
+              </li>
+              <li><p>Reconnect in the app.</p></li>
+              <li>
+                <p>Open the digital table and click <strong>Game → Connect</strong>.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="os" data-for="windows linux">
+            <p class="os-name">On Windows, Linux or a Raspberry Pi</p>
+            <ol class="steps">
+              <li>
+                <p>Start the relay, and wait for <code>● advertising</code>.</p>
+                <div class="cmd">
+                  <div class="cmd-head">
+                    <span class="label">start the relay</span>
+                    <button class="copy">Copy</button>
+                  </div>
+                  <pre><span class="prompt">$ </span>npx ultimatedarktowerrelay-cli</pre>
+                </div>
+              </li>
+              <li><p>Connect the official app to the tower.</p></li>
+              <li>
+                <p>Open the digital table and click <strong>Game → Connect</strong>.</p>
+              </li>
+            </ol>
+          </div>
 
           <p>
-            That's it — one command and a bookmark. Nothing to update, nothing to rebuild; the relay
-            and the web page both keep themselves current.
+            The digital table is always the newest version. The relay stays at the one you first
+            downloaded. To update it, add <code>@latest</code> to the end of the command.
           </p>
         </section>
 
@@ -1636,125 +2002,112 @@ Access other apps and services on this device
         <section id="faults">
           <h2><span class="num">Section Eight</span>When something goes wrong</h2>
 
-          <p>Click any symptom to expand it.</p>
+          <p>
+            Work out which half is broken first. The relay's <strong>TOWER</strong> line is about
+            your phone, and the line under <strong>Connect</strong> is about the digital table.
+          </p>
+
+          <h3>Between your phone and the relay</h3>
 
           <details class="fault">
-            <summary>The app sits on "checking firmware" and never moves</summary>
+            <summary>The app can't find a tower</summary>
+            <div class="body">
+              <ul>
+                <li>
+                  Is the relay running, with <code>● advertising</code> under
+                  <strong>TOWER</strong>? If not, start it again.
+                </li>
+                <li>Is Bluetooth on, on both the phone and the computer?</li>
+                <li>Is your real tower switched off, and the phone in the same room?</li>
+                <li class="os" data-for="mac">
+                  <strong>Mac:</strong> may your terminal app use Bluetooth? Check System Settings →
+                  Privacy &amp; Security → Bluetooth, then restart the relay.
+                </li>
+                <li class="os" data-for="windows">
+                  <strong>Windows:</strong> your PC's Bluetooth may not be able to act as a tower. A
+                  USB Bluetooth adapter may help.
+                </li>
+                <li class="os" data-for="linux">
+                  <strong>Linux:</strong> did you run both commands at the end of
+                  <a href="#before">Section 2</a>? Run the second one again after updating Node.js.
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="fault">
+            <summary>The app stays on "checking firmware"</summary>
             <div class="body">
               <p>
-                This is the macOS limitation from Section 2. Do the real-tower handoff (<a
-                  href="#connect-app"
-                  >4b</a
-                >), or run the relay on Windows or a Raspberry Pi. There is no other fix on a Mac.
+                On a Mac this is expected until the app has met your real tower. Follow the steps in
+                <a href="#connect-app">Section 4</a>.
               </p>
               <p>
-                If the app instead complains the tower is <em>out of date</em>, the firmware value
-                can be overridden — see
+                If the app says the tower is <em>out of date</em>, don't let it update. The relay
+                can report a different version: see
                 <a
-                  href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md"
-                  >the limitation note</a
+                  href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md#firmware-revision-value"
+                  >how to change it</a
                 >.
               </p>
             </div>
           </details>
 
           <details class="fault">
-            <summary>The app can't find any tower</summary>
-            <div class="body">
-              <ul>
-                <li>
-                  Is the relay still running, and does its <strong>TOWER</strong> panel show
-                  <code>● advertising</code> or <code>● connected</code>? If the terminal closed or
-                  the process died, restart it.
-                </li>
-                <li>Is Bluetooth switched on, on both the computer and the phone?</li>
-                <li>
-                  <strong>On a Mac, did you allow the Bluetooth prompt?</strong> If you dismissed
-                  "Terminal would like to use Bluetooth", the relay starts up and looks healthy but
-                  never actually advertises. System Settings → Privacy &amp; Security → Bluetooth,
-                  switch your terminal app on, then restart the relay.
-                </li>
-                <li>Is the phone close to the computer? Stay within ~10 metres.</li>
-                <li>
-                  Is your <strong>physical</strong> tower switched on nearby? Turn it off — two
-                  devices with the same name confuse the app.
-                </li>
-                <li>
-                  On Linux / Raspberry Pi, the relay needs permission for Bluetooth:
-                  <div class="cmd">
-                    <div class="cmd-head">
-                      <span class="label">linux only</span>
-                      <button class="copy">Copy</button>
-                    </div>
-                    <pre><span class="prompt">$ </span>sudo setcap cap_net_raw,cap_net_admin+eip $(which node)</pre>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="fault">
-            <summary>UTDD says "Could not connect"</summary>
-            <div class="body">
-              <ul>
-                <li>
-                  <strong>First, just click Connect again.</strong> Chrome cancels the attempt that
-                  raises its permission dialog, so the very first click can fail even when you
-                  allowed it.
-                </li>
-                <li>
-                  <strong>Then: the local-network permission.</strong> Chrome has to be allowed to
-                  "access other apps and services on this device". If you clicked Block — or
-                  dismissed the dialog — it remembers, and will never ask again on its own. Click
-                  the icon at the left of the address bar → <em>Site settings</em> → set
-                  <strong>Local network access</strong> to <em>Allow</em>, then reload the page and
-                  click Connect again.
-                </li>
-                <li>The relay must be running <strong>before</strong> you click Connect.</li>
-                <li>
-                  Confirm the address is exactly <code>ws://localhost:8765</code> —
-                  <code>ws://</code>, not <code>http://</code>.
-                </li>
-                <li>
-                  If you were asked about the <strong>firewall</strong> and dismissed it, the relay
-                  can't be reached. On a Mac, System Settings → Network → Firewall → Options; on
-                  Windows, Windows Defender Firewall → Allow an app.
-                </li>
-                <li>
-                  <strong>Is the relay on a different computer?</strong> Then this is expected — see
-                  the note in <a href="#before">Section 2</a>. Open UTDD on the machine running the
-                  relay, or forward the port with <code>ssh -L</code>.
-                </li>
-                <li>
-                  If you changed the relay's port, use the port from its
-                  <code>listening on</code> line.
-                </li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="fault">
-            <summary>UTDD says "Paused — the app disconnected from the tower emulator"</summary>
+            <summary>The table says "Connected", but the tower doesn't move</summary>
             <div class="body">
               <p>
-                The phone lost its Bluetooth link. Reconnect in the official app; UTDD picks up
-                again on its own and goes back to green. Nothing is lost.
+                The table has found the relay, but your phone hasn't. Look at the relay. If it says
+                <code>app: disconnected</code>, or its activity list shows no
+                <code>command received</code> lines when you tap in the app, the app may have gone
+                back to your real tower. Turn the real tower off and reconnect.
               </p>
             </div>
           </details>
 
           <details class="fault">
-            <summary>UTDD says "Host speaks a different relay protocol"</summary>
+            <summary>The table says "Paused"</summary>
             <div class="body">
               <p>
-                Your copy of the relay is older than the web page. Stop the relay with
-                <kbd>Ctrl</kbd> + <kbd>C</kbd> and start it again with <code>@latest</code> on the
-                end — that forces a fresh download instead of reusing the one already on your
-                machine. Then reload the browser tab.
+                Your phone lost its Bluetooth connection. Reconnect in the official app, and the
+                table carries on by itself.
+              </p>
+            </div>
+          </details>
+
+          <h3>Between the relay and the digital table</h3>
+
+          <details class="fault">
+            <summary>The table says "Could not connect"</summary>
+            <div class="body">
+              <ul>
+                <li>Click <strong>Connect</strong> again. The first try often fails.</li>
+                <li>Is the relay running, on the same computer as the browser?</li>
+                <li>
+                  Did you click <strong>Block</strong>? The browser won't ask again. Click the icon
+                  at the left of the address bar, open <strong>Site settings</strong>, set
+                  <strong>Local network access</strong> to <strong>Allow</strong>, and reload the
+                  page. The name can differ a little between versions.
+                </li>
+                <li>The address should be exactly <code>ws://localhost:8765</code>.</li>
+                <li>
+                  If a <strong>firewall</strong> asked about the relay and you said no, allow it in
+                  your computer's firewall settings.
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="fault">
+            <summary>The table says "Host speaks a different relay protocol"</summary>
+            <div class="body">
+              <p>
+                Your relay is out of date. Stop it with <kbd>q</kbd>, start the newest one, and
+                reload the page:
               </p>
               <div class="cmd">
                 <div class="cmd-head">
-                  <span class="label">force the newest relay</span>
+                  <span class="label">get the newest relay</span>
                   <button class="copy">Copy</button>
                 </div>
                 <pre><span class="prompt">$ </span>npx ultimatedarktowerrelay-cli@latest</pre>
@@ -1763,96 +2116,68 @@ Access other apps and services on this device
           </details>
 
           <details class="fault">
-            <summary>The tower on screen doesn't move when the app does something</summary>
-            <div class="body">
-              <ul>
-                <li>Is the status line green? If not, work through the cases above.</li>
-                <li>
-                  Look at the relay's <strong>activity</strong> feed. If no
-                  <code>command received:</code> lines appear when you tap in the app, the app
-                  isn't really connected to the relay — it may have silently reconnected to your
-                  physical tower. Turn the physical tower off and reconnect.
-                </li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="fault">
-            <summary>The 3D tower never appears in the browser</summary>
+            <summary>The 3D table doesn't appear, or runs slowly</summary>
             <div class="body">
               <p>
-                The 3D view loads lazily and the board image is large. Give it a moment on first
-                load, and use Chrome or Edge.
+                The first visit takes a while, as the pictures are large. If the page says the 3D
+                table didn't load, click <strong>Try again</strong>. Your game is safe.
+              </p>
+              <p>
+                On a slower computer, turn off the storm with the cloud button at the top right, or
+                choose <strong>Game → Classic look</strong>. In the classic look, the
+                <strong>Official app</strong> panel is in the left-hand column.
               </p>
             </div>
           </details>
 
-          <details class="fault">
-            <summary>Something else entirely</summary>
-            <div class="body">
-              <p>
-                The relay writes detailed logs to a <code>logs/</code> folder
-                <em>in whatever folder you ran the command from</em> — it also prints the exact path
-                on startup, on the <code>Event log:</code> line. Those files are what to look at, or
-                attach to a bug report, when nothing here fits. They're also how the seal-detection
-                guesswork gets confirmed, so they're genuinely worth keeping from a real session.
-              </p>
-              <p>
-                The full operator runbook is the
-                <a
-                  href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/TROUBLESHOOTING.md"
-                  >relay troubleshooting guide</a
-                >, and bugs go to
-                <a href="https://github.com/ChessMess/UltimateDarkTower/issues">GitHub issues</a>.
-              </p>
-            </div>
-          </details>
+          <h3>Anything else</h3>
+
+          <p>
+            The
+            <a
+              href="https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/TROUBLESHOOTING.md"
+              >relay troubleshooting guide</a
+            >
+            goes further. If you
+            <a href="https://github.com/ChessMess/UltimateDarkTower/issues">report a problem</a>,
+            attach the files from the <code>logs</code> folder. The relay makes it in the folder you
+            started it from.
+          </p>
         </section>
 
         <!-- ── 9 ────────────────────────────────────────────────────── -->
         <section id="glossary">
-          <h2><span class="num">Section Nine</span>Glossary</h2>
+          <h2><span class="num">Section Nine</span>Words you may meet</h2>
 
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Term</th>
-                  <th>What it means here</th>
-                </tr>
-              </thead>
               <tbody>
                 <tr>
                   <td><strong>Official app</strong></td>
+                  <td>Restoration Games' Return to Dark Tower app, on your phone or tablet</td>
+                </tr>
+                <tr>
+                  <td><strong>Relay</strong>, <strong>host</strong></td>
+                  <td>The program that stands in for a real tower over Bluetooth</td>
+                </tr>
+                <tr>
+                  <td><strong>Digital table</strong>, <strong>UTDD</strong></td>
                   <td>
-                    Restoration Games' Return to Dark Tower companion app, on your phone or tablet
+                    The web page with the 3D tower and board. UTDD is short for
+                    UltimateDarkTowerDigital
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>Relay</strong> / <strong>host</strong></td>
-                  <td>
-                    The program from Section 3 that pretends to be a Dark Tower over Bluetooth
-                  </td>
+                  <td><strong>Advertising</strong></td>
+                  <td>Announcing itself over Bluetooth, so that a phone can find it</td>
                 </tr>
                 <tr>
-                  <td><strong>Tower emulator</strong></td>
-                  <td>The Bluetooth part of the relay — the bit the app actually talks to</td>
-                </tr>
-                <tr>
-                  <td><strong>UTDD</strong></td>
-                  <td>The web page: 3D tower, digital board, player boards</td>
-                </tr>
-                <tr>
-                  <td><strong>Bridge</strong></td>
-                  <td>The connection between UTDD and the relay — the "Official app" panel</td>
+                  <td><strong>Firmware</strong></td>
+                  <td>The software inside the real tower</td>
                 </tr>
                 <tr>
                   <td><strong>Terminal</strong></td>
                   <td>The window where you type commands</td>
-                </tr>
-                <tr>
-                  <td><kbd>Ctrl</kbd> + <kbd>C</kbd></td>
-                  <td>Keyboard shortcut that stops a running program in a terminal</td>
                 </tr>
               </tbody>
             </table>
@@ -1925,8 +2250,8 @@ Access other apps and services on this device
         </div>
       </div>
       <p class="colophon">
-        UTDD is unofficial, fan-made software. It is not made by or endorsed by Restoration Games,
-        and the official app has no idea it exists — which is rather the point.
+        The digital table is unofficial, fan-made software. It is not made or endorsed by
+        Restoration Games.
         <em>Return to Dark Tower</em> and its artwork, audio and text are © Restoration Games.
       </p>
     </footer>
@@ -1958,6 +2283,35 @@ Access other apps and services on this device
           try {
             localStorage.setItem('utdd.guide.theme', theme);
           } catch (e) {}
+        });
+
+        // ── which computer ─────────────────────────────────────────
+        var chooser = document.getElementById('os');
+        var agent = navigator.userAgent;
+        var os = null;
+        try {
+          os = localStorage.getItem('utdd.guide.os');
+        } catch (e) {}
+        // A phone or tablet only reads along, so it is shown everything.
+        if (!/^(mac|windows|linux|all)$/.test(os || '')) {
+          if (
+            /Android|iPhone|iPad/.test(agent) ||
+            (/Mac/.test(agent) && navigator.maxTouchPoints > 1)
+          )
+            os = 'all';
+          else if (/Mac/.test(agent)) os = 'mac';
+          else if (/Windows/.test(agent)) os = 'windows';
+          else os = /Linux/.test(agent) ? 'linux' : 'all';
+        }
+        root.setAttribute('data-os', os);
+        chooser.querySelector('[value=' + os + ']').checked = true;
+        chooser.hidden = false;
+        chooser.addEventListener('change', function (e) {
+          root.setAttribute('data-os', e.target.value);
+          update();
+          try {
+            localStorage.setItem('utdd.guide.os', e.target.value);
+          } catch (err) {}
         });
 
         // ── copy buttons ───────────────────────────────────────────
@@ -2012,7 +2366,7 @@ Access other apps and services on this device
         // ── checklist persistence ──────────────────────────────────
         var boxes = document.querySelectorAll('#kit input[type=checkbox]');
         Array.prototype.forEach.call(boxes, function (box, i) {
-          var key = 'utdd.guide.kit.' + i;
+          var key = 'utdd.guide.kit2.' + i;
           try {
             if (localStorage.getItem(key) === '1') box.checked = true;
           } catch (e) {}
