@@ -203,6 +203,34 @@ describe('runScenarioValidation — merged pipeline (item 1 de-fork)', () => {
     expect(errors(seal('nonsense'))[0]).toContain("a seal the tower doesn't have");
   });
 
+  it('says which effects name something the game or the scenario has not got', () => {
+    const errors = (effect: object) => {
+      const doc = validBase() as unknown as { graph: { nodes: object[] } };
+      doc.graph.nodes.push({ id: 'n-x', kind: 'effect.apply', props: { effects: [effect] } });
+      return runScenarioValidation(doc).l2.errors;
+    };
+    for (const [effect, what] of [
+      [{ op: 'foe.move', foeId: 'brigands', to: 'Nowhere' }, 'Nowhere'],
+      [{ op: 'foe.remove', foeId: 'zzz' }, 'zzz'],
+      [{ op: 'hero.placeOrMove', to: 'Nowhere' }, 'Nowhere'],
+      [{ op: 'building.destroy', location: 'Nowhere' }, 'Nowhere'],
+      [{ op: 'board.placeMarker', location: 'Nowhere', markerType: 'x' }, 'Nowhere'],
+      [{ op: 'token.place', tokenTypeId: 'nope', target: 'Dayside' }, 'library.tokenTypes'],
+      [{ op: 'quest.spawnDungeon', dungeon: 'nope' }, 'library.dungeons'],
+      [
+        {
+          op: 'hero.scope',
+          scope: 'self',
+          effects: [{ op: 'foe.spawn', foeId: 'brigands', location: 'Nowhere' }],
+        },
+        'Nowhere',
+      ],
+    ] as const)
+      expect(errors(effect), JSON.stringify(effect)).toEqual([expect.stringContaining(what)]);
+    expect(errors({ op: 'hero.placeOrMove', to: 'the-tower' })).toEqual([]);
+    expect(errors({ op: 'foe.move', foeId: 'brigands', to: 'Dayside' })).toEqual([]);
+  });
+
   it('says which effects are unfinished, wherever they are', () => {
     const errors = (effect: object) => {
       const doc = validBase() as unknown as { graph: { nodes: object[] } };

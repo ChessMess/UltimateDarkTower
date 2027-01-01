@@ -34,6 +34,20 @@ const EFFECT_NEEDS: Record<string, string[]> = {
   'counter.set': ['name', 'value'],
 };
 
+/** The setting of an effect that names a place on the board. */
+const EFFECT_PLACE: Record<string, string> = {
+  'foe.spawn': 'location',
+  'foe.move': 'to',
+  'adversary.spawn': 'location',
+  'hero.placeOrMove': 'to',
+  'board.placeMonument': 'location',
+  'board.placeMarker': 'location',
+  'quest.placeMarker': 'location',
+  'building.destroy': 'location',
+};
+/** The engine's own name for the middle of the board, which isn't one of its locations. */
+const TOWER = 'the-tower';
+
 export type L2Result = { ok: boolean; errors: string[] };
 
 function str(v: unknown): string | undefined {
@@ -285,13 +299,14 @@ export function validateRefs(scenario: unknown): L2Result {
         errors.push(`${ctx} foeId "${foeId}" is not in the UDT foe roster`);
       }
     }
-    if (location !== undefined && !activeLocations.has(location)) {
+    if (location !== undefined && location !== TOWER && !activeLocations.has(location)) {
       errors.push(
         `${ctx} location "${location}" is not a known board location (${locationSource})`,
       );
     }
   };
 
+  const clips = new Set(Object.values(udt.audioLibrary).map((a) => a.value as number));
   if (nodes) {
     for (const node of nodes) {
       const n = obj(node);
@@ -324,16 +339,23 @@ export function validateRefs(scenario: unknown): L2Result {
             );
           }
         }
+        const clip = towerOp?.['clipIndex'];
+        if (typeof clip === 'number' && !clips.has(clip))
+          errors.push(`node "${id}" tower.op clipIndex ${clip} is not in TOWER_AUDIO_LIBRARY`);
         continue;
       }
 
-      // lifecycle.boardSetup: each initial spawn resolves foeId + location
-      if (kind === 'lifecycle.boardSetup') {
+      // foes placed by a step itself: each resolves foeId + location
+      if (kind === 'lifecycle.boardSetup' || kind === 'event.foesSpawn') {
         const spawns = props ? arr(props['spawns']) : undefined;
         for (const sp of spawns ?? []) {
           const s2 = obj(sp);
           if (s2)
-            checkSpawn(str(s2['foeId']), str(s2['location']), `node "${id}" boardSetup spawn`);
+            checkSpawn(
+              str(s2['foeId']),
+              str(s2['location']),
+              `node "${id}" ${kind.split('.')[1]} spawn`,
+            );
         }
         continue;
       }
@@ -371,21 +393,6 @@ export function validateRefs(scenario: unknown): L2Result {
         }
         continue;
       }
-
-      // effect.apply carrying foe.spawn effect(s): resolve foeId + location
-      if (kind === 'effect.apply' && props) {
-        const effs: unknown[] = [];
-        const single = obj(props['effect']);
-        if (single) effs.push(single);
-        const many = arr(props['effects']);
-        if (many) effs.push(...many);
-        for (const e of effs) {
-          const eo = obj(e);
-          if (eo && str(eo['op']) === 'foe.spawn') {
-            checkSpawn(str(eo['foeId']), str(eo['location']), `node "${id}" foe.spawn`);
-          }
-        }
-      }
     }
   }
 
@@ -405,6 +412,23 @@ export function validateRefs(scenario: unknown): L2Result {
     const questId = op === 'quest.complete' && str(o['questId']);
     if (questId && !(quests && questId in quests))
       errors.push(`${where} quest.complete questId "${questId}" is not a key in library.quests`);
+    if (op?.startsWith('foe.') || EFFECT_PLACE[op ?? ''])
+      // an empty one is unfinished, and already said so above
+      checkSpawn(
+        str(o['foeId']) || undefined,
+        str(o[EFFECT_PLACE[op!] ?? '']) || undefined,
+        `${where} ${op}`,
+      );
+    const type = op?.startsWith('token.') ? str(o['tokenTypeId']) : undefined;
+    if (type) {
+      const def = obj(tokenTypesLib?.[type]);
+      if (!def) errors.push(`${where} ${op} "${type}" is not a key in library.tokenTypes`);
+      else if (def['placement'] === 'space')
+        checkSpawn(undefined, str(o['target']) || undefined, `${where} ${op}`);
+    }
+    const dungeon = op === 'quest.spawnDungeon' && str(o['dungeon']);
+    if (dungeon && !(dungeons && dungeon in dungeons))
+      errors.push(`${where} ${op} dungeon "${dungeon}" is not a key in library.dungeons`);
     for (const x of Object.values(o)) look(x, where);
   };
   for (const node of nodes ?? []) look(node, `node "${str(obj(node)?.['id']) ?? '?'}"`);
