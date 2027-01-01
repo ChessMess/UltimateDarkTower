@@ -463,8 +463,18 @@ export default function Table() {
             localStorage.setItem('table-sound', quiet ? 'on' : 'off');
             setQuiet(!quiet);
           }}
+          className="icon"
+          aria-label="Sound"
+          title={quiet ? 'Sound is off' : 'Sound is on'}
         >
-          Sound
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9v6h4l5 4.5v-15L7 9z" fill="currentColor" />
+            <path
+              d={
+                quiet ? 'M16 9l6 6m0-6l-6 6' : 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.2 9.2 0 0 1 0 13'
+              }
+            />
+          </svg>
         </button>
         <button
           aria-pressed={!still}
@@ -472,9 +482,15 @@ export default function Table() {
             localStorage.setItem('table-storm', still ? 'on' : 'off');
             setStill(!still);
           }}
-          title="The storm, embers and drift. Off runs faster on a slower computer"
+          className="icon"
+          aria-label="Storm"
+          title={`Storm effects are ${still ? 'off' : 'on'}. Off runs faster on a slower computer`}
         >
-          Storm
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 16a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.4 1.2A4 4 0 0 1 18 16" />
+            <path d="M13 10.5l-3.5 5.5h4L11 21.5" />
+            {still && <path d="M3 3l18 18" />}
+          </svg>
         </button>
         <button title="Look straight down (M)" disabled={!world} onClick={camera.map}>
           Map
