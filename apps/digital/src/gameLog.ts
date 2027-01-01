@@ -90,10 +90,18 @@ function pieces(a: BoardState, b: BoardState): Line[] {
   const levels = !same(a.meta?.levelStatus, b.meta?.levelStatus);
   return [...new Set([...Object.keys(a.tokens), ...Object.keys(b.tokens)])].flatMap(
     (id): Line[] => {
-      const [from, to] = [a.tokens[id], b.tokens[id]];
+      // An adversary is chosen before it has a space.
+      const [from, to] = [a, b].map((s) => (s.tokens[id]?.location ? s.tokens[id] : undefined));
       if (from === to) return [];
-      if (!from) return [{ what: 'placed', data: { ...piece(to), ...(to.n && { n: to.n }) } }];
+      if (!from)
+        return to ? [{ what: 'placed', data: { ...piece(to), ...(to.n && { n: to.n }) } }] : [];
       if (!to) return [{ what: 'removed', data: piece(from) }];
+      // Another adversary takes the last one's place, under the same id.
+      if (to.typeId === 'adversary' && from.art !== to.art)
+        return [
+          { what: 'removed', data: piece(from) },
+          { what: 'placed', data: piece(to) },
+        ];
       const moved: Line[] =
         from.location === to.location
           ? []

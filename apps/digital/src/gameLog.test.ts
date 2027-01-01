@@ -20,17 +20,20 @@ const config = {
   heroes: [{ heroId: 'spymaster', homeKingdom: 'east' as const }],
   mainGoal: 'typed goal',
 };
-/** What was logged since last asked, without the saves. */
+/** How many lines there were when last asked. */
+let seen = 0;
+/** What was logged since, without the saves. */
 async function told(): Promise<Entry[]> {
   await Promise.resolve();
-  const all = await readLog();
-  await clearLog();
+  const all = (await readLog()).slice(seen);
+  seen += all.length;
   return all.filter((e) => e.kind !== 'save');
 }
 const words = async () => (await told()).map(logWords);
 
 let stop = () => {};
-beforeEach(() => {
+beforeEach(async () => {
+  seen = (await readLog()).length;
   // No database here: the lines stay in memory, and it says so once.
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   store().unregisterBoard();
@@ -77,7 +80,7 @@ it('opens a game with one line, even before its board, and a save without what w
   await Promise.resolve();
   mount();
   await Promise.resolve();
-  const all = await readLog();
+  const all = (await readLog()).slice(seen);
   expect(all.map((e) => e.what)).toEqual(['game opened', 'save']);
   expect(all[0]).toMatchObject({ turn: '1.1', data: { seed: 'ABCD', by: 'player' } });
   expect(exportText(all)).not.toContain('typed');
@@ -129,6 +132,30 @@ it('gives each kind of skull drop its own line', async () => {
   ]);
 });
 
+it('follows the adversary onto the board, and says when another takes its place', async () => {
+  await play();
+  store().clearAdversary();
+  await told();
+  store().setAdversary('ashstrider', 'Bone Hills');
+  store().setAdversary('bane-of-omens', 'Bone Hills');
+  expect(await words()).toEqual([
+    'Ashstrider placed at Bone Hills',
+    'Ashstrider taken off Bone Hills',
+    'Bane of Omens placed at Bone Hills',
+  ]);
+});
+
+it('knows whose the lines are after a Clear', async () => {
+  await play();
+  store().advanceTurn();
+  await clearLog();
+  const all = await readLog();
+  expect(all.map((e) => e.what)).toEqual(['game opened']);
+  store().advanceTurn();
+  const next = { ...all[0], sitting: 'next' };
+  expect(thisGame([...(await readLog()), next]).map(({ what }) => what)).toContain('turn');
+});
+
 it('doesn’t stop a move when it fails', async () => {
   await play();
   const said = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -178,4 +205,36 @@ it('knows a game by its id, and lets old games’ saves go first', () => {
   const more = ['d', 'e'].flatMap((id) => [line('game opened', id, id), line('save', id)]);
   // Of a, b, d and e, the last three are b's, d's and e's.
   expect(stale([...a, ...b, ...more])).toEqual([2]);
+});
+
+it('keeps what was logged before a slow database opened', async () => {
+  vi.resetModules();
+  vi.useFakeTimers();
+  const kept: unknown[] = [];
+  const answers = (result?: unknown) => {
+    const r = { result } as { result: unknown; onsuccess?: () => void };
+    queueMicrotask(() => r.onsuccess?.());
+    return r;
+  };
+  const transaction = () => {
+    const t: { oncomplete?: () => void; objectStore: () => object } = {
+      objectStore: () => ({ add: (e: unknown) => kept.push(e), getAll: () => answers([...kept]) }),
+    };
+    queueMicrotask(() => t.oncomplete?.());
+    return t;
+  };
+  const r: { result: object; onsuccess?: () => void } = { result: { transaction } };
+  vi.stubGlobal('indexedDB', { open: () => r });
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const { log, readLog } = await import('@/log');
+  log('move', 'early');
+  await vi.advanceTimersByTimeAsync(2500);
+  expect(kept).toEqual([]);
+  r.onsuccess!();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(kept).toMatchObject([{ what: 'early' }]);
+  log('move', 'later');
+  expect((await readLog()).map((e) => e.what)).toEqual(['early', 'later']);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });

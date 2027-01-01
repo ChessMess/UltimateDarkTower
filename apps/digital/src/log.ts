@@ -52,12 +52,12 @@ let where: () => Pick<Entry, 'game' | 'turn'> = () => ({ game: null, turn: null 
 /** How to tell where the game is. */
 export const logFrom = (f: typeof where) => void (where = f);
 
-/** Entries the database didn't take, which last until the page closes. */
+/** Lines for the database once it opens, and lines it refused, which last until the page closes. */
+let waiting: Entry[] = [];
 let loose: Entry[] = [];
+const capped = (entries: Entry[]) => (entries.length > MAX ? entries.slice(-MAX / 2) : entries);
 let warned = false;
-function keep(entry: Entry, error: unknown) {
-  loose.push(entry);
-  if (loose.length > MAX) loose = loose.slice(-MAX / 2);
+function unsaved(error: unknown) {
   if (!warned) warn('The log could not be saved', error);
   warned = true;
 }
@@ -71,7 +71,12 @@ const db = () =>
     setTimeout(() => reject(new Error('timed out')), 2000);
     const r = indexedDB.open('rtdt-log', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('entries', { autoIncrement: true });
-    r.onsuccess = () => resolve(r.result);
+    r.onsuccess = () => {
+      resolve(r.result);
+      // Perhaps after the time was up: what waited goes in now.
+      open = Promise.resolve(r.result);
+      writing = flush();
+    };
     r.onerror = () => reject(r.error);
   }));
 const done = (t: IDBTransaction) =>
@@ -87,6 +92,27 @@ const answer = <T>(r: IDBRequest<T>) =>
 
 /** The last write, so that reading waits for it. */
 let writing: Promise<unknown> = Promise.resolve();
+/** Puts the waiting lines in the database. One that wouldn't open is tried again at the next line. */
+const flush = () =>
+  db().then(
+    async (d) => {
+      let batch: Entry[] = [];
+      try {
+        const t = d.transaction('entries', 'readwrite');
+        [batch, waiting] = [waiting, []];
+        for (const entry of batch) t.objectStore('entries').add(entry);
+        await done(t);
+      } catch (e) {
+        loose = capped([...loose, ...batch]);
+        open = undefined; // it may have been closed
+        unsaved(e);
+      }
+    },
+    (e) => {
+      open = undefined;
+      unsaved(e);
+    },
+  );
 
 /** Adds a line. Never throws: a move goes on whatever becomes of its line. `turn`: if it isn't the game's by now. */
 export function log(kind: Kind, what: string, data?: Record<string, unknown>, turn?: string) {
@@ -94,13 +120,8 @@ export function log(kind: Kind, what: string, data?: Record<string, unknown>, tu
     const entry: Entry = { at: Date.now(), sitting, ...where(), ...(turn && { turn }), kind, what };
     // As it is now: what it's made from may change before it's written.
     if (data) entry.data = JSON.parse(JSON.stringify(data));
-    writing = db()
-      .then((d) => {
-        const t = d.transaction('entries', 'readwrite');
-        t.objectStore('entries').add(entry);
-        return done(t);
-      })
-      .catch((e) => keep(entry, e));
+    waiting = capped([...waiting, entry]);
+    writing = flush();
   } catch (e) {
     warn('The log missed a line', e);
   }
@@ -114,12 +135,16 @@ export async function readLog(): Promise<Entry[]> {
       answer(d.transaction('entries').objectStore('entries').getAll() as IDBRequest<Entry[]>),
     )
     .catch(() => []);
-  return [...kept, ...loose].sort((a, b) => a.at - b.at);
+  return [...kept, ...loose, ...waiting].sort((a, b) => a.at - b.at);
 }
 
+/** All but the line that says which game is being played, or those to come would be nobody's. */
 export async function clearLog() {
-  await writing;
+  const current = (await readLog())
+    .filter((e) => e.sitting === sitting && e.what === OPENED)
+    .at(-1);
   loose = [];
+  waiting = current ? [current] : [];
   await db()
     .then((d) => {
       const t = d.transaction('entries', 'readwrite');
@@ -127,6 +152,7 @@ export async function clearLog() {
       return done(t);
     })
     .catch(() => {});
+  await (writing = flush());
 }
 
 /** At the start: lets go of the oldest lines, and of old games' saves. */
