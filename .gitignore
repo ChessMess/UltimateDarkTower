@@ -161,3 +161,6 @@ _site/
 /graphify-out
 packages/graphify-out/cache/stat-index.json
 packages/.graphifyignore
+
+# Logs exported from apps/digital or a companion app
+rtdt-log-*.json*

@@ -1,12 +1,25 @@
 /// <reference types="vitest/config" />
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
+
+/** For the log (src/log.ts): which code this is. `-dirty` with changes that aren't committed. */
+function commit() {
+  try {
+    return execFileSync('git', ['describe', '--always', '--dirty', '--exclude=*'], {
+      encoding: 'utf8',
+    }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
 
 // Deployed to the unified Pages site at /UltimateDarkTower/digital/. The base is
 // injected by deploy-pages.yml (--base); '/' keeps local dev/build path-agnostic.
 export default defineConfig({
   base: '/',
+  define: { __COMMIT__: JSON.stringify(commit()) },
   plugins: [react()],
   server: {
     port: process.env.PORT ? Number(process.env.PORT) : 5173,

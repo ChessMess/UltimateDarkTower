@@ -5,6 +5,7 @@
  */
 import { useRef, useState } from 'react';
 import { companionLink, useGameStore } from '@/state/gameStore';
+import { LogDialog } from './LogDialog';
 import { NewGameWizard } from './NewGameWizard';
 
 export function SessionBar() {
@@ -17,6 +18,7 @@ export function SessionBar() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [status, setStatus] = useState<string>('');
   const [showWizard, setShowWizard] = useState(false);
+  const [showLog, setShowLog] = useState(false);
 
   const flash = (msg: string) => {
     setStatus(msg);
@@ -98,8 +100,17 @@ export function SessionBar() {
           e.target.value = ''; // allow re-importing the same file
         }}
       />
+      <button
+        onClick={(e) => {
+          e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover();
+          setShowLog(true);
+        }}
+      >
+        Log
+      </button>
       <a href={otherScreen()}>{isClassic() ? 'New look' : 'Classic look'}</a>
       {status && <span className="session-status">{status}</span>}
+      {showLog && <LogDialog onClose={() => setShowLog(false)} />}
       {showWizard && <NewGameWizard onClose={() => setShowWizard(false)} />}
     </div>
   );

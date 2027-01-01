@@ -815,6 +815,35 @@ label {
   cursor: default;
 }
 
+/* The log (LogDialog.tsx) */
+.log {
+  color: inherit;
+  margin: 4vh auto;
+}
+.log::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.log-options,
+.log-options label {
+  display: flex;
+  gap: 0.4rem 1rem;
+  margin: 0.5rem 0;
+}
+.log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.log time {
+  color: var(--muted);
+}
+
 /* The supply's − and + sit against its number. */
 .stat:has(button) {
   align-items: center;

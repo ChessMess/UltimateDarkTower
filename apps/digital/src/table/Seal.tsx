@@ -6,7 +6,7 @@ import { SupplyWarning } from '@/features/tower/TowerPanel';
 import { useSkullSides, useTowerActions } from '@/lib/hooks';
 import { skullName, type SkullKind } from '@/session';
 import { companionLink, useGameStore } from '@/state/gameStore';
-import { isWaiting, type Facts } from './facts';
+import { isWaiting, skullRefused, type Facts } from './facts';
 import type { Scene, Shot } from './scene';
 import { play } from './sound';
 import type { World } from './world';
@@ -85,7 +85,10 @@ export function Seal({
     setHolding(false);
     world?.hush(false);
     // The app may have stopped taking skulls while this was held.
-    if (isWaiting()) return goBack();
+    if (isWaiting()) {
+      skullRefused();
+      return goBack();
+    }
     if (battling) dropExtraSkull();
     else dropSkull();
     world?.shock({ x: 0, z: 0 }, 1.05, true);

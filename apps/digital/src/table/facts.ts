@@ -1,4 +1,5 @@
 /** What the table shows, worked out once from the store. */
+import { log } from '@/log';
 import { useMemo } from 'react';
 import { adversaryOf, buildingAt, foesOf, monumentAt, skullsAt } from 'ultimatedarktowerboard';
 import { glyphsFacing } from '@/lib/glyphs';
@@ -20,6 +21,10 @@ import { companionLink, useGameStore } from '@/state/gameStore';
 /** A skull the companion app ignored would lie in the tower without having ended a turn. */
 export const isWaiting = (s = useGameStore.getState()) =>
   companionLink !== null && !(s.companionStatus === 'connected' && s.dropsAllowed);
+
+/** Says in the log that a skull was held back. */
+export const skullRefused = () =>
+  log('ignored', 'skull', { why: 'the companion app takes none now' });
 
 /** Put a skull on a building: one of the fallen ones waiting for a place, or else one from the supply. */
 export function putSkull(at: string, kind?: SkullKind) {
