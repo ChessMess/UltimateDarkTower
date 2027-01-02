@@ -1,5 +1,19 @@
 # @udtc/creator
 
+## 0.4.0
+
+### Minor Changes
+
+- bcf9a96: The Creator starts with "What do you want to make?" and can make foes: an official foe with its own name, pictures and tower sound, exported as one file.
+
+### Patch Changes
+
+- Updated dependencies [bcf9a96]
+- Updated dependencies [2d64c78]
+  - @udtc/adapters@0.5.0
+  - @udtc/schema@0.5.0
+  - @udtc/engine@0.3.2
+
 ## 0.3.5
 
 ### Patch Changes

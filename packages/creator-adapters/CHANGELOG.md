@@ -1,5 +1,18 @@
 # @udtc/adapters
 
+## 0.5.0
+
+### Minor Changes
+
+- bcf9a96: The Creator starts with "What do you want to make?" and can make foes: an official foe with its own name, pictures and tower sound, exported as one file.
+- 2d64c78: Scenarios can name and picture their own foes, adversary and companions, set a foe's level, credit their art, carry an About page for players (cover, players, play time, difficulty and notes), and give advantages and named items. Quests and the adversary can carry pages of the story, with a picture and a sound: when a quest is completed, and when the adversary arrives, is beaten or wins. The Creator has a form for these pages. Beating one foe no longer removes another that was placed later.
+
+### Patch Changes
+
+- Updated dependencies [2d64c78]
+  - @udtc/schema@0.5.0
+  - @udtc/engine@0.3.2
+
 ## 0.4.2
 
 ### Patch Changes

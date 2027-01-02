@@ -1,5 +1,15 @@
 # @udtc/player
 
+## 0.2.10
+
+### Patch Changes
+
+- Updated dependencies [bcf9a96]
+- Updated dependencies [2d64c78]
+  - @udtc/adapters@0.5.0
+  - @udtc/schema@0.5.0
+  - @udtc/engine@0.3.2
+
 ## 0.2.9
 
 ### Patch Changes
