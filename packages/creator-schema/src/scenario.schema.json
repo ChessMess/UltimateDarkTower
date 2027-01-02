@@ -638,6 +638,18 @@
       ]
     },
 
+    "scene": {
+      "type": "object",
+      "$comment": "A full-screen page of the story, with words and maybe a picture and a sound. A quest's shows when it is completed; an adversary's when they arrive, are beaten (epilogue) or win (defeat).",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "artRef": { "type": "string" },
+        "soundRef": { "type": "string" }
+      }
+    },
+
     "trigger": {
       "type": "object",
       "required": ["on"],
@@ -1207,15 +1219,9 @@
             "name": { "type": "string", "minLength": 1, "maxLength": 60 },
             "artRef": { "type": "string" },
             "description": { "type": "string", "minLength": 1, "maxLength": 600 },
-            "epilogue": {
-              "type": "object",
-              "required": ["text"],
-              "additionalProperties": false,
-              "properties": {
-                "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
-                "artRef": { "type": "string" }
-              }
-            },
+            "arrival": { "$ref": "#/$defs/scene" },
+            "epilogue": { "$ref": "#/$defs/scene" },
+            "defeat": { "$ref": "#/$defs/scene" },
             "mainGoalId": { "$ref": "#/$defs/id" },
             "battleDefId": { "$ref": "#/$defs/id" },
             "towerActsSubflow": { "$ref": "#/$defs/id" },
@@ -1302,6 +1308,7 @@
               "id": { "$ref": "#/$defs/id" },
               "name": { "type": "string" },
               "isMainGoal": { "type": "boolean" },
+              "scene": { "$ref": "#/$defs/scene" },
               "spawnsDungeonId": { "$ref": "#/$defs/id" },
               "requirements": {
                 "type": "array",

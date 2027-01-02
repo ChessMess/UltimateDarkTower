@@ -69,7 +69,7 @@ export function MediaEditor({ sn, schemaDoc, onUpdate }: NodeEditorProps) {
   );
 }
 
-function MediaPicker({
+export function MediaPicker({
   label,
   kind,
   accept,
@@ -149,6 +149,8 @@ function MediaPicker({
       {uri && (
         <button
           type="button"
+          className="toolbar-btn"
+          style={{ marginBottom: 8 }}
           title="Takes the file out of the scenario, for every step that uses it"
           onClick={() => {
             onChange('');
@@ -175,7 +177,7 @@ function MediaPicker({
           aria-label={`Link to a ${label.toLowerCase()}`}
           style={control}
         />
-        <button type="button" disabled={!link} onClick={addLink}>
+        <button type="button" className="toolbar-btn" disabled={!link} onClick={addLink}>
           Add
         </button>
       </div>

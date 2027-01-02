@@ -2,7 +2,7 @@
 
 An example scenario for the Scenario Creator: an original story for one player on the standard board.
 
-A sleepless king tolls a bell in the Dark Tower, and every toll steals the realm's sleep. Forge a clapper that makes no
+A sleepless king tolls a bell in the Dark Tower, and every toll steals the realm's sleep. Forge a hammer that makes no
 sound, draw him out, and end his watch before the sixth month is over.
 
 - `the-bell-of-hollow-night.json` is the scenario, ready to open in the Creator.

@@ -45,6 +45,13 @@ export type CenterView = 'canvas' | 'decks' | 'dungeons' | 'boards';
 /** The kinds of file a media step can use, as library.resources names them. */
 export type ResourceKind = 'images' | 'sounds' | 'videos';
 
+export type StoryPage = { quest: string } | { adversary: 'arrival' | 'epilogue' | 'defeat' };
+export interface StoryPagePatch {
+  text?: string;
+  artRef?: string;
+  soundRef?: string;
+}
+
 interface CreatorStore {
   schemaDoc: ScenarioDoc | null;
   rfNodes: CreatorNode[];
@@ -218,6 +225,8 @@ interface CreatorStore {
   updateNodeDescription: (id: string, description: string) => void;
   updateScenarioDescription: (description: string) => void;
   /** An empty string or undefined takes the field out. */
+  /** Changes one of the story's full-screen pages; an empty one is taken out. */
+  updateStoryPage: (page: StoryPage, patch: StoryPagePatch) => void;
   updateScenarioMeta: (patch: Partial<ScenarioDoc['meta']>) => void;
   // setup.selections editing (optional standard-game selections, schema 0.4.1). A falsy/null value
   // clears the field; a truthy value sets it. Keys absent from the patch are left untouched.
@@ -838,6 +847,24 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
     get().updateScenarioMeta({ description });
   },
 
+  updateStoryPage(page, patch) {
+    const adversaryId = asObj(asObj(get().schemaDoc?.setup)?.selections)?.adversaryId;
+    commitLibrary(get, set, (library) => {
+      const [key, owner] = 'quest' in page ? ['scene', page.quest] : [page.adversary, undefined];
+      const quests = asObj(library.quests);
+      const was = owner === undefined ? asObj(library.adversary) : asObj(quests?.[owner]);
+      const holder: Record<string, unknown> =
+        owner === undefined ? { foeId: adversaryId, ...was } : { ...was };
+      const { text, ...files } = { ...asObj(holder[key]), ...patch } as StoryPagePatch;
+      const kept = Object.fromEntries(Object.entries(files).filter(([, v]) => v));
+      // A page needs words, so a picture waiting for them is kept and shows up as a problem.
+      if (text?.trim() || Object.keys(kept).length) holder[key] = { text: text ?? '', ...kept };
+      else delete holder[key];
+      if (owner === undefined) library.adversary = holder;
+      else library.quests = { ...quests, [owner]: holder };
+    });
+  },
+
   updateScenarioMeta(patch) {
     const { schemaDoc } = get();
     if (!schemaDoc) return;
@@ -875,7 +902,13 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
     else delete selections.foes;
     setup.selections = selections;
 
-    commitDocOnly(get, set, { ...schemaDoc, setup });
+    // The adversary's own name and story pages go with whoever now plays the part.
+    const library = asObj(schemaDoc.library);
+    const own = asObj(library?.adversary);
+    const next: ScenarioDoc = { ...schemaDoc, setup };
+    if (patch.adversaryId && own)
+      next.library = { ...library, adversary: { ...own, foeId: patch.adversaryId } };
+    commitDocOnly(get, set, next);
   },
 
   // Sets/clears the main goal. Blank title clears setup.selections.mainGoalId but leaves any existing

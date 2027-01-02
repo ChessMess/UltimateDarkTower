@@ -42,3 +42,18 @@ it('refuses pictures that are not in the file', () => {
   expect(wrong).toContain("coverRef 'gone'");
   expect(wrong).toContain("library.foes.brigands.artRef 'lost'");
 });
+
+it('refuses story pages with pictures or sounds that are not in the file', () => {
+  const wrong = validateRefs({
+    library: {
+      adversary: {
+        arrival: { text: 'a', artRef: 'lost' },
+        defeat: { text: 'b', soundRef: 'quiet' },
+      },
+      quests: { q: { scene: { text: 'c', soundRef: 'gone' } } },
+    },
+  }).errors.join();
+  expect(wrong).toContain("library.adversary.arrival.artRef 'lost'");
+  expect(wrong).toContain("library.adversary.defeat.soundRef 'quiet'");
+  expect(wrong).toContain("library.quests.q.scene.soundRef 'gone'");
+});
