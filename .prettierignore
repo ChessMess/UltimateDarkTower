@@ -12,4 +12,3 @@ pnpm-lock.yaml
 **/*.min.js
 **/*.glb
 **/*.ogg
-examples/**/the-*.json

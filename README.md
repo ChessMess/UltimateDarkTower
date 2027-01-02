@@ -84,6 +84,9 @@ Runnable leaf apps under [`apps/`](apps/). All are private except
 | [`apps/relay-cli`](apps/relay-cli)           | —                                                                                                  | Relay daemon (CLI)                                                   |
 | [`apps/relay-electron`](apps/relay-electron) | —                                                                                                  | BLE tower-emulator desktop console                                   |
 
+Finished scenarios to play, such as The Bell of Hollow Night, are in
+[return-to-dark-tower-homebrew](https://github.com/ChessMess/return-to-dark-tower-homebrew).
+
 ## AI Agents
 
 Two AI coding agents for this ecosystem live in [`.github/agents/`](.github/agents/) and
