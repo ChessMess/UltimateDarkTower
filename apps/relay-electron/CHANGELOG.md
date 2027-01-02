@@ -1,5 +1,13 @@
 # ultimatedarktowerrelay-electron
 
+## 0.1.5
+
+### Patch Changes
+
+- adca6eb: On Windows the relay now says why it can't stand in for the tower, instead of stopping with "Bluetooth error 5". Windows doesn't let it use the tower's Bluetooth name or answer the official app's firmware check. The guides no longer recommend Windows: run the relay on Linux, such as a Raspberry Pi.
+- Updated dependencies [adca6eb]
+  - ultimatedarktowerrelay-core@1.1.5
+
 ## 0.1.4
 
 ### Patch Changes
