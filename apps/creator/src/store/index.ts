@@ -217,6 +217,8 @@ interface CreatorStore {
   updateNodeLabel: (id: string, label: string) => void;
   updateNodeDescription: (id: string, description: string) => void;
   updateScenarioDescription: (description: string) => void;
+  /** An empty string or undefined takes the field out. */
+  updateScenarioMeta: (patch: Partial<ScenarioDoc['meta']>) => void;
   // setup.selections editing (optional standard-game selections, schema 0.4.1). A falsy/null value
   // clears the field; a truthy value sets it. Keys absent from the patch are left untouched.
   updateSetupSelections: (patch: {
@@ -833,16 +835,15 @@ export const useCreatorStore = create<CreatorStore>((set, get) => ({
   },
 
   updateScenarioDescription(description) {
+    get().updateScenarioMeta({ description });
+  },
+
+  updateScenarioMeta(patch) {
     const { schemaDoc } = get();
     if (!schemaDoc) return;
-    let meta = { ...schemaDoc.meta };
-    if (description.trim() === '') {
-      const { description: _d, ...rest } = meta;
-      void _d;
-      meta = rest;
-    } else {
-      meta = { ...meta, description };
-    }
+    const meta = { ...schemaDoc.meta, ...patch };
+    for (const [key, value] of Object.entries(patch))
+      if (value === undefined || (typeof value === 'string' && !value.trim())) delete meta[key];
     commitDocOnly(get, set, { ...schemaDoc, meta });
   },
 

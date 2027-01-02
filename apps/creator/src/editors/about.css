@@ -1,0 +1,81 @@
+.about {
+  width: min(860px, 94vw);
+  max-height: 90vh;
+  padding: 22px 26px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 10px;
+  background: var(--c-surface-raised);
+  color: var(--c-text);
+  font-size: 13px;
+}
+.about::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.about-form > * + * {
+  margin-top: 14px;
+}
+.about-form h1 {
+  margin: 0;
+  font-size: 18px;
+}
+.about-form p {
+  margin-bottom: 0;
+  color: var(--c-text-2);
+}
+.about-form label,
+.about-field,
+.about-form legend {
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.about-form label {
+  display: block;
+}
+.about-form :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 6px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.about-form :is(input, textarea):user-invalid {
+  border-color: var(--c-danger);
+}
+.about-form small {
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+.about-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+.about-row > :is(label, input) {
+  flex: 1 1 130px;
+}
+.about-field > div {
+  display: block !important;
+  margin-top: 4px;
+}
+.about-form fieldset {
+  margin-inline: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+}
+.about-form fieldset > * + * {
+  margin-top: 8px;
+}
+.about-form footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

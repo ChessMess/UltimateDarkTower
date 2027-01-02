@@ -52,3 +52,6 @@ export {
   officialFoe,
 } from './homebrew';
 export type { HomebrewFoe } from './homebrew';
+
+export { aboutMarkdown, figuresOf } from './about';
+export type { AboutDoc } from './about';

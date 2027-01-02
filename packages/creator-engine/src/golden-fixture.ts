@@ -636,7 +636,7 @@ const goldenAuthoredLossFoe = cloneAuthoredLossFoe();
 function buildGoldenFull() {
   const c = JSON.parse(JSON.stringify(golden));
   c.meta.description =
-    'Base-game fidelity golden scenario — full turn structure, buildings, events, monthly quests (rules.md).';
+    'The Ashstrider has scattered Azkol’s treasures. Finish the quests, draw the adversary out and defeat it before the sixth month ends.';
   // the four base-game heroes, declared as the scenario's roster manifest (library.heroes) so the
   // lifecycle.selectHero candidate pool below resolves clean at L2.
   c.library.heroes = {

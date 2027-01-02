@@ -183,7 +183,9 @@ export function applyEffect(
     case 'foe.spawn': {
       const e = eff;
       state.foes.push({
-        instanceId: 'foe-' + (state.foes.length + 1),
+        // one past the highest still out: counting them would reuse an id after one is beaten
+        instanceId:
+          'foe-' + (Math.max(0, ...state.foes.map((f) => Number(f.instanceId.slice(4)) || 0)) + 1),
         foeId: e.foeId,
         status: e.status || 'ready',
         location: e.location || null,
