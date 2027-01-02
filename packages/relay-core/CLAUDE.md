@@ -4,7 +4,7 @@ BLE-emulator + WebSocket relay engine. Central docs: `docs/relay/` (repo root).
 
 ## Tests
 
-**8 vitest suites** here (`commandParser.test.ts`, `relayServer.integration.test.ts`,
+**9 vitest suites** here (`commandParser.test.ts`, `relayServer.integration.test.ts`,
 `towerState.roundtrip.test.ts`, …). The suites use jest-style globals
 (`describe`/`it`/`expect`) and `vi` fake timers with no `from 'vitest'` imports, so globals
 must be enabled — that lives in **`vitest.config.ts`** (`globals: true`). It used to be a
@@ -24,7 +24,10 @@ OS-assigned free port, no BLE.
 
 ## Architecture
 
-- **`TowerSource` (`src/towerSource.ts`) is the seam** — `TowerEmulator`, `MockTower`, and
+- **`AndroidTower` runs `python/android_tower.py` with `uv`** to join the Android emulator's virtual
+  Bluetooth. The script only carries bytes; replies are decided in TypeScript. `python/` is in `files`,
+  because `tsc` doesn't copy it to `dist`.
+- **`TowerSource` (`src/towerSource.ts`) is the seam** — `TowerEmulator`, `MockTower`, `AndroidTower` and
   `RealTower` all implement it; the CLI picks one via the `TOWER_SOURCE` env var.
 - `@stoprocent/noble` is lazily constructed only at connect time (`optionalDependencies`),
   so emulator/mock paths never load it.

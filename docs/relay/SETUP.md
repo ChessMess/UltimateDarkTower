@@ -23,14 +23,14 @@ npm run start:mock   # BLE-free canned-command source
 
 Environment:
 
-| Var                                                                  | Default         | Purpose                                                                                                                                                |
-| -------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `RELAY_PORT`                                                         | `8765`          | WebSocket relay port                                                                                                                                   |
-| `TOWER_SOURCE`                                                       | `emulator`      | `emulator` (real BLE; legacy alias `fake`) · `mock` (BLE-free) · `real` (drive from a physical master tower) · `bridge` (app→TowerEmulator→real tower) |
-| `LOGGING`                                                            | on              | set `0` to disable JSONL logging                                                                                                                       |
-| `TOWER_DIS_FIRMWARE_REVISION`                                        | captured value  | DIS firmware revision the app gates on                                                                                                                 |
-| `TOWER_DIS_{MANUFACTURER,MODEL,HARDWARE_REVISION,SOFTWARE_REVISION}` | captured values | other DIS fields                                                                                                                                       |
-| `RELAY_DASHBOARD`                                                    | on              | set `0` to disable the live status board and fall back to plain log lines                                                                              |
+| Var                                                                  | Default         | Purpose                                                                                                                                                                                              |
+| -------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RELAY_PORT`                                                         | `8765`          | WebSocket relay port                                                                                                                                                                                 |
+| `TOWER_SOURCE`                                                       | `emulator`      | `emulator` (real BLE; legacy alias `fake`) · `mock` (BLE-free) · `real` (drive from a physical master tower) · `bridge` (app→TowerEmulator→real tower) · `android` (the app in the Android emulator) |
+| `LOGGING`                                                            | on              | set `0` to disable JSONL logging                                                                                                                                                                     |
+| `TOWER_DIS_FIRMWARE_REVISION`                                        | captured value  | DIS firmware revision the app gates on                                                                                                                                                               |
+| `TOWER_DIS_{MANUFACTURER,MODEL,HARDWARE_REVISION,SOFTWARE_REVISION}` | captured values | other DIS fields                                                                                                                                                                                     |
+| `RELAY_DASHBOARD`                                                    | on              | set `0` to disable the live status board and fall back to plain log lines                                                                                                                            |
 
 The relay CLI opens on a live status board (relay URL, tower/BLE state, connected clients,
 activity feed) when both stdout and stdin are a real terminal. Under a supervisor (systemd,
@@ -113,6 +113,47 @@ Windows' Bluetooth. Run the relay on Linux or a Raspberry Pi instead. The digita
 stay on the PC: forward the port with `ssh -L 8765:localhost:8765 <user>@<relay-host>`.
 
 `TOWER_SOURCE=mock` and `TOWER_SOURCE=real` don't emulate the tower, so this doesn't affect them.
+
+Or run the official app on the PC too, in the Android emulator: see the next section.
+
+---
+
+## Android emulator (`TOWER_SOURCE=android`, experimental)
+
+The official app runs in Google's Android emulator, and the relay joins the emulator's virtual
+Bluetooth as the tower. It needs no Bluetooth, phone, tablet or real tower, so it works around
+both the Windows and the macOS limits.
+
+Tried so far: the relay with the app 1.3.9 on macOS (Android 13, Apple silicon). The same approach,
+without the relay, has worked on Windows 11 (Android 16, x86_64, with the app from the Play Store).
+Full games are untested.
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python and
+   [Bumble](https://google.github.io/bumble/) for the relay, and
+   [Android Studio](https://developer.android.com/studio), which includes the emulator.
+2. In Android Studio's Device Manager, create a device with a **Google Play** image. On a Windows PC
+   choose Android 16: on Android 14 the app crashes while loading.
+3. Start it from a terminal. The `emulator` program is in the Android SDK's `emulator` folder.
+
+   ```bash
+   emulator -avd <device name> -packet-streamer-endpoint default -no-snapshot-load
+   ```
+
+4. In the emulator, sign in to Google Play and install Return to Dark Tower. Allow it to find nearby
+   devices when it asks.
+5. Start the relay, then connect in the app and open the digital table as usual.
+
+   ```bash
+   TOWER_SOURCE=android npx ultimatedarktowerrelay-cli          # macOS, Linux
+   ```
+
+   ```powershell
+   $env:TOWER_SOURCE = 'android'; npx ultimatedarktowerrelay-cli  # Windows PowerShell
+   ```
+
+**The app keeps scanning, or says "The Tower couldn't connect":** the emulator's Bluetooth stops
+working when it resumes from a snapshot, which `-no-snapshot-load` prevents. Or turn Bluetooth off
+and on in the emulator's settings, then close and reopen the app.
 
 ---
 
