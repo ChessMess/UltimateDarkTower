@@ -8,15 +8,15 @@ each command.
 
 ## Tested with
 
-Windows 11, Android Emulator 36.6.11, Android 16 (API 36) `google_apis` x86_64 image, Pixel 6 profile, app 1.3.9,
-Python 3.12. The app connected, passed the firmware check, calibrated, started a one-player cooperative game, and a
+Windows 11, Android Emulator 36.6.11, Android 16 (API 36) x86_64 images (`google_apis_playstore`, with the app
+installed from the Play Store, and `google_apis`), Pixel 6 profile, app 1.3.9, Python 3.12. The app connected, passed the firmware check, calibrated, started a one-player cooperative game, and a
 skull drop was counted once and ended the turn. Seals, battles, dungeons and full games are untested, as are other
 operating systems.
 
 ## Run
 
-1. Create and start an emulator, and install the official app on it. (Tested by copying the app from a phone with
-   `adb`; installing from a Play Store image is untested.)
+1. Create an Android 16 emulator with a Play Store image, start it, sign in to the Play Store and install
+   "Return to Dark Tower". Allow it to find nearby devices when it asks.
 
        emulator -avd <name> -packet-streamer-endpoint default
 
@@ -28,7 +28,8 @@ operating systems.
 
 3. Start a new game in the app.
 
-To drop a skull, create a file named `drop-skull` in this folder.
+To drop a skull, create a file named `drop-skull` in this folder. The count goes up with each drop, and the app's
+state and reset commands can change it.
 
 ## Things that took fiddling
 

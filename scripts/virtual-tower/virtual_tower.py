@@ -43,19 +43,28 @@ async def main():
             log("notify ", data.hex())
             await device.notify_subscribers(state, data)
 
-        last = bytearray(CALIBRATED)  # the latest state sent to the app
+        last = bytearray(CALIBRATED)  # the latest state, without the skull count
+        skulls = 0  # kept apart, so a reply that is still waiting can't send an old count
+
+        async def notify_state(data):
+            await notify(data[:16] + skulls.to_bytes(2, "big") + data[18:])
 
         def reply_later(delay, data):
             last[:] = data
-            asyncio.get_running_loop().call_later(delay, lambda: asyncio.ensure_future(notify(data)))
+            asyncio.get_running_loop().call_later(delay, lambda: asyncio.ensure_future(notify_state(data)))
 
         def on_command(connection, data):
+            nonlocal skulls
             log("command", data.hex())
+            if data[:1] == b"\x03":  # reset the skull count
+                skulls = 0
+                return
             if data[:1] == b"\x04":  # calibrate
                 reply_later(3, CALIBRATED)
                 return
             if len(data) != 20:
                 return
+            skulls = int.from_bytes(data[16:18], "big")  # a state command sets the count, as on the tower
             reply = bytearray(data)
             reply[0] = reply[15] = reply[19] = 0  # tower state, audio done, light sequence done
             delay = 1.6 if data[19] else 0.01
@@ -111,9 +120,10 @@ async def main():
             await asyncio.sleep(0.5)
             if SKULL_FILE.exists():
                 SKULL_FILE.unlink()
-                last[17] = (last[17] + 1) & 0xFF  # skull drop count
+                skulls = (skulls + 1) & 0xFFFF
                 log("skull dropped")
-                await notify(bytes(last))
+                await notify_state(bytes(last))
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
