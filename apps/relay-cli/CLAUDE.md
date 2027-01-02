@@ -81,7 +81,7 @@ import so they unit-test without pulling in ink's yoga-layout wasm.
 
 ## Runtime env vars
 
-- **`TOWER_SOURCE`** — `emulator` | `mock` | `real` | `bridge` (picks the `TowerSource` impl).
+- **`TOWER_SOURCE`** — `emulator` | `mock` | `real` | `bridge` | `android` (picks the `TowerSource` impl).
 - **`RELAY_PORT`** — WebSocket port (default `8765`).
 - **`TOWER_DIS_*`** — Device Information Service overrides (e.g. `TOWER_DIS_FIRMWARE_REVISION`).
 - **`LOGGING=0`** — disable JSONL file logging.

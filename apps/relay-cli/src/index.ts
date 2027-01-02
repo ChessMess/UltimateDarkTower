@@ -10,12 +10,14 @@
  *   node dist/index.js                     # same, from a source checkout
  *   TOWER_SOURCE=mock node dist/index.js   # BLE-free canned-command source
  *   TOWER_SOURCE=real node dist/index.js   # connect to a physical tower, relay its state
+ *   TOWER_SOURCE=android node dist/index.js # the app runs in the Android emulator; no Bluetooth needed
  *   TOWER_SOURCE=bridge node dist/index.js # app drives TowerEmulator; forward to a real master tower
  *
  * Environment:
  *   RELAY_PORT       TCP port for the WebSocket relay (default 8765).
  *   TOWER_SOURCE     'emulator' (default; legacy 'fake' accepted) → BLE TowerEmulator; 'mock' → MockTower;
- *                    'real' → RealTower; 'bridge' → TowerEmulator (app connects) + RealTower (forwarded to it).
+ *                    'real' → RealTower; 'bridge' → TowerEmulator (app connects) + RealTower (forwarded to it);
+ *                    'android' → AndroidTower (the app runs in Google's Android emulator; needs uv).
  *   TOWER_DIS_*      Device Information Service overrides for the tower emulator (see readDeviceInfoFromEnv).
  *   LOGGING          '0' disables JSONL file logging (default enabled).
  *   RELAY_LOG_DIR    Directory for the JSONL logs (default './logs', relative to the
@@ -35,6 +37,7 @@
 
 import {
   TowerEmulator,
+  AndroidTower,
   MockTower,
   RealTower,
   RelayServer,
@@ -89,9 +92,9 @@ function readDeviceInfoFromEnv(): Partial<DeviceInformation> {
 let stopDashboard: (() => void) | null = null;
 
 async function main(): Promise<void> {
-  // TOWER_SOURCE: 'emulator' (default) | 'mock' | 'real' | 'bridge'. The legacy
+  // TOWER_SOURCE: 'emulator' (default) | 'mock' | 'real' | 'bridge' | 'android'. The legacy
   // value 'fake' is accepted as a back-compat alias for 'emulator' (anything not
-  // real/mock/bridge falls through to the emulator).
+  // real/mock/bridge/android falls through to the emulator).
   const sourceMode =
     process.env['TOWER_SOURCE'] === 'real'
       ? 'real'
@@ -99,7 +102,9 @@ async function main(): Promise<void> {
         ? 'mock'
         : process.env['TOWER_SOURCE'] === 'bridge'
           ? 'bridge'
-          : 'emulator';
+          : process.env['TOWER_SOURCE'] === 'android'
+            ? 'android'
+            : 'emulator';
 
   const port = Number(process.env['RELAY_PORT'] ?? DEFAULT_PORT);
   const loggingEnabled = process.env['LOGGING'] !== '0';
@@ -179,6 +184,10 @@ async function main(): Promise<void> {
     source = emulator;
     sink = emulator;
     bridgeTarget = new RealTower({ reconnect: true });
+  } else if (sourceMode === 'android') {
+    const android = new AndroidTower({ deviceInfo: readDeviceInfoFromEnv() });
+    source = android;
+    sink = android;
   } else {
     const emulator = new TowerEmulator({ deviceInfo: readDeviceInfoFromEnv() });
     source = emulator;
@@ -192,7 +201,12 @@ async function main(): Promise<void> {
   // tower, which generates its own notifications. Constructed before the relay
   // so onClientAction can drive it; its semantic events (command-received,
   // skull-dropped, calibration-complete, heartbeat) are persisted to the EventLog.
-  const synth = sink ? new NotificationSynthesizer(sink) : null;
+  const synth = sink
+    ? new NotificationSynthesizer(sink, {
+        // As long as a real tower takes, roughly. Only tried with the app in the emulator.
+        calibrationReplyDelayMs: sourceMode === 'android' ? 2000 : 0,
+      })
+    : null;
   if (synth) status.skullDropCount = synth.skullDropCount;
   synth?.on('event', (event) => eventLog.append(event));
 
@@ -395,7 +409,9 @@ async function main(): Promise<void> {
         ? 'Mock tower source running — emitting canned commands.'
         : sourceMode === 'bridge'
           ? 'Bridge mode — app drives the tower emulator; commands forwarded to the real master tower.'
-          : 'Advertising tower emulator — open the companion app to connect.',
+          : sourceMode === 'android'
+            ? 'In the Android emulator — open the companion app there to connect.'
+            : 'Advertising tower emulator — open the companion app to connect.',
   );
 
   // The player's next action shouldn't require finding a doc. UTDD is served over

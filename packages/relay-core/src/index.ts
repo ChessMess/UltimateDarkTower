@@ -27,6 +27,7 @@ export {
 } from './commandParser';
 export { ObserverDisplay } from './observerDisplay';
 export { MockTower } from './mockTower';
+export { AndroidTower } from './androidTower';
 export { RealTower } from './realTower';
 export { NotificationSynthesizer } from './notificationSynthesizer';
 export {
@@ -42,6 +43,7 @@ export type { Anomaly, SessionSummary, TimelineRow } from './logAnalysis';
 export type { RelayServerOptions } from './relayServer';
 export type { ParsedCommand } from './commandParser';
 export type { MockTowerOptions } from './mockTower';
+export type { AndroidTowerOptions } from './androidTower';
 export type { RealTowerOptions } from './realTower';
 export type { TowerSource, TowerSourceEventMap } from './towerSource';
 export type { NotificationSink, NotificationSynthesizerOptions } from './notificationSynthesizer';

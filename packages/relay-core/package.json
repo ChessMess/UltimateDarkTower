@@ -20,6 +20,7 @@
   },
   "files": [
     "dist",
+    "python",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"

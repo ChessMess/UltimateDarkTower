@@ -20,7 +20,9 @@ there is no compile step. (Windows-on-ARM has no prebuild and will attempt to bu
 
 To stand in for the tower, run it on **Linux / Raspberry Pi**, or on a Mac with a real tower at hand.
 Windows can't pass for the tower, so the default mode stops with an explanation there; see
-[SETUP.md](https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md#windows).
+[SETUP.md](https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md#windows). Or run the
+official app in the Android emulator, on any computer, with `TOWER_SOURCE=android` (experimental): the
+setup is in the same document.
 
 It opens on a live status board — relay URLs (including your LAN address, so a phone can
 connect), tower/BLE state, connected clients, and an activity feed — with the URL to open and
@@ -49,6 +51,7 @@ root, or from this directory).
 node dist/index.js                     # tower emulator (companion app connects)
 TOWER_SOURCE=mock node dist/index.js   # BLE-free canned-command source
 TOWER_SOURCE=real node dist/index.js   # connect to a physical tower, relay its state
+TOWER_SOURCE=android node dist/index.js # the app runs in the Android emulator (experimental)
 TOWER_SOURCE=bridge node dist/index.js # app drives the emulator; forward to a real master tower
 ```
 
