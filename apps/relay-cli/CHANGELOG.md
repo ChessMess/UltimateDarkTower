@@ -1,5 +1,16 @@
 # ultimatedarktowerrelay-cli
 
+## 0.3.0
+
+### Minor Changes
+
+- ccb0ed6: `TOWER_SOURCE=android` (experimental): the official app can run in Google's Android emulator on the same computer, and the relay joins the emulator's virtual Bluetooth as the tower. It needs no Bluetooth, phone or real tower, and avoids the limits of Windows and macOS. It needs `uv`; the steps are in docs/relay/SETUP.md.
+
+### Patch Changes
+
+- Updated dependencies [ccb0ed6]
+  - ultimatedarktowerrelay-core@1.2.0
+
 ## 0.2.3
 
 ### Patch Changes
