@@ -1358,7 +1358,7 @@
           <h2><span class="num">Section Two</span>Before you start</h2>
 
           <fieldset class="chooser" id="os" hidden>
-            <legend>Which computer will you use?</legend>
+            <legend>Which computer will run the relay?</legend>
             <label><input type="radio" name="os" value="mac" /><span>Mac</span></label>
             <label><input type="radio" name="os" value="windows" /><span>Windows</span></label>
             <label
@@ -1377,7 +1377,8 @@
               <p>
                 At the start of every session, the app has to meet your <strong>real</strong> tower
                 before it will accept the digital one. It takes about a minute, and Section 4 walks
-                you through it. Without a real tower, use a Windows PC or a Raspberry Pi instead.
+                you through it. Without a real tower, use a Raspberry Pi or a Linux computer
+                instead.
               </p>
             </div>
             <details class="more">
@@ -1399,16 +1400,18 @@
 
           <div class="os" data-for="windows">
             <p class="os-name">On Windows</p>
-            <div class="callout">
-              <span class="tag">You don't need a real tower</span>
+            <div class="callout danger">
+              <span class="tag">The relay can't run on Windows</span>
               <p>
-                Windows can answer the app's questions by itself. The catch is Bluetooth: the one
-                built into some PCs can't act as a tower. If the app never finds yours, a USB
-                Bluetooth adapter may be needed.
+                Windows doesn't let the relay use the tower's Bluetooth name, so the official app
+                never finds it. Connecting to a real tower first, as on a Mac, doesn't help: the app
+                looks for that name again when it reconnects. A USB Bluetooth adapter doesn't change
+                that either.
               </p>
               <p>
-                On a PC with an <strong>ARM processor</strong>, such as a Snapdragon-based Surface,
-                the relay usually won't install without developer tools.
+                Run the relay on a Raspberry Pi or a Linux computer instead. Your PC can still show
+                the digital table. Choose <strong>Linux or Raspberry Pi</strong> above for the
+                steps.
               </p>
             </div>
           </div>
@@ -1619,8 +1622,8 @@
         <section id="connect-app">
           <h2><span class="num">Section Four</span>Connect the official app</h2>
 
-          <div class="os" data-for="windows linux">
-            <p class="os-name">On Windows, Linux or a Raspberry Pi</p>
+          <div class="os" data-for="linux">
+            <p class="os-name">On Linux or a Raspberry Pi</p>
             <p>
               Open the official app and connect to the tower the way you always do. It finds the
               relay, checks it, and calibrates it like a real tower.
@@ -1973,8 +1976,8 @@
             </ol>
           </div>
 
-          <div class="os" data-for="windows linux">
-            <p class="os-name">On Windows, Linux or a Raspberry Pi</p>
+          <div class="os" data-for="linux">
+            <p class="os-name">On Linux or a Raspberry Pi</p>
             <ol class="steps">
               <li>
                 <p>Start the relay, and wait for <code>● advertising</code>.</p>
@@ -2029,8 +2032,8 @@
                   Privacy &amp; Security → Bluetooth, then restart the relay.
                 </li>
                 <li class="os" data-for="windows">
-                  <strong>Windows:</strong> your PC's Bluetooth may not be able to act as a tower. A
-                  USB Bluetooth adapter may help.
+                  <strong>Windows:</strong> the relay can't act as a tower on a Windows PC. Run it
+                  on a Raspberry Pi or a Linux computer: see <a href="#before">Section 2</a>.
                 </li>
                 <li class="os" data-for="linux">
                   <strong>Linux:</strong> did you run both commands at the end of

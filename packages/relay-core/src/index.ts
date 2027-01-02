@@ -33,6 +33,7 @@ export {
   DEFAULT_DEVICE_INFO,
   resolveDeviceInfo,
   shouldExposeDeviceInfoService,
+  unsupportedHostReason,
 } from './deviceInfo';
 
 export type { HostLoggerOptions } from './logger';

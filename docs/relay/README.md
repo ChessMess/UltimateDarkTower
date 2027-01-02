@@ -9,7 +9,7 @@ file to open.
 
 ### I want to run the relay (host a session)
 
-1. [SETUP.md](SETUP.md) — per-platform setup (macOS / Raspberry Pi / Windows) and the `TOWER_SOURCE` modes.
+1. [SETUP.md](SETUP.md) — per-platform setup (macOS / Raspberry Pi, and why not Windows) and the `TOWER_SOURCE` modes.
 2. [MACOS_BLE_PERIPHERAL_LIMITATION.md](MACOS_BLE_PERIPHERAL_LIMITATION.md) — why macOS stalls on
    "checking firmware" and how to get past it.
 3. [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — connection, BLE, and consumer issues.

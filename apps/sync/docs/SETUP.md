@@ -18,7 +18,7 @@ remote player opens in a browser.
 
 The host role (BLE tower emulator + WebSocket relay + log server) is **[UltimateDarkTowerRelay](../../../docs/relay)**.
 Follow its [docs/SETUP.md](../../../docs/relay/SETUP.md) for per-platform host setup (macOS
-real-tower handoff, Raspberry Pi / Windows standalone, Bluetooth permissions, iPhone Mirroring, the DIS
+real-tower handoff, Raspberry Pi standalone, Bluetooth permissions, iPhone Mirroring, the DIS
 "checking firmware" workaround). In short:
 
 ```bash

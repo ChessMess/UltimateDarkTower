@@ -5,10 +5,11 @@ _Docs: [Index](README.md) > Operator > Setup_
 The relay advertises a **BLE tower emulator** the official _Return to Dark Tower_ companion
 app connects to, then relays tower traffic to digital consumers over WebSocket.
 
-> **Key platform fact:** only **non-macOS** hosts can expose the Device Information
+> **Key platform fact:** only **Linux** hosts can expose the Device Information
 > Service the app needs to clear its "checking firmware" screen. See
 > [MACOS_BLE_PERIPHERAL_LIMITATION.md](MACOS_BLE_PERIPHERAL_LIMITATION.md). For a
-> **standalone** tower emulator (no real-tower handoff), use Linux / Raspberry Pi or Windows.
+> **standalone** tower emulator (no real-tower handoff), use Linux / Raspberry Pi.
+> [Windows can't emulate the tower](#windows).
 
 Common steps:
 
@@ -48,7 +49,7 @@ npm start
 macOS **cannot expose the DIS** (CoreBluetooth blocks `0x180A` in peripheral mode), so
 the app stalls on "checking firmware". Workaround: connect the app to a **real tower**
 to clear that screen, then reconnect to the tower emulator. For a standalone experience use
-Linux/Pi or Windows. See [MACOS_BLE_PERIPHERAL_LIMITATION.md](MACOS_BLE_PERIPHERAL_LIMITATION.md).
+Linux/Pi. See [MACOS_BLE_PERIPHERAL_LIMITATION.md](MACOS_BLE_PERIPHERAL_LIMITATION.md).
 
 The phone running the official app must stay within BLE range (~10 m) of the host; pair
 it via **iPhone Mirroring** (macOS Sequoia 15+) or Android **Phone Link**.
@@ -95,10 +96,23 @@ against the live app and set `TOWER_DIS_FIRMWARE_REVISION` accordingly.
 
 ## Windows
 
-The Windows BLE stack also exposes the DIS. BLE **peripheral** mode in Node is the
-blocker: the built-in stack may need an external USB BLE dongle compatible with
-`@stoprocent/bleno`. Once advertising works, the DIS is exposed like Linux. Run the
-official app via **Phone Link** (Windows 11).
+Windows **can't emulate the tower**, so `emulator` and `bridge` modes stop at startup with
+an explanation. Two things are in the way, and the relay can't change either:
+
+- **The name.** The official app looks for a device named exactly `ReturnToDarkTower`.
+  Windows always advertises the PC's own Bluetooth name.
+- **The DIS.** Windows reserves `0x180A`; publishing it fails with "Creating GATT service
+  failed with Bluetooth error 5". Without it the app can't check the firmware.
+
+The macOS real-tower handoff doesn't help either. It gets past the firmware check, but the app
+then looks for the tower's name again to reconnect, and Windows is still advertising the PC's.
+Renaming the PC to `ReturnToDarkTower` is untested.
+
+Plugging in a USB Bluetooth adapter doesn't help, because the relay still goes through
+Windows' Bluetooth. Run the relay on Linux or a Raspberry Pi instead. The digital table can
+stay on the PC: forward the port with `ssh -L 8765:localhost:8765 <user>@<relay-host>`.
+
+`TOWER_SOURCE=mock` and `TOWER_SOURCE=real` don't emulate the tower, so this doesn't affect them.
 
 ---
 
@@ -145,7 +159,7 @@ Requirements & caveats:
 - Needs **both** `@stoprocent/bleno` (peripheral, for the app) **and** `@stoprocent/noble`
   (central, for the real tower).
 - The app needs the DIS, so — like standalone `emulator` mode — bridge mode realistically runs
-  on **Linux/Raspberry Pi or Windows**, not macOS.
+  on **Linux/Raspberry Pi**, not macOS or Windows.
 - ⚠️ **Concurrent BLE roles:** the host's adapter must act as peripheral _and_ central at the
   same time. Not all adapters/stacks support this, and the two native addons may contend for
   the HCI device — you may need a **second BLE dongle**. This is a hardware constraint to

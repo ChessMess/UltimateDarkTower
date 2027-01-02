@@ -24,15 +24,17 @@ read callbacks never fire — a non-functional workaround).
 2. Disconnect the real tower.
 3. Reconnect the app to the **tower emulator** (the relay) and continue the session.
 
-### 2. Non-macOS host — standalone tower emulator (recommended)
+### 2. Linux host — standalone tower emulator (recommended)
 
 Run the relay on a host whose BLE stack **can** expose the DIS:
 
 - **Linux / Raspberry Pi (BlueZ)** — e.g. a Raspberry Pi Zero W. The tower emulator
   advertises the DIS automatically, so the app clears the firmware screen on its own.
-- **Windows** — same: the DIS is exposed.
 
-The relay already advertises the DIS on every non-macOS platform
+Windows is **not** a way past it: it reserves `0x180A` too, and can't advertise the tower's
+name either. See [SETUP.md](SETUP.md#windows).
+
+The relay already advertises the DIS on Linux
 (`shouldExposeDeviceInfoService(process.platform)` in `packages/relay-core/src/deviceInfo.ts`).
 
 ## Firmware revision value
@@ -53,7 +55,7 @@ TOWER_DIS_SOFTWARE_REVISION=<value>
 or programmatically: `new TowerEmulator({ deviceInfo: { firmwareRevision: '…' } })`.
 
 The exact value the current app accepts is not yet confirmed; validate against the live
-app on the Pi/Windows host.
+app on the Pi host.
 
 ## See also
 
