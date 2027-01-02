@@ -1,0 +1,147 @@
+.about {
+  width: min(860px, 94vw);
+  max-height: 90vh;
+  padding: 22px 26px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 10px;
+  background: var(--c-surface-raised);
+  color: var(--c-text);
+  font-size: 13px;
+}
+.about::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.about-form > * + * {
+  margin-top: 14px;
+}
+.about-form h1 {
+  margin: 0;
+  font-size: 18px;
+}
+.about-form p {
+  margin-bottom: 0;
+  color: var(--c-text-2);
+}
+.about-form label,
+.about-field,
+.about-form legend {
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.about-form label {
+  display: block;
+}
+.about-form :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 6px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.about-form :is(input, textarea):user-invalid {
+  border-color: var(--c-danger);
+}
+.about-form small {
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+.about-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+.about-row > :is(label, input) {
+  flex: 1 1 130px;
+}
+.about-field > div {
+  display: block !important;
+  margin-top: 4px;
+}
+.about-form fieldset {
+  margin-inline: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+}
+.about-form fieldset > * + * {
+  margin-top: 8px;
+}
+.about-form footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.story {
+  width: min(980px, 94vw);
+}
+.story-cols {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 20px;
+}
+.story nav {
+  max-height: 58vh;
+  padding-bottom: 24px;
+  overflow-y: auto;
+  /* Fades where there's more to scroll to. */
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+.story h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.story nav > button ~ h2,
+.story nav > p ~ h2 {
+  margin-top: 16px;
+}
+.story nav button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.story nav button:hover {
+  background: var(--c-surface);
+}
+.story nav button[aria-current] {
+  background: var(--c-primary);
+  color: var(--c-primary-fg);
+}
+.story nav [aria-current] small {
+  color: inherit;
+}
+.story-files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 14px;
+}
+.about-form .story-needs {
+  color: var(--c-danger);
+}
+@media (width < 760px) {
+  .story-cols,
+  .story-files {
+    grid-template-columns: 1fr;
+  }
+  .story nav {
+    max-height: 30vh;
+  }
+}

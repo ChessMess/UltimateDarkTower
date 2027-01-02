@@ -192,6 +192,32 @@
           }
         },
         "tags": { "type": "array", "items": { "type": "string" } },
+        "about": {
+          "$comment": "What players read before they play. Notes are Markdown: headings, lists, bold, italics and https links.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "coverRef": { "type": "string", "$comment": "L2: key in library.resources.images" },
+            "players": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "playTime": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "difficulty": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "notes": { "type": "string", "minLength": 1, "maxLength": 20000 }
+          }
+        },
+        "credits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "by": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "license": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "url": { "type": "string", "pattern": "^https://" }
+            }
+          }
+        },
         "layout": {
           "$comment": "Creator UI §4.6 sidecar — canvas positions/sizes; non-semantic, engine-invisible. Preserved verbatim on round-trip.",
           "type": "object",
@@ -440,7 +466,7 @@
             "required": ["resource", "amount"],
             "properties": {
               "op": true,
-              "resource": { "$ref": "#/$defs/resource" },
+              "resource": { "enum": ["warriors", "spirit", "advantages"] },
               "amount": { "type": "integer", "minimum": 1 }
             },
             "unevaluatedProperties": false
@@ -536,6 +562,7 @@
             "properties": {
               "op": true,
               "itemType": { "enum": ["gear", "treasure", "potion", "questItem"] },
+              "item": { "$ref": "#/$defs/id" },
               "from": { "type": "string" }
             },
             "unevaluatedProperties": false
@@ -609,6 +636,18 @@
           }
         }
       ]
+    },
+
+    "scene": {
+      "type": "object",
+      "$comment": "A full-screen page of the story, with words and maybe a picture and a sound. A quest's shows when it is completed; an adversary's when they arrive, are beaten (epilogue) or win (defeat).",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "artRef": { "type": "string" },
+        "soundRef": { "type": "string" }
+      }
     },
 
     "trigger": {
@@ -1177,6 +1216,12 @@
           "additionalProperties": false,
           "properties": {
             "foeId": { "$ref": "#/$defs/advId" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "artRef": { "type": "string" },
+            "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+            "arrival": { "$ref": "#/$defs/scene" },
+            "epilogue": { "$ref": "#/$defs/scene" },
+            "defeat": { "$ref": "#/$defs/scene" },
             "mainGoalId": { "$ref": "#/$defs/id" },
             "battleDefId": { "$ref": "#/$defs/id" },
             "towerActsSubflow": { "$ref": "#/$defs/id" },
@@ -1192,6 +1237,11 @@
             "additionalProperties": false,
             "properties": {
               "foeId": { "$ref": "#/$defs/foeId" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "plural": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "level": { "type": "integer", "minimum": 2, "maximum": 5 },
+              "artRef": { "type": "string" },
+              "description": { "type": "string", "minLength": 1, "maxLength": 600 },
               "startingStatus": { "$ref": "#/$defs/foeStatus" },
               "traits": { "type": "array", "items": { "$ref": "#/$defs/advantage" } },
               "battleDefId": { "$ref": "#/$defs/id" },
@@ -1241,6 +1291,8 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "type": "string" },
+              "artRef": { "type": "string" },
+              "description": { "type": "string", "minLength": 1, "maxLength": 600 },
               "abilities": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
               "grantedByQuestId": { "$ref": "#/$defs/id" }
             }
@@ -1256,6 +1308,7 @@
               "id": { "$ref": "#/$defs/id" },
               "name": { "type": "string" },
               "isMainGoal": { "type": "boolean" },
+              "scene": { "$ref": "#/$defs/scene" },
               "spawnsDungeonId": { "$ref": "#/$defs/id" },
               "requirements": {
                 "type": "array",

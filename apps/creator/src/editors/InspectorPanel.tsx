@@ -1,8 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useCreatorStore } from '../store';
 import { categoryFor } from '../types';
 import { errorMentionsNode } from '../utils/nodeErrors';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { AboutDialog } from './AboutDialog';
+import { StoryDialog } from './StoryDialog';
 import { GroupEditor } from './inspector/GroupEditor';
 import { ScenarioSetupEditor } from './inspector/ScenarioSetupEditor';
 import { NODE_EDITORS } from './inspector/registry';
@@ -24,6 +26,9 @@ export function InspectorPanel() {
   const syncLibraryHeroes = useCreatorStore((s) => s.syncLibraryHeroes);
   const setCenterView = useCreatorStore((s) => s.setCenterView);
   const setDungeonSelection = useCreatorStore((s) => s.setDungeonSelection);
+
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
 
   const selectedNode = rfNodes.find((n) => n.id === selectedNodeId);
   const sn = selectedNode?.data?.schemaNode;
@@ -198,8 +203,24 @@ export function InspectorPanel() {
             value={schemaDoc.meta.description ?? ''}
             onChange={handleScenarioDescriptionChange}
             rows={5}
-            placeholder="What is this scenario about? Shown to future authors, not players."
+            placeholder="What is this scenario about? Players read it before they play."
           />
+          <button
+            className="toolbar-btn"
+            style={{ width: '100%', marginTop: 8 }}
+            onClick={() => setAboutOpen(true)}
+          >
+            Edit the About page…
+          </button>
+          {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+          <button
+            className="toolbar-btn"
+            style={{ width: '100%', marginTop: 8 }}
+            onClick={() => setStoryOpen(true)}
+          >
+            Edit the story pages…
+          </button>
+          {storyOpen && <StoryDialog onClose={() => setStoryOpen(false)} />}
         </CollapsibleSection>
 
         {/* Setup — standard-game selections (all optional since schema 0.4.1). Leave blank for a

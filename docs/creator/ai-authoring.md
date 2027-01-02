@@ -57,3 +57,19 @@ In a browser without WebMCP, nothing changes.
 | `creator_export_scenario` | The finished JSON (MCP server only; refused until it validates)          |
 | `creator_list_reference`  | Real hero, foe, adversary, ally, location and node-kind ids              |
 | `creator_get_doc`         | The example scenario, the [node catalog](node-catalog.md) or the schema  |
+
+## Pages of the story
+
+`library.quests.<id>.scene` is shown full-screen when that quest is completed. `library.adversary` can have `arrival`,
+`epilogue` (the hero wins) and `defeat` (the hero loses). Each is `{ text, artRef?, soundRef? }`. Words after an empty
+line (`\n\n`) are set apart, which suits what the page brings: "You find the silver.\n\nGain 2 spirit." A picture
+wider than it is tall fills the screen with the words over its foot; any other stands beside the words.
+In the Creator, **Edit the story pages…** has a form for all of these.
+
+## The About page
+
+Players can read about a scenario before they play it. The page comes from `meta`: `description` is the introduction,
+`about` holds `coverRef` (a key in `library.resources.images`), `players`, `playTime`, `difficulty` and `notes`, and
+`credits` lists the pictures, music and ideas used. Notes can use headings, lists, bold, italics and links. The list of
+figures from the box is worked out from the scenario, so don't write it in the notes. In the Creator, **Edit the About
+page…** has a form for all of this and can export it as a `.md` file.

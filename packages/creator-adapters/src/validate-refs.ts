@@ -71,6 +71,30 @@ export function validateRefs(scenario: unknown): L2Result {
   const setup = obj(s['setup']);
   const selections = setup ? obj(setup['selections']) : undefined;
 
+  const lib = obj(s['library']);
+  const images = obj(obj(lib?.['resources'])?.['images']) ?? {};
+  const sounds = obj(obj(lib?.['resources'])?.['sounds']) ?? {};
+  const picture = (where: string, ref: unknown) => {
+    if (typeof ref === 'string' && !Object.hasOwn(images, ref))
+      errors.push(`${where} '${ref}' is not a picture in library.resources.images`);
+  };
+  const scene = (where: string, of: unknown) => {
+    picture(`${where}.artRef`, obj(of)?.['artRef']);
+    const sound = obj(of)?.['soundRef'];
+    if (typeof sound === 'string' && !Object.hasOwn(sounds, sound))
+      errors.push(`${where}.soundRef '${sound}' is not a sound in library.resources.sounds`);
+  };
+  picture('meta.about.coverRef', obj(obj(s['meta'])?.['about'])?.['coverRef']);
+  const adversary = obj(lib?.['adversary']);
+  picture('library.adversary.artRef', adversary?.['artRef']);
+  for (const page of ['arrival', 'epilogue', 'defeat'])
+    scene(`library.adversary.${page}`, adversary?.[page]);
+  for (const [id, q] of Object.entries(obj(lib?.['quests']) ?? {}))
+    scene(`library.quests.${id}.scene`, obj(q)?.['scene']);
+  for (const kind of ['foes', 'companions'])
+    for (const [id, look] of Object.entries(obj(lib?.[kind]) ?? {}))
+      picture(`library.${kind}.${id}.artRef`, obj(look)?.['artRef']);
+
   // The location vocabulary every location-typed ref is checked against: the active custom
   // board's names, or UDT's built-in RtDT roster when no custom board is selected.
   const activeBoard = resolveActiveBoardDef(s);

@@ -14,7 +14,14 @@ import { resizeAndEncode } from './imageUtils';
 import { IMAGE_BUDGET_BYTES, byteLen, smallBtn, primaryBtn, dangerBtn, ID_RE } from './shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
-const REF_KEYS = new Set(['artRef', 'backRef', 'bitmapSlice', 'masterBitmap', 'imageRef']);
+const REF_KEYS = new Set([
+  'artRef',
+  'backRef',
+  'bitmapSlice',
+  'masterBitmap',
+  'imageRef',
+  'coverRef',
+]);
 
 function countUsage(node: unknown, id: string): number {
   if (Array.isArray(node)) return node.reduce((a: number, c) => a + countUsage(c, id), 0);
