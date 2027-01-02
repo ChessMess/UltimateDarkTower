@@ -104,6 +104,10 @@ an explanation. Two things are in the way, and the relay can't change either:
 - **The DIS.** Windows reserves `0x180A`; publishing it fails with "Creating GATT service
   failed with Bluetooth error 5". Without it the app can't check the firmware.
 
+The macOS real-tower handoff doesn't help either. It gets past the firmware check, but the app
+then looks for the tower's name again to reconnect, and Windows is still advertising the PC's.
+Renaming the PC to `ReturnToDarkTower` is untested.
+
 Plugging in a USB Bluetooth adapter doesn't help, because the relay still goes through
 Windows' Bluetooth. Run the relay on Linux or a Raspberry Pi instead. The digital table can
 stay on the PC: forward the port with `ssh -L 8765:localhost:8765 <user>@<relay-host>`.

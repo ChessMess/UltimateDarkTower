@@ -1404,7 +1404,9 @@
               <span class="tag">The relay can't run on Windows</span>
               <p>
                 Windows doesn't let the relay use the tower's Bluetooth name, so the official app
-                never finds it. A USB Bluetooth adapter doesn't change that.
+                never finds it. Connecting to a real tower first, as on a Mac, doesn't help: the app
+                looks for that name again when it reconnects. A USB Bluetooth adapter doesn't change
+                that either.
               </p>
               <p>
                 Run the relay on a Raspberry Pi or a Linux computer instead. Your PC can still show
