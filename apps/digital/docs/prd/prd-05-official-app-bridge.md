@@ -130,7 +130,7 @@ ways past it, per [MACOS_BLE_PERIPHERAL_LIMITATION.md](../../../../docs/relay/MA
 
 1. **Real-tower handoff** — connect the app to a real tower first so it clears the firmware screen,
    disconnect the tower, then reconnect the app to the emulator.
-2. **Run the host on Linux/Raspberry Pi or Windows**, where the DIS is exposed and the app clears the
+2. **Run the host on Linux/Raspberry Pi** (not Windows, which can't emulate the tower), where the DIS is exposed and the app clears the
    screen on its own. Recommended for a standalone setup.
 
 ### The deployed build CAN reach a local relay — but only on loopback

@@ -26,6 +26,7 @@ import { TOWER_STATE_NOTIFICATION_TYPE } from './commandParser';
 import {
   resolveDeviceInfo,
   shouldExposeDeviceInfoService,
+  unsupportedHostReason,
   type DeviceInformation,
 } from './deviceInfo';
 
@@ -61,7 +62,7 @@ export interface TowerEmulatorOptions {
    * connecting. Omitted fields fall back to `DEFAULT_DEVICE_INFO` (see
    * ./deviceInfo). The `firmwareRevision` is the value the app gates its
    * "checking firmware" screen on. Has effect only where the DIS can be exposed
-   * (non-macOS — CoreBluetooth blocks 0x180A in peripheral mode).
+   * (in practice Linux — macOS and Windows both keep 0x180A to themselves).
    */
   deviceInfo?: Partial<DeviceInformation>;
 }
@@ -159,7 +160,8 @@ export class TowerEmulator extends EventEmitter<TowerEmulatorEventMap> {
    * as "ReturnToDarkTower" with the Nordic UART service UUID. Sets up the GATT
    * service with RX (write) and TX (notify) characteristics.
    *
-   * Rejects if Bluetooth times out or is unavailable.
+   * Rejects if Bluetooth times out or is unavailable, or on a host that can't pass
+   * for the tower (see `unsupportedHostReason`).
    */
   async startAdvertising(): Promise<void> {
     if (this._advertising || this._isStarting) return;
@@ -171,6 +173,9 @@ export class TowerEmulator extends EventEmitter<TowerEmulatorEventMap> {
     bleno.on('disconnect', this._onDisconnect);
 
     try {
+      const unsupported = unsupportedHostReason(process.platform, process.env);
+      if (unsupported) throw new Error(unsupported);
+
       // Command-receive characteristic — companion app WRITES commands here.
       // UUID: UART_TX_CHARACTERISTIC_UUID (6e400002) = "TX from app" = companion transmits.
       // Properties on the real tower: writeWithoutResponse + write.
@@ -317,7 +322,7 @@ export class TowerEmulator extends EventEmitter<TowerEmulatorEventMap> {
           '[TowerEmulator] macOS detected — skipping Device Information Service (0x180A). ' +
             'CoreBluetooth blocks standard Bluetooth SIG UUIDs in peripheral mode, so the ' +
             'companion app will stall on "checking firmware". Run on Linux (e.g. Raspberry Pi) ' +
-            'or Windows for a standalone tower emulator. See docs/MACOS_BLE_PERIPHERAL_LIMITATION.md.',
+            'for a standalone tower emulator. See docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md.',
         );
         _disWarningLogged = true;
       }

@@ -86,8 +86,8 @@ for the authoritative reference on transient fields, animation timing, and respo
   `connected` and emits `ghost-connection` + `companion-connected` (a write can only arrive on an active
   link). See [MACOS_BLE_PERIPHERAL_LIMITATION.md](MACOS_BLE_PERIPHERAL_LIMITATION.md).
 - **Device Information Service.** The app gates on the DIS firmware revision before it will exchange commands;
-  macOS cannot expose the DIS. The tower emulator advertises the DIS on non-macOS hosts (`deviceInfo.ts`). Same
-  doc as above.
+  macOS cannot expose the DIS. The tower emulator advertises the DIS on Linux hosts (`deviceInfo.ts`). Same
+  doc as above. On Windows the emulator refuses to start: see [SETUP.md](SETUP.md#windows).
 - **Configurable identity.** DIS values are per-instance (`new TowerEmulator({ deviceInfo })` / `TOWER_DIS_*`
   env). The echo constants (`ANIMATION_ECHO_DELAY_MS`) are capture-pending tuning values — validate against a
   real tower capture when one is available.

@@ -19,7 +19,7 @@ The relay **host** engine. It advertises a tower-emulator the official companion
 
 > **Building a consumer (visualizer, companion app)?** You want the [`ultimatedarktowerrelay-client`](https://www.npmjs.com/package/ultimatedarktowerrelay-client) SDK, not this. This package is for running or embedding the host.
 
-This is a **Node** package: it depends on `@stoprocent/bleno` for BLE peripheral mode (with `@stoprocent/noble` as an optional dependency for the real-tower central path). The companion app gates on the Device Information Service, which **macOS cannot expose in peripheral mode** — so a standalone emulator host needs Linux / Raspberry Pi or Windows. See [SETUP.md](https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md).
+This is a **Node** package: it depends on `@stoprocent/bleno` for BLE peripheral mode (with `@stoprocent/noble` as an optional dependency for the real-tower central path). The companion app gates on the Device Information Service, which **neither macOS nor Windows lets an app expose** — so a standalone emulator host needs Linux / Raspberry Pi. See [SETUP.md](https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md).
 
 ## Install
 

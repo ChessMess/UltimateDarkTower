@@ -14,11 +14,16 @@ Operational fixes for running the relay host and connecting consumers. For setup
 **Cause:** the official app reads the Bluetooth Device Information Service (DIS) firmware revision before
 it proceeds, and **macOS CoreBluetooth cannot expose the DIS** in peripheral mode.
 
-**Fix:** run the relay host on a **non-macOS** machine (Linux / Raspberry Pi or Windows), which exposes the
-DIS automatically. On macOS, use the real-tower handoff: connect the app to a real tower to clear the
+**Fix:** run the relay host on **Linux / Raspberry Pi**, which exposes the DIS automatically. On macOS, use the real-tower handoff: connect the app to a real tower to clear the
 screen, then reconnect to the tower emulator. If the app reports the tower as out of date, set the firmware
 value it accepts via `TOWER_DIS_FIRMWARE_REVISION`. Full detail:
 [MACOS_BLE_PERIPHERAL_LIMITATION.md](MACOS_BLE_PERIPHERAL_LIMITATION.md).
+
+### The relay stops with "Windows can't stand in for the tower"
+
+Versions up to `ultimatedarktowerrelay-cli` 0.2.2 say "Creating GATT service failed with Bluetooth error 5"
+instead. Windows' Bluetooth can't pass for the tower. **Fix:** run the relay on Linux / Raspberry Pi. See
+[SETUP.md](SETUP.md#windows).
 
 ### The app never finds the tower emulator
 
@@ -27,7 +32,7 @@ value it accepts via `TOWER_DIS_FIRMWARE_REVISION`. Full detail:
 - **Linux/Pi permissions** — Node needs raw-socket access for peripheral mode:
   `sudo setcap cap_net_raw,cap_net_admin+eip $(which node)`.
 - **Advertising** — the relay advertises **by name only** (`ReturnToDarkTower`); confirm the startup log
-  shows it advertising and, on non-macOS, `exposing Device Information Service`.
+  shows it advertising and, on Linux, `exposing Device Information Service`.
 
 ### A command animation gets interrupted, or the app pauses ~18s between commands
 
@@ -59,7 +64,7 @@ while only advertising is treated as a "ghost connection" and promotes the state
 
 **Cause:** bridge mode needs the host BLE stack to act as **peripheral (bleno) and central (noble)
 simultaneously**. Not every adapter/stack supports this, and the two native addons can contend for the HCI
-device. **Fix:** use a **second BLE dongle** for one of the roles, and run on Linux/Pi or Windows (the app
+device. **Fix:** use a **second BLE dongle** for one of the roles, and run on Linux/Pi (the app
 still needs the DIS). This path is hardware-dependent — validate on your setup.
 
 ---

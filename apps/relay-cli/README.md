@@ -18,6 +18,10 @@ That's the whole install. Needs **Node >= 22.13** and nothing else — the BLE n
 prebuilt binaries for Windows (x64/x86), macOS (Intel/Apple Silicon) and Linux (x64/arm/arm64), so
 there is no compile step. (Windows-on-ARM has no prebuild and will attempt to build from source.)
 
+To stand in for the tower, run it on **Linux / Raspberry Pi**, or on a Mac with a real tower at hand.
+Windows can't pass for the tower, so the default mode stops with an explanation there; see
+[SETUP.md](https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md#windows).
+
 It opens on a live status board — relay URLs (including your LAN address, so a phone can
 connect), tower/BLE state, connected clients, and an activity feed — with the URL to open and
 click **Connect** shown in the RELAY panel. Full player-facing walkthrough:

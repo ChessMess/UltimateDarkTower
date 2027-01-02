@@ -9,9 +9,9 @@
  * (otherwise the app may try to flash the tower emulator).
  *
  * Platform note: macOS CoreBluetooth blocks standard Bluetooth SIG UUIDs (incl.
- * 0x180A) in peripheral mode, so the DIS can only be exposed on non-macOS hosts
- * (Linux/BlueZ — e.g. a Raspberry Pi — or Windows). See
- * docs/MACOS_BLE_PERIPHERAL_LIMITATION.md.
+ * 0x180A) in peripheral mode, and Windows reserves 0x180A for itself, so in practice
+ * the DIS needs a Linux host (e.g. a Raspberry Pi). See
+ * docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md.
  *
  * This module is intentionally **BLE-free** (no `@stoprocent/bleno` import) so the
  * resolve/gating logic can be unit-tested without Bluetooth.
@@ -56,11 +56,37 @@ export function resolveDeviceInfo(overrides?: Partial<DeviceInformation>): Devic
 
 /**
  * Whether the Device Information Service can be exposed on the given platform.
- * macOS (`'darwin'`) cannot (CoreBluetooth blocks 0x180A in peripheral mode);
- * Linux/BlueZ and Windows can.
+ * macOS (`'darwin'`) cannot (CoreBluetooth blocks 0x180A in peripheral mode).
+ * Windows' own Bluetooth can't either, but {@link unsupportedHostReason} stops that
+ * host earlier; a Windows host that gets this far drives the adapter directly.
  *
  * @param platform - A `process.platform` value (e.g. `'darwin'`, `'linux'`, `'win32'`).
  */
 export function shouldExposeDeviceInfoService(platform: string): boolean {
   return platform !== 'darwin';
+}
+
+/**
+ * Why this host can't stand in for the tower at all, or null if it can try.
+ *
+ * Windows' own Bluetooth advertises the PC's name, and apps can't change it, while the
+ * official app looks for the exact name `ReturnToDarkTower`. Windows also refuses to
+ * publish 0x180A (Bluetooth error 5), so the app couldn't read the firmware revision.
+ * With a serial (UART) adapter configured, bleno bypasses Windows' Bluetooth.
+ *
+ * @param platform - A `process.platform` value.
+ * @param env - The environment bleno reads to pick its driver.
+ */
+export function unsupportedHostReason(
+  platform: string,
+  env: Record<string, string | undefined>,
+): string | null {
+  if (platform !== 'win32') return null;
+  if (env['BLUETOOTH_HCI_SOCKET_UART_PORT'] || env['BLUETOOTH_HCI_SOCKET_FORCE_UART']) return null;
+  return (
+    "Windows can't stand in for the tower: it doesn't let the relay use the tower's Bluetooth " +
+    'name or answer the firmware check, so the official app would never connect. Run the relay ' +
+    'on Linux, such as a Raspberry Pi. See ' +
+    'https://github.com/ChessMess/UltimateDarkTower/blob/main/docs/relay/SETUP.md#windows'
+  );
 }

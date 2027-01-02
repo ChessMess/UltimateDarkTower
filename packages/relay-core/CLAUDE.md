@@ -30,7 +30,8 @@ OS-assigned free port, no BLE.
   so emulator/mock paths never load it.
 - **macOS can't expose the BLE Device Information Service in peripheral mode** — CoreBluetooth
   blocks standard SIG UUIDs, so the emulator can only pass the companion app's firmware gate
-  on Linux/Windows. See `docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md`.
+  on Linux. Windows is worse: it reserves the DIS and can't advertise the tower's name, so
+  `TowerEmulator` refuses to start there (`unsupportedHostReason`). See `docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md`.
 
 ## Build & coupling
 

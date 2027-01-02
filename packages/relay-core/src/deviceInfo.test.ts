@@ -7,6 +7,7 @@ import {
   DEFAULT_DEVICE_INFO,
   resolveDeviceInfo,
   shouldExposeDeviceInfoService,
+  unsupportedHostReason,
 } from './deviceInfo';
 
 describe('resolveDeviceInfo()', () => {
@@ -51,8 +52,23 @@ describe('shouldExposeDeviceInfoService()', () => {
     expect(shouldExposeDeviceInfoService('darwin')).toBe(false);
   });
 
-  it('is true on Linux (BlueZ — e.g. Raspberry Pi) and Windows', () => {
+  it('is true on Linux (BlueZ — e.g. Raspberry Pi)', () => {
     expect(shouldExposeDeviceInfoService('linux')).toBe(true);
-    expect(shouldExposeDeviceInfoService('win32')).toBe(true);
+  });
+});
+
+describe('unsupportedHostReason()', () => {
+  it("rejects Windows' own Bluetooth, which can't use the tower's name or publish the DIS", () => {
+    expect(unsupportedHostReason('win32', {})).toMatch(/Raspberry Pi/);
+  });
+
+  it('allows Windows with a serial adapter, which bypasses its Bluetooth', () => {
+    expect(unsupportedHostReason('win32', { BLUETOOTH_HCI_SOCKET_UART_PORT: 'COM3' })).toBeNull();
+    expect(unsupportedHostReason('win32', { BLUETOOTH_HCI_SOCKET_FORCE_UART: '1' })).toBeNull();
+  });
+
+  it('allows Linux and macOS', () => {
+    expect(unsupportedHostReason('linux', {})).toBeNull();
+    expect(unsupportedHostReason('darwin', {})).toBeNull();
   });
 });

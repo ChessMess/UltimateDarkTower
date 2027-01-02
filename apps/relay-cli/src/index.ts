@@ -69,7 +69,7 @@ const UTDD_URL = 'https://chessmess.github.io/UltimateDarkTower/digital/';
  * Read Device Information Service overrides from `TOWER_DIS_*` env vars (only the
  * ones set). The firmware revision gates the official app's "checking firmware"
  * screen; override it if the app reports the tower emulator as out of date. Effective
- * only on non-macOS hosts (see docs/MACOS_BLE_PERIPHERAL_LIMITATION.md).
+ * only on Linux hosts (see docs/relay/MACOS_BLE_PERIPHERAL_LIMITATION.md).
  */
 function readDeviceInfoFromEnv(): Partial<DeviceInformation> {
   const env = process.env;

@@ -178,7 +178,7 @@ function readSourceMode(): SourceMode {
 /**
  * Read Device Information Service overrides from `TOWER_DIS_*` env vars (only the
  * ones set). The firmware revision gates the official app's "checking firmware"
- * screen; effective only on non-macOS hosts.
+ * screen; effective only on Linux hosts.
  */
 function readDeviceInfoFromEnv(): Partial<DeviceInformation> {
   const env = process.env;
